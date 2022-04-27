@@ -1,75 +1,86 @@
-import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { Form, useLoaderData } from "@remix-run/react";
-import { useState } from "react";
-import { v1 } from "uuid";
-import Field from "~/components/models/field";
-import type { IModel } from "~/interfaces";
-import { FIELD_TYPE } from "~/interfaces";
-
-// 1. Nome dello schema
-// 2. Lista di campi aggiunti
-// 3. Pulsante per aggiungere nuovo campo
-
-const model: IModel = {
-  name: "Model Name",
-  fields: [],
-};
-
-export const loader: LoaderFunction = () => {
-  return model;
-};
-
-export const action: ActionFunction = async ({ request }) => {
-  const formData = await request.formData();
-
-  model.fields.push({
-    id: v1(),
-    name: formData.get("fieldName")!.toString(),
-    type: FIELD_TYPE.STRING,
-  });
-  return model;
-};
+import {
+  Grid,
+  Edit,
+  Users,
+  Mail,
+  Image,
+  Plus,
+  Search,
+  ChevronDown,
+} from "react-feather";
 
 export default function Index() {
-  const modelSchema = useLoaderData<IModel>();
-  console.log(model);
-
-  // const handleSubmit = (data: any) => {
-  //   console.log(data.target);
-  //   setModel({
-  //     ...model,
-  //     fields: [
-  //       ...model.fields,
-  //       {
-  //         id: v1(),
-  //         name: "Field Name",
-  //         type: FIELD_TYPE.STRING,
-  //       },
-  //     ],
-  //   });
-  // };
-
   return (
-    <div className="w-full h-screen flex flex-row">
-      <div className="w-full bg-yellow-50">
-        <Form method="post">
-          <input type="text" name="fieldName" id="fieldName" />
-          <button
-            type="submit"
-            className="bg-black text-white py-2 px-6 rounded-lg"
-            // onClick={handleSubmit}
-          >
-            Aggiungi Campo
-          </button>
-        </Form>
+    <div className="flex flex-row bg-gray-50">
+      <div className="flex flex-row shadow-sm">
+        <div className="h-screen inline-block border-r bg-white">
+          <div className="flex flex-col items-center my-8">
+            <div className="w-8 h-8 bg-blue-400 rounded-lg" />
+            <div className="h-16" />
+            <div>
+              <div className="m-4 p-4 rounded-lg">
+                <Grid />
+              </div>
+              <div className="m-4 p-4 rounded-lg bg-blue-100">
+                <Edit className="text-blue-700" />
+              </div>
+              <div className="m-4 p-4 rounded-lg">
+                <Users />
+              </div>
+              <div className="m-4 p-4 rounded-lg">
+                <Mail />
+              </div>
+              <div className="m-4 p-4 rounded-lg">
+                <Image />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="w-64 h-screen 50 border-r py-8 px-8 bg-white">
+          <div className="flex flex-row items-center justify-between">
+            <h4 className="font-medium">Models</h4>
+            <button
+              className="text-blue-700 bg-blue-100 p-1 rounded-md 
+              transition-all hover:bg-blue-200 hover:text-blue-900
+              active:scale-90"
+            >
+              <Plus size={18} />
+            </button>
+          </div>
+          <div className="h-8" />
+          <div>
+            <div>Event</div>
+          </div>
+        </div>
       </div>
-      <div className="w-full bg-red-50">
-        {modelSchema.fields.map((field) => (
-          <Field key={field.id} field={field} />
-        ))}
-      </div>
-      <div className="w-full bg-blue-50">
-        <pre>{JSON.stringify(model, null, 2)}</pre>
+      <div className="w-full min-h-screen">
+        <div className="flex flex-row items-center justify-between pb-6 mt-8 mx-16 border-b">
+          <h3 className="text-xl font-medium">Event Model</h3>
+          <div className="flex flex-row space-x-4">
+            <div>
+              <div className="flex flex-row items-center space-x-2 bg-gray-200 h-10 rounded-lg px-4">
+                <Search size={18} className="text-gray-700" />
+                <input
+                  type="search"
+                  name="search"
+                  id="search"
+                  placeholder="Cerca..."
+                  className="bg-transparent outline-none placeholder:text-gray-700"
+                />
+              </div>
+            </div>
+            <div className="flex flex-row items-center space-x-4">
+              <div className="w-10 h-10 bg-gray-200 rounded-lg" />
+              <div>
+                <h4 className="font-medium">Devon Lane</h4>
+                <h5 className="text-xs text-gray-500">Admin</h5>
+              </div>
+              <div>
+                <ChevronDown size={20} />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );
