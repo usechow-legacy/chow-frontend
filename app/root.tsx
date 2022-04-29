@@ -33,7 +33,9 @@ export default function App() {
           <Navbar />
           <div className="flex flex-row grow">
             <Sidebar />
-            <Outlet />
+            <div className="mx-16 mt-8 overflow-x-auto w-full">
+              <Outlet />
+            </div>
           </div>
         </div>
         <ScrollRestoration />

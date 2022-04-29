@@ -2,7 +2,7 @@ import { NavLink } from "@remix-run/react";
 
 export default function Sidebar() {
   return (
-    <div className="flex flex-col items-center w-min bg-white border-r border-gray-100 shadow-sm space-y-6 py-4 pt-8">
+    <div className="overflow-hidden flex flex-col items-center w-min bg-white border-r border-gray-100 shadow-sm space-y-6 py-4 pt-8">
       <NavLink to="/" end className="relative px-8 py-2 rounded-lg">
         <svg
           xmlns="http://www.w3.org/2000/svg"

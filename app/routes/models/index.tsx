@@ -1,3 +1,5 @@
 export default function Index() {
-  return <div>Models</div>;
+  return (
+    <div className="flex h-full items-center justify-center w-full">Models</div>
+  );
 }
