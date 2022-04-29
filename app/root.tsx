@@ -33,7 +33,7 @@ export default function App() {
           <Navbar />
           <div className="flex flex-row grow">
             <Sidebar />
-            <div className="mx-16 mt-8 overflow-x-auto w-full">
+            <div className="h-full w-full">
               <Outlet />
             </div>
           </div>
