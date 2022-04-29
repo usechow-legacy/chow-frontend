@@ -9,11 +9,11 @@ export default function Models() {
         <div className="flex flex-row items-center justify-between">
           <h4 className="font-medium">Models</h4>
           <button
-            className="text-blue-700 bg-blue-100 p-1 rounded-md 
-              transition-all hover:bg-blue-200 hover:text-blue-900
+            className="text-black border p-1 rounded-md 
+              transition-all hover:bg-black hover:text-white hover:border-white
               active:scale-90"
           >
-            <Plus size={18} />
+            <Plus size={16} />
           </button>
         </div>
         <div className="h-8" />

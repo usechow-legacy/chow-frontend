@@ -3,27 +3,35 @@ import { NavLink } from "@remix-run/react";
 export default function Sidebar() {
   return (
     <div className="overflow-hidden flex flex-col items-center w-min bg-white border-r border-gray-100 shadow-sm space-y-6 py-4 pt-8">
-      <NavLink to="/" end className="relative px-8 py-2 rounded-lg">
+      <NavLink
+        to="/"
+        className={({ isActive }) =>
+          `px-8 py-2 rounded-lg transition-colors text-black ${
+            !isActive && "text-opacity-30"
+          }`
+        }
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
+          viewBox="0 0 20 20"
+          fill="currentColor"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"
-          />
+          <path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
         </svg>
       </NavLink>
 
-      <NavLink to="/models" className="relative px-8 py-2 rounded-lg">
+      <NavLink
+        to="/models"
+        className={({ isActive }) =>
+          `px-8 py-2 rounded-lg transition-colors text-black ${
+            !isActive && "text-opacity-30"
+          }`
+        }
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          className="h-6 w-6 text-blue-500"
+          className="h-6 w-6"
           viewBox="0 0 20 20"
           fill="currentColor"
         >
@@ -31,36 +39,42 @@ export default function Sidebar() {
         </svg>
       </NavLink>
 
-      <NavLink to="/users" className="relative px-8 py-2 rounded-lg">
+      <NavLink
+        to="/users"
+        className={({ isActive }) =>
+          `px-8 py-2 rounded-lg transition-colors text-black ${
+            !isActive && "text-opacity-30"
+          }`
+        }
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
+          viewBox="0 0 20 20"
+          fill="currentColor"
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
-          />
+          <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
         </svg>
       </NavLink>
 
-      <NavLink to="/media" className="relative px-8 py-2 rounded-lg">
+      <NavLink
+        to="/media"
+        className={({ isActive }) =>
+          `px-8 py-2 rounded-lg transition-colors text-black ${
+            !isActive && "text-opacity-30"
+          }`
+        }
+      >
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="h-6 w-6"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
+          viewBox="0 0 20 20"
+          fill="currentColor"
         >
           <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+            fillRule="evenodd"
+            d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z"
+            clipRule="evenodd"
           />
         </svg>
       </NavLink>

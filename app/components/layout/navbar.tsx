@@ -4,7 +4,7 @@ export default function Navbar() {
   return (
     <div className="flex flex-row justify-between items-center bg-white p-4 px-7 border-b border-gray-100">
       <div className="flex flex-row items-center space-x-2">
-        <div className="w-8 h-8 bg-blue-500 rounded-lg" />
+        <div className="w-8 h-8 bg-black rounded-lg" />
         <h1 className="text-lg font-medium">chow</h1>
       </div>
       <div className="flex flex-row space-x-4">
