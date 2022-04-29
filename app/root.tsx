@@ -29,10 +29,12 @@ export default function App() {
         <Links />
       </head>
       <body className="bg-gray-100">
-        <Navbar />
-        <div className="flex flex-row">
-          <Sidebar />
-          <Outlet />
+        <div className="h-screen flex flex-col">
+          <Navbar />
+          <div className="flex flex-row grow">
+            <Sidebar />
+            <Outlet />
+          </div>
         </div>
         <ScrollRestoration />
         <Scripts />
