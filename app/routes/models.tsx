@@ -10,8 +10,8 @@ export const meta = () => {
 
 export default function Models() {
   return (
-    <div className="flex flex-row h-full">
-      <div className="w-80 h-screen border-r py-8 px-8 bg-white">
+    <div className="flex flex-row h-full shadow-2xl">
+      <div className="w-64 h-screen border-r border-gray-100 py-8 px-8 bg-white">
         <div className="flex flex-row items-center justify-between">
           <h4 className="font-medium">Models</h4>
           <button

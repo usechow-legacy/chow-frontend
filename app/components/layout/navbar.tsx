@@ -2,7 +2,7 @@ import { ChevronDown, Search } from "react-feather";
 
 export default function Navbar() {
   return (
-    <div className="flex flex-row justify-between items-center bg-white p-4 px-7 border-b border-gray-100">
+    <div className="flex flex-row justify-between items-center z-10 bg-white p-4 px-7 border-b border-gray-100">
       <div className="flex flex-row items-center space-x-2">
         <div className="w-8 h-8 bg-black rounded-lg" />
         <h1 className="text-lg font-medium">chow</h1>

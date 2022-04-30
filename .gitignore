@@ -223,3 +223,4 @@ $RECYCLE.BIN/
 /public/build
 /.cache
 /app/styles/app.css
+/.idea

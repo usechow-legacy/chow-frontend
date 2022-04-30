@@ -2,7 +2,7 @@ import { NavLink } from "@remix-run/react";
 
 export default function Sidebar() {
   return (
-    <div className="overflow-hidden flex flex-col items-center w-min bg-white border-r border-gray-100 shadow-sm space-y-6 py-4 pt-8">
+    <div className="overflow-hidden flex flex-col items-center w-min bg-white border-r border-gray-100 shadow-sm space-y-6 py-4 pt-8 z-10">
       <NavLink
         to="/"
         className={({ isActive }) =>
