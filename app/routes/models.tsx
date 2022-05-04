@@ -1,4 +1,4 @@
-import { Outlet } from "@remix-run/react";
+import { Outlet, useLoaderData } from "@remix-run/react";
 import { Plus } from "react-feather";
 import { NavLink } from "react-router-dom";
 
@@ -8,7 +8,13 @@ export const meta = () => {
   };
 };
 
+export const loader = () => {
+  return [{ id: 1, logicName: "Event", physicName: "event" }];
+};
+
 export default function Models() {
+  const models = useLoaderData();
+
   return (
     <div className="flex flex-row h-full shadow-2xl">
       <div className="w-64 h-screen border-r border-gray-100 py-8 px-8 bg-white">
@@ -24,7 +30,21 @@ export default function Models() {
         </div>
         <div className="h-8" />
         <div>
-          <NavLink to="/models/event">Event</NavLink>
+          {models.map(
+            ({
+              id,
+              logicName,
+              physicName,
+            }: {
+              id: number;
+              logicName: string;
+              physicName: string;
+            }) => (
+              <NavLink key={id} to={`/models/${physicName}`}>
+                {logicName}
+              </NavLink>
+            )
+          )}
         </div>
       </div>
       <Outlet />
