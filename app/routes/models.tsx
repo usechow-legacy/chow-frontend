@@ -24,7 +24,7 @@ export default function Models() {
         </div>
         <div className="h-8" />
         <div>
-          <NavLink to="/models/event">Event</NavLink>
+          <NavLink to="/models/articles">Article</NavLink>
         </div>
       </div>
       <Outlet />
