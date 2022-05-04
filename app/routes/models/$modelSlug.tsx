@@ -22,7 +22,7 @@ export const loader = async ({ params }: { params: { modelSlug: string } }) => {
         logicName: field.logic_name,
         physicName: field.physic_name,
         description: field.description,
-        content_model_fk: field.content_model_fk,
+        contentFodelFk: field.content_model_fk,
       };
     }),
   };
@@ -32,8 +32,8 @@ export default function Model() {
   const model = useLoaderData<IModel>();
 
   return (
-    <div className="flex flex-row grow m-8 space-x-8">
-      <div className="flex-1">
+    <div className="flex flex-row grow">
+      <div className="flex-1 m-8">
         <div>
           <h1 className="text-2xl font-medium">{model.logicName}</h1>
         </div>
@@ -43,7 +43,7 @@ export default function Model() {
           ))}
         </div>
       </div>
-      <div className="bg-white px-8 py-4 w-80 rounded-xl">Field Types</div>
+      <div className="bg-white px-8 py-6 w-80">Field Types</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
 import ModelField from "./modelField";
+import ModelSidebar from "./modelSidebar";
 
-export { ModelField };
+export { ModelSidebar, ModelField };
