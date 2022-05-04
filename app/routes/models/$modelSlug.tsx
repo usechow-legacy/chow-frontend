@@ -1,6 +1,7 @@
 import { useLoaderData } from "@remix-run/react";
 import invariant from "tiny-invariant";
-import type { IModel } from "~/interfaces/models";
+import { ModelField } from "~/components/model";
+import type { IModel, IModelResponse } from "~/interfaces/models";
 
 export const loader = async ({ params }: { params: { modelSlug: string } }) => {
   invariant(params.modelSlug, "Expected params.modelSlug");
@@ -8,7 +9,7 @@ export const loader = async ({ params }: { params: { modelSlug: string } }) => {
   const response = await fetch(
     `http://api.sonomandeep.com/v1/model/${params.modelSlug}`
   );
-  const model: IModel = await response.json();
+  const model: IModelResponse = await response.json();
 
   return {
     id: model.id,
@@ -28,13 +29,21 @@ export const loader = async ({ params }: { params: { modelSlug: string } }) => {
 };
 
 export default function Model() {
-  const model = useLoaderData();
-  console.log(model);
+  const model = useLoaderData<IModel>();
 
   return (
-    <div className="flex flex-row grow mx-8">
-      <div className="flex-1 bg-green-50">{model.logicName}</div>
-      <div className="bg-yellow-50">Add Fields</div>
+    <div className="flex flex-row grow m-8 space-x-8">
+      <div className="flex-1">
+        <div>
+          <h1 className="text-2xl font-medium">{model.logicName}</h1>
+        </div>
+        <div>
+          {model.fields?.map((field) => (
+            <ModelField key={field.id} field={field} />
+          ))}
+        </div>
+      </div>
+      <div className="bg-white px-8 py-4 w-80 rounded-xl">Field Types</div>
     </div>
   );
 }
