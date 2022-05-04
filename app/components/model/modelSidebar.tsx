@@ -7,8 +7,6 @@ type Props = {
 };
 
 export default function ModelSidebar({ models }: Props) {
-  console.log({ models });
-
   return (
     <div className="w-64 border-r border-gray-100 py-6 px-8 bg-white">
       <div className="flex flex-row items-center justify-between">
