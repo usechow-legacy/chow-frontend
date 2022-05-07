@@ -1,6 +1,6 @@
 import { useLoaderData } from "@remix-run/react";
 import invariant from "tiny-invariant";
-import { ModelField } from "~/components/model";
+import { ModelFieldsList } from "~/components/model";
 import type { IModel, IModelResponse } from "~/interfaces/models";
 
 export const loader = async ({ params }: { params: { modelSlug: string } }) => {
@@ -38,9 +38,7 @@ export default function Model() {
           <h1 className="text-2xl font-medium">{model.logicName}</h1>
         </div>
         <div>
-          {model.fields?.map((field) => (
-            <ModelField key={field.id} field={field} />
-          ))}
+          <ModelFieldsList model={model} />
         </div>
       </div>
       <div className="bg-white px-8 py-6 w-80">Field Types</div>

@@ -1,6 +1,5 @@
 import { Outlet, useLoaderData } from "@remix-run/react";
 import { ModelSidebar } from "~/components/model";
-import { constants } from "~/constants";
 import type { IModel, IModelResponse } from "~/interfaces/models";
 
 export const meta = () => {
