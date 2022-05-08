@@ -1,15 +1,10 @@
 import { Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { redirect } from "@remix-run/node";
 
 type Props = {
   isOpen: boolean;
   setIsOpen: React.Dispatch<React.SetStateAction<boolean>>;
 };
-
-export async function action({ request }: { request: Request }) {
-  return redirect(`/models/articles`);
-}
 
 export default function CreateModelModal({ isOpen, setIsOpen }: Props) {
   function closeModal() {
@@ -49,7 +44,7 @@ export default function CreateModelModal({ isOpen, setIsOpen }: Props) {
                 >
                   Crea un nuovo modello
                 </Dialog.Title>
-                <form method="post" action="/models">
+                <form method="post" action="/models/new">
                   <div className="mt-4 flex flex-col space-y-2">
                     <div className="">
                       <label htmlFor="name" className="text-sm font-medium">
