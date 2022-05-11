@@ -5,6 +5,7 @@ export default function Sidebar() {
     <div className="overflow-hidden flex flex-col items-center w-min bg-white border-r border-gray-100 space-y-6 py-4 pt-8 z-10">
       <NavLink
         to="/"
+        prefetch="render"
         className={({ isActive }) =>
           `px-8 py-2 rounded-lg transition-colors text-black ${
             !isActive && "text-opacity-30"
@@ -23,6 +24,7 @@ export default function Sidebar() {
 
       <NavLink
         to="/models"
+        prefetch="render"
         className={({ isActive }) =>
           `px-8 py-2 rounded-lg transition-colors text-black ${
             !isActive && "text-opacity-30"
@@ -41,6 +43,7 @@ export default function Sidebar() {
 
       <NavLink
         to="/users"
+        prefetch="render"
         className={({ isActive }) =>
           `px-8 py-2 rounded-lg transition-colors text-black ${
             !isActive && "text-opacity-30"
@@ -59,6 +62,7 @@ export default function Sidebar() {
 
       <NavLink
         to="/media"
+        prefetch="render"
         className={({ isActive }) =>
           `px-8 py-2 rounded-lg transition-colors text-black ${
             !isActive && "text-opacity-30"
