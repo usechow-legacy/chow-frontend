@@ -224,3 +224,4 @@ $RECYCLE.BIN/
 /.cache
 /app/styles/app.css
 /.idea
+public/.DS_Store

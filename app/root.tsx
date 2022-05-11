@@ -35,7 +35,7 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body className="bg-gray-100">
+      <body className="">
         <div className="h-screen flex flex-col">
           <Navbar />
           <div className="flex flex-row grow">
