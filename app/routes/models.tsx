@@ -8,7 +8,7 @@ export const meta = () => {
 
 export default function Models() {
   return (
-    <div className="flex flex-row h-full">
+    <div className="flex flex-row h-full bg-gray-94">
       <Outlet />
     </div>
   );
