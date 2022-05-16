@@ -14,7 +14,7 @@ export default function Sidebar() {
   return (
     <div className="flex flex-col justify-between py-4">
       <div className="flex flex-col items-center space-y-10">
-        <div className="w-8 h-8 bg-accent rounded-lg" />
+        <div className="w-10 h-10 bg-accent rounded-lg" />
         <div className="mx-4 space-y-8">
           <ActionIcon to={"/"}>
             <ViewGridIcon className="w-6 h-6" />
@@ -45,7 +45,9 @@ export default function Sidebar() {
         <ActionIcon to={"/settings"}>
           <CogIcon className="w-6 h-6" />
         </ActionIcon>
-        <div className="w-8 h-8 bg-accent rounded-lg"></div>
+        <div className="w-10 h-10 bg-accent rounded-lg overflow-hidden">
+          <img src="/propic.png" alt="Propic" />
+        </div>
       </div>
     </div>
   );

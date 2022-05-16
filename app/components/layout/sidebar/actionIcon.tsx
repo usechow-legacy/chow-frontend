@@ -12,7 +12,7 @@ export default function ActionIcon({ to, children }: Props) {
       to={to}
       prefetch="render"
       className={({ isActive }: { isActive: boolean }) =>
-        ` h-8 w-8 flex justify-center items-center rounded-lg transition-colors text-white ${
+        `p-2 flex justify-center items-center rounded-lg transition-colors text-white ${
           isActive && "bg-white text-dark"
         }`
       }
