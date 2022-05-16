@@ -38,10 +38,9 @@ export default function App() {
       </head>
       <body className="bg-primary">
         <div className="h-screen flex flex-col">
-          {/* <Navbar /> */}
           <div className="flex flex-row grow">
             <Sidebar />
-            <div className="h-full w-full">
+            <div className="h-full w-full bg-white rounded-l-2xl">
               <Outlet />
             </div>
           </div>
