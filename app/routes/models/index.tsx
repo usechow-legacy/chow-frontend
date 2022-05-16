@@ -1,6 +1,7 @@
 import { useLoaderData } from "@remix-run/react";
 import type { IModel, IModelResponse } from "~/interfaces/models";
 import dayjs from "dayjs";
+import { Button } from "~/components/ui";
 
 export const loader = async () => {
   const response = await fetch(`http://api.sonomandeep.com/v1/model`);
@@ -26,9 +27,7 @@ export default function Models() {
         <div className="flex flex-row items-center space-x-4">
           <div className="w-8 h-8 bg-gray-100 rounded-lg" />
           <div className="w-8 h-8 bg-gray-100 rounded-lg" />
-          <div className="py-2 px-8 bg-black text-white rounded-lg">
-            <span>Aggiungi Modello</span>
-          </div>
+          <Button label="Aggiungi Modello" />
         </div>
       </div>
       <div className="mt-8">
