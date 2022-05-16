@@ -26,6 +26,7 @@ export const meta: MetaFunction = () => ({
   charset: "utf-8",
   title: "Chow",
   viewport: "width=device-width,initial-scale=1",
+  "theme-color": "white",
 });
 
 export default function App() {
@@ -35,9 +36,9 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body className="">
+      <body className="bg-primary">
         <div className="h-screen flex flex-col">
-          <Navbar />
+          {/* <Navbar /> */}
           <div className="flex flex-row grow">
             <Sidebar />
             <div className="h-full w-full">
