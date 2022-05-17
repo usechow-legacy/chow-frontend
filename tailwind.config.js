@@ -6,7 +6,6 @@ module.exports = {
         primary: "#083EFD",
         accent: "#14C1FC",
         dark: "#020F3D",
-        gray: "#F5F5F7",
       },
     },
   },

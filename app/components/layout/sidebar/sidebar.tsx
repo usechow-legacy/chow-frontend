@@ -1,4 +1,3 @@
-import { NavLink } from "@remix-run/react";
 import {
   ViewGridIcon,
   CollectionIcon,

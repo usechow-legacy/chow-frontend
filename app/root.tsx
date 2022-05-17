@@ -7,7 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "@remix-run/react";
-import { Navbar, Sidebar } from "./components/layout";
+import { Sidebar } from "./components/layout";
 
 import styles from "./styles/app.css";
 

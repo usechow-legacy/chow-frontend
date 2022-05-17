@@ -1,4 +1,3 @@
-import type { SVGProps } from "react";
 import { NavLink } from "@remix-run/react";
 
 type Props = {
