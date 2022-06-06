@@ -1,7 +1,6 @@
 import { useLoaderData } from "@remix-run/react";
 import invariant from "tiny-invariant";
 import { ModelField } from "~/components/model";
-import { Button } from "~/components/ui";
 import type { IModel, IModelResponse } from "~/interfaces/models";
 
 export const loader = async ({ params }: { params: { modelSlug: string } }) => {
