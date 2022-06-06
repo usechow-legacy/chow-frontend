@@ -1,5 +1,9 @@
 import Dashboard from "./dashboard";
 
 export default function Index() {
-  return <Dashboard />;
+  return (
+    <div>
+      <Dashboard />
+    </div>
+  );
 }

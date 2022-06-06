@@ -7,7 +7,7 @@ import {
   Scripts,
   ScrollRestoration,
 } from "@remix-run/react";
-import { Navbar, Sidebar } from "./components/layout";
+import { Sidebar } from "./components/layout";
 
 import styles from "./styles/app.css";
 
@@ -35,12 +35,11 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body className="">
+      <body className="bg-primary">
         <div className="h-screen flex flex-col">
-          <Navbar />
           <div className="flex flex-row grow">
             <Sidebar />
-            <div className="h-full w-full">
+            <div className="h-full w-full bg-white rounded-l-2xl overflow-hidden">
               <Outlet />
             </div>
           </div>
