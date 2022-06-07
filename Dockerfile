@@ -1,59 +1,26 @@
-# FROM node:18-alpine3.14 as build
+FROM node:18.2.0-alpine3.14 as builder
 
-# WORKDIR /usr/src/app
+WORKDIR /app
 
-# ARG NODE_ENV=production
-# ENV NODE_ENV=${NODE_ENV}
+COPY ["package.json", "pnpm-lock.yaml", "./"]
 
-# COPY package.json ./
-# COPY yarn.lock ./
+RUN corepack enable && pnpm i
 
-# RUN yarn
+COPY . .
 
-# COPY . .
+RUN pnpm build
 
-# RUN yarn build
+FROM node:18.2.0-alpine3.14
 
-# CMD ["yarn", "start"]
+ENV NODE_ENV=production
 
+WORKDIR /app
 
+COPY ["package.json", "pnpm-lock.yaml", "./"]
 
-FROM node:18-alpine3.14 as base
+RUN corepack enable && pnpm i
 
-ENV NODE_ENV production
+COPY --from=builder /app/build /app/build
+COPY --from=builder /app/public /app/public
 
-FROM base as deps
-
-WORKDIR /chow
-
-ADD package.json yarn.lock ./
-RUN yarn
-
-FROM base as production-deps
-
-WORKDIR /chow
-
-COPY --from=deps /chow/node_modules /chow/node_modules
-ADD package.json yarn.lock ./
-RUN npm prune --production
-
-FROM base as build
-
-WORKDIR /chow
-
-COPY --from=deps /chow/node_modules /chow/node_modules
-
-ADD . .
-RUN yarn build
-
-FROM base
-
-WORKDIR /chow
-
-COPY --from=production-deps /chow/node_modules /chow/node_modules
-
-COPY --from=build /chow/build /chow/build
-COPY --from=build /chow/public /chow/public
-ADD . .
-
-CMD ["yarn", "start"]
+CMD ["pnpm", "start"]
