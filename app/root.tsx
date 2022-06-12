@@ -35,15 +35,8 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body className="bg-primary">
-        <div className="h-screen flex flex-col">
-          <div className="flex flex-row grow">
-            <Sidebar />
-            <div className="h-full w-full bg-white rounded-l-2xl overflow-hidden">
-              <Outlet />
-            </div>
-          </div>
-        </div>
+      <body>
+        <Outlet />
         <ScrollRestoration />
         <Scripts />
         <LiveReload />
