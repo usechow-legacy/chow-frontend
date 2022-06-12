@@ -30,12 +30,12 @@ export const meta: MetaFunction = () => ({
 
 export default function App() {
   return (
-    <html lang="it">
+    <html lang="it" className="w-full h-full">
       <head>
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="w-full h-full">
         <Outlet />
         <ScrollRestoration />
         <Scripts />
