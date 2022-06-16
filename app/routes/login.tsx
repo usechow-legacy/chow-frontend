@@ -1,15 +1,30 @@
+import type { ActionFunction } from "@remix-run/node";
+import { useActionData } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 
+export const action: ActionFunction = async ({ request }) => {
+  const body = await request.formData();
+  const credentials = {
+    email: body.get("email"),
+    password: body.get("password"),
+  };
+  return credentials;
+};
+
 export default function Login() {
+  const data = useActionData();
+  console.log({ data });
+
   return (
-    <div className="w-full h-full flex items-center justify-center">
-      <div className="flex flex-col py-8 px-8 rounded-lg">
-        <h1 className="text-center text-2xl font-bold">Login</h1>
+    <div className="flex justify-center items-center w-full h-full">
+      <div className="flex flex-col px-8 py-8 rounded-lg">
+        <h1 className="text-2xl font-bold text-center">Login</h1>
         <div className="h-4" />
         <form action="/login" method="post" className="flex flex-col w-80">
           <div className="space-y-4">
             <Input
+              name="email"
               type="text"
               label="email"
               placeholder="example@example.com"
@@ -17,6 +32,7 @@ export default function Login() {
             />
             <div>
               <Input
+                name="password"
                 type="password"
                 label="Password"
                 placeholder="Password"
@@ -35,7 +51,7 @@ export default function Login() {
         <div className="h-4" />
         <a
           href="/forgot-password"
-          className="text-center text-sm text-gray-400"
+          className="text-sm text-center text-gray-400"
         >
           Password dimenticata?
         </a>
