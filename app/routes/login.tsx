@@ -26,7 +26,7 @@ export default function Login() {
             <Input
               name="email"
               type="text"
-              label="email"
+              label="Email"
               placeholder="example@example.com"
               icon={User}
             />
