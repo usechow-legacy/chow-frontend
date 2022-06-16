@@ -292,6 +292,7 @@ $RECYCLE.BIN/
 # and uncomment the following lines
 # .pnp.*
 
+.gitpod.yml
 .idea
 build
 
