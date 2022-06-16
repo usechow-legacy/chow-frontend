@@ -9,12 +9,23 @@ export const action: ActionFunction = async ({ request }) => {
     email: body.get("email"),
     password: body.get("password"),
   };
+
+  const res = await fetch("http://api.usechow.com/v1/auth/login", {
+    method: "POST",
+    body: JSON.stringify({
+      email: body.get("email"),
+      password: body.get("password"),
+    }),
+  });
+
+  const data = await res.json();
+  console.log({ data });
+
   return credentials;
 };
 
 export default function Login() {
   const data = useActionData();
-  console.log({ data });
 
   return (
     <div className="flex justify-center items-center w-full h-full">
