@@ -2,6 +2,7 @@ import type { ActionFunction } from "@remix-run/node";
 import { useActionData } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
+import { isEqual } from "lodash";
 
 export const action: ActionFunction = async ({ request }) => {
   const body = await request.formData();
@@ -10,18 +11,46 @@ export const action: ActionFunction = async ({ request }) => {
     password: body.get("password"),
   };
 
-  const res = await fetch("http://api.usechow.com/v1/auth/login", {
+  const res = await fetch("http://127.0.0.1:8080/v1/auth/login", {
     method: "POST",
-    body: JSON.stringify({
-      email: body.get("email"),
-      password: body.get("password"),
-    }),
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(credentials),
   });
 
-  const data = await res.json();
-  console.log({ data });
+  try {
+    const data = await res.json();
+    if (isEqual(data.statusCode, 400)) {
+      return {
+        status: false,
+        error: "Compila i campi come richiesto.",
+      };
+    }
 
-  return credentials;
+    if (isEqual(data.statusCode, 401)) {
+      return {
+        status: false,
+        error: "Non è stato trovato alcun utente con queste credenziali.",
+      };
+    }
+
+    if (isEqual(data.statusCode, 200)) {
+      localStorage.setItem("token", data.token);
+      return {
+        status: true,
+        data,
+      };
+    }
+
+    throw new Error("Errore sconosciuto");
+  } catch (error) {
+    console.log({ error });
+    return {
+      logged: false,
+      error: "Si è verificato un errore, riprova più tardi.",
+    };
+  }
 };
 
 export default function Login() {
@@ -41,31 +70,41 @@ export default function Login() {
               placeholder="example@example.com"
               icon={User}
             />
+
             <div>
-              <Input
-                name="password"
-                type="password"
-                label="Password"
-                placeholder="Password"
-                icon={Lock}
-              />
+              <div className="flex flex-col items-end space-y-2">
+                <Input
+                  name="password"
+                  type="password"
+                  label="Password"
+                  placeholder="Password"
+                  icon={Lock}
+                />
+
+                <a href="/forgot-password" className="text-sm text-gray-400">
+                  Password dimenticata?
+                </a>
+              </div>
+
               <div className="h-2" />
+
               <div className="flex flex-row items-center space-x-2">
                 <input type="checkbox" name="remember" id="remember" />
                 <label htmlFor="remember">Ricordami</label>
               </div>
             </div>
           </div>
-          <div className="h-6" />
+
+          <div className="h-2" />
           <Button variant="primary">Accedi</Button>
         </form>
         <div className="h-4" />
-        <a
-          href="/forgot-password"
-          className="text-sm text-center text-gray-400"
-        >
-          Password dimenticata?
-        </a>
+
+        {data?.error && (
+          <div className="bg-red-50 rounded-lg py-2 px-4">
+            <span className="text-red-500">{data.error}</span>
+          </div>
+        )}
       </div>
     </div>
   );
