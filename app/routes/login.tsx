@@ -11,7 +11,7 @@ export const action: ActionFunction = async ({ request }) => {
     password: body.get("password"),
   };
 
-  const res = await fetch("http://127.0.0.1:8080/v1/auth/login", {
+  const res = await fetch("http://api.usechow.com/v1/auth/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -21,21 +21,21 @@ export const action: ActionFunction = async ({ request }) => {
 
   try {
     const data = await res.json();
-    if (isEqual(data.statusCode, 400)) {
+    if (isEqual(res.status, 400)) {
       return {
         status: false,
         error: "Compila i campi come richiesto.",
       };
     }
 
-    if (isEqual(data.statusCode, 401)) {
+    if (isEqual(res.status, 401)) {
       return {
         status: false,
         error: "Non è stato trovato alcun utente con queste credenziali.",
       };
     }
 
-    if (isEqual(data.statusCode, 200)) {
+    if (isEqual(res.status, 200)) {
       localStorage.setItem("token", data.token);
       return {
         status: true,
