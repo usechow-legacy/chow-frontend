@@ -82,7 +82,7 @@ export default function Login() {
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
 
-  const loading = transition.submission;
+  const loading = transition.state === "loading";
   console.log({ transition });
 
   return (
@@ -104,6 +104,7 @@ export default function Login() {
                   type="text"
                   label="Email"
                   placeholder="example@example.com"
+                  defaultValue={actionData?.fields?.email}
                   icon={User}
                 />
                 {actionData?.fieldErrors?.email && (
@@ -121,6 +122,7 @@ export default function Login() {
                       type="password"
                       label="Password"
                       placeholder="Password"
+                      defaultValue={actionData?.fields?.password}
                       icon={Lock}
                     />
                     {actionData?.fieldErrors?.password && (
@@ -154,7 +156,7 @@ export default function Login() {
 
             <div className="h-2" />
             <Button variant="primary" type="submit">
-              {loading ? "Creating..." : "Accedi"}
+              {loading ? "Caricamento..." : "Accedi"}
             </Button>
           </fieldset>
         </Form>
@@ -163,5 +165,3 @@ export default function Login() {
     </div>
   );
 }
-
-// TODO: il componente button non accetta il parametro type="submit"

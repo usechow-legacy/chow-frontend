@@ -6,7 +6,7 @@ import { isEmpty, isNull } from "lodash";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   type: "text" | "email" | "password";
-  width?: string;
+  defaultValue?: string;
   icon?: Icon;
   label?: string;
   name?: string;
@@ -15,7 +15,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
 
 export const Input: FC<Props> = ({
   type,
-  width = "w-full",
+  defaultValue = "",
   icon,
   label,
   name,
@@ -24,10 +24,10 @@ export const Input: FC<Props> = ({
 }: Props) => {
   const PassedIcon = icon ?? null;
 
-  const [value, setValue] = useState("");
+  const [value, setValue] = useState(defaultValue);
 
   return (
-    <div className={`flex flex-col space-y-1 ${width}`}>
+    <div className={"flex flex-col space-y-1"}>
       {label && (
         <span className="text-xs font-medium text-neutral-400">{label}</span>
       )}
@@ -52,7 +52,7 @@ export const Input: FC<Props> = ({
           }`}
         />
         {!isEmpty(value) && (
-          <button onClick={() => setValue("")}>
+          <button type="button" onClick={() => setValue("")}>
             <Add
               variant="Linear"
               className="mr-4 ml-3 text-black rotate-45"
