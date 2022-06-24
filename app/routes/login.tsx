@@ -10,7 +10,7 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { User, Lock } from "iconsax-react";
-import { isEmpty, isEqual, isNull } from "lodash";
+import { isEmpty, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import { createUserSession, login } from "~/utils/session.server";
@@ -31,6 +31,7 @@ const validateLoginEmail = (email: string) => {
     return "Implemetare validazione email.";
   }
 };
+
 const validateLoginPassword = (password: string) => {
   if (password.length < 6) {
     return "La password deve contenere almeno 6 caratteri.";
@@ -82,8 +83,7 @@ export default function Login() {
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
 
-  const loading = transition.state === "loading";
-  console.log({ transition });
+  const loading = transition.state === "submitting";
 
   return (
     <div className="flex justify-center items-center w-full h-full">
@@ -96,7 +96,7 @@ export default function Login() {
             name="redirectTo"
             value={loaderData.redirectTo}
           />
-          <fieldset disabled={isEqual(transition, "submitting")}>
+          <fieldset disabled={loading}>
             <div className="space-y-4">
               <div className="flex flex-col space-y-1">
                 <Input
@@ -153,12 +153,16 @@ export default function Login() {
                 <div className="h-2" />
               </div>
             </div>
-
-            <div className="h-2" />
-            <Button variant="primary" type="submit">
-              {loading ? "Caricamento..." : "Accedi"}
-            </Button>
           </fieldset>
+          <div className="h-2" />
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={loading}
+            loading={loading}
+          >
+            Accedi
+          </Button>
         </Form>
         <div className="h-4" />
       </div>
