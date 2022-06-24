@@ -1,0 +1,93 @@
+import type { MetaFunction } from "@remix-run/node";
+import { Form, useActionData, useTransition } from "@remix-run/react";
+import { User, Lock } from "iconsax-react";
+import { Button } from "~/components/ui";
+import { Input } from "~/components/ui/input";
+
+type ActionData = {
+  formError?: string;
+  fieldErrors?: {
+    email?: string;
+    password?: string;
+  };
+  fields?: { email?: string; password?: string };
+};
+
+export const meta: MetaFunction = () => ({
+  title: "Signup | Chow",
+});
+
+export default function Signup() {
+  const actionData = useActionData<ActionData>();
+  const transition = useTransition();
+
+  const loading = transition.state === "submitting";
+
+  return (
+    <div className="flex items-center justify-center w-full h-full">
+      <div className="flex flex-col px-8 py-8 rounded-lg">
+        <h1 className="text-2xl font-bold text-center">Iscriviti</h1>
+        <div className="h-4" />
+        <Form method="post" className="flex flex-col w-80">
+          <fieldset disabled={loading}>
+            <div className="space-y-4">
+              <div className="flex flex-col space-y-1">
+                <Input
+                  name="email"
+                  type="text"
+                  label="Email"
+                  placeholder="example@example.com"
+                  defaultValue={actionData?.fields?.email}
+                  icon={User}
+                />
+                {actionData?.fieldErrors?.email && (
+                  <span className="text-sm text-red-500">
+                    {actionData.fieldErrors.email}
+                  </span>
+                )}
+              </div>
+
+              <div>
+                <div className="flex flex-col space-y-2">
+                  <div className="flex flex-col space-y-1">
+                    <Input
+                      name="password"
+                      type="password"
+                      label="Password"
+                      placeholder="Password"
+                      defaultValue={actionData?.fields?.password}
+                      icon={Lock}
+                    />
+                    {actionData?.fieldErrors?.password && (
+                      <span className="text-sm text-red-500">
+                        {actionData.fieldErrors.password}
+                      </span>
+                    )}
+                  </div>
+
+                  {actionData?.formError && (
+                    <span className="text-sm text-red-500">
+                      {actionData.formError}
+                    </span>
+                  )}
+                </div>
+
+                <div className="h-1" />
+              </div>
+            </div>
+          </fieldset>
+          <div className="h-2" />
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={loading}
+            loading={loading}
+          >
+            Iscriviti
+          </Button>
+        </Form>
+        <div className="h-4" />
+      </div>
+    </div>
+  );
+}
