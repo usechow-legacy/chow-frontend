@@ -42,6 +42,7 @@ if (!sessionSecret) {
   throw new Error("SESSION_SECRET is not set");
 }
 
+// Creates cookie session storage
 const storage = createCookieSessionStorage({
   cookie: {
     name: "_session",
@@ -54,6 +55,7 @@ const storage = createCookieSessionStorage({
   },
 });
 
+// Saves jwt token in session storage
 export const createUserSession = async (
   token: string,
   redirectTo: string = "/"
@@ -64,4 +66,19 @@ export const createUserSession = async (
   return redirect(redirectTo, {
     headers: { "Set-Cookie": await storage.commitSession(session) },
   });
+};
+
+const getUserSession = (request: Request) => {
+  return storage.getSession(request.headers.get("Cookie"));
+};
+
+const getUserToken = async (request: Request) => {
+  const session = await getUserSession(request);
+  const token = session.get("token");
+
+  if (!isEqual(typeof token, "string")) {
+    return null;
+  }
+
+  return token;
 };
