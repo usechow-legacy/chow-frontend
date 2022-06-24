@@ -86,9 +86,9 @@ export default function Login() {
   const loading = transition.state === "submitting";
 
   return (
-    <div className="flex justify-center items-center w-full h-full">
+    <div className="flex items-center justify-center w-full h-full">
       <div className="flex flex-col px-8 py-8 rounded-lg">
-        <h1 className="text-2xl font-bold text-center">Login</h1>
+        <h1 className="text-2xl font-bold text-center">Accedi</h1>
         <div className="h-4" />
         <Form method="post" className="flex flex-col w-80">
           <input
@@ -108,7 +108,7 @@ export default function Login() {
                   icon={User}
                 />
                 {actionData?.fieldErrors?.email && (
-                  <span className="text-red-500 text-sm">
+                  <span className="text-sm text-red-500">
                     {actionData.fieldErrors.email}
                   </span>
                 )}
@@ -126,7 +126,7 @@ export default function Login() {
                       icon={Lock}
                     />
                     {actionData?.fieldErrors?.password && (
-                      <span className="text-red-500 text-sm">
+                      <span className="text-sm text-red-500">
                         {actionData.fieldErrors.password}
                       </span>
                     )}
@@ -143,7 +143,7 @@ export default function Login() {
                     </div>
 
                     {actionData?.formError && (
-                      <span className="text-red-500 text-sm">
+                      <span className="text-sm text-red-500">
                         {actionData.formError}
                       </span>
                     )}
