@@ -4,36 +4,43 @@ import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEqual } from "lodash";
 
+const validateLoginEmail = (email: string) => {
+  if (email.length < 3) {
+    return "Implemetare validazione email.";
+  }
+};
+const validateLoginPassword = (password: string) => {
+  if (password.length < 6) {
+    return "La password deve contenere almeno 6 caratteri.";
+  }
+};
+
 export const action: ActionFunction = async ({ request }) => {
   const body = await request.formData();
-  const credentials = {
-    email: body.get("email"),
-    password: body.get("password"),
+  const email = body.get("email") as string;
+  const password = body.get("password") as string;
+
+  const fieldErrors = {
+    email: validateLoginEmail(email),
+    password: validateLoginPassword(password),
   };
+
+  if (Object.values(fieldErrors).some(Boolean)) {
+    return { fieldErrors, fields: { email, password } };
+  }
 
   const res = await fetch("http://api.usechow.com/v1/auth/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify({ email, password }),
   });
 
   try {
     const data = await res.json();
-    if (isEqual(res.status, 400)) {
-      return {
-        status: false,
-        error: "Compila i campi come richiesto.",
-      };
-    }
 
-    if (isEqual(res.status, 401)) {
-      return {
-        status: false,
-        error: "Non è stato trovato alcun utente con queste credenziali.",
-      };
-    }
+    console.log({ status: res.status, data });
 
     if (isEqual(res.status, 200)) {
       return {
@@ -41,8 +48,6 @@ export const action: ActionFunction = async ({ request }) => {
         data,
       };
     }
-
-    throw new Error("Errore sconosciuto");
   } catch (error) {
     console.log({ error });
     return {
@@ -53,8 +58,10 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export default function Login() {
-  const data = useActionData();
+  const actionData = useActionData();
   const transition = useTransition();
+
+  console.log({ actionData });
 
   return (
     <div className="flex justify-center items-center w-full h-full">
@@ -64,27 +71,46 @@ export default function Login() {
         <form action="/login" method="post" className="flex flex-col w-80">
           <fieldset disabled={isEqual(transition, "submitting")}>
             <div className="space-y-4">
-              <Input
-                name="email"
-                type="text"
-                label="Email"
-                placeholder="example@example.com"
-                icon={User}
-              />
+              <div className="flex flex-col space-y-1">
+                <Input
+                  name="email"
+                  type="text"
+                  label="Email"
+                  placeholder="example@example.com"
+                  icon={User}
+                />
+                {actionData?.fieldErrors?.email && (
+                  <span className="text-red-500 text-sm">
+                    {actionData.fieldErrors.email}
+                  </span>
+                )}
+              </div>
 
               <div>
-                <div className="flex flex-col items-end space-y-2">
-                  <Input
-                    name="password"
-                    type="password"
-                    label="Password"
-                    placeholder="Password"
-                    icon={Lock}
-                  />
+                <div className="flex flex-col space-y-2">
+                  <div className="flex flex-col space-y-1">
+                    <Input
+                      name="password"
+                      type="password"
+                      label="Password"
+                      placeholder="Password"
+                      icon={Lock}
+                    />
+                    {actionData?.fieldErrors?.password && (
+                      <span className="text-red-500 text-sm">
+                        {actionData.fieldErrors.password}
+                      </span>
+                    )}
+                  </div>
 
-                  <a href="/forgot-password" className="text-sm text-gray-400">
-                    Password dimenticata?
-                  </a>
+                  <div className="flex flex-row justify-end">
+                    <a
+                      href="/forgot-password"
+                      className="text-sm text-gray-400"
+                    >
+                      Password dimenticata?
+                    </a>
+                  </div>
                 </div>
 
                 <div className="h-2" />
@@ -101,12 +127,6 @@ export default function Login() {
           </fieldset>
         </form>
         <div className="h-4" />
-
-        {data?.error && (
-          <div className="bg-red-50 rounded-lg py-2 px-4">
-            <span className="text-red-500">{data.error}</span>
-          </div>
-        )}
       </div>
     </div>
   );
