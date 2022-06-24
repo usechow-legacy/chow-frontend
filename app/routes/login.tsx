@@ -10,7 +10,7 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { User, Lock } from "iconsax-react";
-import { isEmpty, isEqual, isNull } from "lodash";
+import { isEmpty, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import { createUserSession, login } from "~/utils/session.server";
