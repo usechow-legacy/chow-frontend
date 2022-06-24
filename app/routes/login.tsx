@@ -3,10 +3,16 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { useActionData, useLoaderData, useTransition } from "@remix-run/react";
-import { Button, Input } from "chow-components";
+import {
+  Form,
+  useActionData,
+  useLoaderData,
+  useTransition,
+} from "@remix-run/react";
 import { User, Lock } from "iconsax-react";
-import { isEqual, isNull } from "lodash";
+import { isEmpty, isEqual, isNull } from "lodash";
+import { Button } from "~/components/ui";
+import { Input } from "~/components/ui/input";
 import { createUserSession, login } from "~/utils/session.server";
 
 type LoaderData = { redirectTo?: string };
@@ -68,7 +74,7 @@ export const action: ActionFunction = async ({
     };
   }
 
-  return createUserSession(data.token, redirectTo);
+  return createUserSession(data.token, isEmpty(redirectTo) ? "/" : redirectTo);
 };
 
 export default function Login() {
@@ -76,12 +82,15 @@ export default function Login() {
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
 
+  const loading = transition.state === "loading";
+  console.log({ transition });
+
   return (
     <div className="flex justify-center items-center w-full h-full">
       <div className="flex flex-col px-8 py-8 rounded-lg">
         <h1 className="text-2xl font-bold text-center">Login</h1>
         <div className="h-4" />
-        <form action="/login" method="post" className="flex flex-col w-80">
+        <Form method="post" className="flex flex-col w-80">
           <input
             type="hidden"
             name="redirectTo"
@@ -95,6 +104,7 @@ export default function Login() {
                   type="text"
                   label="Email"
                   placeholder="example@example.com"
+                  defaultValue={actionData?.fields?.email}
                   icon={User}
                 />
                 {actionData?.fieldErrors?.email && (
@@ -112,6 +122,7 @@ export default function Login() {
                       type="password"
                       label="Password"
                       placeholder="Password"
+                      defaultValue={actionData?.fields?.password}
                       icon={Lock}
                     />
                     {actionData?.fieldErrors?.password && (
@@ -144,13 +155,13 @@ export default function Login() {
             </div>
 
             <div className="h-2" />
-            <Button variant="primary">Accedi</Button>
+            <Button variant="primary" type="submit">
+              {loading ? "Caricamento..." : "Accedi"}
+            </Button>
           </fieldset>
-        </form>
+        </Form>
         <div className="h-4" />
       </div>
     </div>
   );
 }
-
-// TODO: il componente button non accetta il parametro type="submit"

@@ -1,13 +1,31 @@
-type Props = { label: string };
+import type { HTMLAttributes, ReactNode } from "react";
 
-export default function Button({ label }: Props) {
+export interface Props extends HTMLAttributes<HTMLButtonElement> {
+  children: ReactNode;
+  variant?: "primary" | "secondary";
+  type?: "button" | "submit" | "reset";
+  loading?: boolean;
+  disabled?: boolean;
+}
+
+export default function Button({
+  children,
+  variant = "primary",
+  type = "submit",
+  loading = false,
+  disabled = false,
+  ...props
+}: Props) {
   return (
-    <div
-      className="py-2 px-8 bg-black text-white rounded-lg 
-            cursor-pointer transition selection:select-none active:scale-95 
-          "
+    <button
+      {...props}
+      type={type}
+      disabled={disabled || loading}
+      className={`w-full px-8 py-2 text-white bg-black rounded-md border border-black transition select-none ${
+        disabled || (loading ? "cursor-not-allowed" : "hover:bg-neutral-800")
+      }`}
     >
-      <span>{label}</span>
-    </div>
+      {children}
+    </button>
   );
 }
