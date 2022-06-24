@@ -9,10 +9,10 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEmpty, isEqual, isNull } from "lodash";
 import { Button } from "~/components/ui";
+import { Input } from "~/components/ui/input";
 import { createUserSession, login } from "~/utils/session.server";
 
 type LoaderData = { redirectTo?: string };

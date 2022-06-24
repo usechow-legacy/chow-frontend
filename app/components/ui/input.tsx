@@ -43,7 +43,7 @@ export const Input: FC<Props> = ({
         )}
         <input
           {...props}
-          value={value}
+          value={value ?? ""}
           onChange={(e) => setValue(e.target.value)}
           type={type}
           name={name}
