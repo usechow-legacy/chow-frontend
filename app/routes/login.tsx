@@ -4,9 +4,10 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { useActionData, useLoaderData, useTransition } from "@remix-run/react";
-import { Button, Input } from "chow-components";
+import { Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEqual, isNull } from "lodash";
+import { Button } from "~/components/ui";
 import { createUserSession, login } from "~/utils/session.server";
 
 type LoaderData = { redirectTo?: string };
@@ -144,7 +145,9 @@ export default function Login() {
             </div>
 
             <div className="h-2" />
-            <Button variant="primary">Accedi</Button>
+            <Button variant="primary" type="submit">
+              Accedi
+            </Button>
           </fieldset>
         </form>
         <div className="h-4" />
