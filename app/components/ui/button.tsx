@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import ButtonLoader from "./buttonLoader";
 
 export interface Props extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
@@ -25,7 +26,7 @@ export default function Button({
         disabled || loading ? "cursor-not-allowed" : "hover:bg-neutral-800"
       }`}
     >
-      {children}
+      <ButtonLoader loading={loading}>{children}</ButtonLoader>
     </button>
   );
 }

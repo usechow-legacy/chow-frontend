@@ -155,8 +155,13 @@ export default function Login() {
             </div>
           </fieldset>
           <div className="h-2" />
-          <Button variant="primary" type="submit" disabled={loading}>
-            {loading ? "Caricamento..." : "Accedi"}
+          <Button
+            variant="primary"
+            type="submit"
+            disabled={loading}
+            loading={loading}
+          >
+            Accedi
           </Button>
         </Form>
         <div className="h-4" />
