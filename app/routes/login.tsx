@@ -1,9 +1,15 @@
-import type { ActionFunction, MetaFunction } from "@remix-run/node";
-import { useActionData, useTransition } from "@remix-run/react";
+import type {
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
+import { useActionData, useLoaderData, useTransition } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEqual, isNull } from "lodash";
 import { createUserSession, login } from "~/utils/session.server";
+
+type LoaderData = { redirectTo?: string };
 
 type ActionData = {
   formError?: string;
@@ -29,16 +35,20 @@ export const meta: MetaFunction = () => ({
   title: "Login | Chow",
 });
 
+export const loader: LoaderFunction = ({ request }) => {
+  const url = new URL(request.url);
+  const redirectTo = url.searchParams.get("redirectTo");
+
+  return { redirectTo: redirectTo };
+};
+
 export const action: ActionFunction = async ({
   request,
 }): Promise<Response | ActionData> => {
-  const url = new URL(request.url);
-  const redirectTo = url.searchParams.get("redirectTo");
-  console.log({ redirectTo });
-
   const body = await request.formData();
   const email = body.get("email") as string;
   const password = body.get("password") as string;
+  const redirectTo = body.get("redirectTo") as string;
 
   const fieldErrors = {
     email: validateLoginEmail(email),
@@ -58,11 +68,11 @@ export const action: ActionFunction = async ({
     };
   }
 
-  // TODO: reindizdirizzare alla pagina contenuta in redirectTo
-  return createUserSession(data.token, "/");
+  return createUserSession(data.token, redirectTo);
 };
 
 export default function Login() {
+  const loaderData = useLoaderData<LoaderData>();
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
 
@@ -72,6 +82,11 @@ export default function Login() {
         <h1 className="text-2xl font-bold text-center">Login</h1>
         <div className="h-4" />
         <form action="/login" method="post" className="flex flex-col w-80">
+          <input
+            type="hidden"
+            name="redirectTo"
+            value={loaderData.redirectTo}
+          />
           <fieldset disabled={isEqual(transition, "submitting")}>
             <div className="space-y-4">
               <div className="flex flex-col space-y-1">
