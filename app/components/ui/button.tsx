@@ -22,7 +22,7 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       className={`w-full px-8 py-2 text-white bg-black rounded-md border border-black transition select-none ${
-        disabled || (loading ? "cursor-not-allowed" : "hover:bg-neutral-800")
+        disabled || loading ? "cursor-not-allowed" : "hover:bg-neutral-800"
       }`}
     >
       {children}
