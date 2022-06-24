@@ -1,5 +1,4 @@
 import type { ActionFunction, MetaFunction } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
 import { useActionData, useTransition } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
@@ -33,6 +32,10 @@ export const meta: MetaFunction = () => ({
 export const action: ActionFunction = async ({
   request,
 }): Promise<Response | ActionData> => {
+  const url = new URL(request.url);
+  const redirectTo = url.searchParams.get("redirectTo");
+  console.log({ redirectTo });
+
   const body = await request.formData();
   const email = body.get("email") as string;
   const password = body.get("password") as string;
@@ -55,6 +58,7 @@ export const action: ActionFunction = async ({
     };
   }
 
+  // TODO: reindizdirizzare alla pagina contenuta in redirectTo
   return createUserSession(data.token, "/");
 };
 

@@ -56,10 +56,7 @@ const storage = createCookieSessionStorage({
 });
 
 // Saves jwt token in session storage
-export const createUserSession = async (
-  token: string,
-  redirectTo: string = "/"
-) => {
+export const createUserSession = async (token: string, redirectTo: string) => {
   const session = await storage.getSession();
   session.set("token", token);
 
@@ -72,12 +69,25 @@ const getUserSession = (request: Request) => {
   return storage.getSession(request.headers.get("Cookie"));
 };
 
-const getUserToken = async (request: Request) => {
+export const getUserToken = async (request: Request) => {
   const session = await getUserSession(request);
   const token = session.get("token");
 
   if (!isEqual(typeof token, "string")) {
     return null;
+  }
+
+  return token;
+};
+
+export const requireUserToken = async (
+  request: Request,
+  redirectTo: string = new URL(request.url).pathname
+) => {
+  const token = await getUserToken(request);
+  if (!token) {
+    const params = new URLSearchParams([["redirectTo", redirectTo]]);
+    throw redirect(`/login?${params}`);
   }
 
   return token;

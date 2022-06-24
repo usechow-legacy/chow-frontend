@@ -1,10 +1,17 @@
 // import { PlusCircleIcon } from "@heroicons/react/outline";
+import type { LoaderFunction } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
+import { requireUserToken } from "~/utils/session.server";
 
 export const meta = () => {
   return {
     title: "Chow | Models",
   };
+};
+
+export const loader: LoaderFunction = async ({ request }) => {
+  const token = await requireUserToken(request);
+  return token;
 };
 
 export default function Models() {
