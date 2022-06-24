@@ -1,9 +1,10 @@
-import type { ActionFunction } from "@remix-run/node";
+import type { ActionFunction, MetaFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { useActionData, useTransition } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
-import { isEqual } from "lodash";
+import { isEqual, isNull } from "lodash";
+import { login } from "~/utils/session.server";
 
 type ActionData = {
   formError?: string;
@@ -25,6 +26,10 @@ const validateLoginPassword = (password: string) => {
   }
 };
 
+export const meta: MetaFunction = () => ({
+  title: "Login | Chow",
+});
+
 export const action: ActionFunction = async ({
   request,
 }): Promise<Response | ActionData> => {
@@ -41,17 +46,9 @@ export const action: ActionFunction = async ({
     return { fieldErrors, fields: { email, password } };
   }
 
-  const res = await fetch("http://api.usechow.com/v1/auth/login", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email, password }),
-  });
+  const data = await login({ email, password });
 
-  const data = await res.json();
-
-  if (isEqual(res.status, 401)) {
+  if (isNull(data)) {
     return { formError: "Email o password errati." };
   }
 
