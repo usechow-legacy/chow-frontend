@@ -1,4 +1,4 @@
 import { RemixBrowser } from "@remix-run/react";
-import { createRoot } from "react-dom/client";
+import { hydrateRoot } from "react-dom/client";
 
-createRoot(document, {});
+hydrateRoot(document, <RemixBrowser />);
