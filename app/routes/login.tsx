@@ -6,7 +6,7 @@ import type {
 import { useActionData, useLoaderData, useTransition } from "@remix-run/react";
 import { Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
-import { isEqual, isNull } from "lodash";
+import { isEmpty, isEqual, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { createUserSession, login } from "~/utils/session.server";
 
@@ -69,13 +69,15 @@ export const action: ActionFunction = async ({
     };
   }
 
-  return createUserSession(data.token, redirectTo);
+  return createUserSession(data.token, isEmpty(redirectTo) ? "/" : redirectTo);
 };
 
 export default function Login() {
   const loaderData = useLoaderData<LoaderData>();
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
+
+  console.log({ transition });
 
   return (
     <div className="flex justify-center items-center w-full h-full">
@@ -146,7 +148,7 @@ export default function Login() {
 
             <div className="h-2" />
             <Button variant="primary" type="submit">
-              Accedi
+              {transition.state === "loading" ? "Loading" : "Login"}
             </Button>
           </fieldset>
         </form>
