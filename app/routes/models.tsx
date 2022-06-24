@@ -1,10 +1,17 @@
-import { PlusCircleIcon } from "@heroicons/react/outline";
+// import { PlusCircleIcon } from "@heroicons/react/outline";
+import type { LoaderFunction } from "@remix-run/node";
 import { Outlet } from "@remix-run/react";
+import { requireUserToken } from "~/utils/session.server";
 
 export const meta = () => {
   return {
     title: "Chow | Models",
   };
+};
+
+export const loader: LoaderFunction = async ({ request }) => {
+  const token = await requireUserToken(request);
+  return token;
 };
 
 export default function Models() {
@@ -18,7 +25,7 @@ export default function Models() {
             <div className="flex flex-col space-y-2">
               <div className="flex flex-row justify-between items-center">
                 <h4 className="text-xs font-semibold">BLOG</h4>
-                <PlusCircleIcon className="w-4 h-4 cursor-pointer" />
+                {/* <PlusCircleIcon className="w-4 h-4 cursor-pointer" /> */}
               </div>
               <div className="flex flex-col space-y-4">
                 <div className="bg-white py-2 px-4 rounded-lg">
@@ -33,7 +40,7 @@ export default function Models() {
             <div className="flex flex-col space-y-2">
               <div className="flex flex-row justify-between items-center">
                 <h4 className="text-xs font-semibold">PERCORSO</h4>
-                <PlusCircleIcon className="w-4 h-4 cursor-pointer" />
+                {/* <PlusCircleIcon className="w-4 h-4 cursor-pointer" /> */}
               </div>
               <div className="flex flex-col space-y-4">
                 <div className="py-2 px-4 rounded-lg">

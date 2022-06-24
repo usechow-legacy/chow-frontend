@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink } from "@remix-run/react";
-import { Plus } from "react-feather";
+// import { Plus } from "react-feather";
 import type { IModel } from "~/interfaces/models";
 import CreateModelModal from "./createModelModal";
 
@@ -21,7 +21,7 @@ export default function ModelSidebar({ models }: Props) {
               transition-all hover:bg-black hover:text-white hover:border-white
               active:scale-90"
         >
-          <Plus size={16} />
+          {/* <Plus size={16} /> */}
           <CreateModelModal isOpen={isOpen} setIsOpen={setIsOpen} />
         </button>
       </div>

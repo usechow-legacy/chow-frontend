@@ -7,7 +7,6 @@ import {
   Scripts,
   ScrollRestoration,
 } from "@remix-run/react";
-import { Sidebar } from "./components/layout";
 
 import styles from "./styles/app.css";
 
@@ -30,20 +29,13 @@ export const meta: MetaFunction = () => ({
 
 export default function App() {
   return (
-    <html lang="it">
+    <html lang="it" className="w-full h-full">
       <head>
         <Meta />
         <Links />
       </head>
-      <body className="bg-primary">
-        <div className="h-screen flex flex-col">
-          <div className="flex flex-row grow">
-            <Sidebar />
-            <div className="h-full w-full bg-white rounded-l-2xl overflow-hidden">
-              <Outlet />
-            </div>
-          </div>
-        </div>
+      <body className="w-full h-full">
+        <Outlet />
         <ScrollRestoration />
         <Scripts />
         <LiveReload />

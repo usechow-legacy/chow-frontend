@@ -295,5 +295,6 @@ $RECYCLE.BIN/
 .gitpod.yml
 .idea
 build
+app/styles/app.css
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,macos,windows,git,react,node,storybookjs,linux,yarn
