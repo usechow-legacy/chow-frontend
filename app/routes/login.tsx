@@ -3,7 +3,12 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { useActionData, useLoaderData, useTransition } from "@remix-run/react";
+import {
+  Form,
+  useActionData,
+  useLoaderData,
+  useTransition,
+} from "@remix-run/react";
 import { Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEmpty, isEqual, isNull } from "lodash";
@@ -77,6 +82,7 @@ export default function Login() {
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
 
+  const loading = transition.submission;
   console.log({ transition });
 
   return (
@@ -84,7 +90,7 @@ export default function Login() {
       <div className="flex flex-col px-8 py-8 rounded-lg">
         <h1 className="text-2xl font-bold text-center">Login</h1>
         <div className="h-4" />
-        <form action="/login" method="post" className="flex flex-col w-80">
+        <Form method="post" className="flex flex-col w-80">
           <input
             type="hidden"
             name="redirectTo"
@@ -148,10 +154,10 @@ export default function Login() {
 
             <div className="h-2" />
             <Button variant="primary" type="submit">
-              {transition.state === "loading" ? "Loading" : "Login"}
+              {loading ? "Creating..." : "Accedi"}
             </Button>
           </fieldset>
-        </form>
+        </Form>
         <div className="h-4" />
       </div>
     </div>
