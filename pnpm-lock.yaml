@@ -11,7 +11,6 @@ specifiers:
   '@types/react': ^18.0.12
   '@types/react-dom': ^18.0.5
   autoprefixer: ^10.4.7
-  chow-components: ^0.1.5
   concurrently: ^7.1.0
   dayjs: ^1.11.2
   eslint: ^8.11.0
@@ -32,7 +31,6 @@ dependencies:
   '@remix-run/node': 1.5.1_ef5jwxihqo6n7gxfmzogljlgcm
   '@remix-run/react': 1.5.1_ef5jwxihqo6n7gxfmzogljlgcm
   '@remix-run/serve': 1.5.1_ef5jwxihqo6n7gxfmzogljlgcm
-  chow-components: 0.1.5_react@18.1.0
   dayjs: 1.11.3
   iconsax-react: 0.0.8_react@18.1.0
   lodash: 4.17.21
@@ -2760,17 +2758,6 @@ packages:
     optionalDependencies:
       fsevents: 2.3.2
     dev: true
-
-  /chow-components/0.1.5_react@18.1.0:
-    resolution: {integrity: sha512-g+MB9DoKUwSkEU3rk9mb6Vxu2zpngGi0y7c0ptrfNPtnnk77TkjXx2gvSGFwAR9BSq2hycnqpjFmrF7cvS2isw==}
-    engines: {node: '>=10'}
-    peerDependencies:
-      react: '>=16'
-    dependencies:
-      iconsax-react: 0.0.8_react@18.1.0
-      lodash: 4.17.21
-      react: 18.1.0
-    dev: false
 
   /chownr/1.1.4:
     resolution: {integrity: sha512-jJ0bqzaylmJtVnNgzTeSOs8DPavpbYgEr/b0YL8/2GO3xJEhInFmhKMUnEJQjZumK7KXGFhUy89PrsJWlakBVg==}
