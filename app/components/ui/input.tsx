@@ -21,7 +21,7 @@ export const Input: FC<Props> = ({
   name,
   error,
   ...props
-}: Props) => {
+}) => {
   const PassedIcon = icon ?? null;
 
   const [value, setValue] = useState(defaultValue);
