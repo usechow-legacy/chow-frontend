@@ -1,3 +1,4 @@
+import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import { isEqual } from "lodash";
 
 type LoginType = {
@@ -34,4 +35,33 @@ export const login = async ({
 
   const user = await res.json();
   return user;
+};
+
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  throw new Error("SESSION_SECRET is not set");
+}
+
+const storage = createCookieSessionStorage({
+  cookie: {
+    name: "_session",
+    secure: true,
+    secrets: [sessionSecret],
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7, // 1 week
+    httpOnly: true,
+  },
+});
+
+export const createUserSession = async (
+  token: string,
+  redirectTo: string = "/"
+) => {
+  const session = await storage.getSession();
+  session.set("token", token);
+
+  return redirect(redirectTo, {
+    headers: { "Set-Cookie": await storage.commitSession(session) },
+  });
 };

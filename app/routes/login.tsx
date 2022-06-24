@@ -4,7 +4,7 @@ import { useActionData, useTransition } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEqual, isNull } from "lodash";
-import { login } from "~/utils/session.server";
+import { createUserSession, login } from "~/utils/session.server";
 
 type ActionData = {
   formError?: string;
@@ -49,10 +49,13 @@ export const action: ActionFunction = async ({
   const data = await login({ email, password });
 
   if (isNull(data)) {
-    return { formError: "Email o password errati." };
+    return {
+      formError: "Email o password errati.",
+      fields: { email, password },
+    };
   }
 
-  return redirect("/");
+  return createUserSession(data.token, "/");
 };
 
 export default function Login() {
