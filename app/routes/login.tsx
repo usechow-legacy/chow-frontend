@@ -1,8 +1,18 @@
 import type { ActionFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { useActionData, useTransition } from "@remix-run/react";
 import { Button, Input } from "chow-components";
 import { User, Lock } from "iconsax-react";
 import { isEqual } from "lodash";
+
+type ActionData = {
+  formError?: string;
+  fieldErrors?: {
+    email?: string;
+    password?: string;
+  };
+  fields?: { email?: string; password?: string };
+};
 
 const validateLoginEmail = (email: string) => {
   if (email.length < 3) {
@@ -15,7 +25,9 @@ const validateLoginPassword = (password: string) => {
   }
 };
 
-export const action: ActionFunction = async ({ request }) => {
+export const action: ActionFunction = async ({
+  request,
+}): Promise<Response | ActionData> => {
   const body = await request.formData();
   const email = body.get("email") as string;
   const password = body.get("password") as string;
@@ -37,31 +49,18 @@ export const action: ActionFunction = async ({ request }) => {
     body: JSON.stringify({ email, password }),
   });
 
-  try {
-    const data = await res.json();
+  const data = await res.json();
 
-    console.log({ status: res.status, data });
-
-    if (isEqual(res.status, 200)) {
-      return {
-        status: true,
-        data,
-      };
-    }
-  } catch (error) {
-    console.log({ error });
-    return {
-      logged: false,
-      error: "Si è verificato un errore, riprova più tardi.",
-    };
+  if (isEqual(res.status, 401)) {
+    return { formError: "Email o password errati." };
   }
+
+  return redirect("/");
 };
 
 export default function Login() {
-  const actionData = useActionData();
+  const actionData = useActionData<ActionData>();
   const transition = useTransition();
-
-  console.log({ actionData });
 
   return (
     <div className="flex justify-center items-center w-full h-full">
@@ -103,22 +102,25 @@ export default function Login() {
                     )}
                   </div>
 
-                  <div className="flex flex-row justify-end">
-                    <a
-                      href="/forgot-password"
-                      className="text-sm text-gray-400"
-                    >
-                      Password dimenticata?
-                    </a>
+                  <div>
+                    <div className="flex flex-row justify-end">
+                      <a
+                        href="/forgot-password"
+                        className="text-sm text-gray-400"
+                      >
+                        Password dimenticata?
+                      </a>
+                    </div>
+
+                    {actionData?.formError && (
+                      <span className="text-red-500 text-sm">
+                        {actionData.formError}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className="h-2" />
-
-                <div className="flex flex-row items-center space-x-2">
-                  <input type="checkbox" name="remember" id="remember" />
-                  <label htmlFor="remember">Ricordami</label>
-                </div>
               </div>
             </div>
 
