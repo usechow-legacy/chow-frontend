@@ -15,6 +15,7 @@ specifiers:
   dayjs: ^1.11.2
   eslint: ^8.11.0
   iconsax-react: ^0.0.8
+  jwt-decode: ^3.1.2
   lodash: ^4.17.21
   lodash-es: ^4.17.21
   postcss: ^8.4.14
@@ -33,6 +34,7 @@ dependencies:
   '@remix-run/serve': 1.6.1_ef5jwxihqo6n7gxfmzogljlgcm
   dayjs: 1.11.3
   iconsax-react: 0.0.8_react@18.1.0
+  jwt-decode: 3.1.2
   lodash: 4.17.21
   lodash-es: 4.17.21
   react: 18.1.0
@@ -5016,6 +5018,10 @@ packages:
       array-includes: 3.1.5
       object.assign: 4.1.2
     dev: true
+
+  /jwt-decode/3.1.2:
+    resolution: {integrity: sha512-UfpWE/VZn0iP50d8cz9NrZLM9lSWhcJ+0Gt/nm4by88UL+J1SiKN8/5dkjMmbEzwL2CAe+67GsegCbIKtbp75A==}
+    dev: false
 
   /keyv/4.3.0:
     resolution: {integrity: sha512-C30Un9+63J0CsR7Wka5quXKqYZsT6dcRQ2aOwGcSc3RiQ4HGWpTAHlCA+puNfw2jA/s11EsxA1nCXgZRuRKMQQ==}
