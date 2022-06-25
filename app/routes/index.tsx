@@ -1,6 +1,5 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { requireUserToken } from "~/utils/session.server";
-import Dashboard from "./dashboard";
 
 export const loader: LoaderFunction = async ({ request }) => {
   const token = await requireUserToken(request);
@@ -8,9 +7,5 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export default function Index() {
-  return (
-    <div>
-      <Dashboard />
-    </div>
-  );
+  return <div className="w-full h-full">Hello world!</div>;
 }
