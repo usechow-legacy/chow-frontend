@@ -1,0 +1,39 @@
+export const validateFirstname = (firstname: string) => {
+  if (firstname.length < 3) {
+    return "Il nome deve contenere almeno 3 caratteri.";
+  }
+};
+
+export const validateLastname = (lastname: string) => {
+  if (lastname.length < 3) {
+    return "Il cognome deve contenere almeno 3 caratteri.";
+  }
+};
+
+export const validateName = (firstname: string, lastname: string) => {
+  if (validateFirstname(firstname)) {
+    return validateFirstname(firstname);
+  }
+
+  if (validateLastname(lastname)) {
+    return validateLastname(lastname);
+  }
+};
+
+export const validateUsername = (username: string) => {
+  if (username.length < 3) {
+    return "Il nome utente deve contenere almeno 3 caratteri.";
+  }
+};
+
+export const validateEmail = (email: string) => {
+  if (email.length < 3) {
+    return "Implemetare validazione email.";
+  }
+};
+
+export const validatePassword = (password: string) => {
+  if (password.length < 6) {
+    return "La password deve contenere almeno 6 caratteri.";
+  }
+};
