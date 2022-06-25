@@ -7,10 +7,18 @@ import { Input } from "~/components/ui/input";
 type ActionData = {
   formError?: string;
   fieldErrors?: {
+    name?: string;
+    username?: string;
     email?: string;
     password?: string;
   };
-  fields?: { email?: string; password?: string };
+  fields?: {
+    firstname?: string;
+    lastname?: string;
+    username?: string;
+    email?: string;
+    password?: string;
+  };
 };
 
 export const meta: MetaFunction = () => ({
@@ -31,27 +39,50 @@ export default function Signup() {
         <Form method="post" className="flex flex-col w-96">
           <fieldset disabled={loading}>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 space-x-2">
+              <div className="flex flex-col space-y-1">
+                <div className="grid grid-cols-2 gap-x-2">
+                  <Input
+                    name="firstname"
+                    type="text"
+                    label="Firstname"
+                    placeholder="John"
+                    icon={User}
+                  />
+                  <Input
+                    name="lastname"
+                    type="text"
+                    label="Lastname"
+                    placeholder="Doe"
+                    icon={User}
+                  />
+                </div>
+                {actionData?.fieldErrors?.name && (
+                  <span className="text-sm text-red-500">
+                    {actionData.fieldErrors.name}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-col space-y-1">
                 <Input
-                  name="firstname"
+                  name="username"
                   type="text"
-                  label="Firstname"
-                  placeholder="John"
+                  label="username"
+                  placeholder="john_doe"
+                  defaultValue={actionData?.fields?.email}
                   icon={User}
                 />
-                <Input
-                  name="lastname"
-                  type="text"
-                  label="Lastname"
-                  placeholder="Doe"
-                  icon={User}
-                />
+                {actionData?.fieldErrors?.username && (
+                  <span className="text-sm text-red-500">
+                    {actionData.fieldErrors.username}
+                  </span>
+                )}
               </div>
 
               <div className="flex flex-col space-y-1">
                 <Input
                   name="email"
-                  type="text"
+                  type="email"
                   label="Email"
                   placeholder="example@example.com"
                   defaultValue={actionData?.fields?.email}

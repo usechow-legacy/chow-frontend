@@ -101,7 +101,7 @@ export default function Login() {
               <div className="flex flex-col space-y-1">
                 <Input
                   name="email"
-                  type="text"
+                  type="email"
                   label="Email"
                   placeholder="example@example.com"
                   defaultValue={actionData?.fields?.email}
