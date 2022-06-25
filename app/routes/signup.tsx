@@ -1,9 +1,10 @@
 import type { ActionFunction, MetaFunction } from "@remix-run/node";
 import { Form, useActionData, useTransition } from "@remix-run/react";
 import { User, Lock } from "iconsax-react";
-import { isEmpty, isNull } from "lodash";
+import { isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
+import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import { createUserSession, signup } from "~/utils/session.server";
 import {
   validateEmail,
@@ -14,12 +15,7 @@ import {
 
 type ActionData = {
   formError?: string;
-  fieldErrors?: {
-    name?: string;
-    username?: string;
-    email?: string;
-    password?: string;
-  };
+  fieldErrors?: FieldErrors;
   fields?: {
     firstname?: string;
     lastname?: string;
@@ -54,18 +50,19 @@ export const action: ActionFunction = async ({ request }) => {
 
   const data = await signup({ firstname, lastname, username, email, password });
 
-  console.log({ data });
-
-  // TODO: manca la gestione degli errori da parte del server
-
-  if (isNull(data)) {
+  if (!data.success) {
     return {
-      formError: "Email o password errati.",
+      formError: data.formError,
+      fieldErrors: data.fieldErrors,
       fields: { firstname, lastname, username, email, password },
     };
   }
 
-  return createUserSession(data.token, "/");
+  if (!data.user) {
+    throw new Error("User must be defined.");
+  }
+
+  return createUserSession(data.user.token, "/");
 };
 
 export default function Signup() {

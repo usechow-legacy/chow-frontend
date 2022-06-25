@@ -13,6 +13,7 @@ import { User, Lock } from "iconsax-react";
 import { isEmpty, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
+import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import { createUserSession, login } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 
@@ -20,10 +21,7 @@ type LoaderData = { redirectTo?: string };
 
 type ActionData = {
   formError?: string;
-  fieldErrors?: {
-    email?: string;
-    password?: string;
-  };
+  fieldErrors?: FieldErrors;
   fields?: { email?: string; password?: string };
 };
 

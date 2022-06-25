@@ -1,5 +1,7 @@
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import { isEqual } from "lodash";
+import type { SignupResponse } from "~/interfaces/auth/signupResponse";
+import type { User } from "~/interfaces/common/user";
 
 type LoginType = {
   email: string;
@@ -12,17 +14,6 @@ type SignupType = {
   username: string;
   email: string;
   password: string;
-};
-
-type User = {
-  id: number;
-  firstname: string;
-  lastname: string;
-  username: string;
-  email: string;
-  created_at: string;
-  updated_at: string;
-  token: string;
 };
 
 export const login = async ({
@@ -51,7 +42,7 @@ export const signup = async ({
   username,
   email,
   password,
-}: SignupType): Promise<User | null> => {
+}: SignupType): Promise<SignupResponse> => {
   const res = await fetch("http://api.usechow.com/v1/auth/signup", {
     method: "POST",
     headers: {
@@ -60,12 +51,31 @@ export const signup = async ({
     body: JSON.stringify({ firstname, lastname, username, email, password }),
   });
 
+  const data = await res.json();
+
   if (isEqual(res.status, 500)) {
-    return null;
+    return {
+      success: false,
+      formError: "Si è verificato un errore, riprova più tardi.",
+    };
   }
 
-  const user = await res.json();
-  return user;
+  if (isEqual(res.status, 409)) {
+    const conflictFields: string[] = data.fields;
+    return {
+      success: false,
+      fieldErrors: {
+        email: conflictFields.includes("email")
+          ? "Questo indirizzo email è già in uso, scegliere un altro!"
+          : undefined,
+        username: conflictFields.includes("username")
+          ? "Questo nome utente è già in uso, scegline un altro!"
+          : undefined,
+      },
+    };
+  }
+
+  return { success: true, user: data };
 };
 
 const sessionSecret = process.env.SESSION_SECRET;
