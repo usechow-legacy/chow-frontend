@@ -6,6 +6,14 @@ type LoginType = {
   password: string;
 };
 
+type SignupType = {
+  firstname: string;
+  lastname: string;
+  username: string;
+  email: string;
+  password: string;
+};
+
 type User = {
   id: number;
   firstname: string;
@@ -32,6 +40,25 @@ export const login = async ({
   if (isEqual(res.status, 401)) {
     return null;
   }
+
+  const user = await res.json();
+  return user;
+};
+
+export const signup = async ({
+  firstname,
+  lastname,
+  username,
+  email,
+  password,
+}: SignupType): Promise<User | null> => {
+  const res = await fetch("http://api.usechow.com/v1/auth/signup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ firstname, lastname, username, email, password }),
+  });
 
   const user = await res.json();
   return user;
