@@ -14,6 +14,7 @@ import { isEmpty, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import { createUserSession, login } from "~/utils/session.server";
+import { validateEmail, validatePassword } from "~/utils/validation";
 
 type LoaderData = { redirectTo?: string };
 
@@ -24,18 +25,6 @@ type ActionData = {
     password?: string;
   };
   fields?: { email?: string; password?: string };
-};
-
-const validateLoginEmail = (email: string) => {
-  if (email.length < 3) {
-    return "Implemetare validazione email.";
-  }
-};
-
-const validateLoginPassword = (password: string) => {
-  if (password.length < 6) {
-    return "La password deve contenere almeno 6 caratteri.";
-  }
 };
 
 export const meta: MetaFunction = () => ({
@@ -58,8 +47,8 @@ export const action: ActionFunction = async ({
   const redirectTo = body.get("redirectTo") as string;
 
   const fieldErrors = {
-    email: validateLoginEmail(email),
-    password: validateLoginPassword(password),
+    email: validateEmail(email),
+    password: validatePassword(password),
   };
 
   if (Object.values(fieldErrors).some(Boolean)) {

@@ -1,8 +1,14 @@
-import type { MetaFunction } from "@remix-run/node";
+import type { ActionFunction, MetaFunction } from "@remix-run/node";
 import { Form, useActionData, useTransition } from "@remix-run/react";
 import { User, Lock } from "iconsax-react";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
+import {
+  validateEmail,
+  validateName,
+  validatePassword,
+  validateUsername,
+} from "~/utils/validation";
 
 type ActionData = {
   formError?: string;
@@ -25,6 +31,30 @@ export const meta: MetaFunction = () => ({
   title: "Signup | Chow",
 });
 
+export const action: ActionFunction = async ({ request }) => {
+  const body = await request.formData();
+  const firstname = body.get("firstname") as string;
+  const lastname = body.get("lastname") as string;
+  const username = body.get("username") as string;
+  const email = body.get("email") as string;
+  const password = body.get("password") as string;
+
+  console.log({ firstname, lastname, username, email, password });
+
+  const fieldErrors = {
+    name: validateName(firstname, lastname),
+    username: validateUsername(username),
+    email: validateEmail(email),
+    password: validatePassword(password),
+  };
+
+  if (Object.values(fieldErrors).some(Boolean)) {
+    return { fieldErrors, fields: { email, password } };
+  }
+
+  return {};
+};
+
 export default function Signup() {
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
@@ -44,14 +74,14 @@ export default function Signup() {
                   <Input
                     name="firstname"
                     type="text"
-                    label="Firstname"
+                    label="Nome"
                     placeholder="John"
                     icon={User}
                   />
                   <Input
                     name="lastname"
                     type="text"
-                    label="Lastname"
+                    label="Cognome"
                     placeholder="Doe"
                     icon={User}
                   />
@@ -67,7 +97,7 @@ export default function Signup() {
                 <Input
                   name="username"
                   type="text"
-                  label="username"
+                  label="Nome utente"
                   placeholder="john_doe"
                   defaultValue={actionData?.fields?.email}
                   icon={User}
