@@ -3,6 +3,7 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import {
   Form,
   useActionData,
@@ -14,7 +15,7 @@ import { isEmpty, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
-import { createUserSession, login } from "~/utils/session.server";
+import { createUserSession, getUserToken, login } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 
 type LoaderData = { redirectTo?: string };
@@ -29,7 +30,13 @@ export const meta: MetaFunction = () => ({
   title: "Login | Chow",
 });
 
-export const loader: LoaderFunction = ({ request }) => {
+export const loader: LoaderFunction = async ({ request }) => {
+  const token = await getUserToken(request);
+
+  if (token) {
+    return redirect("/");
+  }
+
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get("redirectTo");
 
