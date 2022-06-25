@@ -1,11 +1,20 @@
-import type { ActionFunction, MetaFunction } from "@remix-run/node";
+import type {
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { Form, useActionData, useTransition } from "@remix-run/react";
 import { User, Lock } from "iconsax-react";
 import { isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
-import { createUserSession, signup } from "~/utils/session.server";
+import {
+  createUserSession,
+  getUserToken,
+  signup,
+} from "~/utils/session.server";
 import {
   validateEmail,
   validateName,
@@ -28,6 +37,16 @@ type ActionData = {
 export const meta: MetaFunction = () => ({
   title: "Signup | Chow",
 });
+
+export const loader: LoaderFunction = async ({ request }) => {
+  const token = await getUserToken(request);
+
+  if (token) {
+    return redirect("/");
+  }
+
+  return null;
+};
 
 export const action: ActionFunction = async ({ request }) => {
   const body = await request.formData();
