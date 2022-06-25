@@ -28,9 +28,26 @@ export default function Signup() {
       <div className="flex flex-col px-8 py-8 rounded-lg">
         <h1 className="text-2xl font-bold text-center">Iscriviti</h1>
         <div className="h-4" />
-        <Form method="post" className="flex flex-col w-80">
+        <Form method="post" className="flex flex-col w-96">
           <fieldset disabled={loading}>
             <div className="space-y-4">
+              <div className="grid grid-cols-2 space-x-2">
+                <Input
+                  name="firstname"
+                  type="text"
+                  label="Firstname"
+                  placeholder="John"
+                  icon={User}
+                />
+                <Input
+                  name="lastname"
+                  type="text"
+                  label="Lastname"
+                  placeholder="Doe"
+                  icon={User}
+                />
+              </div>
+
               <div className="flex flex-col space-y-1">
                 <Input
                   name="email"
