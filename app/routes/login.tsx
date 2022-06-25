@@ -90,7 +90,7 @@ export default function Login() {
       <div className="flex flex-col px-8 py-8 rounded-lg">
         <h1 className="text-2xl font-bold text-center">Accedi</h1>
         <div className="h-4" />
-        <Form method="post" className="flex flex-col w-80">
+        <Form method="post" className="flex flex-col w-96">
           <input
             type="hidden"
             name="redirectTo"
