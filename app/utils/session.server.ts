@@ -60,6 +60,10 @@ export const signup = async ({
     body: JSON.stringify({ firstname, lastname, username, email, password }),
   });
 
+  if (isEqual(res.status, 500)) {
+    return null;
+  }
+
   const user = await res.json();
   return user;
 };
