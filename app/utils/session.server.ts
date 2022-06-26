@@ -1,7 +1,9 @@
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
+import jwt_decode from "jwt-decode";
 import { isEqual } from "lodash";
 import type { SignupResponse } from "~/interfaces/auth/signupResponse";
 import type { User } from "~/interfaces/common";
+import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
 
 type LoginType = {
   email: string;
@@ -14,6 +16,11 @@ type SignupType = {
   username: string;
   email: string;
   password: string;
+};
+
+export type TokenAndPayloadType = {
+  token: string;
+  payload: CustomJwtPayload;
 };
 
 export const login = async ({
@@ -132,4 +139,13 @@ export const requireUserToken = async (
   }
 
   return token;
+};
+
+export const requireUserTokenAndPayload: (
+  request: Request
+) => Promise<TokenAndPayloadType> = async (request: Request) => {
+  const token: string = await requireUserToken(request);
+  const payload = jwt_decode<CustomJwtPayload>(token);
+
+  return { token, payload };
 };

@@ -1,22 +1,23 @@
 import { NavLink } from "@remix-run/react";
+import type { Icon } from "iconsax-react";
 
 type Props = {
   to: string;
-  children: JSX.Element;
+  icon: Icon;
 };
 
-export default function ActionIcon({ to, children }: Props) {
+export default function ActionIcon({ to, icon }: Props) {
+  const PassedIcon = icon;
+
   return (
     <NavLink
       to={to}
       prefetch="render"
       className={({ isActive }: { isActive: boolean }) =>
-        `p-2 flex justify-center items-center rounded-lg transition-colors text-white ${
-          isActive && "bg-white text-dark"
-        }`
+        `py-4 px-6 text-neutral-500 ${isActive && "text-black"}`
       }
     >
-      {children}
+      <PassedIcon size={24} />
     </NavLink>
   );
 }

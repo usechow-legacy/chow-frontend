@@ -51,7 +51,7 @@ export default function Index() {
   return (
     <div>
       <Navbar user={user} />
-      <div className="px-4 py-8 space-y-4">
+      <div className="px-4 py-4 space-y-4">
         <h1 className="text-2xl font-bold">Your projects</h1>
 
         <div className="grid grid-cols-4 gap-4">
