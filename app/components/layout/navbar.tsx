@@ -11,9 +11,9 @@ export default function Navbar({ user }: Props) {
     <div className="flex flex-row items-center justify-between px-4 py-3 border-b">
       <div className="flex flex-row items-center space-x-2">
         <div className="bg-blue-500 rounded-lg w-9 h-9" />
-        <h1 className="text-xl font-semibold">Chow</h1>
+        <h1 className="text-xl font-semibold">chow</h1>
       </div>
-      <div className="flex flex-row items-center space-x-4">
+      <div className="flex flex-row items-center space-x-8">
         <div className="w-80">
           <Input
             type="text"
@@ -22,7 +22,7 @@ export default function Navbar({ user }: Props) {
             placeholder="Cerca..."
           />
         </div>
-        <div className="flex flex-row items-center space-x-2">
+        <div className="flex flex-row items-center space-x-4">
           <span>{`${user.firstname} ${user.lastname}`}</span>
           <div className="bg-black rounded-lg w-9 h-9" />
         </div>
