@@ -14,8 +14,8 @@ export default function ActionIcon({ to, icon }: Props) {
       to={to}
       prefetch="render"
       className={({ isActive }: { isActive: boolean }) =>
-        `m-3 p-3 text-neutral-500 hover:text-black hover:bg-neutral-100 rounded-lg ${
-          isActive && "text-black"
+        `m-3 p-3 hover:text-black hover:bg-neutral-100 rounded-lg ${
+          isActive ? "text-black bg-neutral-100" : "text-neutral-500"
         }`
       }
     >
