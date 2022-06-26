@@ -10,7 +10,6 @@ export default function Navbar({ user }: Props) {
   return (
     <div className="flex flex-row items-center justify-between px-4 py-3 border-b">
       <div className="flex flex-row items-center space-x-2">
-        <div className="bg-blue-500 rounded-lg w-9 h-9" />
         <h1 className="text-xl font-semibold">chow</h1>
       </div>
       <div className="flex flex-row items-center space-x-8">
