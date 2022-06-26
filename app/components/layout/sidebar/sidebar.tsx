@@ -1,21 +1,12 @@
-import {
-  ViewGridIcon,
-  CollectionIcon,
-  PencilIcon,
-  CloudIcon,
-  PhotographIcon,
-  UserGroupIcon,
-  CogIcon,
-} from "@heroicons/react/solid";
 import ActionIcon from "./actionIcon";
 
 export default function Sidebar() {
   return (
     <div className="flex flex-col justify-between py-4">
       <div className="flex flex-col items-center space-y-10">
-        <div className="w-10 h-10 bg-accent rounded-lg" />
+        <div className="w-10 h-10 rounded-lg bg-accent" />
         <div className="mx-4 space-y-8">
-          <ActionIcon to={"/"}>
+          {/* <ActionIcon to={"/"}>
             <ViewGridIcon className="w-6 h-6" />
           </ActionIcon>
 
@@ -37,14 +28,14 @@ export default function Sidebar() {
 
           <ActionIcon to={"/users"}>
             <UserGroupIcon className="w-6 h-6" />
-          </ActionIcon>
+          </ActionIcon> */}
         </div>
       </div>
       <div className="flex flex-col items-center space-y-6">
         <ActionIcon to={"/settings"}>
           <CogIcon className="w-6 h-6" />
         </ActionIcon>
-        <div className="w-10 h-10 bg-accent rounded-lg overflow-hidden">
+        <div className="w-10 h-10 overflow-hidden rounded-lg bg-accent">
           <img src="/propic.png" alt="Propic" />
         </div>
       </div>
