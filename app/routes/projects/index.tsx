@@ -2,6 +2,7 @@ import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
 import jwt_decode from "jwt-decode";
 import { Navbar } from "~/components/layout";
+import { Button } from "~/components/ui";
 import { generateApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
@@ -52,7 +53,14 @@ export default function Index() {
     <div>
       <Navbar user={user} />
       <div className="px-4 py-4 space-y-4">
-        <h1 className="text-2xl font-bold">Your projects</h1>
+        <div className="flex flex-row items-center justify-between">
+          <h1 className="text-2xl font-bold">Your projects</h1>
+          <div>
+            <Link to="/projects/create">
+              <span className="underline">Crea progetto</span>
+            </Link>
+          </div>
+        </div>
 
         <div className="grid grid-cols-4 gap-4">
           {projects.map(({ id, logical_name }) => (
