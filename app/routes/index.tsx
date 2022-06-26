@@ -51,12 +51,21 @@ export default function Index() {
   return (
     <div>
       <Navbar user={user} />
-      <h1 className="text-2xl font-bold">Your projects</h1>
-      {projects.map(({ id, logical_name }) => (
-        <div key={id}>
-          <Link to={`/${id}`}>{logical_name}</Link>
+      <div className="px-4 py-8 space-y-4">
+        <h1 className="text-2xl font-bold">Your projects</h1>
+
+        <div className="grid grid-cols-4 gap-4">
+          {projects.map(({ id, logical_name }) => (
+            <div key={id} className="border">
+              <Link to={`/${id}`}>
+                <div className="flex flex-row items-center justify-center py-8 transition hover:bg-gray-50">
+                  {logical_name}
+                </div>
+              </Link>
+            </div>
+          ))}
         </div>
-      ))}
+      </div>
     </div>
   );
 }
