@@ -1,16 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
-import { requireUserToken } from "~/utils/session.server";
-import Dashboard from "./dashboard";
+import { redirect } from "@remix-run/node";
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const token = await requireUserToken(request);
-  return token;
+  return redirect("/projects");
 };
-
-export default function Index() {
-  return (
-    <div>
-      <Dashboard />
-    </div>
-  );
-}

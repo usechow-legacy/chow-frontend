@@ -1,51 +1,33 @@
 import {
-  ViewGridIcon,
-  CollectionIcon,
-  PencilIcon,
-  CloudIcon,
-  PhotographIcon,
-  UserGroupIcon,
-  CogIcon,
-} from "@heroicons/react/solid";
+  Element3,
+  Layer,
+  Edit2,
+  Cloud,
+  Image,
+  Profile2User,
+  Setting2,
+} from "iconsax-react";
+import type { Project } from "~/interfaces/projects/project";
 import ActionIcon from "./actionIcon";
 
-export default function Sidebar() {
+type Props = {
+  project: Project;
+};
+
+export default function Sidebar({ project: { id } }: Props) {
   return (
-    <div className="flex flex-col justify-between py-4">
-      <div className="flex flex-col items-center space-y-10">
-        <div className="w-10 h-10 bg-accent rounded-lg" />
-        <div className="mx-4 space-y-8">
-          <ActionIcon to={"/"}>
-            <ViewGridIcon className="w-6 h-6" />
-          </ActionIcon>
-
-          <ActionIcon to={"/data"}>
-            <CollectionIcon className="w-6 h-6" />
-          </ActionIcon>
-
-          <ActionIcon to={"/models"}>
-            <PencilIcon className="w-6 h-6" />
-          </ActionIcon>
-
-          <ActionIcon to={"/endpoints"}>
-            <CloudIcon className="w-6 h-6" />
-          </ActionIcon>
-
-          <ActionIcon to={"/media"}>
-            <PhotographIcon className="w-6 h-6" />
-          </ActionIcon>
-
-          <ActionIcon to={"/users"}>
-            <UserGroupIcon className="w-6 h-6" />
-          </ActionIcon>
+    <div className="inline-block h-full border-r">
+      <div className="flex flex-col justify-between h-full">
+        <div className="flex flex-col mt-4">
+          <ActionIcon to={`/projects/${id}/`} icon={Element3} />
+          <ActionIcon to={`/projects/${id}/data`} icon={Layer} />
+          <ActionIcon to={`/projects/${id}/models`} icon={Edit2} />
+          <ActionIcon to={`/projects/${id}/handlers`} icon={Cloud} />
+          <ActionIcon to={`/projects/${id}/media`} icon={Image} />
+          <ActionIcon to={`/projects/${id}/users`} icon={Profile2User} />
         </div>
-      </div>
-      <div className="flex flex-col items-center space-y-6">
-        <ActionIcon to={"/settings"}>
-          <CogIcon className="w-6 h-6" />
-        </ActionIcon>
-        <div className="w-10 h-10 bg-accent rounded-lg overflow-hidden">
-          <img src="/propic.png" alt="Propic" />
+        <div className="flex flex-col mb-4">
+          <ActionIcon to={`/projects/${id}/settings`} icon={Setting2} />
         </div>
       </div>
     </div>
