@@ -2,10 +2,11 @@ import type { FC, HTMLAttributes } from "react";
 import React, { useState } from "react";
 import type { Icon } from "iconsax-react";
 import { Add } from "iconsax-react";
-import { isEmpty, isNull } from "lodash";
+import { isEmpty, isEqual, isNull } from "lodash";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   type: "text" | "email" | "password";
+  size?: "small" | "medium" | "large";
   defaultValue?: string;
   icon?: Icon;
   label?: string;
@@ -15,6 +16,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
 
 export const Input: FC<Props> = ({
   type,
+  size = "medium",
   defaultValue = "",
   icon,
   label,
@@ -31,12 +33,16 @@ export const Input: FC<Props> = ({
       {label && (
         <span className="text-xs font-medium text-neutral-400">{label}</span>
       )}
-      <div className="flex flex-row items-center py-3 rounded-md bg-neutral-100">
+      <div
+        className={`flex flex-row items-center  rounded-md bg-neutral-100 ${
+          isEqual(size, "small") && "py-2"
+        } ${isEqual(size, "medium") && "py-3"}`}
+      >
         {!isNull(PassedIcon) && (
           <div>
             <PassedIcon
               variant="Linear"
-              className="mr-3 ml-4 text-black"
+              className="ml-4 mr-3 text-black"
               size={16}
             />
           </div>
@@ -55,7 +61,7 @@ export const Input: FC<Props> = ({
           <button type="button" onClick={() => setValue("")}>
             <Add
               variant="Linear"
-              className="mr-4 ml-3 text-black rotate-45"
+              className="ml-3 mr-4 text-black rotate-45"
               size={16}
             />
           </button>

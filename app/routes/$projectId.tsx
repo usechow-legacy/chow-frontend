@@ -1,6 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import type { Project as ProjectType } from "../interfaces/projects/project";
-import constants from "~/constants";
+import { generateApiLink } from "~/constants";
 import { requireUserToken } from "~/utils/session.server";
 import { useLoaderData } from "@remix-run/react";
 
@@ -8,7 +8,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const token = await requireUserToken(request);
 
   const response = await fetch(
-    constants.generateApiLink(`/projects/${params.projectId}`),
+    generateApiLink(`/projects/${params.projectId}`),
     {
       method: "GET",
       headers: {

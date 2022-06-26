@@ -1,18 +1,38 @@
-import type { LoaderFunction } from "@remix-run/node";
+import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
 import jwt_decode from "jwt-decode";
 import { Navbar } from "~/components/layout";
-import constants from "~/constants";
+import { generateApiLink } from "~/constants";
+import type { User } from "~/interfaces/common";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
 import type { Project } from "~/interfaces/projects/project";
 import { requireUserToken } from "~/utils/session.server";
+
+type LoaderData = {
+  user: User;
+  projects: Project[];
+};
+
+export const meta: MetaFunction = () => ({
+  title: "Projects | Chow",
+});
 
 export const loader: LoaderFunction = async ({ request }) => {
   const token = await requireUserToken(request);
   const data = jwt_decode<CustomJwtPayload>(token);
 
+  // Fetch user data
+  const userResponse = await fetch(generateApiLink(`/admins/${data.sub}`), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const user = await userResponse.json();
+
+  // Fetch projects data
   const response = await fetch(
-    constants.generateApiLink(`/admins/${data.sub}/projects`),
+    generateApiLink(`/admins/${data.sub}/projects`),
     {
       method: "GET",
       headers: {
@@ -22,15 +42,15 @@ export const loader: LoaderFunction = async ({ request }) => {
   );
   const projects: Project[] = await response.json();
 
-  return projects;
+  return { user, projects };
 };
 
 export default function Index() {
-  const projects = useLoaderData<Project[]>();
+  const { user, projects } = useLoaderData<LoaderData>();
 
   return (
     <div>
-      <Navbar />
+      <Navbar user={user} />
       <h1 className="text-2xl font-bold">Your projects</h1>
       {projects.map(({ id, logical_name }) => (
         <div key={id}>

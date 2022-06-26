@@ -1,7 +1,7 @@
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import { isEqual } from "lodash";
 import type { SignupResponse } from "~/interfaces/auth/signupResponse";
-import type { User } from "~/interfaces/common/user";
+import type { User } from "~/interfaces/common";
 
 type LoginType = {
   email: string;
