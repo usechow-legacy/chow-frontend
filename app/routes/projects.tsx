@@ -1,9 +1,10 @@
-import React from "react";
+import type { Project } from "~/interfaces/projects/project";
 
 type Props = {
-  projects: [];
+  projects: Project[];
 };
 
-export default function Projects({}: Props) {
+export default function Projects({ projects }: Props) {
+  console.log({ projects });
   return <div>Projects</div>;
 }
