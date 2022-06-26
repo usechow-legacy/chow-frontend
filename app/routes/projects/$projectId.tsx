@@ -1,5 +1,5 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
-import type { Project as ProjectType } from "../interfaces/projects/project";
+import type { Project as ProjectType } from "../../interfaces/projects/project";
 import { generateApiLink } from "~/constants";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData } from "@remix-run/react";

@@ -19,15 +19,15 @@ export default function Sidebar({ project: { id } }: Props) {
     <div className="inline-block h-full border-r">
       <div className="flex flex-col justify-between h-full">
         <div className="flex flex-col mt-4">
-          <ActionIcon to={`/${id}/`} icon={Element3} />
-          <ActionIcon to={`/${id}/data`} icon={Layer} />
-          <ActionIcon to={`/${id}/models`} icon={Edit2} />
-          <ActionIcon to={`/${id}/handlers`} icon={Cloud} />
-          <ActionIcon to={`/${id}/media`} icon={Image} />
-          <ActionIcon to={`/${id}/users`} icon={Profile2User} />
+          <ActionIcon to={`/projects/${id}/`} icon={Element3} />
+          <ActionIcon to={`/projects/${id}/data`} icon={Layer} />
+          <ActionIcon to={`/projects/${id}/models`} icon={Edit2} />
+          <ActionIcon to={`/projects/${id}/handlers`} icon={Cloud} />
+          <ActionIcon to={`/projects/${id}/media`} icon={Image} />
+          <ActionIcon to={`/projects/${id}/users`} icon={Profile2User} />
         </div>
         <div className="flex flex-col mb-4">
-          <ActionIcon to={`/${id}/settings`} icon={Setting2} />
+          <ActionIcon to={`/projects/${id}/settings`} icon={Setting2} />
         </div>
       </div>
     </div>

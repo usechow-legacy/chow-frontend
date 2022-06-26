@@ -57,7 +57,7 @@ export default function Index() {
         <div className="grid grid-cols-4 gap-4">
           {projects.map(({ id, logical_name }) => (
             <div key={id} className="border">
-              <Link to={`/${id}`}>
+              <Link to={`/projects/${id}`}>
                 <div className="flex flex-row items-center justify-center py-8 transition hover:bg-gray-50">
                   {logical_name}
                 </div>
