@@ -1,6 +1,7 @@
 import type { ActionFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { Form, useActionData, useTransition } from "@remix-run/react";
+import { isEqual } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import { generateApiLink } from "~/constants";
@@ -31,11 +32,14 @@ export const action: ActionFunction = async ({ request }) => {
     body: JSON.stringify({ logical_name, physical_name }),
   });
 
-  // Da errore perché non può ricevere risposte senza dati
+  if (isEqual(response.status, 409)) {
+    return {
+      fieldErrors: { physical_name: "Un progetto con questo nome già esiste." },
+    };
+  }
   const data = await response.json();
 
-  return null;
-  // return redirect("/");
+  return redirect(`/projects/${data.id}`);
 };
 
 export default function CreateProject() {
