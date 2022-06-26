@@ -98,7 +98,7 @@ const storage = createCookieSessionStorage({
     secrets: [sessionSecret],
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60, // 1 hour
+    maxAge: 60 * 60 * 24, // 1 day
     httpOnly: true,
   },
 });
