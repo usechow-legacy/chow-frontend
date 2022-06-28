@@ -1,22 +1,11 @@
-import type IModelField from "./modelField";
-import type { IModelFieldResponse } from "./modelField";
+import type { FieldType } from "./modelField";
 
-type IModel = {
+export type ModelType = {
   id: number;
-  logicName: string;
-  physicName: string;
-  description: string;
-  createdAt: string;
-  fields?: IModelField[];
-};
-
-export type IModelResponse = {
-  id: number;
-  logic_name: string;
-  physic_name: string;
+  logical_name: string;
+  physical_name: string;
   description: string;
   created_at: string;
-  fields: IModelFieldResponse[];
+  updated_at: string;
+  fields: FieldType[];
 };
-
-export default IModel;

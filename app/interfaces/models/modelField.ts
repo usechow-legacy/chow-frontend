@@ -1,19 +1,8 @@
-type IModelField = {
+export type FieldType = {
   id: number;
-  contentModelFk: number;
-  logicName: string;
-  physicName: string;
-  description: string;
-  createdAt: string;
-};
-
-export type IModelFieldResponse = {
-  id: number;
-  content_model_fk: number;
-  logic_name: string;
-  physic_name: string;
-  description: string;
+  logical_name: string;
+  physical_name: string;
+  model_id: number;
   created_at: string;
+  updated_at: string;
 };
-
-export default IModelField;

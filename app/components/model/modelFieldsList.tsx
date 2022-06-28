@@ -1,8 +1,8 @@
-import type { IModel } from "~/interfaces/models";
+import type { ModelType } from "~/interfaces/models/model";
 import ModelField from "./modelField";
 
 type Props = {
-  model: IModel;
+  model: ModelType;
 };
 
 export default function ModelFieldsList({ model }: Props) {
