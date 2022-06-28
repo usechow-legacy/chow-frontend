@@ -29,13 +29,21 @@ export default function Models() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      <div className="h-full border-r w-60">
+      <div className="h-full border-r w-80">
         <div className="flex flex-col px-4 py-4 space-y-4">
-          <h1 className="text-2xl font-bold">Modelli</h1>
-          <div className="space-y-2">
+          <h1 className="px-4 text-2xl font-bold">Modelli</h1>
+          <div className="flex flex-col space-y-2">
             {models.map(({ id, logical_name, physical_name }) => (
-              <NavLink key={id} to={`${physical_name}`}>
-                <p>{logical_name}</p>
+              <NavLink
+                key={id}
+                to={`${physical_name}`}
+                className={({ isActive }: { isActive: boolean }) => `
+                  px-4 py-2 rounded-lg hover:bg-neutral-100 transition ${
+                    isActive ? "bg-neutral-100" : ""
+                  }
+                `}
+              >
+                <span>{logical_name}</span>
               </NavLink>
             ))}
           </div>
