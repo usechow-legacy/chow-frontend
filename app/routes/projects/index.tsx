@@ -22,6 +22,8 @@ export const loader: LoaderFunction = async ({ request }) => {
   const token = await requireUserToken(request);
   const data = jwt_decode<CustomJwtPayload>(token);
 
+  console.log({ token });
+
   // Fetch user data
   const userResponse = await fetch(generateApiLink(`/admins/${data.sub}`), {
     method: "GET",
