@@ -23,9 +23,9 @@ export default function Navbar({ user }: Props) {
         </div>
         <div className="flex flex-row items-center space-x-4">
           <span>{`${user.firstname} ${user.lastname}`}</span>
-          <div className="flex flex-row items-center justify-center text-sm font-medium rounded-lg bg-neutral-100 w-9 h-9">{`${user.firstname.charAt(
-            0
-          )}${user.lastname.charAt(0)}`}</div>
+          <div className="flex flex-row items-center justify-center text-sm font-medium rounded-lg bg-neutral-100 w-9 h-9">
+            {`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`}
+          </div>
         </div>
       </div>
     </div>
