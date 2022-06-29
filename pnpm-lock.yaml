@@ -1,7 +1,7 @@
 lockfileVersion: 5.4
 
 specifiers:
-  '@headlessui/react': ^1.6.1
+  '@headlessui/react': ^1.6.4
   '@remix-run/dev': ^1.6.1
   '@remix-run/eslint-config': ^1.6.1
   '@remix-run/node': ^1.6.1
