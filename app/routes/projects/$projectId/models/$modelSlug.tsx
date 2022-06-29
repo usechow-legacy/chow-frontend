@@ -1,9 +1,12 @@
-import type { LoaderFunction } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import dayjs from "dayjs";
-import { AddSquare, Filter, Link, Setting } from "iconsax-react";
+import { AddSquare, Filter, Setting } from "iconsax-react";
+import { useState } from "react";
+import ModelModal from "~/components/models/modelModal";
 import { generateApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
+import type { FieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -24,8 +27,42 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   return model;
 };
 
+export const action: ActionFunction = async ({ request, params }) => {
+  const { token } = await requireUserTokenAndPayload(request);
+
+  const body = await request.formData();
+  const logicalName = body.get("logical_name") as string;
+  const physicalName = body.get("physical_name") as string;
+  const state = body.get("state") as string;
+
+  console.log({ logicalName, physicalName, state });
+
+  // if (isEqual(state, "add")) {
+  // }
+
+  const addModelresponse = await fetch(
+    generateApiLink(`/models/${params.projectId}/field`),
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  return null;
+};
+
 export default function ModelPage() {
   const model: ModelType = useLoaderData();
+
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [selectedField, setSelectedField] = useState<FieldType>();
+
+  function openModal(field: FieldType | undefined) {
+    setSelectedField(field);
+    setIsOpen(true);
+  }
 
   return (
     <div className="w-full h-full bg-white">
@@ -40,7 +77,9 @@ export default function ModelPage() {
           <div className="flex flex-row space-x-6">
             <Filter />
             <Setting />
-            <AddSquare />
+            <button onClick={() => openModal(undefined)}>
+              <AddSquare />
+            </button>
           </div>
         </div>
         <p>{model.description}</p>
@@ -55,6 +94,7 @@ export default function ModelPage() {
         </div>
         {model.fields.map((field) => (
           <div
+            onClick={() => openModal(field)}
             key={field.id}
             className="grid grid-cols-5 py-4 cursor-pointer hover:bg-neutral-50"
           >
@@ -77,6 +117,13 @@ export default function ModelPage() {
             </p>
           </div>
         ))}
+      </div>
+      <div className="relative">
+        <ModelModal
+          field={selectedField}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
       </div>
     </div>
   );
