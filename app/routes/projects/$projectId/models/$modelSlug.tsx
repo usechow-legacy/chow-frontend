@@ -219,6 +219,7 @@ export default function ModelPage() {
       <div className="relative">
         <ModelModal
           field={selectedField}
+          fieldTypes={fieldTypes}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
         />

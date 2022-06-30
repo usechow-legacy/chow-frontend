@@ -2,17 +2,24 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Form } from "@remix-run/react";
 import { isUndefined } from "lodash";
 import { Fragment } from "react";
+import type { FieldType } from "~/interfaces/models/fieldType";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { Button } from "../ui";
 import { Input } from "../ui/input";
 
 type Props = {
   field: ModelFieldType | undefined;
+  fieldTypes: FieldType[];
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 };
 
-export default function ModelModal({ field, isOpen, setIsOpen }: Props) {
+export default function ModelModal({
+  field,
+  fieldTypes,
+  isOpen,
+  setIsOpen,
+}: Props) {
   const isUpdate = !isUndefined(field);
 
   function closeModal() {
@@ -82,7 +89,9 @@ export default function ModelModal({ field, isOpen, setIsOpen }: Props) {
                         name={"type"}
                         label="Tipo"
                         placeholder="Tipo"
-                        // defaultValue={field?.type}
+                        defaultValue={
+                          field?.type ? fieldTypes[field.type].logicalName : ""
+                        }
                       />
                     </div>
                   </div>
