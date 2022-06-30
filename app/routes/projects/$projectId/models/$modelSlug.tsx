@@ -58,6 +58,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   const body = await request.formData();
   const logicalName = body.get("logicalName") as string;
   const physicalName = body.get("physicalName") as string;
+  const type = body.get("type") as string;
   const state = body.get("state") as string;
 
   const fieldErrors = {
@@ -79,6 +80,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       body: JSON.stringify({
         logical_name: logicalName,
         physical_name: physicalName,
+        type: Number.parseInt(type),
       }),
       headers: {
         "Content-Type": "application/json",
@@ -100,6 +102,8 @@ export const action: ActionFunction = async ({ request, params }) => {
       formError: "Un campo con questo nome già esiste.",
     };
   }
+
+  console.log(await addModelresponse.json());
 
   return { success: true };
 };
