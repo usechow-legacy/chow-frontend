@@ -1,12 +1,10 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { useActionData, useLoaderData } from "@remix-run/react";
 import {
-  AccessorFn,
   createTable,
   getCoreRowModel,
   useTableInstance,
 } from "@tanstack/react-table";
-import dayjs from "dayjs";
 import { AddSquare, Filter, Setting } from "iconsax-react";
 import { isEqual } from "lodash";
 import { useState } from "react";
