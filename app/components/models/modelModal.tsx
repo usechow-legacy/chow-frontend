@@ -2,12 +2,12 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Form } from "@remix-run/react";
 import { isUndefined } from "lodash";
 import { Fragment } from "react";
-import type { FieldType } from "~/interfaces/models/modelField";
+import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { Button } from "../ui";
 import { Input } from "../ui/input";
 
 type Props = {
-  field: FieldType | undefined;
+  field: ModelFieldType | undefined;
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 };

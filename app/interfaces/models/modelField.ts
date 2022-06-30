@@ -1,4 +1,4 @@
-export type FieldType = {
+export type ModelFieldType = {
   id: number;
   logical_name: string;
   physical_name: string;

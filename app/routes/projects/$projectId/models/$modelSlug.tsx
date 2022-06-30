@@ -12,7 +12,7 @@ import { useState } from "react";
 import ModelModal from "~/components/models/modelModal";
 import { generateApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
-import type { FieldType } from "~/interfaces/models/modelField";
+import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 import { validateLogicalName } from "~/utils/validation";
 
@@ -104,7 +104,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   return { success: true };
 };
 
-const table = createTable().setRowType<FieldType>();
+const table = createTable().setRowType<ModelFieldType>();
 const columns = [
   table.createDataColumn((row: any) => row.logical_name, {
     id: "logical_name",
@@ -155,9 +155,9 @@ export default function ModelPage() {
   console.log({ model });
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [selectedField, setSelectedField] = useState<FieldType>();
+  const [selectedField, setSelectedField] = useState<ModelFieldType>();
 
-  function openModal(field: FieldType | undefined) {
+  function openModal(field: ModelFieldType | undefined) {
     setSelectedField(field);
     setIsOpen(true);
   }
