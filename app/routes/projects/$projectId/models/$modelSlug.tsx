@@ -5,6 +5,7 @@ import {
   getCoreRowModel,
   useTableInstance,
 } from "@tanstack/react-table";
+import dayjs from "dayjs";
 import { AddSquare, Filter, Setting } from "iconsax-react";
 import { isEqual } from "lodash";
 import { useState } from "react";
@@ -36,7 +37,13 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   );
 
   const fieldTypesResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/fields`)
+    generateApiLink(`/models/${params.projectId}/fields`),
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
   );
 
   const model: ModelType = await modelResponse.json();
@@ -100,13 +107,13 @@ export const action: ActionFunction = async ({ request, params }) => {
 const table = createTable().setRowType<FieldType>();
 const columns = [
   table.createDataColumn((row: any) => row.logical_name, {
-    id: "logicalName",
+    id: "logical_name",
     cell: (info) => info.getValue(),
     header: () => <span>Nome logico</span>,
     footer: (props) => props.column.id,
   }),
   table.createDataColumn((row: any) => row.physical_name, {
-    id: "physicalName",
+    id: "physical_name",
     cell: (info) => info.getValue(),
     header: () => <span>Nome fisico</span>,
     footer: (props) => props.column.id,
@@ -118,13 +125,13 @@ const columns = [
     footer: (props) => props.column.id,
   }),
   table.createDataColumn((row: any) => row.updated_at, {
-    id: "updatedAt",
+    id: "updated_at",
     cell: (info) => info.getValue(),
     header: () => <span>Data aggiornamento</span>,
     footer: (props) => props.column.id,
   }),
   table.createDataColumn((row: any) => row.created_at, {
-    id: "createdAt",
+    id: "created_at",
     cell: (info) => info.getValue(),
     header: () => <span>Data creazione</span>,
     footer: (props) => props.column.id,
@@ -135,7 +142,7 @@ export default function ModelPage() {
   const { model, fieldTypes } = useLoaderData();
   const actionData = useActionData<ActionData>();
 
-  console.log({ model, fieldTypes });
+  // console.log({ model, fieldTypes });
 
   const data = model.fields;
 
@@ -202,9 +209,7 @@ export default function ModelPage() {
             >
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id} className="py-4">
-                  <p className="px-4 text-sm text-black text-opacity-70">
-                    {cell.renderCell()}
-                  </p>
+                  {getCell(cell, fieldTypes)}
                 </td>
               ))}
             </tr>
@@ -221,3 +226,35 @@ export default function ModelPage() {
     </div>
   );
 }
+
+const getCell = (
+  cell: any,
+  types: { id: number; logicalName: string; physicalName: string }[]
+) => {
+  const key = cell.column.id;
+  const value = cell.getValue();
+
+  if (isEqual(key, "created_at") || isEqual(key, "updated_at")) {
+    return (
+      <p className="px-4 text-sm text-black text-opacity-70">
+        {dayjs(value).format("MMM DD, YYYY")}
+      </p>
+    );
+  }
+
+  if (isEqual(key, "type")) {
+    return (
+      <div className="inline-block px-4">
+        <p className="px-2 py-1 rounded-sm bg-neutral-100">
+          {types[value].logicalName}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <p className="px-4 text-sm text-black text-opacity-70">
+      {cell.renderCell()}
+    </p>
+  );
+};
