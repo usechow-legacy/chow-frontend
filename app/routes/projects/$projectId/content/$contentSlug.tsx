@@ -1,13 +1,26 @@
 import type { LoaderFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import {
   createTable,
   getCoreRowModel,
   useTableInstance,
 } from "@tanstack/react-table";
+import { AddSquare, Filter, Setting } from "iconsax-react";
 import { generateApiLink } from "~/constants";
+import type { ModelType } from "~/interfaces/models/model";
 import type { FieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
+
+type ParamsType = {
+  projectId: string;
+  contentSlug: string;
+};
+
+type LoaderDataType = {
+  content: { [key: string]: any }[];
+  model: ModelType;
+  params: ParamsType;
+};
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
@@ -33,12 +46,14 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     }
   );
   const content = await contentResponse.json();
+  console.log(content);
 
-  return { content, model };
+  return { content, model, params };
 };
 
 export default function ContentEditor() {
-  const { content, model } = useLoaderData();
+  const { content, model, params } = useLoaderData<LoaderDataType>();
+  const navigate = useNavigate();
 
   const table = createTable();
   const columns = model.fields.map((field: FieldType) =>
@@ -65,6 +80,19 @@ export default function ContentEditor() {
               #{model.physical_name}
             </span>
           </h1>
+          <div className="flex flex-row space-x-6">
+            <Filter />
+            <button
+              onClick={() =>
+                navigate(
+                  `/projects/${params.projectId}/models/${params.contentSlug}`
+                )
+              }
+            >
+              <Setting />
+            </button>
+            <AddSquare />
+          </div>
         </div>
         <p>{model.description}</p>
       </div>
