@@ -1,5 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
+import { createTable } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { generateApiLink } from "~/constants";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
