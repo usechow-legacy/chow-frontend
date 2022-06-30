@@ -1,13 +1,13 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { NavLink, Outlet, useLoaderData } from "@remix-run/react";
-import { generateApiLink } from "~/constants";
+import { buildApiLink } from "~/constants";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
 
   const modelsResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}`),
+    buildApiLink(`/models/${params.projectId}`),
     {
       method: "GET",
       headers: {

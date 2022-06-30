@@ -9,7 +9,7 @@ import { AddSquare, Filter, Setting } from "iconsax-react";
 import { isEqual } from "lodash";
 import { useState } from "react";
 import ModelModal from "~/components/models/modelModal";
-import { generateApiLink } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
 import type { FieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
@@ -26,7 +26,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
 
   const modelResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/${params.modelSlug}`),
+    buildApiLink(`/models/${params.projectId}/${params.modelSlug}`),
     {
       method: "GET",
       headers: {
@@ -61,7 +61,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   }
 
   const addModelresponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/${params.modelSlug}/fields`),
+    buildApiLink(`/models/${params.projectId}/${params.modelSlug}/fields`),
     {
       method: "POST",
       body: JSON.stringify({

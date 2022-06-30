@@ -3,7 +3,7 @@ import { Link, useLoaderData } from "@remix-run/react";
 import jwt_decode from "jwt-decode";
 import { Navbar } from "~/components/layout";
 import { Button } from "~/components/ui";
-import { generateApiLink } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
 import type { Project } from "~/interfaces/projects/project";
@@ -23,7 +23,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   const data = jwt_decode<CustomJwtPayload>(token);
 
   // Fetch user data
-  const userResponse = await fetch(generateApiLink(`/admins/${data.sub}`), {
+  const userResponse = await fetch(buildApiLink(`/admins/${data.sub}`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -32,15 +32,12 @@ export const loader: LoaderFunction = async ({ request }) => {
   const user = await userResponse.json();
 
   // Fetch projects data
-  const response = await fetch(
-    generateApiLink(`/admins/${data.sub}/projects`),
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  const response = await fetch(buildApiLink(`/admins/${data.sub}/projects`), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
   const projects: Project[] = await response.json();
 
   return { user, projects };

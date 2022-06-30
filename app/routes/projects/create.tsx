@@ -4,7 +4,7 @@ import { Form, useActionData, useTransition } from "@remix-run/react";
 import { isEqual } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
-import { generateApiLink } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { TokenAndPayloadType } from "~/utils/session.server";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 
@@ -23,7 +23,7 @@ export const action: ActionFunction = async ({ request }) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
 
-  const response = await fetch(generateApiLink("/projects"), {
+  const response = await fetch(buildApiLink("/projects"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

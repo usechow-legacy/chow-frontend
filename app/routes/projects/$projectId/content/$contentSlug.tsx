@@ -6,7 +6,7 @@ import {
   useTableInstance,
 } from "@tanstack/react-table";
 import { AddSquare, Filter, Setting } from "iconsax-react";
-import { generateApiLink } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
 import type { FieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
@@ -26,7 +26,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
 
   const modelResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/${params.contentSlug}`),
+    buildApiLink(`/models/${params.projectId}/${params.contentSlug}`),
     {
       method: "GET",
       headers: {
@@ -37,7 +37,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const model = await modelResponse.json();
 
   const contentResponse = await fetch(
-    generateApiLink(`/content/${params.projectId}/${params.contentSlug}`),
+    buildApiLink(`/content/${params.projectId}/${params.contentSlug}`),
     {
       method: "GET",
       headers: {

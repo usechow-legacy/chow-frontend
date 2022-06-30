@@ -1,6 +1,7 @@
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import jwt_decode from "jwt-decode";
 import { isEqual } from "lodash";
+import { buildApiLink } from "~/constants";
 import type { SignupResponse } from "~/interfaces/auth/signupResponse";
 import type { User } from "~/interfaces/common";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
@@ -27,7 +28,7 @@ export const login = async ({
   email,
   password,
 }: LoginType): Promise<User | null> => {
-  const res = await fetch("http://api.usechow.com/v1/auth/login", {
+  const res = await fetch(buildApiLink("/auth/login"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -40,6 +41,7 @@ export const login = async ({
   }
 
   const user = await res.json();
+  console.log({ user });
   return user;
 };
 
@@ -50,7 +52,7 @@ export const signup = async ({
   email,
   password,
 }: SignupType): Promise<SignupResponse> => {
-  const res = await fetch("http://api.usechow.com/v1/auth/signup", {
+  const res = await fetch(buildApiLink("/auth/signup"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
