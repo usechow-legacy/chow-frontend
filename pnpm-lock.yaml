@@ -1,12 +1,13 @@
 lockfileVersion: 5.4
 
 specifiers:
-  '@headlessui/react': ^1.6.1
+  '@headlessui/react': ^1.6.4
   '@remix-run/dev': ^1.6.1
   '@remix-run/eslint-config': ^1.6.1
   '@remix-run/node': ^1.6.1
   '@remix-run/react': ^1.6.1
   '@remix-run/serve': ^1.6.1
+  '@tanstack/react-table': ^8.0.13
   '@types/lodash': ^4.14.182
   '@types/react': ^18.0.12
   '@types/react-dom': ^18.0.5
@@ -32,6 +33,7 @@ dependencies:
   '@remix-run/node': 1.6.1_ef5jwxihqo6n7gxfmzogljlgcm
   '@remix-run/react': 1.6.1_ef5jwxihqo6n7gxfmzogljlgcm
   '@remix-run/serve': 1.6.1_ef5jwxihqo6n7gxfmzogljlgcm
+  '@tanstack/react-table': 8.0.13_ef5jwxihqo6n7gxfmzogljlgcm
   dayjs: 1.11.3
   iconsax-react: 0.0.8_react@18.1.0
   jwt-decode: 3.1.2
@@ -1750,6 +1752,23 @@ packages:
     dependencies:
       defer-to-connect: 2.0.1
     dev: true
+
+  /@tanstack/react-table/8.0.13_ef5jwxihqo6n7gxfmzogljlgcm:
+    resolution: {integrity: sha512-4arYr+cGvpLiGSeAeLSTSlzuIB884pCFGzKI/MAX8/aFz7QZvkdu9AyWt9owCs/CYuPjd9iQoSwjfe3VK4yNPg==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      react: '>=16'
+      react-dom: '>=16'
+    dependencies:
+      '@tanstack/table-core': 8.0.13
+      react: 18.1.0
+      react-dom: 18.1.0_react@18.1.0
+    dev: false
+
+  /@tanstack/table-core/8.0.13:
+    resolution: {integrity: sha512-2G9DVpeIarsCkWNFe4ZPDDQQHK6XEqGr8C+G8eoSiPvM077LRg+oK150get3kRjbNUaHUT6RUEjc0lXNC6V83w==}
+    engines: {node: '>=12'}
+    dev: false
 
   /@testing-library/dom/8.13.0:
     resolution: {integrity: sha512-9VHgfIatKNXQNaZTtLnalIy0jNZzY35a4S3oi08YAt9Hv1VsfZ/DfA45lM8D/UhtHBGJ4/lGwp0PZkVndRkoOQ==}
