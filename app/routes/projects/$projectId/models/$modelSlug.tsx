@@ -5,13 +5,14 @@ import {
   getCoreRowModel,
   useTableInstance,
 } from "@tanstack/react-table";
+import dayjs from "dayjs";
 import { AddSquare, Filter, Setting } from "iconsax-react";
 import { isEqual } from "lodash";
 import { useState } from "react";
 import ModelModal from "~/components/models/modelModal";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
-import type { FieldType } from "~/interfaces/models/modelField";
+import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 import { validateLogicalName } from "~/utils/validation";
 
@@ -35,9 +36,20 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     }
   );
 
-  const model: ModelType = await modelResponse.json();
+  const fieldTypesResponse = await fetch(
+    generateApiLink(`/models/${params.projectId}/fields`),
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
 
-  return model;
+  const model: ModelType = await modelResponse.json();
+  const fieldTypes = await fieldTypesResponse.json();
+
+  return { model, fieldTypes };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
@@ -46,6 +58,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   const body = await request.formData();
   const logicalName = body.get("logicalName") as string;
   const physicalName = body.get("physicalName") as string;
+  const type = body.get("type") as string;
   const state = body.get("state") as string;
 
   const fieldErrors = {
@@ -67,6 +80,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       body: JSON.stringify({
         logical_name: logicalName,
         physical_name: physicalName,
+        type: Number.parseInt(type),
       }),
       headers: {
         "Content-Type": "application/json",
@@ -89,19 +103,21 @@ export const action: ActionFunction = async ({ request, params }) => {
     };
   }
 
+  console.log(await addModelresponse.json());
+
   return { success: true };
 };
 
-const table = createTable().setRowType<FieldType>();
+const table = createTable().setRowType<ModelFieldType>();
 const columns = [
   table.createDataColumn((row: any) => row.logical_name, {
-    id: "logicalName",
+    id: "logical_name",
     cell: (info) => info.getValue(),
     header: () => <span>Nome logico</span>,
     footer: (props) => props.column.id,
   }),
   table.createDataColumn((row: any) => row.physical_name, {
-    id: "physicalName",
+    id: "physical_name",
     cell: (info) => info.getValue(),
     header: () => <span>Nome fisico</span>,
     footer: (props) => props.column.id,
@@ -113,13 +129,13 @@ const columns = [
     footer: (props) => props.column.id,
   }),
   table.createDataColumn((row: any) => row.updated_at, {
-    id: "updatedAt",
+    id: "updated_at",
     cell: (info) => info.getValue(),
     header: () => <span>Data aggiornamento</span>,
     footer: (props) => props.column.id,
   }),
   table.createDataColumn((row: any) => row.created_at, {
-    id: "createdAt",
+    id: "created_at",
     cell: (info) => info.getValue(),
     header: () => <span>Data creazione</span>,
     footer: (props) => props.column.id,
@@ -127,8 +143,10 @@ const columns = [
 ];
 
 export default function ModelPage() {
-  const model: ModelType = useLoaderData();
+  const { model, fieldTypes } = useLoaderData();
   const actionData = useActionData<ActionData>();
+
+  // console.log({ model, fieldTypes });
 
   const data = model.fields;
 
@@ -139,9 +157,9 @@ export default function ModelPage() {
   });
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
-  const [selectedField, setSelectedField] = useState<FieldType>();
+  const [selectedField, setSelectedField] = useState<ModelFieldType>();
 
-  function openModal(field: FieldType | undefined) {
+  function openModal(field: ModelFieldType | undefined) {
     setSelectedField(field);
     setIsOpen(true);
   }
@@ -193,9 +211,7 @@ export default function ModelPage() {
             >
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id} className="py-4">
-                  <p className="px-4 text-sm text-black text-opacity-70">
-                    {cell.renderCell()}
-                  </p>
+                  {getCell(cell, fieldTypes)}
                 </td>
               ))}
             </tr>
@@ -205,6 +221,7 @@ export default function ModelPage() {
       <div className="relative">
         <ModelModal
           field={selectedField}
+          fieldTypes={fieldTypes}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
         />
@@ -212,3 +229,35 @@ export default function ModelPage() {
     </div>
   );
 }
+
+const getCell = (
+  cell: any,
+  types: { id: number; logicalName: string; physicalName: string }[]
+) => {
+  const key = cell.column.id;
+  const value = cell.getValue();
+
+  if (isEqual(key, "created_at") || isEqual(key, "updated_at")) {
+    return (
+      <p className="px-4 text-sm text-black text-opacity-70">
+        {dayjs(value).format("MMM DD, YYYY")}
+      </p>
+    );
+  }
+
+  if (isEqual(key, "type")) {
+    return (
+      <div className="inline-block px-4">
+        <p className="px-2 py-1 rounded-sm bg-neutral-100">
+          {types[value].logicalName}
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <p className="px-4 text-sm text-black text-opacity-70">
+      {cell.renderCell()}
+    </p>
+  );
+};
