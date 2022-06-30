@@ -62,14 +62,14 @@ export default function ModelModal({ field, isOpen, setIsOpen }: Props) {
                     <div className="grid grid-cols-2 mt-2 space-x-2">
                       <Input
                         type={"text"}
-                        name={"logical_name"}
+                        name={"logicalName"}
                         label="Nome"
                         placeholder="Nome"
                         defaultValue={isUpdate ? field?.logical_name : ""}
                       />
                       <Input
                         type={"text"}
-                        name={"physical_name"}
+                        name={"physicalName"}
                         label="Identificatore"
                         placeholder="Identificatore"
                         defaultValue={isUpdate ? field?.physical_name : ""}

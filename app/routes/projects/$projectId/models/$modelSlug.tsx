@@ -1,13 +1,22 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useActionData, useLoaderData } from "@remix-run/react";
 import dayjs from "dayjs";
 import { AddSquare, Filter, Setting } from "iconsax-react";
+import { isEqual } from "lodash";
 import { useState } from "react";
 import ModelModal from "~/components/models/modelModal";
 import { generateApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
 import type { FieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
+import { validateLogicalName } from "~/utils/validation";
+
+type ActionData = {
+  success: boolean;
+  formError?: string;
+  fieldErrors?: { logicalname?: string; physicalName?: string };
+  formFields?: { logicalName?: string; physicalname?: string };
+};
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
@@ -31,30 +40,58 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
 
   const body = await request.formData();
-  const logicalName = body.get("logical_name") as string;
-  const physicalName = body.get("physical_name") as string;
+  const logicalName = body.get("logicalName") as string;
+  const physicalName = body.get("physicalName") as string;
   const state = body.get("state") as string;
 
-  console.log({ logicalName, physicalName, state });
+  const fieldErrors = {
+    logicalName: validateLogicalName(logicalName),
+  };
 
-  // if (isEqual(state, "add")) {
-  // }
+  if (Object.values(fieldErrors).some(Boolean)) {
+    return {
+      success: false,
+      fieldErrors,
+      fields: { logicalName, physicalName },
+    };
+  }
 
   const addModelresponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/field`),
+    generateApiLink(`/models/${params.projectId}/${params.modelSlug}/fields`),
     {
       method: "POST",
+      body: JSON.stringify({
+        logical_name: logicalName,
+        physical_name: physicalName,
+      }),
       headers: {
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
     }
   );
 
-  return null;
+  if (isEqual(addModelresponse.status, 404)) {
+    return {
+      success: false,
+      formError: "Modello non trovato.",
+    };
+  }
+
+  if (isEqual(addModelresponse.status, 409)) {
+    return {
+      success: false,
+      formError: "Un campo con questo nome già esiste.",
+    };
+  }
+
+  return { success: true };
 };
 
 export default function ModelPage() {
   const model: ModelType = useLoaderData();
+  const actionData = useActionData<ActionData>();
+  console.log({ actionData });
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedField, setSelectedField] = useState<FieldType>();

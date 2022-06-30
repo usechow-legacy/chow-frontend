@@ -37,3 +37,9 @@ export const validatePassword = (password: string) => {
     return "La password deve contenere almeno 6 caratteri.";
   }
 };
+
+export const validateLogicalName = (logicalName: string) => {
+  if (logicalName.length < 3) {
+    return "Il nome deve contenere almeno 3 caratteri.";
+  }
+};
