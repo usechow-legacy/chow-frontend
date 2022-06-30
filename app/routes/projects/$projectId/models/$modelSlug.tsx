@@ -35,9 +35,14 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     }
   );
 
-  const model: ModelType = await modelResponse.json();
+  const fieldTypesResponse = await fetch(
+    generateApiLink(`/models/${params.projectId}/fields`)
+  );
 
-  return model;
+  const model: ModelType = await modelResponse.json();
+  const fieldTypes = await fieldTypesResponse.json();
+
+  return { model, fieldTypes };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
@@ -127,8 +132,10 @@ const columns = [
 ];
 
 export default function ModelPage() {
-  const model: ModelType = useLoaderData();
+  const { model, fieldTypes } = useLoaderData();
   const actionData = useActionData<ActionData>();
+
+  console.log({ model, fieldTypes });
 
   const data = model.fields;
 
