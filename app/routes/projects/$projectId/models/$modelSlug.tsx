@@ -138,8 +138,6 @@ export default function ModelPage() {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  console.log({ model });
-
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedField, setSelectedField] = useState<FieldType>();
 

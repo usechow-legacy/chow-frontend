@@ -1,13 +1,16 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { createTable } from "@tanstack/react-table";
-import dayjs from "dayjs";
+import {
+  createTable,
+  getCoreRowModel,
+  useTableInstance,
+} from "@tanstack/react-table";
 import { generateApiLink } from "~/constants";
+import type { FieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
-  console.log({ params });
 
   const modelResponse = await fetch(
     generateApiLink(`/models/${params.projectId}/${params.contentSlug}`),
@@ -37,6 +40,21 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 export default function ContentEditor() {
   const { content, model } = useLoaderData();
 
+  const table = createTable();
+  const columns = model.fields.map((field: FieldType) =>
+    table.createDataColumn((row: any) => row[field.physical_name], {
+      id: field.physical_name,
+      cell: (info) => info.getValue(),
+      header: () => <>{field.logical_name}</>,
+    })
+  );
+
+  const instance = useTableInstance(table, {
+    columns,
+    data: content,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
   return (
     <div className="w-full h-full bg-white">
       <div className="w-full px-4 py-4 space-y-2 bg-white">
@@ -50,30 +68,38 @@ export default function ContentEditor() {
         </div>
         <p>{model.description}</p>
       </div>
-      <div className="flex flex-col w-full">
-        <div className={`grid grid-cols-8 pt-4 pb-2 bg-white border-b`}>
-          {model.fields.map((field: any) => (
-            <p key={field.id} className="px-4 text-sm">
-              {field.logical_name}
-            </p>
+      <table className="w-full">
+        <thead className="border-b">
+          {instance.getHeaderGroups().map((headerGroup) => (
+            <tr key={headerGroup.id}>
+              {headerGroup.headers.map((header) => (
+                <th
+                  key={header.id}
+                  colSpan={header.colSpan}
+                  className="text-left"
+                >
+                  <p className="px-4 py-2 text-sm font-normal">
+                    {header.isPlaceholder ? null : header.renderHeader()}
+                  </p>
+                </th>
+              ))}
+            </tr>
           ))}
-        </div>
-        {content.map((row: any) => (
-          <div
-            key={row.id}
-            className="grid grid-cols-8 py-4 cursor-pointer hover:bg-neutral-50"
-          >
-            {model.fields.map((field: any) => (
-              <p
-                key={field.id}
-                className="px-4 text-sm text-black text-opacity-70"
-              >
-                {row[field.physical_name]}
-              </p>
-            ))}
-          </div>
-        ))}
-      </div>
+        </thead>
+        <tbody>
+          {instance.getRowModel().rows.map((row) => (
+            <tr key={row.id} className="cursor-pointer hover:bg-neutral-50">
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id} className="py-4">
+                  <p className="px-4 text-sm text-black text-opacity-70">
+                    {cell.renderCell()}
+                  </p>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
