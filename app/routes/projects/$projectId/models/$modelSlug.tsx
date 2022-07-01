@@ -37,7 +37,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   );
 
   const fieldTypesResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/fields`),
+    buildApiLink(`/models/${params.projectId}/fields`),
     {
       method: "GET",
       headers: {
@@ -248,7 +248,7 @@ const getCell = (
   if (isEqual(key, "type")) {
     return (
       <div className="inline-block px-4">
-        <p className="px-2 py-1 rounded-sm bg-neutral-100">
+        <p className="px-2 py-1 text-sm text-black rounded-sm text-opacity-70 bg-neutral-100">
           {types[value].logicalName}
         </p>
       </div>
