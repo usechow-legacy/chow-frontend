@@ -10,7 +10,7 @@ import { AddSquare, Filter, Setting } from "iconsax-react";
 import { isEqual } from "lodash";
 import { useState } from "react";
 import ModelModal from "~/components/models/modelModal";
-import { generateApiLink } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
@@ -27,7 +27,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const { token } = await requireUserTokenAndPayload(request);
 
   const modelResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/${params.modelSlug}`),
+    buildApiLink(`/models/${params.projectId}/${params.modelSlug}`),
     {
       method: "GET",
       headers: {
@@ -37,7 +37,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   );
 
   const fieldTypesResponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/fields`),
+    buildApiLink(`/models/${params.projectId}/fields`),
     {
       method: "GET",
       headers: {
@@ -74,7 +74,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   }
 
   const addModelresponse = await fetch(
-    generateApiLink(`/models/${params.projectId}/${params.modelSlug}/fields`),
+    buildApiLink(`/models/${params.projectId}/${params.modelSlug}/fields`),
     {
       method: "POST",
       body: JSON.stringify({
@@ -155,8 +155,6 @@ export default function ModelPage() {
     data,
     getCoreRowModel: getCoreRowModel(),
   });
-
-  console.log({ model });
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedField, setSelectedField] = useState<ModelFieldType>();
@@ -250,7 +248,7 @@ const getCell = (
   if (isEqual(key, "type")) {
     return (
       <div className="inline-block px-4">
-        <p className="px-2 py-1 rounded-sm bg-neutral-100">
+        <p className="px-2 py-1 text-sm text-black rounded-sm text-opacity-70 bg-neutral-100">
           {types[value].logicalName}
         </p>
       </div>
