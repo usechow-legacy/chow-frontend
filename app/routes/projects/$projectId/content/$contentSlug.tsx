@@ -1,14 +1,14 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate } from "@remix-run/react";
 import {
-  createTable,
+  flexRender,
   getCoreRowModel,
-  useTableInstance,
+  useReactTable,
 } from "@tanstack/react-table";
 import { AddSquare, Filter, Setting } from "iconsax-react";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
-import type { FieldType } from "~/interfaces/models/modelField";
+import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -46,7 +46,6 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     }
   );
   const content = await contentResponse.json();
-  console.log(content);
 
   return { content, model, params };
 };
@@ -55,16 +54,13 @@ export default function ContentEditor() {
   const { content, model, params } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
-  const table = createTable();
-  const columns = model.fields.map((field: FieldType) =>
-    table.createDataColumn((row: any) => row[field.physical_name], {
-      id: field.physical_name,
-      cell: (info) => info.getValue(),
-      header: () => <>{field.logical_name}</>,
-    })
-  );
+  const columns = model.fields.map((field: ModelFieldType) =>
+  ({
+    accessorKey: field.physical_name,
+    header: () => <>{field.logical_name}</>,
+  }));
 
-  const instance = useTableInstance(table, {
+  const instance = useReactTable({
     columns,
     data: content,
     getCoreRowModel: getCoreRowModel(),
@@ -107,8 +103,10 @@ export default function ContentEditor() {
                   className="text-left"
                 >
                   <p className="px-4 py-2 text-sm font-normal">
-                    {header.isPlaceholder ? null : header.renderHeader()}
-                  </p>
+                    {header.isPlaceholder ? null : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}</p>
                 </th>
               ))}
             </tr>
@@ -120,7 +118,7 @@ export default function ContentEditor() {
               {row.getVisibleCells().map((cell) => (
                 <td key={cell.id} className="py-4">
                   <p className="px-4 text-sm text-black text-opacity-70">
-                    {cell.renderCell()}
+                    {cell.getValue()}
                   </p>
                 </td>
               ))}

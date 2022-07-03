@@ -1,9 +1,10 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { useActionData, useLoaderData } from "@remix-run/react";
 import {
-  createTable,
+  ColumnDef,
+  flexRender,
   getCoreRowModel,
-  useTableInstance,
+  useReactTable
 } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { AddSquare, Filter, Setting } from "iconsax-react";
@@ -107,38 +108,27 @@ export const action: ActionFunction = async ({ request, params }) => {
   return { success: true };
 };
 
-const table = createTable().setRowType<ModelFieldType>();
-const columns = [
-  table.createDataColumn((row: any) => row.logical_name, {
-    id: "logical_name",
-    cell: (info) => info.getValue(),
+const columns: ColumnDef<ModelFieldType>[] = [
+  {
+    accessorKey: "logical_name",
     header: () => <span>Nome logico</span>,
-    footer: (props) => props.column.id,
-  }),
-  table.createDataColumn((row: any) => row.physical_name, {
-    id: "physical_name",
-    cell: (info) => info.getValue(),
+  },
+  {
+    accessorKey: "physical_name",
     header: () => <span>Nome fisico</span>,
-    footer: (props) => props.column.id,
-  }),
-  table.createDataColumn((row: any) => row.type_id, {
-    id: "type_id",
-    cell: (info) => info.getValue(),
+  },
+   {
+    accessorKey: "type_id",
     header: () => <span>Tipo</span>,
-    footer: (props) => props.column.id,
-  }),
-  table.createDataColumn((row: any) => row.updated_at, {
-    id: "updated_at",
-    cell: (info) => info.getValue(),
+  },
+   {
+    accessorKey: "updated_at",
     header: () => <span>Data aggiornamento</span>,
-    footer: (props) => props.column.id,
-  }),
-  table.createDataColumn((row: any) => row.created_at, {
-    id: "created_at",
-    cell: (info) => info.getValue(),
+  },
+   {
+    accessorKey: "created_at",
     header: () => <span>Data creazione</span>,
-    footer: (props) => props.column.id,
-  }),
+  },
 ];
 
 export default function ModelPage() {
@@ -148,7 +138,7 @@ export default function ModelPage() {
 
   const data = model.fields;
 
-  const instance = useTableInstance(table, {
+  const instance = useReactTable({
     columns,
     data,
     getCoreRowModel: getCoreRowModel(),
@@ -192,7 +182,10 @@ export default function ModelPage() {
                   className="text-left"
                 >
                   <p className="px-4 py-2 text-sm font-normal">
-                    {header.isPlaceholder ? null : header.renderHeader()}
+                    {header.isPlaceholder ? null : flexRender(
+                        header.column.columnDef.header,
+                        header.getContext()
+                      )}
                   </p>
                 </th>
               ))}
@@ -257,7 +250,7 @@ const getCell = (
 
   return (
     <p className="px-4 text-sm text-black text-opacity-70">
-      {cell.renderCell()}
+      {value}
     </p>
   );
 };
