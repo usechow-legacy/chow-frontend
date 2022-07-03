@@ -1,15 +1,15 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form } from "@remix-run/react";
 import { isUndefined } from "lodash";
-import { Fragment } from "react";
-import type { FieldType } from "~/interfaces/models/fieldType";
+import { Fragment, useState } from "react";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { Button } from "../ui";
 import { Input } from "../ui/input";
+import Select from "../ui/select";
 
 type Props = {
   field: ModelFieldType | undefined;
-  fieldTypes: FieldType[];
+  fieldTypes: { id: number; name: string }[];
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 };
@@ -20,6 +20,7 @@ export default function ModelModal({
   isOpen,
   setIsOpen,
 }: Props) {
+  const [selectedFieldType, setSelectedFieldType] = useState(fieldTypes[0]);
   const isUpdate = !isUndefined(field);
 
   function closeModal() {
@@ -52,7 +53,7 @@ export default function ModelModal({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md p-6 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+              <Dialog.Panel className="w-full max-w-md p-6 text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
                 <Dialog.Title
                   as="h3"
                   className="text-lg font-medium leading-6 text-gray-900"
@@ -84,7 +85,18 @@ export default function ModelModal({
                     </div>
 
                     <div>
-                      <Input
+                      <input
+                        hidden
+                        name="type_id"
+                        value={selectedFieldType.id}
+                      />
+                      <Select
+                        label="Tipo"
+                        elements={fieldTypes}
+                        selectedElement={selectedFieldType}
+                        setSelectedElement={setSelectedFieldType}
+                      />
+                      {/* <Input
                         type={"text"}
                         name={"type"}
                         label="Tipo"
@@ -92,7 +104,7 @@ export default function ModelModal({
                         defaultValue={
                           field?.type ? fieldTypes[field.type].logicalName : ""
                         }
-                      />
+                      /> */}
                     </div>
                   </div>
 
