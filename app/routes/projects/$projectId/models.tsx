@@ -36,6 +36,7 @@ export default function Models() {
             {models.map(({ id, logical_name, physical_name }) => (
               <NavLink
                 key={id}
+                prefetch="render"
                 to={`${physical_name}`}
                 className={({ isActive }: { isActive: boolean }) => `
                   px-4 py-2 rounded-lg hover:bg-neutral-100 transition ${
