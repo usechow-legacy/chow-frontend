@@ -156,7 +156,7 @@ export default function ModelPage() {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isOpen, setIsOpen] = useState<boolean>(true);
   const [selectedField, setSelectedField] = useState<ModelFieldType>();
 
   function openModal(field: ModelFieldType | undefined) {

@@ -34,7 +34,7 @@ export const Input: FC<Props> = ({
         <span className="text-xs font-medium text-neutral-400">{label}</span>
       )}
       <div
-        className={`flex flex-row items-center  rounded-md bg-neutral-50 ${
+        className={`flex flex-row items-center rounded-md bg-neutral-50 ${
           isEqual(size, "small") && "py-2"
         } ${isEqual(size, "medium") && "py-3"}`}
       >

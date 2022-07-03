@@ -6,6 +6,7 @@ import type { FieldType } from "~/interfaces/models/fieldType";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { Button } from "../ui";
 import { Input } from "../ui/input";
+import Select from "../ui/select";
 
 type Props = {
   field: ModelFieldType | undefined;
@@ -52,7 +53,7 @@ export default function ModelModal({
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="w-full max-w-md p-6 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
+              <Dialog.Panel className="w-full max-w-md p-6 text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
                 <Dialog.Title
                   as="h3"
                   className="text-lg font-medium leading-6 text-gray-900"
@@ -84,7 +85,15 @@ export default function ModelModal({
                     </div>
 
                     <div>
-                      <Input
+                      <input hidden name="type_id" value={0} />
+                      <Select
+                        label="Tipo"
+                        elements={fieldTypes.map((type) => ({
+                          id: type.id,
+                          name: type.logicalName,
+                        }))}
+                      />
+                      {/* <Input
                         type={"text"}
                         name={"type"}
                         label="Tipo"
@@ -92,7 +101,7 @@ export default function ModelModal({
                         defaultValue={
                           field?.type ? fieldTypes[field.type].logicalName : ""
                         }
-                      />
+                      /> */}
                     </div>
                   </div>
 
