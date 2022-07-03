@@ -161,8 +161,6 @@ export default function ModelPage() {
     setIsOpen(true);
   }
 
-  console.log({ model, fields: model.fields });
-
   return (
     <div className="w-full h-full bg-white">
       <div className="w-full px-4 py-4 space-y-2 bg-white">
@@ -238,7 +236,6 @@ const getCell = (
 ) => {
   const key = cell.column.id;
   const value = cell.getValue();
-  console.log({ key, value });
 
   if (isEqual(key, "created_at") || isEqual(key, "updated_at")) {
     return (
