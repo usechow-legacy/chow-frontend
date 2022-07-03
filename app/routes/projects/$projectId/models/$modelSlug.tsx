@@ -11,6 +11,7 @@ import { isEqual } from "lodash";
 import { useState } from "react";
 import ModelModal from "~/components/models/modelModal";
 import { buildApiLink } from "~/constants";
+import type { FieldType } from "~/interfaces/models/fieldType";
 import type { ModelType } from "~/interfaces/models/model";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
@@ -58,7 +59,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   const body = await request.formData();
   const logicalName = body.get("logicalName") as string;
   const physicalName = body.get("physicalName") as string;
-  const type = body.get("type") as string;
+  const typeId = Number.parseInt(body.get("type_id") as string);
   const state = body.get("state") as string;
 
   const fieldErrors = {
@@ -69,7 +70,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     return {
       success: false,
       fieldErrors,
-      fields: { logicalName, physicalName },
+      fields: { logicalName, physicalName, typeId },
     };
   }
 
@@ -80,7 +81,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       body: JSON.stringify({
         logical_name: logicalName,
         physical_name: physicalName,
-        type: Number.parseInt(type),
+        type_id: typeId,
       }),
       headers: {
         "Content-Type": "application/json",
@@ -103,8 +104,6 @@ export const action: ActionFunction = async ({ request, params }) => {
     };
   }
 
-  console.log(await addModelresponse.json());
-
   return { success: true };
 };
 
@@ -122,8 +121,8 @@ const columns = [
     header: () => <span>Nome fisico</span>,
     footer: (props) => props.column.id,
   }),
-  table.createDataColumn((row: any) => row.type, {
-    id: "type",
+  table.createDataColumn((row: any) => row.type_id, {
+    id: "type_id",
     cell: (info) => info.getValue(),
     header: () => <span>Tipo</span>,
     footer: (props) => props.column.id,
@@ -145,8 +144,7 @@ const columns = [
 export default function ModelPage() {
   const { model, fieldTypes } = useLoaderData();
   const actionData = useActionData<ActionData>();
-
-  // console.log({ model, fieldTypes });
+  const [isOpen, setIsOpen] = useState<boolean>(!model);
 
   const data = model.fields;
 
@@ -156,13 +154,14 @@ export default function ModelPage() {
     getCoreRowModel: getCoreRowModel(),
   });
 
-  const [isOpen, setIsOpen] = useState<boolean>(true);
   const [selectedField, setSelectedField] = useState<ModelFieldType>();
 
   function openModal(field: ModelFieldType | undefined) {
     setSelectedField(field);
     setIsOpen(true);
   }
+
+  console.log({ model, fields: model.fields });
 
   return (
     <div className="w-full h-full bg-white">
@@ -221,7 +220,10 @@ export default function ModelPage() {
       <div className="relative">
         <ModelModal
           field={selectedField}
-          fieldTypes={fieldTypes}
+          fieldTypes={fieldTypes.map((type: FieldType) => ({
+            id: type.id,
+            name: type.logicalName,
+          }))}
           isOpen={isOpen}
           setIsOpen={setIsOpen}
         />
@@ -236,6 +238,7 @@ const getCell = (
 ) => {
   const key = cell.column.id;
   const value = cell.getValue();
+  console.log({ key, value });
 
   if (isEqual(key, "created_at") || isEqual(key, "updated_at")) {
     return (
@@ -245,7 +248,7 @@ const getCell = (
     );
   }
 
-  if (isEqual(key, "type")) {
+  if (isEqual(key, "type_id")) {
     return (
       <div className="inline-block px-4">
         <p className="px-2 py-1 text-sm text-black rounded-sm text-opacity-70 bg-neutral-100">

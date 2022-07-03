@@ -1,8 +1,7 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form } from "@remix-run/react";
 import { isUndefined } from "lodash";
-import { Fragment } from "react";
-import type { FieldType } from "~/interfaces/models/fieldType";
+import { Fragment, useState } from "react";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { Button } from "../ui";
 import { Input } from "../ui/input";
@@ -10,7 +9,7 @@ import Select from "../ui/select";
 
 type Props = {
   field: ModelFieldType | undefined;
-  fieldTypes: FieldType[];
+  fieldTypes: { id: number; name: string }[];
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
 };
@@ -21,6 +20,7 @@ export default function ModelModal({
   isOpen,
   setIsOpen,
 }: Props) {
+  const [selectedFieldType, setSelectedFieldType] = useState(fieldTypes[0]);
   const isUpdate = !isUndefined(field);
 
   function closeModal() {
@@ -85,13 +85,16 @@ export default function ModelModal({
                     </div>
 
                     <div>
-                      <input hidden name="type_id" value={0} />
+                      <input
+                        hidden
+                        name="type_id"
+                        value={selectedFieldType.id}
+                      />
                       <Select
                         label="Tipo"
-                        elements={fieldTypes.map((type) => ({
-                          id: type.id,
-                          name: type.logicalName,
-                        }))}
+                        elements={fieldTypes}
+                        selectedElement={selectedFieldType}
+                        setSelectedElement={setSelectedFieldType}
                       />
                       {/* <Input
                         type={"text"}

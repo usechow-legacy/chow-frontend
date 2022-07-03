@@ -4,11 +4,19 @@ import { ArrowDown2 } from "iconsax-react";
 
 type Element = { id: number; name: string };
 
-type Props = { elements: Element[]; label?: string };
+type Props = {
+  elements: Element[];
+  label?: string;
+  selectedElement: Element;
+  setSelectedElement: React.Dispatch<React.SetStateAction<Element>>;
+};
 
-export default function Select({ elements, label }: Props) {
-  const [selectedElement, setSelectedElement] = useState<Element>(elements[0]);
-
+export default function Select({
+  elements,
+  label,
+  selectedElement,
+  setSelectedElement,
+}: Props) {
   return (
     <Listbox value={selectedElement} onChange={setSelectedElement}>
       <div className="flex flex-col space-y-2">
