@@ -1,5 +1,7 @@
 import type { LoaderFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { NavLink, Outlet, useLoaderData } from "@remix-run/react";
+import { isEmpty } from "lodash";
 import { buildApiLink } from "~/constants";
 import { requireUserTokenAndPayload } from "~/utils/session.server";
 
@@ -17,6 +19,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   );
 
   const models = await modelsResponse.json();
+
+  // if (!isEmpty(models)) {
+  //   throw redirect(`/models/${models[0].physical_name}`);
+  // }
 
   return models;
 };
