@@ -4,12 +4,14 @@ module.exports = {
     fontFamily: {
       sans: ["Poppins", "sans-serif"],
     },
-    extend: {
-      colors: {
-        primary: "#083EFD",
-        accent: "#14C1FC",
-        dark: "#020F3D",
-      },
+    colors: {
+      black: "#000000",
+      "gray-40": "#666666",
+      "gray-84": "#CCCCCC",
+      "gray-94": "#F5F5F7",
+      primary: "#90FF00",
+      success: "#3A64C1",
+      error: "#FA5A24",
     },
   },
   plugins: [],
