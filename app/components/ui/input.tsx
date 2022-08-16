@@ -1,8 +1,8 @@
 import type { FC, HTMLAttributes } from "react";
-import React, { useState } from "react";
+import { useState } from "react";
 import type { IconType } from "react-icons";
-import { IoAdd } from "react-icons/io5";
-import { isEmpty, isEqual, isNull } from "lodash";
+import { isNull } from "lodash";
+import InputError from "./inputError";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   type: "text" | "email" | "password";
@@ -39,7 +39,7 @@ export const Input: FC<Props> = ({
           }`}
         />
       </div>
-      {buildError(error)}
+      <InputError error={error} />
     </div>
   );
 };
@@ -64,12 +64,4 @@ const buildIcon = (icon?: IconType) => {
       <Icon className="mr-3 text-black " size={16} />
     </div>
   );
-};
-
-const buildError = (error?: string) => {
-  if (!error) {
-    return null;
-  }
-
-  return <span className="text-sm text-error">{error}</span>;
 };

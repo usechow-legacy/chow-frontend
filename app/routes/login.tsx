@@ -18,6 +18,8 @@ import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import { createUserSession, getUserToken, login } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 import Logo from "~/components/ui/logo";
+import PrimaryButton from "~/components/ui/primaryButton";
+import InputError from "~/components/ui/inputError";
 
 type LoaderData = { redirectTo?: string };
 
@@ -131,11 +133,7 @@ export default function Login() {
                       </a>
                     </div>
 
-                    {actionData?.formError && (
-                      <span className="text-sm text-red-500">
-                        {actionData.formError}
-                      </span>
-                    )}
+                    <InputError error={actionData?.formError} />
                   </div>
                 </div>
 
@@ -144,14 +142,9 @@ export default function Login() {
             </div>
           </fieldset>
           <div className="h-2" />
-          <Button
-            variant="primary"
-            type="submit"
-            disabled={loading}
-            loading={loading}
-          >
+          <PrimaryButton type="submit" loading={loading}>
             Accedi
-          </Button>
+          </PrimaryButton>
         </Form>
       </div>
     </div>
