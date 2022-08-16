@@ -12,7 +12,6 @@ import {
 } from "@remix-run/react";
 import { IoMail, IoLockClosed } from "react-icons/io5";
 import { isEmpty, isNull } from "lodash";
-import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import { createUserSession, getUserToken, login } from "~/utils/session.server";
@@ -81,6 +80,7 @@ export default function Login() {
   const transition = useTransition();
 
   const loading = transition.state === "submitting";
+  console.log(loaderData.redirectTo);
 
   return (
     <div className="flex items-center justify-center w-full h-full">
@@ -111,23 +111,21 @@ export default function Login() {
 
               <div>
                 <div className="flex flex-col space-y-2">
-                  <div className="flex flex-col space-y-1">
-                    <Input
-                      name="password"
-                      type="password"
-                      label="Password"
-                      placeholder="Password"
-                      defaultValue={actionData?.fields?.password}
-                      icon={IoLockClosed}
-                      error={actionData?.fieldErrors?.password}
-                    />
-                  </div>
+                  <Input
+                    name="password"
+                    type="password"
+                    label="Password"
+                    placeholder="Password"
+                    defaultValue={actionData?.fields?.password}
+                    icon={IoLockClosed}
+                    error={actionData?.fieldErrors?.password}
+                  />
 
                   <div>
                     <div className="flex flex-row justify-end">
                       <a
                         href="/forgot-password"
-                        className="text-sm text-gray-400"
+                        className="text-sm text-gray-40"
                       >
                         Password dimenticata?
                       </a>
@@ -146,6 +144,17 @@ export default function Login() {
             Accedi
           </PrimaryButton>
         </Form>
+        <div className="flex flex-row justify-center">
+          <div className="flex flex-row space-x-2 text-gray-40">
+            <p className="text-sm">Non possiedi ancora un account?</p>
+            <a
+              href={`/signup?redirectTo=${loaderData.redirectTo ?? "/"}`}
+              className="text-sm font-semibold underline text-success"
+            >
+              Crealo subito!
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );
