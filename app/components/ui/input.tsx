@@ -1,73 +1,75 @@
 import type { FC, HTMLAttributes } from "react";
 import React, { useState } from "react";
-import type { Icon } from "iconsax-react";
-import { Add } from "iconsax-react";
+import type { IconType } from "react-icons";
+import { IoAdd } from "react-icons/io5";
 import { isEmpty, isEqual, isNull } from "lodash";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   type: "text" | "email" | "password";
-  size?: "small" | "medium" | "large";
   defaultValue?: string;
-  icon?: Icon;
   label?: string;
   name?: string;
   error?: string;
+  icon?: IconType;
 }
 
 export const Input: FC<Props> = ({
   type,
-  size = "medium",
   defaultValue = "",
-  icon,
   label,
   name,
   error,
+  icon,
   ...props
 }) => {
-  const PassedIcon = icon ?? null;
-
   const [value, setValue] = useState(defaultValue);
-
   return (
-    <div className={"flex flex-col space-y-1"}>
-      {label && (
-        <span className="text-xs font-medium text-neutral-400">{label}</span>
-      )}
-      <div
-        className={`flex flex-row items-center rounded-md bg-neutral-50 ${
-          isEqual(size, "small") && "py-2"
-        } ${isEqual(size, "medium") && "py-3"}`}
-      >
-        {!isNull(PassedIcon) && (
-          <div>
-            <PassedIcon
-              variant="Linear"
-              className="ml-4 mr-3 text-black"
-              size={16}
-            />
-          </div>
-        )}
+    <div className={"flex flex-col space-y-2"}>
+      {buildLabel(label)}
+      <div className="flex flex-row items-center px-4 py-3 rounded-sm bg-gray-94">
+        {buildIcon(icon)}
         <input
           {...props}
           value={value ?? ""}
           onChange={(e) => setValue(e.target.value)}
           type={type}
           name={name}
-          className={`w-full text-base md:text-sm bg-transparent outline-none placeholder:text-neutral-400 ${
-            isNull(PassedIcon) && "px-4"
+          className={`w-full outline-none bg-transparent placeholder:text-gray-40 ${
+            isNull(icon) && "px-4"
           }`}
         />
-        {!isEmpty(value) && (
-          <button type="button" onClick={() => setValue("")}>
-            <Add
-              variant="Linear"
-              className="ml-3 mr-4 text-black rotate-45"
-              size={16}
-            />
-          </button>
-        )}
       </div>
-      {error && <span className="text-sm text-red-500">{error}</span>}
+      {buildError(error)}
     </div>
   );
+};
+
+const buildLabel = (label?: string) => {
+  if (!label) {
+    return null;
+  }
+
+  return <span className="text-xs font-semibold text-gray-40">{label}</span>;
+};
+
+const buildIcon = (icon?: IconType) => {
+  if (!icon) {
+    return null;
+  }
+
+  const Icon = icon;
+
+  return (
+    <div>
+      <Icon className="mr-3 text-black " size={16} />
+    </div>
+  );
+};
+
+const buildError = (error?: string) => {
+  if (!error) {
+    return null;
+  }
+
+  return <span className="text-sm text-error">{error}</span>;
 };
