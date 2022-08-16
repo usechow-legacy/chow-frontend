@@ -5,7 +5,10 @@ module.exports = {
       sans: ["Poppins", "sans-serif"],
     },
     colors: {
+      transparent: "transparent",
+      current: "currentColor",
       black: "#000000",
+      white: "#ffffff",
       "gray-40": "#666666",
       "gray-84": "#CCCCCC",
       "gray-94": "#F5F5F7",
