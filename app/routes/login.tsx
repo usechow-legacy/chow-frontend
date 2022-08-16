@@ -10,13 +10,14 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { User, Lock } from "iconsax-react";
+import { IoMail, IoLockClosed } from "react-icons/io5";
 import { isEmpty, isNull } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import { createUserSession, getUserToken, login } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
+import Logo from "~/components/ui/logo";
 
 type LoaderData = { redirectTo?: string };
 
@@ -81,9 +82,11 @@ export default function Login() {
 
   return (
     <div className="flex items-center justify-center w-full h-full">
-      <div className="flex flex-col px-8 py-8 rounded-lg">
-        <h1 className="text-2xl font-bold text-center">Accedi</h1>
-        <div className="h-4" />
+      <div className="flex flex-col px-8 py-8 space-y-8 rounded-lg">
+        <div className="flex justify-center w-full">
+          <Logo size="xl" />
+        </div>
+        <h1 className="text-3xl font-bold text-center">Accedi</h1>
         <Form method="post" className="flex flex-col w-96">
           <input
             type="hidden"
@@ -99,13 +102,9 @@ export default function Login() {
                   label="Email"
                   placeholder="example@example.com"
                   defaultValue={actionData?.fields?.email}
-                  icon={User}
+                  icon={IoMail}
+                  error={actionData?.fieldErrors?.email}
                 />
-                {actionData?.fieldErrors?.email && (
-                  <span className="text-sm text-red-500">
-                    {actionData.fieldErrors.email}
-                  </span>
-                )}
               </div>
 
               <div>
@@ -117,13 +116,9 @@ export default function Login() {
                       label="Password"
                       placeholder="Password"
                       defaultValue={actionData?.fields?.password}
-                      icon={Lock}
+                      icon={IoLockClosed}
+                      error={actionData?.fieldErrors?.password}
                     />
-                    {actionData?.fieldErrors?.password && (
-                      <span className="text-sm text-red-500">
-                        {actionData.fieldErrors.password}
-                      </span>
-                    )}
                   </div>
 
                   <div>
@@ -158,7 +153,6 @@ export default function Login() {
             Accedi
           </Button>
         </Form>
-        <div className="h-4" />
       </div>
     </div>
   );
