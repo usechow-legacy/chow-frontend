@@ -21,7 +21,22 @@ export default function PrimaryButton({
 				${loading ? "cursor-not-allowed bg-gray-40" : "cursor-pointer"}
 			`}
     >
-      {children}
+      {getChildren(children, loading)}
     </button>
   );
 }
+
+const getChildren = (children: ReactNode, loading: boolean) => {
+  if (loading) {
+    return (
+      <div className="relative">
+        <div className="absolute flex items-center justify-center w-full h-full">
+          <div className="w-4 h-4 border-b-2 border-white rounded-full animate-spin" />
+        </div>
+        <div className="invisible">{children}</div>
+      </div>
+    );
+  }
+
+  return children;
+};
