@@ -84,12 +84,12 @@ export default function Login() {
 
   return (
     <div className="flex items-center justify-center w-full h-full">
-      <div className="flex flex-col px-8 py-8 space-y-8 rounded-lg">
+      <div className="flex flex-col w-full px-8 py-8 space-y-8 rounded-lg sm:w-2/3 lg:w-1/2 xl:w-1/2 2xl:w-2/5">
         <div className="flex justify-center w-full">
           <Logo size="xl" />
         </div>
         <h1 className="text-3xl font-bold text-center">Accedi</h1>
-        <Form method="post" className="flex flex-col w-96">
+        <Form method="post" className="flex flex-col">
           <input
             type="hidden"
             name="redirectTo"
