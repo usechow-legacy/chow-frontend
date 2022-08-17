@@ -19,6 +19,7 @@ import { validateEmail, validatePassword } from "~/utils/validation";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";
 import InputError from "~/components/ui/inputError";
+import getRedirectUrl from "~/utils/getRedirectUrl";
 
 type LoaderData = { redirectTo?: string };
 
@@ -80,7 +81,6 @@ export default function Login() {
   const transition = useTransition();
 
   const loading = transition.state === "submitting";
-  console.log(loaderData.redirectTo);
 
   return (
     <div className="flex items-center justify-center w-full h-full">
@@ -148,7 +148,7 @@ export default function Login() {
           <div className="flex flex-row space-x-2 text-gray-40">
             <p className="text-sm">Non possiedi ancora un account?</p>
             <a
-              href={`/signup?redirectTo=${loaderData.redirectTo ?? "/"}`}
+              href={getRedirectUrl("/signup", loaderData.redirectTo)}
               className="text-sm font-semibold underline text-success"
             >
               Crealo subito!
