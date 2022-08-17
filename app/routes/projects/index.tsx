@@ -2,7 +2,6 @@ import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
 import jwt_decode from "jwt-decode";
 import { Navbar } from "~/components/layout";
-import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";

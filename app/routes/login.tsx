@@ -84,7 +84,7 @@ export default function Login() {
 
   return (
     <div className="flex items-center justify-center w-full h-full">
-      <div className="flex flex-col w-full px-8 py-8 space-y-8 rounded-lg sm:w-2/3 lg:w-2/5 xl:w-2/5 2xl:w-2/5">
+      <div className="flex flex-col w-full px-8 py-8 space-y-8 sm:w-2/3 lg:w-2/5 xl:w-2/5 2xl:w-2/5">
         <div className="flex justify-center w-full">
           <Logo size="xl" />
         </div>
@@ -109,41 +109,34 @@ export default function Login() {
                 />
               </div>
 
-              <div>
-                <div className="flex flex-col space-y-2">
-                  <Input
-                    name="password"
-                    type="password"
-                    label="Password"
-                    placeholder="Password"
-                    defaultValue={actionData?.fields?.password}
-                    icon={IoLockClosed}
-                    error={actionData?.fieldErrors?.password}
-                  />
+              <div className="flex flex-col space-y-2">
+                <Input
+                  name="password"
+                  type="password"
+                  label="Password"
+                  placeholder="Password"
+                  defaultValue={actionData?.fields?.password}
+                  icon={IoLockClosed}
+                  error={actionData?.fieldErrors?.password}
+                />
 
-                  <div>
-                    <div className="flex flex-row justify-end">
-                      <a
-                        href="/forgot-password"
-                        className="text-sm text-gray-40"
-                      >
-                        Password dimenticata?
-                      </a>
-                    </div>
-
-                    <InputError error={actionData?.formError} />
-                  </div>
+                <div className="flex flex-row justify-end">
+                  <a href="/forgot-password" className="text-sm text-gray-40">
+                    Password dimenticata?
+                  </a>
                 </div>
 
-                <div className="h-2" />
+                <InputError error={actionData?.formError} />
               </div>
             </div>
           </fieldset>
+
           <div className="h-2" />
           <PrimaryButton type="submit" loading={loading}>
             Accedi
           </PrimaryButton>
         </Form>
+
         <div className="flex flex-row justify-center">
           <div className="flex flex-row space-x-2 text-gray-40">
             <p className="text-sm">Non possiedi ancora un account?</p>

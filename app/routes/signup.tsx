@@ -4,12 +4,19 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { Form, useActionData, useTransition } from "@remix-run/react";
-import { User, Lock } from "iconsax-react";
-import { isNull } from "lodash";
-import { Button } from "~/components/ui";
+import {
+  Form,
+  useActionData,
+  useLoaderData,
+  useTransition,
+} from "@remix-run/react";
+import { IoPerson, IoMail, IoLockClosed } from "react-icons/io5";
 import { Input } from "~/components/ui/input";
+import InputError from "~/components/ui/inputError";
+import Logo from "~/components/ui/logo";
+import PrimaryButton from "~/components/ui/primaryButton";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
+import getRedirectUrl from "~/utils/getRedirectUrl";
 import {
   createUserSession,
   getUserToken,
@@ -21,6 +28,8 @@ import {
   validatePassword,
   validateUsername,
 } from "~/utils/validation";
+
+type LoaderData = { redirectTo?: string };
 
 type ActionData = {
   formError?: string;
@@ -45,20 +54,21 @@ export const loader: LoaderFunction = async ({ request }) => {
     return redirect("/");
   }
 
-  return null;
+  const url = new URL(request.url);
+  const redirectTo = url.searchParams.get("redirectTo");
+
+  return { redirectTo: redirectTo };
 };
 
 export const action: ActionFunction = async ({ request }) => {
   const body = await request.formData();
   const firstname = body.get("firstname") as string;
   const lastname = body.get("lastname") as string;
-  const username = body.get("username") as string;
   const email = body.get("email") as string;
   const password = body.get("password") as string;
 
   const fieldErrors = {
     name: validateName(firstname, lastname),
-    username: validateUsername(username),
     email: validateEmail(email),
     password: validatePassword(password),
   };
@@ -67,13 +77,13 @@ export const action: ActionFunction = async ({ request }) => {
     return { fieldErrors, fields: { email, password } };
   }
 
-  const data = await signup({ firstname, lastname, username, email, password });
+  const data = await signup({ firstname, lastname, email, password });
 
   if (!data.success) {
     return {
       formError: data.formError,
       fieldErrors: data.fieldErrors,
-      fields: { firstname, lastname, username, email, password },
+      fields: { firstname, lastname, email, password },
     };
   }
 
@@ -85,6 +95,7 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export default function Signup() {
+  const loaderData = useLoaderData<LoaderData>();
   const actionData = useActionData<ActionData>();
   const transition = useTransition();
 
@@ -92,108 +103,83 @@ export default function Signup() {
 
   return (
     <div className="flex items-center justify-center w-full h-full">
-      <div className="flex flex-col px-8 py-8 rounded-lg">
-        <h1 className="text-2xl font-bold text-center">Iscriviti</h1>
-        <div className="h-4" />
-        <Form method="post" className="flex flex-col w-96">
+      <div className="flex flex-col px-8 py-8 space-y-8 sm:w-2/3 lg:w-2/5 xl:w-2/5 2xl:w-2/5">
+        <div className="flex justify-center w-full">
+          <Logo size="xl" />
+        </div>
+        <h1 className="text-3xl font-bold text-center">Iscriviti</h1>
+        <Form method="post" className="flex flex-col">
+          <input
+            type="hidden"
+            name="redirectTo"
+            value={loaderData.redirectTo}
+          />
+
           <fieldset disabled={loading}>
             <div className="space-y-4">
               <div className="flex flex-col space-y-1">
-                <div className="grid grid-cols-2 gap-x-2">
+                <div className="grid grid-cols-2 gap-x-4">
                   <Input
                     name="firstname"
                     type="text"
                     label="Nome"
-                    placeholder="John"
-                    icon={User}
+                    placeholder="Mario"
+                    icon={IoPerson}
                   />
                   <Input
                     name="lastname"
                     type="text"
                     label="Cognome"
-                    placeholder="Doe"
-                    icon={User}
+                    placeholder="Rossi"
+                    icon={IoPerson}
                   />
                 </div>
-                {actionData?.fieldErrors?.name && (
-                  <span className="text-sm text-red-500">
-                    {actionData.fieldErrors.name}
-                  </span>
-                )}
+                <InputError error={actionData?.fieldErrors?.name} />
               </div>
 
-              <div className="flex flex-col space-y-1">
+              <Input
+                name="email"
+                type="email"
+                label="Email"
+                placeholder="mario.rossi@email.com"
+                defaultValue={actionData?.fields?.email}
+                icon={IoMail}
+                error={actionData?.fieldErrors?.email}
+              />
+
+              <div className="flex flex-col space-y-2">
                 <Input
-                  name="username"
-                  type="text"
-                  label="Nome utente"
-                  placeholder="john_doe"
-                  defaultValue={actionData?.fields?.email}
-                  icon={User}
+                  name="password"
+                  type="password"
+                  label="Password"
+                  placeholder="Password"
+                  defaultValue={actionData?.fields?.password}
+                  icon={IoLockClosed}
+                  error={actionData?.fieldErrors?.password}
                 />
-                {actionData?.fieldErrors?.username && (
-                  <span className="text-sm text-red-500">
-                    {actionData.fieldErrors.username}
-                  </span>
-                )}
-              </div>
 
-              <div className="flex flex-col space-y-1">
-                <Input
-                  name="email"
-                  type="email"
-                  label="Email"
-                  placeholder="example@example.com"
-                  defaultValue={actionData?.fields?.email}
-                  icon={User}
-                />
-                {actionData?.fieldErrors?.email && (
-                  <span className="text-sm text-red-500">
-                    {actionData.fieldErrors.email}
-                  </span>
-                )}
-              </div>
-
-              <div>
-                <div className="flex flex-col space-y-2">
-                  <div className="flex flex-col space-y-1">
-                    <Input
-                      name="password"
-                      type="password"
-                      label="Password"
-                      placeholder="Password"
-                      defaultValue={actionData?.fields?.password}
-                      icon={Lock}
-                    />
-                    {actionData?.fieldErrors?.password && (
-                      <span className="text-sm text-red-500">
-                        {actionData.fieldErrors.password}
-                      </span>
-                    )}
-                  </div>
-
-                  {actionData?.formError && (
-                    <span className="text-sm text-red-500">
-                      {actionData.formError}
-                    </span>
-                  )}
-                </div>
-
-                <div className="h-1" />
+                <InputError error={actionData?.formError} />
               </div>
             </div>
           </fieldset>
-          <div className="h-2" />
-          <Button
-            variant="primary"
-            type="submit"
-            disabled={loading}
-            loading={loading}
-          >
+
+          <div className="h-4" />
+          <PrimaryButton type="submit" loading={loading}>
             Iscriviti
-          </Button>
+          </PrimaryButton>
         </Form>
-        <div className="h-4" />
+
+        <div className="flex flex-row justify-center">
+          <div className="flex flex-row space-x-2 text-gray-40">
+            <p className="text-sm">Possiedi già un account?</p>
+            <a
+              href={getRedirectUrl("/login", loaderData.redirectTo)}
+              className="text-sm font-semibold underline text-success"
+            >
+              Accedi!
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );

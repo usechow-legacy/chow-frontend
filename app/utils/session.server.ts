@@ -14,7 +14,6 @@ type LoginType = {
 type SignupType = {
   firstname: string;
   lastname: string;
-  username: string;
   email: string;
   password: string;
 };
@@ -48,7 +47,6 @@ export const login = async ({
 export const signup = async ({
   firstname,
   lastname,
-  username,
   email,
   password,
 }: SignupType): Promise<SignupResponse> => {
@@ -57,7 +55,13 @@ export const signup = async ({
     headers: {
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({ firstname, lastname, username, email, password }),
+    body: JSON.stringify({
+      firstname,
+      lastname,
+      username: email,
+      email,
+      password,
+    }),
   });
 
   const data = await res.json();
