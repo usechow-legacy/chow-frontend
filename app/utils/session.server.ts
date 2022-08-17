@@ -1,7 +1,7 @@
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import jwt_decode from "jwt-decode";
 import { isEqual } from "lodash";
-import { buildApiLink } from "~/constants";
+import { buildApiLink, routes } from "~/constants";
 import type { SignupResponse } from "~/interfaces/auth/signupResponse";
 import type { User } from "~/interfaces/common";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
@@ -141,7 +141,7 @@ export const requireUserToken = async (
   const token = await getUserToken(request);
   if (!token) {
     const params = new URLSearchParams([["redirectTo", redirectTo]]);
-    throw redirect(`/login?${params}`);
+    throw redirect(`${routes.auth.login}?${params}`);
   }
 
   return token;
