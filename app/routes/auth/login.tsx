@@ -14,7 +14,12 @@ import { IoMail, IoLockClosed } from "react-icons/io5";
 import { isEmpty, isNull } from "lodash";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
-import { createUserSession, getUserToken, login } from "~/utils/session.server";
+import {
+  createUserSession,
+  getUserToken,
+  login,
+  redirectIfLogged,
+} from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";
@@ -35,11 +40,7 @@ export const meta: MetaFunction = () => ({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const token = await getUserToken(request);
-
-  if (token) {
-    return redirect("/");
-  }
+  await redirectIfLogged(request);
 
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get("redirectTo");

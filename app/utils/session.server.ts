@@ -155,3 +155,10 @@ export const requireUserTokenAndPayload: (
 
   return { token, payload };
 };
+
+export const redirectIfLogged = async (request: Request) => {
+  const token = await getUserToken(request);
+  if (token) {
+    throw redirect(routes.home);
+  }
+};
