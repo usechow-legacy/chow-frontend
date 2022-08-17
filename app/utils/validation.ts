@@ -1,3 +1,5 @@
+import emailValidator from "email-validator";
+
 export const validateFirstname = (firstname: string) => {
   if (firstname.length < 3) {
     return "Il nome deve contenere almeno 3 caratteri.";
@@ -27,8 +29,8 @@ export const validateUsername = (username: string) => {
 };
 
 export const validateEmail = (email: string) => {
-  if (email.length < 3) {
-    return "Implemetare validazione email.";
+  if (!emailValidator.validate(email)) {
+    return "Inserisci una mail valida.";
   }
 };
 
