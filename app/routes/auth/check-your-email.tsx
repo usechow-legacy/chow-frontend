@@ -71,8 +71,6 @@ export default function CheckYourEmail() {
 
   const loading = transition.state === "submitting";
 
-  console.log(actionData);
-
   return (
     <div className="flex items-center justify-center w-full h-full">
       <div className="flex flex-col w-full px-8 py-8 space-y-8 sm:w-2/3 lg:w-2/5 xl:w-2/5 2xl:w-2/5">

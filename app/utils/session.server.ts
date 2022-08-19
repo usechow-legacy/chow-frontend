@@ -50,7 +50,6 @@ export const login = async ({
   }
 
   const user = await res.json();
-  console.log({ user });
   return user;
 };
 

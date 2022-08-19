@@ -17,6 +17,7 @@ export default function PrimaryButton({
     <button
       type={type}
       disabled={loading}
+      onClick={onClick}
       className={`px-6 py-3 font-medium text-white bg-black rounded-sm select-none
 				${loading ? "cursor-not-allowed bg-gray-40" : "cursor-pointer"}
 			`}
