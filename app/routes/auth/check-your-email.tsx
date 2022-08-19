@@ -16,7 +16,7 @@ import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
-import { forgotPassword } from "~/utils/session.server";
+import { forgotPassword, redirectIfLogged } from "~/utils/session.server";
 import { validateEmail } from "~/utils/validation";
 
 type LoaderDataType = {
@@ -33,7 +33,9 @@ export const meta: MetaFunction = () => ({
   title: "Controlla la tua email | Chow",
 });
 
-export const loader: LoaderFunction = async ({ request, params }) => {
+export const loader: LoaderFunction = async ({ request }) => {
+  await redirectIfLogged(request);
+
   const url = new URL(request.url);
   const email = url.searchParams.get("email");
 
