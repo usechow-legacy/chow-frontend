@@ -2,7 +2,7 @@ import type { FC, HTMLAttributes } from "react";
 import { useState } from "react";
 import type { IconType } from "react-icons";
 import { isNull } from "lodash";
-import InputError from "./inputError";
+import InputMessage from "./inputMessage";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   type: "text" | "email" | "password";
@@ -39,7 +39,7 @@ export const Input: FC<Props> = ({
           }`}
         />
       </div>
-      <InputError error={error} />
+      <InputMessage error={error} />
     </div>
   );
 };

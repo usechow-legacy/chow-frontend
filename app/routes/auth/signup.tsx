@@ -12,7 +12,7 @@ import {
 } from "@remix-run/react";
 import { IoPerson, IoMail, IoLockClosed } from "react-icons/io5";
 import { Input } from "~/components/ui/input";
-import InputError from "~/components/ui/inputError";
+import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
@@ -134,7 +134,7 @@ export default function Signup() {
                     icon={IoPerson}
                   />
                 </div>
-                <InputError error={actionData?.fieldErrors?.name} />
+                <InputMessage error={actionData?.fieldErrors?.name} />
               </div>
 
               <Input
@@ -158,7 +158,7 @@ export default function Signup() {
                   error={actionData?.fieldErrors?.password}
                 />
 
-                <InputError error={actionData?.formError} />
+                <InputMessage error={actionData?.formError} />
               </div>
             </div>
           </fieldset>

@@ -15,14 +15,13 @@ import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import {
   createUserSession,
-  getUserToken,
   login,
   redirectIfLogged,
 } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";
-import InputError from "~/components/ui/inputError";
+import InputMessage from "~/components/ui/inputMessage";
 import getRedirectUrl from "~/utils/getRedirectUrl";
 import { routes } from "~/constants";
 
@@ -130,7 +129,7 @@ export default function Login() {
                   </a>
                 </div>
 
-                <InputError error={actionData?.formError} />
+                <InputMessage error={actionData?.formError} />
               </div>
             </div>
           </fieldset>
