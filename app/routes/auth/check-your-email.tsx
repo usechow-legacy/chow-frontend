@@ -10,8 +10,7 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { IoArrowBack, IoMail } from "react-icons/io5";
-import { Input } from "~/components/ui/input";
+import { IoArrowBack } from "react-icons/io5";
 import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";

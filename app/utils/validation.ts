@@ -40,6 +40,15 @@ export const validatePassword = (password: string) => {
   }
 };
 
+export const validatePasswordConfirmation = (
+  password: string,
+  passwordConfirmation: string
+) => {
+  if (password !== passwordConfirmation) {
+    return "Le password non corrispondono.";
+  }
+};
+
 export const validateLogicalName = (logicalName: string) => {
   if (logicalName.length < 3) {
     return "Il nome deve contenere almeno 3 caratteri.";

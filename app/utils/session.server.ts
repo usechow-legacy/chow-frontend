@@ -22,6 +22,12 @@ type ForgotPasswordType = {
   email: string;
 };
 
+type ResetPasswordType = {
+  password: string;
+  passwordConfirmation: string;
+  code: string;
+};
+
 export type TokenAndPayloadType = {
   token: string;
   payload: CustomJwtPayload;
@@ -105,6 +111,30 @@ export const forgotPassword: ({
     },
     body: JSON.stringify({
       email,
+    }),
+  });
+
+  return isEqual(response.status, 204);
+};
+
+export const resetPassword: ({
+  password,
+  passwordConfirmation,
+  code,
+}: ResetPasswordType) => Promise<boolean> = async ({
+  password,
+  passwordConfirmation,
+  code,
+}) => {
+  const response = await fetch(buildApiLink("/auth/reset-password"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      password,
+      passwordConfirmation,
+      code,
     }),
   });
 
