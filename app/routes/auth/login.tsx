@@ -129,7 +129,7 @@ export default function Login() {
                   </a>
                 </div>
 
-                <InputMessage error={actionData?.formError} />
+                <InputMessage error={actionData?.formError} type="error" />
               </div>
             </div>
           </fieldset>

@@ -134,7 +134,10 @@ export default function Signup() {
                     icon={IoPerson}
                   />
                 </div>
-                <InputMessage error={actionData?.fieldErrors?.name} />
+                <InputMessage
+                  error={actionData?.fieldErrors?.name}
+                  type="error"
+                />
               </div>
 
               <Input
@@ -158,7 +161,7 @@ export default function Signup() {
                   error={actionData?.fieldErrors?.password}
                 />
 
-                <InputMessage error={actionData?.formError} />
+                <InputMessage error={actionData?.formError} type="error" />
               </div>
             </div>
           </fieldset>

@@ -39,7 +39,7 @@ export const Input: FC<Props> = ({
           }`}
         />
       </div>
-      <InputMessage error={error} />
+      <InputMessage error={error} type="error" />
     </div>
   );
 };
