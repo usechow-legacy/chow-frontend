@@ -3,20 +3,27 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
 import {
   Form,
   useActionData,
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { User, Lock } from "iconsax-react";
+import { IoMail, IoLockClosed } from "react-icons/io5";
 import { isEmpty, isNull } from "lodash";
-import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
-import { createUserSession, getUserToken, login } from "~/utils/session.server";
+import {
+  createUserSession,
+  login,
+  redirectIfLogged,
+} from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
+import Logo from "~/components/ui/logo";
+import PrimaryButton from "~/components/ui/primaryButton";
+import InputMessage from "~/components/ui/inputMessage";
+import getRedirectUrl from "~/utils/getRedirectUrl";
+import { routes } from "~/constants";
 
 type LoaderData = { redirectTo?: string };
 
@@ -31,11 +38,7 @@ export const meta: MetaFunction = () => ({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const token = await getUserToken(request);
-
-  if (token) {
-    return redirect("/");
-  }
+  await redirectIfLogged(request);
 
   const url = new URL(request.url);
   const redirectTo = url.searchParams.get("redirectTo");
@@ -81,10 +84,12 @@ export default function Login() {
 
   return (
     <div className="flex items-center justify-center w-full h-full">
-      <div className="flex flex-col px-8 py-8 rounded-lg">
-        <h1 className="text-2xl font-bold text-center">Accedi</h1>
-        <div className="h-4" />
-        <Form method="post" className="flex flex-col w-96">
+      <div className="flex flex-col w-full px-8 py-8 space-y-8 sm:w-2/3 lg:w-2/5 xl:w-2/5 2xl:w-2/5">
+        <div className="flex justify-center w-full">
+          <Logo size="xl" />
+        </div>
+        <h1 className="text-3xl font-bold text-center">Accedi</h1>
+        <Form method="post" className="flex flex-col">
           <input
             type="hidden"
             name="redirectTo"
@@ -99,66 +104,53 @@ export default function Login() {
                   label="Email"
                   placeholder="example@example.com"
                   defaultValue={actionData?.fields?.email}
-                  icon={User}
+                  icon={IoMail}
+                  error={actionData?.fieldErrors?.email}
                 />
-                {actionData?.fieldErrors?.email && (
-                  <span className="text-sm text-red-500">
-                    {actionData.fieldErrors.email}
-                  </span>
-                )}
               </div>
 
-              <div>
-                <div className="flex flex-col space-y-2">
-                  <div className="flex flex-col space-y-1">
-                    <Input
-                      name="password"
-                      type="password"
-                      label="Password"
-                      placeholder="Password"
-                      defaultValue={actionData?.fields?.password}
-                      icon={Lock}
-                    />
-                    {actionData?.fieldErrors?.password && (
-                      <span className="text-sm text-red-500">
-                        {actionData.fieldErrors.password}
-                      </span>
-                    )}
-                  </div>
+              <div className="flex flex-col space-y-2">
+                <Input
+                  name="password"
+                  type="password"
+                  label="Password"
+                  placeholder="Password"
+                  defaultValue={actionData?.fields?.password}
+                  icon={IoLockClosed}
+                  error={actionData?.fieldErrors?.password}
+                />
 
-                  <div>
-                    <div className="flex flex-row justify-end">
-                      <a
-                        href="/forgot-password"
-                        className="text-sm text-gray-400"
-                      >
-                        Password dimenticata?
-                      </a>
-                    </div>
-
-                    {actionData?.formError && (
-                      <span className="text-sm text-red-500">
-                        {actionData.formError}
-                      </span>
-                    )}
-                  </div>
+                <div className="flex flex-row justify-end">
+                  <a
+                    href={routes.auth.forgotPassword}
+                    className="text-sm text-gray-40"
+                  >
+                    Password dimenticata?
+                  </a>
                 </div>
 
-                <div className="h-2" />
+                <InputMessage error={actionData?.formError} type="error" />
               </div>
             </div>
           </fieldset>
+
           <div className="h-2" />
-          <Button
-            variant="primary"
-            type="submit"
-            disabled={loading}
-            loading={loading}
-          >
+          <PrimaryButton type="submit" loading={loading}>
             Accedi
-          </Button>
+          </PrimaryButton>
         </Form>
-        <div className="h-4" />
+
+        <div className="flex flex-row justify-center">
+          <div className="flex flex-row space-x-2 text-gray-40">
+            <p className="text-sm">Non possiedi ancora un account?</p>
+            <a
+              href={getRedirectUrl(routes.auth.signup, loaderData.redirectTo)}
+              className="text-sm font-semibold underline text-success"
+            >
+              Crealo subito!
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -1,3 +1,5 @@
+import emailValidator from "email-validator";
+
 export const validateFirstname = (firstname: string) => {
   if (firstname.length < 3) {
     return "Il nome deve contenere almeno 3 caratteri.";
@@ -27,14 +29,23 @@ export const validateUsername = (username: string) => {
 };
 
 export const validateEmail = (email: string) => {
-  if (email.length < 3) {
-    return "Implemetare validazione email.";
+  if (!emailValidator.validate(email)) {
+    return "Inserisci un indirizzo email valida.";
   }
 };
 
 export const validatePassword = (password: string) => {
   if (password.length < 6) {
     return "La password deve contenere almeno 6 caratteri.";
+  }
+};
+
+export const validatePasswordConfirmation = (
+  password: string,
+  passwordConfirmation: string
+) => {
+  if (password !== passwordConfirmation) {
+    return "Le password non corrispondono.";
   }
 };
 
