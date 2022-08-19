@@ -40,7 +40,6 @@ export const action: ActionFunction = async ({
   }
 
   const sent = await forgotPassword({ email });
-  console.log({ sent });
 
   if (!sent) {
     return {
@@ -68,7 +67,7 @@ export default function ForgotPassword() {
           <h1 className="text-3xl font-bold text-center">
             Recupera la password
           </h1>
-          <p className="text-center text-gray-40">
+          <p className="text-sm text-center text-gray-40">
             Hai dimenticato la password? Non preoccuparti! Invieremo le
             istruzioni per recuperare la password alla tua email.
           </p>
@@ -79,7 +78,7 @@ export default function ForgotPassword() {
               name="email"
               type="email"
               label="Email"
-              placeholder="example@example.com"
+              placeholder="mario.rossi@email.com"
               defaultValue={actionData?.fields?.email}
               icon={IoMail}
               error={actionData?.formError}
