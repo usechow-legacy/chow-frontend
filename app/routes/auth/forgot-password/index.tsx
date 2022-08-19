@@ -1,11 +1,17 @@
-import type { LoaderFunction, MetaFunction } from "@remix-run/node";
+import type {
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { Form, useActionData, useTransition } from "@remix-run/react";
 import { IoMail, IoArrowBack } from "react-icons/io5";
 import { Input } from "~/components/ui/input";
 import Logo from "~/components/ui/logo";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
-import { redirectIfLogged } from "~/utils/session.server";
+import { forgotPassword, redirectIfLogged } from "~/utils/session.server";
+import { validateEmail } from "~/utils/validation";
 
 type ActionData = {
   formError?: string;
@@ -20,6 +26,30 @@ export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);
 
   return null;
+};
+
+export const action: ActionFunction = async ({
+  request,
+}): Promise<Response | ActionData> => {
+  const body = await request.formData();
+  const email = body.get("email") as string;
+
+  const formError = validateEmail(email);
+  if (formError) {
+    return { formError, fields: { email } };
+  }
+
+  const sent = await forgotPassword({ email });
+  console.log({ sent });
+
+  if (!sent) {
+    return {
+      formError: "Si è verificato un errore, riprova più tardi.",
+      fields: { email },
+    };
+  }
+
+  return redirect(routes.auth.checkEmail(email));
 };
 
 export default function ForgotPassword() {

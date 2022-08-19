@@ -18,6 +18,10 @@ type SignupType = {
   password: string;
 };
 
+type ForgotPasswordType = {
+  email: string;
+};
+
 export type TokenAndPayloadType = {
   token: string;
   payload: CustomJwtPayload;
@@ -89,6 +93,22 @@ export const signup = async ({
   }
 
   return { success: true, user: data };
+};
+
+export const forgotPassword: ({
+  email,
+}: ForgotPasswordType) => Promise<boolean> = async ({ email }) => {
+  const response = await fetch(buildApiLink("/auth/forgot-password"), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      email,
+    }),
+  });
+
+  return isEqual(response.status, 204);
 };
 
 const sessionSecret = process.env.SESSION_SECRET;
