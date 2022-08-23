@@ -1,10 +1,10 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { useActionData, useLoaderData } from "@remix-run/react";
+import type { ColumnDef } from "@tanstack/react-table";
 import {
-  ColumnDef,
   flexRender,
   getCoreRowModel,
-  useReactTable
+  useReactTable,
 } from "@tanstack/react-table";
 import dayjs from "dayjs";
 import { AddSquare, Filter, Setting } from "iconsax-react";
@@ -15,7 +15,7 @@ import { buildApiLink } from "~/constants";
 import type { FieldType } from "~/interfaces/models/fieldType";
 import type { ModelType } from "~/interfaces/models/model";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
-import { requireUserTokenAndPayload } from "~/utils/session.server";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { validateLogicalName } from "~/utils/validation";
 
 type ActionData = {
@@ -26,14 +26,14 @@ type ActionData = {
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { token } = await requireUserTokenAndPayload(request);
+  const { accessToken } = await getAccessTokenAndPayload(request);
 
   const modelResponse = await fetch(
     buildApiLink(`/models/${params.projectId}/${params.modelSlug}`),
     {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     }
   );
@@ -43,7 +43,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     }
   );
@@ -55,7 +55,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { token } = await requireUserTokenAndPayload(request);
+  const { accessToken } = await getAccessTokenAndPayload(request);
 
   const body = await request.formData();
   const logicalName = body.get("logicalName") as string;
@@ -86,7 +86,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       }),
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     }
   );
@@ -117,15 +117,15 @@ const columns: ColumnDef<ModelFieldType>[] = [
     accessorKey: "physical_name",
     header: () => <span>Nome fisico</span>,
   },
-   {
+  {
     accessorKey: "type_id",
     header: () => <span>Tipo</span>,
   },
-   {
+  {
     accessorKey: "updated_at",
     header: () => <span>Data aggiornamento</span>,
   },
-   {
+  {
     accessorKey: "created_at",
     header: () => <span>Data creazione</span>,
   },
@@ -182,10 +182,12 @@ export default function ModelPage() {
                   className="text-left"
                 >
                   <p className="px-4 py-2 text-sm font-normal">
-                    {header.isPlaceholder ? null : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                   </p>
                 </th>
               ))}
@@ -248,9 +250,5 @@ const getCell = (
     );
   }
 
-  return (
-    <p className="px-4 text-sm text-black text-opacity-70">
-      {value}
-    </p>
-  );
+  return <p className="px-4 text-sm text-black text-opacity-70">{value}</p>;
 };

@@ -1,17 +1,17 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { NavLink, Outlet, useLoaderData } from "@remix-run/react";
 import { buildApiLink } from "~/constants";
-import { requireUserTokenAndPayload } from "~/utils/session.server";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { token } = await requireUserTokenAndPayload(request);
+  const { accessToken } = await getAccessTokenAndPayload(request);
 
   const modelsResponse = await fetch(
     buildApiLink(`/models/${params.projectId}`),
     {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     }
   );

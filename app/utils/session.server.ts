@@ -206,42 +206,6 @@ export const getSessionTokens: (
 };
 
 /**
- * Returns session tokens and if doesn't exists redirects to the redirectTo page.
- *
- * @param request Request object
- * @param redirectTo The url to redirect if token doesn't exist
- * @returns User tokens
- */
-export const requireUserToken = async (
-  request: Request,
-  redirectTo: string = new URL(request.url).pathname
-) => {
-  const tokens = await getSessionTokens(request);
-
-  if (!tokens) {
-    const params = new URLSearchParams([["redirectTo", redirectTo]]);
-    throw redirect(`${routes.auth.login}?${params}`);
-  }
-
-  return [...tokens];
-};
-
-/**
- * Returns session tokens and access token payload.
- *
- * @param request Request object
- * @returns Session tokens and access token payload
- */
-export const requireUserTokenAndPayload: (
-  request: Request
-) => Promise<TokenAndPayloadType> = async (request: Request) => {
-  const tokens: Array<string> = await requireUserToken(request);
-  const payload = jwt_decode<CustomJwtPayload>(tokens[0]);
-
-  return { tokens: [tokens[0], tokens[1]], payload };
-};
-
-/**
  * Redirects to home if user is logged.
  *
  * @param request Request object
