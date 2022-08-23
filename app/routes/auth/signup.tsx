@@ -87,11 +87,7 @@ export const action: ActionFunction = async ({ request }) => {
     };
   }
 
-  if (!data.user) {
-    throw new Error("User must be defined.");
-  }
-
-  return createUserSession(data.user.token, "/");
+  return redirect(routes.auth.verifyAccount(email));
 };
 
 export default function Signup() {

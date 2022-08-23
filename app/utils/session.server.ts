@@ -82,8 +82,6 @@ export const signup = async ({
     }),
   });
 
-  const data = await res.json();
-
   if (isEqual(res.status, 500)) {
     return {
       success: false,
@@ -92,6 +90,7 @@ export const signup = async ({
   }
 
   if (isEqual(res.status, 409)) {
+    const data = await res.json();
     const conflictFields: string[] = data.fields;
     return {
       success: false,
@@ -106,7 +105,7 @@ export const signup = async ({
     };
   }
 
-  return { success: true, user: data };
+  return { success: true };
 };
 
 export const forgotPassword: ({
