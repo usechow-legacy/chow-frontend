@@ -18,11 +18,7 @@ import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
-import {
-  createUserSession,
-  getSessionTokens,
-  signup,
-} from "~/utils/session.server";
+import { getSessionTokens, signup } from "~/utils/session.server";
 import {
   validateEmail,
   validateName,

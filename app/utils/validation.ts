@@ -1,4 +1,5 @@
 import emailValidator from "email-validator";
+import { isNaN } from "lodash";
 
 export const validateFirstname = (firstname: string) => {
   if (firstname.length < 3) {
@@ -52,5 +53,15 @@ export const validatePasswordConfirmation = (
 export const validateLogicalName = (logicalName: string) => {
   if (logicalName.length < 3) {
     return "Il nome deve contenere almeno 3 caratteri.";
+  }
+};
+
+export const validateVerificationCode = (verificationCode: string) => {
+  if (isNaN(verificationCode)) {
+    return "Il codice di verifica può contenere solo numeri.";
+  }
+
+  if (verificationCode.length < 6) {
+    return "Il codice di verifica deve contenere almeno 6 caratteri.";
   }
 };
