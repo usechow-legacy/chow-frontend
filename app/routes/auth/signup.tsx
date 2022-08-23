@@ -20,7 +20,7 @@ import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
 import {
   createUserSession,
-  getUserToken,
+  getSessionTokens,
   signup,
 } from "~/utils/session.server";
 import {
@@ -48,7 +48,7 @@ export const meta: MetaFunction = () => ({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const token = await getUserToken(request);
+  const token = await getSessionTokens(request);
 
   if (token) {
     return redirect("/");

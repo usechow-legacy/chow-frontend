@@ -266,16 +266,16 @@ export const getAccessTokenAndPayload = async (
 ) => {
   const tokens = await getSessionTokens(request);
   if (!tokens) {
-    const params = new URLSearchParams([["redirectTo", redirectTo]]);
-    throw redirect(`${routes.auth.login}?${params}`);
+    return _redirectToLogin(redirectTo);
   }
+  const [accessToken] = tokens;
 
-  const accessTokenPayload = jwt_decode<CustomJwtPayload>(tokens[0]);
-  if (accessTokenPayload.exp! < Date.now() / 1000) {
+  const payload = _decodeToken(accessToken);
+  if (_isExpired(payload.exp ?? 0)) {
     await refreshTokens(request, await getUserSession(request));
   }
 
-  return { accessToken: tokens[0], payload: accessTokenPayload };
+  return { accessToken, payload };
 };
 
 /**
@@ -285,11 +285,17 @@ export const getAccessTokenAndPayload = async (
  * @param session Session object
  */
 const refreshTokens = async (request: Request, session: Session) => {
+  const refreshToken = session.get("refresh_token");
+  const refreshTokenPayload = _decodeToken(refreshToken);
+  if (_isExpired(refreshTokenPayload.exp ?? 0)) {
+    await _unsetTokens(request.url, session);
+  }
+
   const response = await fetch(buildApiLink(`/auth/refresh`), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${session.get("refresh_token")}`,
+      Authorization: `Bearer ${refreshToken}`,
     },
   });
 
@@ -314,4 +320,49 @@ const refreshTokens = async (request: Request, session: Session) => {
 const _setTokens = (session: Session, tokens: Array<string>) => {
   session.set("access_token", tokens[0]);
   session.set("refresh_token", tokens[1]);
+};
+
+/**
+ * Redirects to login page.
+ *
+ * @param redirectTo Redirect url after login
+ */
+const _redirectToLogin = (redirectTo: string) => {
+  const params = new URLSearchParams([["redirectTo", redirectTo]]);
+  throw redirect(`${routes.auth.login}?${params}`);
+};
+
+/**
+ * Decodes token.
+ *
+ * @param token Token
+ * @returns Token payload
+ */
+const _decodeToken = (token: string) => {
+  return jwt_decode<CustomJwtPayload>(token);
+};
+
+/**
+ * Checks if the token is expired.
+ *
+ * @param expirationDate Token expiration date
+ * @returns True if not exprired, false otherwise
+ */
+const _isExpired = (expirationDate: number) => {
+  return Date.now() / 1000 > expirationDate;
+};
+
+/**
+ * Unsets tokens from session storage.
+ *
+ * @param url Url to redirect to after login
+ * @param session Session object
+ */
+const _unsetTokens = async (url: string, session: Session) => {
+  session.unset("access_token");
+  session.unset("refresh_token");
+
+  throw redirect(url, {
+    headers: { "Set-Cookie": await storage.commitSession(session) },
+  });
 };
