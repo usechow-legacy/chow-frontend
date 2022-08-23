@@ -9,7 +9,7 @@ import { AddSquare, Filter, Setting } from "iconsax-react";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
-import { requireUserTokenAndPayload } from "~/utils/session.server";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
   projectId: string;
@@ -23,14 +23,14 @@ type LoaderDataType = {
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { token } = await requireUserTokenAndPayload(request);
+  const { accessToken } = await getAccessTokenAndPayload(request);
 
   const modelResponse = await fetch(
     buildApiLink(`/models/${params.projectId}/${params.contentSlug}`),
     {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     }
   );
@@ -41,7 +41,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     {
       method: "GET",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     }
   );
@@ -54,8 +54,7 @@ export default function ContentEditor() {
   const { content, model, params } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
-  const columns = model.fields.map((field: ModelFieldType) =>
-  ({
+  const columns = model.fields.map((field: ModelFieldType) => ({
     accessorKey: field.physical_name,
     header: () => <>{field.logical_name}</>,
   }));
@@ -103,10 +102,13 @@ export default function ContentEditor() {
                   className="text-left"
                 >
                   <p className="px-4 py-2 text-sm font-normal">
-                    {header.isPlaceholder ? null : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}</p>
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                  </p>
                 </th>
               ))}
             </tr>

@@ -1,7 +1,7 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import type { Project as ProjectType } from "../../interfaces/projects/project";
 import { buildApiLink } from "~/constants";
-import { requireUserTokenAndPayload } from "~/utils/session.server";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData } from "@remix-run/react";
 import { Navbar, Sidebar } from "~/components/layout";
 import type { User } from "~/interfaces/common";
@@ -16,13 +16,13 @@ export const meta: MetaFunction = () => ({
 });
 
 export const loader: LoaderFunction = async ({ request, params }) => {
-  const { token, payload } = await requireUserTokenAndPayload(request);
+  const { accessToken, payload } = await getAccessTokenAndPayload(request);
 
   // Fetch user data
   const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
     },
   });
   const user = await userResponse.json();
@@ -31,7 +31,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const response = await fetch(buildApiLink(`/projects/${params.projectId}`), {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
     },
   });
   const project: ProjectType = await response.json();

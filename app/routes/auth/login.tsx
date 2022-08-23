@@ -72,7 +72,11 @@ export const action: ActionFunction = async ({
     };
   }
 
-  return createUserSession(data.token, isEmpty(redirectTo) ? "/" : redirectTo);
+  return createUserSession(
+    data.accessToken,
+    data.refreshToken,
+    isEmpty(redirectTo) ? "/" : redirectTo
+  );
 };
 
 export default function Login() {
