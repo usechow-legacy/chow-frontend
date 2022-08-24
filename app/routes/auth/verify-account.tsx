@@ -3,17 +3,16 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { json } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
+import { redirect, json } from "@remix-run/node";
 import {
   Form,
   useActionData,
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { IoMail, IoArrowBack } from "react-icons/io5";
-import { Input } from "~/components/ui/input";
+import { IoArrowBack } from "react-icons/io5";
 import Logo from "~/components/ui/logo";
+import OTPInput from "~/components/ui/otp/OTPInput";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import { forgotPassword, redirectIfLogged } from "~/utils/session.server";
@@ -91,14 +90,7 @@ export default function VerifyAccount() {
         </div>
         <Form method="post" className="flex flex-col">
           <fieldset disabled={loading}>
-            <Input
-              name="code"
-              type="text"
-              placeholder="mario.rossi@email.com"
-              defaultValue={actionData?.fields?.code}
-              icon={IoMail}
-              error={actionData?.formError}
-            />
+            <OTPInput />
           </fieldset>
 
           <div className="h-4" />
