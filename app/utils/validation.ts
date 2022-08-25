@@ -1,3 +1,6 @@
+import emailValidator from "email-validator";
+import { isNaN } from "lodash";
+
 export const validateFirstname = (firstname: string) => {
   if (firstname.length < 3) {
     return "Il nome deve contenere almeno 3 caratteri.";
@@ -27,8 +30,8 @@ export const validateUsername = (username: string) => {
 };
 
 export const validateEmail = (email: string) => {
-  if (email.length < 3) {
-    return "Implemetare validazione email.";
+  if (!emailValidator.validate(email)) {
+    return "Inserisci un indirizzo email valido.";
   }
 };
 
@@ -38,8 +41,31 @@ export const validatePassword = (password: string) => {
   }
 };
 
+export const validatePasswordConfirmation = (
+  password: string,
+  passwordConfirmation: string
+) => {
+  if (password !== passwordConfirmation) {
+    return "Le password non corrispondono.";
+  }
+};
+
 export const validateLogicalName = (logicalName: string) => {
   if (logicalName.length < 3) {
     return "Il nome deve contenere almeno 3 caratteri.";
+  }
+};
+
+export const validateVerificationCode = (verificationCode: string) => {
+  if (!verificationCode) {
+    return "Inserisci il codice di verifica.";
+  }
+
+  if (isNaN(verificationCode)) {
+    return "Il codice di verifica può contenere solo numeri.";
+  }
+
+  if (verificationCode.length < 6) {
+    return "Il codice di verifica deve contenere almeno 6 caratteri.";
   }
 };

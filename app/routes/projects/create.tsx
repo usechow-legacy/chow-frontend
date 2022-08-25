@@ -5,8 +5,7 @@ import { isEqual } from "lodash";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
 import { buildApiLink } from "~/constants";
-import type { TokenAndPayloadType } from "~/utils/session.server";
-import { requireUserTokenAndPayload } from "~/utils/session.server";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ActionData = {
   formError?: string;
@@ -15,9 +14,7 @@ type ActionData = {
 };
 
 export const action: ActionFunction = async ({ request }) => {
-  const { token }: TokenAndPayloadType = await requireUserTokenAndPayload(
-    request
-  );
+  const { accessToken } = await getAccessTokenAndPayload(request);
 
   const body = await request.formData();
   const logical_name = body.get("logical_name") as string;
@@ -27,7 +24,7 @@ export const action: ActionFunction = async ({ request }) => {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({ logical_name, physical_name }),
   });

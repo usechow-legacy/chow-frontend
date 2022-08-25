@@ -23,7 +23,7 @@ export default function Button({
       {...props}
       type={type}
       disabled={disabled || loading}
-      className={`w-full px-8 py-2 text-white bg-black rounded-md border border-black transition select-none
+      className={`w-full px-8 py-2 text-white bg-black rounded-sm border border-black transition select-none
       ${disabled || loading ? "cursor-not-allowed" : "hover:bg-neutral-800"} 
       ${
         isEqual(variant, "secondary") &&
