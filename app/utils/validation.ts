@@ -57,6 +57,10 @@ export const validateLogicalName = (logicalName: string) => {
 };
 
 export const validateVerificationCode = (verificationCode: string) => {
+  if (!verificationCode) {
+    return "Inserisci il codice di verifica.";
+  }
+
   if (isNaN(verificationCode)) {
     return "Il codice di verifica può contenere solo numeri.";
   }
