@@ -10,6 +10,7 @@ export const routes = {
     signup: "/auth/signup",
     forgotPassword: "/auth/forgot-password",
     checkEmail: (email: string) => `/auth/check-your-email?email=${email}`,
+    sendVerificationEmail: "/auth/send-verify-email",
     verifyAccount: (email: string) => `/auth/verify-account?email=${email}`,
   },
 };

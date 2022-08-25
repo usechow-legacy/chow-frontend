@@ -12,8 +12,10 @@ type LoginType = {
 };
 
 type LoginResponseType = {
-  accessToken: string;
-  refreshToken: string;
+  success: boolean;
+  error?: string;
+  accessToken?: string;
+  refreshToken?: string;
 };
 
 type SignupType = {
@@ -41,7 +43,7 @@ export type TokenAndPayloadType = {
 export const login = async ({
   email,
   password,
-}: LoginType): Promise<LoginResponseType | null> => {
+}: LoginType): Promise<LoginResponseType> => {
   const res = await fetch(buildApiLink("/auth/login"), {
     method: "POST",
     headers: {
@@ -50,15 +52,20 @@ export const login = async ({
     body: JSON.stringify({ email, password }),
   });
 
-  if (isEqual(res.status, 401)) {
-    return null;
+  if (!isEqual(res.status, 200) && !isEqual(res.status, 401)) {
+    return { success: false, error: "SERVER_ERROR" };
   }
 
-  const responseData = await res.json();
+  const body = await res.json();
+
+  if (isEqual(res.status, 401)) {
+    return { success: false, error: body.message };
+  }
 
   return {
-    accessToken: responseData["access_token"],
-    refreshToken: responseData["refresh_token"],
+    success: true,
+    accessToken: body["access_token"],
+    refreshToken: body["refresh_token"],
   };
 };
 

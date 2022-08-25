@@ -1,12 +1,13 @@
 import type { FC } from "react";
 
 type Props = {
-  error: String | undefined;
+  children?: React.ReactNode;
+  error?: String | undefined;
   type: "error" | "info";
 };
 
-const InputMessage: FC<Props> = ({ error, type }) => {
-  if (!error) {
+const InputMessage: FC<Props> = ({ children, error, type }) => {
+  if (!children && !error) {
     return null;
   }
 
@@ -16,7 +17,7 @@ const InputMessage: FC<Props> = ({ error, type }) => {
         type === "info" && "text-success"
       }`}
     >
-      {error}
+      {children ?? error}
     </span>
   );
 };
