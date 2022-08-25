@@ -62,6 +62,7 @@ export const action: ActionFunction = async ({ request }) => {
   const lastname = body.get("lastname") as string;
   const email = body.get("email") as string;
   const password = body.get("password") as string;
+  const redirectTo = body.get("redirectTo") as string;
 
   const fieldErrors = {
     name: validateName(firstname, lastname),
@@ -83,7 +84,7 @@ export const action: ActionFunction = async ({ request }) => {
     };
   }
 
-  return redirect(routes.auth.verifyAccount(email));
+  return redirect(getRedirectUrl(routes.auth.verifyAccount(email), redirectTo));
 };
 
 export default function Signup() {
