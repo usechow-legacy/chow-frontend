@@ -1,5 +1,5 @@
-export const API_LINK = "http://api.usechow.com/v1";
-// export const API_LINK = "http://127.0.0.1:8080/v1";
+// export const API_LINK = "http://api.usechow.com/v1";
+export const API_LINK = "http://127.0.0.1:8080/v1";
 
 export const buildApiLink = (endpoint: string) => `${API_LINK}${endpoint}`;
 
@@ -7,6 +7,7 @@ export const routes = {
   home: "/",
   auth: {
     login: "/auth/login",
+    logout: "/auth/logout",
     signup: "/auth/signup",
     forgotPassword: "/auth/forgot-password",
     checkEmail: (email: string) => `/auth/check-your-email?email=${email}`,

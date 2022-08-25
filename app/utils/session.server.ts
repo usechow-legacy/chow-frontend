@@ -336,3 +336,19 @@ const _unsetTokens = async (url: string, session: Session) => {
     headers: { "Set-Cookie": await storage.commitSession(session) },
   });
 };
+
+/**
+ * Logs out user.
+ *
+ * @param request Request object
+ */
+export const logout = async (request: Request) => {
+  const session = await getUserSession(request);
+
+  session.unset("access_token");
+  session.unset("refresh_token");
+
+  throw redirect(routes.home, {
+    headers: { "Set-Cookie": await storage.commitSession(session) },
+  });
+};
