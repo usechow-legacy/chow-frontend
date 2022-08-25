@@ -18,11 +18,7 @@ import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
-import {
-  createUserSession,
-  getSessionTokens,
-  signup,
-} from "~/utils/session.server";
+import { getSessionTokens, signup } from "~/utils/session.server";
 import {
   validateEmail,
   validateName,
@@ -66,6 +62,7 @@ export const action: ActionFunction = async ({ request }) => {
   const lastname = body.get("lastname") as string;
   const email = body.get("email") as string;
   const password = body.get("password") as string;
+  const redirectTo = body.get("redirectTo") as string;
 
   const fieldErrors = {
     name: validateName(firstname, lastname),
@@ -87,11 +84,7 @@ export const action: ActionFunction = async ({ request }) => {
     };
   }
 
-  if (!data.user) {
-    throw new Error("User must be defined.");
-  }
-
-  return createUserSession(data.user.token, "/");
+  return redirect(getRedirectUrl(routes.auth.verifyAccount(email), redirectTo));
 };
 
 export default function Signup() {

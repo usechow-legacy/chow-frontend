@@ -10,7 +10,7 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { IoMail, IoLockClosed } from "react-icons/io5";
-import { isEmpty, isNull } from "lodash";
+import { isEmpty, isUndefined } from "lodash";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import {
@@ -65,16 +65,13 @@ export const action: ActionFunction = async ({
 
   const data = await login({ email, password });
 
-  if (isNull(data)) {
-    return {
-      formError: "Email o password errati.",
-      fields: { email, password },
-    };
+  if (!data.success) {
+    return { formError: data.error };
   }
 
   return createUserSession(
-    data.accessToken,
-    data.refreshToken,
+    data.accessToken!,
+    data.refreshToken!,
     isEmpty(redirectTo) ? "/" : redirectTo
   );
 };
@@ -133,7 +130,10 @@ export default function Login() {
                   </a>
                 </div>
 
-                <InputMessage error={actionData?.formError} type="error" />
+                {_getFormError(
+                  loaderData.redirectTo ?? "/",
+                  actionData?.formError
+                )}
               </div>
             </div>
           </fieldset>
@@ -159,3 +159,36 @@ export default function Login() {
     </div>
   );
 }
+
+const _getFormError = (redirectTo: string, formError?: string) => {
+  if (isUndefined(formError)) {
+    return null;
+  }
+
+  if (formError === "ACCOUNT_NOT_VERIFIED") {
+    return (
+      <InputMessage type="info">
+        <p>
+          Prima di poter accedere devi verificare il tuo account,{" "}
+          <a
+            href={getRedirectUrl(routes.auth.sendVerificationEmail, redirectTo)}
+            className="font-semibold underline"
+          >
+            verificalo ora!
+          </a>
+        </p>
+      </InputMessage>
+    );
+  }
+
+  if (formError === "WRONG_CREDENTIALS") {
+    return <InputMessage error={"Credenziali errate."} type="error" />;
+  }
+
+  return (
+    <InputMessage
+      error={"Si è verificato un errore, riprova più tardi."}
+      type="error"
+    />
+  );
+};
