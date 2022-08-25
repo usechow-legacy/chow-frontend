@@ -31,7 +31,7 @@ export const validateUsername = (username: string) => {
 
 export const validateEmail = (email: string) => {
   if (!emailValidator.validate(email)) {
-    return "Inserisci un indirizzo email valida.";
+    return "Inserisci un indirizzo email valido.";
   }
 };
 
