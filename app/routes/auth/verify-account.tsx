@@ -10,16 +10,20 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
+import { isEmpty } from "lodash";
 import { IoArrowBack } from "react-icons/io5";
+import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
 import OTPInput from "~/components/ui/otp/OTPInput";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
-import { forgotPassword, redirectIfLogged } from "~/utils/session.server";
+import verifyAccount from "~/services/auth/verifyAccount.service";
+import { createUserSession, redirectIfLogged } from "~/utils/session.server";
 import { validateVerificationCode } from "~/utils/validation";
 
 type LoaderDataType = {
   email: string;
+  redirectTo: string;
 };
 
 type ActionDataType = {
@@ -36,33 +40,42 @@ export const loader: LoaderFunction = async ({ request }) => {
 
   const url = new URL(request.url);
   const email = url.searchParams.get("email");
+  const redirectTo = url.searchParams.get("redirectTo");
 
-  return json<LoaderDataType>({ email: email ?? "" });
+  return json<LoaderDataType>({
+    email: email ?? "",
+    redirectTo: redirectTo ?? "",
+  });
 };
 
 export const action: ActionFunction = async ({
   request,
 }): Promise<Response | ActionDataType> => {
   const body = await request.formData();
-  const code = body.get("code") as string;
+  const code = _getOtpCode(body);
+  const email = body.get("email") as string;
+  const redirectTo = body.get("redirectTo") as string;
 
   const formError = validateVerificationCode(code);
   if (formError) {
     return { formError, fields: { code } };
   }
 
-  throw new Error("Not implemented");
+  const response = await verifyAccount({ code, email });
 
-  const sent = await forgotPassword({ email });
-
-  if (!sent) {
-    return {
-      formError: "Si è verificato un errore, riprova più tardi.",
-      fields: { email },
-    };
+  if (!response.success) {
+    return { formError: response.formError };
   }
 
-  return redirect(routes.auth.checkEmail(email));
+  if (!response.accessToken || !response.refreshToken) {
+    return { formError: "Errore durante la verifica dell'account." };
+  }
+
+  return createUserSession(
+    response.accessToken,
+    response.refreshToken,
+    isEmpty(redirectTo) ? "/" : redirectTo
+  );
 };
 
 export default function VerifyAccount() {
@@ -89,8 +102,17 @@ export default function VerifyAccount() {
           </p>
         </div>
         <Form method="post" className="flex flex-col">
-          <fieldset disabled={loading}>
+          <input type="hidden" name="email" value={loaderData.email} />
+          <input
+            type="hidden"
+            name="redirectTo"
+            value={loaderData.redirectTo}
+          />
+          <fieldset disabled={loading} className="space-y-2">
             <OTPInput />
+            <div className="flex justify-center w-full">
+              <InputMessage type="error" error={actionData?.formError} />
+            </div>
           </fieldset>
 
           <div className="h-4" />
@@ -110,3 +132,13 @@ export default function VerifyAccount() {
     </div>
   );
 }
+
+const _getOtpCode = (body: FormData) => {
+  const otpCode = [];
+
+  for (let i = 0; i < 6; i++) {
+    otpCode.push(body.get(`otp_${i}`));
+  }
+
+  return otpCode.join("");
+};
