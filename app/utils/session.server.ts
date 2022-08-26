@@ -89,13 +89,6 @@ export const signup = async ({
     }),
   });
 
-  if (isEqual(res.status, 500)) {
-    return {
-      success: false,
-      formError: "Si è verificato un errore, riprova più tardi.",
-    };
-  }
-
   if (isEqual(res.status, 409)) {
     const data = await res.json();
     const conflictFields: string[] = data.fields;
@@ -109,6 +102,13 @@ export const signup = async ({
           ? "Questo nome utente è già in uso, scegline un altro!"
           : undefined,
       },
+    };
+  }
+
+  if (!isEqual(res.status, 204)) {
+    return {
+      success: false,
+      formError: "Si è verificato un errore, riprova più tardi.",
     };
   }
 
