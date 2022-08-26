@@ -15,3 +15,24 @@ export const routes = {
     verifyAccount: (email: string) => `/auth/verify-account?email=${email}`,
   },
 };
+
+export const validations = {
+  firstname: {
+    length: {
+      min: 3,
+      max: 64,
+    },
+  },
+  lastname: {
+    length: {
+      min: 3,
+      max: 64,
+    },
+  },
+  password: {
+    length: {
+      min: 6,
+      max: 64,
+    },
+  },
+};

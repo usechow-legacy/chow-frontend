@@ -1,15 +1,48 @@
-import emailValidator from "email-validator";
+import validator from "validator";
 import { isNaN } from "lodash";
+import { validations } from "~/constants";
 
 export const validateFirstname = (firstname: string) => {
-  if (firstname.length < 3) {
-    return "Il nome deve contenere almeno 3 caratteri.";
+  if (
+    !validator.isLength(firstname, {
+      min: validations.firstname.length.min,
+    })
+  ) {
+    return `Il nome deve contenere almeno ${validations.firstname.length.min} caratteri.`;
+  }
+
+  if (
+    !validator.isLength(firstname, {
+      max: validations.firstname.length.max,
+    })
+  ) {
+    return `Il nome può contenere massimo ${validations.firstname.length.max} caratteri.`;
+  }
+
+  if (!validator.isAlpha(firstname)) {
+    return "Il nome può contenere solo lettere.";
   }
 };
 
 export const validateLastname = (lastname: string) => {
-  if (lastname.length < 3) {
-    return "Il cognome deve contenere almeno 3 caratteri.";
+  if (
+    !validator.isLength(lastname, {
+      min: validations.lastname.length.min,
+    })
+  ) {
+    return `Il cognome deve contenere almeno ${validations.lastname.length.min} caratteri.`;
+  }
+
+  if (
+    !validator.isLength(lastname, {
+      max: validations.lastname.length.max,
+    })
+  ) {
+    return `Il cognome può contenere massimo ${validations.lastname.length.max} caratteri.`;
+  }
+
+  if (!validator.isAlpha(lastname)) {
+    return "Il cognome può contenere solo lettere.";
   }
 };
 
@@ -23,21 +56,27 @@ export const validateName = (firstname: string, lastname: string) => {
   }
 };
 
-export const validateUsername = (username: string) => {
-  if (username.length < 3) {
-    return "Il nome utente deve contenere almeno 3 caratteri.";
-  }
-};
-
 export const validateEmail = (email: string) => {
-  if (!emailValidator.validate(email)) {
+  if (!validator.isEmail(email)) {
     return "Inserisci un indirizzo email valido.";
   }
 };
 
 export const validatePassword = (password: string) => {
-  if (password.length < 6) {
-    return "La password deve contenere almeno 6 caratteri.";
+  if (
+    !validator.isLength(password, {
+      min: validations.password.length.min,
+    })
+  ) {
+    return `La password deve contenere almeno ${validations.password.length.min} caratteri.`;
+  }
+
+  if (
+    !validator.isLength(password, {
+      max: validations.password.length.max,
+    })
+  ) {
+    return `La password può contenere massimo ${validations.password.length.max} caratteri.`;
   }
 };
 
