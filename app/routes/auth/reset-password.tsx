@@ -85,7 +85,7 @@ export const action: ActionFunction = async ({
     };
   }
 
-  return redirect(routes.auth.checkEmail("a"));
+  return redirect(routes.auth.login);
 };
 
 export default function ResetPassword() {
