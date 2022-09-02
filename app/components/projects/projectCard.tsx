@@ -41,22 +41,22 @@ export default function ProjectCard({ project }: Props) {
               <img
                 src="/assets/propics/propic_1.png"
                 alt="User 1"
-                className="rounded-full"
+                className="w-10 h-10 rounded-full"
               />
               <img
                 src="/assets/propics/propic_2.png"
                 alt="User 2"
-                className="rounded-full"
+                className="w-10 h-10 rounded-full"
               />
               <img
                 src="/assets/propics/propic_3.png"
                 alt="User 3"
-                className="rounded-full"
+                className="w-10 h-10 rounded-full"
               />
               <img
                 src="/assets/propics/propic_4.png"
                 alt="User 4"
-                className="rounded-full"
+                className="w-10 h-10 rounded-full"
               />
             </div>
           </div>
