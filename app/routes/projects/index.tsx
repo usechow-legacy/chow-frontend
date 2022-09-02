@@ -1,6 +1,7 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import Statusbar from "~/components/layout/statusbar";
+import ProjectCard from "~/components/projects/projectCard";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { buildApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
@@ -10,7 +11,7 @@ import { getAccessTokenAndPayload } from "~/utils/session.server";
 type LoaderDataType = {
   user: User;
   projects: Array<{
-    id: number;
+    id: string;
     logicalName: string;
     physicalName: string;
     admins: Array<{
@@ -66,7 +67,18 @@ export default function Index() {
           </PrimaryButton>
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-4">
+          <ProjectCard
+            project={{
+              id: "1",
+              logicalName: "Huawei",
+              physicalName: "huawei",
+              admins: [],
+            }}
+          />
+        </div>
+
+        {/* <div className="grid grid-cols-4 gap-4">
           {projects.map(({ id, logicalName, physicalName, admins }) => (
             <div key={id} className="px-4 py-4 space-y-6 shadow-md">
               <div>
@@ -90,7 +102,7 @@ export default function Index() {
               </div>
             </div>
           ))}
-        </div>
+        </div> */}
       </div>
     </div>
   );
