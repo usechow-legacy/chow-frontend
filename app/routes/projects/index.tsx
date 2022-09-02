@@ -1,14 +1,11 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Link, useLoaderData } from "@remix-run/react";
-import jwt_decode from "jwt-decode";
 import { Navbar } from "~/components/layout";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { buildApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
-import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
-// import type { Project } from "~/interfaces/projects/project";
-import { requireUserToken } from "~/utils/session.server";
+import type { Project } from "~/interfaces/projects/project";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderData = {
   user: User;
@@ -28,116 +25,28 @@ export const meta: MetaFunction = () => ({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const token = await requireUserToken(request);
-  const data = jwt_decode<CustomJwtPayload>(token);
+  const { accessToken, payload } = await getAccessTokenAndPayload(request);
 
-  // Fetch user data
-  const userResponse = await fetch(buildApiLink(`/admins/${data.sub}`), {
+  const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
     method: "GET",
     headers: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${accessToken}`,
     },
   });
   const user = await userResponse.json();
 
-  // Fetch projects data
-  // const response = await fetch(buildApiLink(`/admins/${data.sub}/projects`), {
-  //   method: "GET",
-  //   headers: {
-  //     Authorization: `Bearer ${token}`,
-  //   },
-  // });
-  // const projects: Project[] = await response.json();
+  const response = await fetch(
+    buildApiLink(`/admins/${payload.sub}/projects`),
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+  const projects: Project[] = await response.json();
 
-  return json({
-    user,
-    projects: [
-      {
-        id: "0",
-        logicalName: "ACME Project",
-        physicalName: "acme",
-        admins: [
-          {
-            id: "0",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "1",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "2",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "3",
-            url: "https://picsum.photos/200",
-          },
-        ],
-      },
-      {
-        id: "1",
-        logicalName: "Netflix Project",
-        physicalName: "netflix",
-        admins: [
-          {
-            id: "1",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "3",
-            url: "https://picsum.photos/200",
-          },
-        ],
-      },
-      {
-        id: "2",
-        logicalName: "ACME Project",
-        physicalName: "acme",
-        admins: [
-          {
-            id: "0",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "1",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "2",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "3",
-            url: "https://picsum.photos/200",
-          },
-        ],
-      },
-      {
-        id: "3",
-        logicalName: "ACME Project",
-        physicalName: "acme",
-        admins: [
-          {
-            id: "0",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "1",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "2",
-            url: "https://picsum.photos/200",
-          },
-          {
-            id: "3",
-            url: "https://picsum.photos/200",
-          },
-        ],
-      },
-    ],
-  });
+  return { user, projects };
 };
 
 export default function Index() {
