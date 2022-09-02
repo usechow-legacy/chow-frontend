@@ -18,7 +18,7 @@ module.exports = {
     },
     extend: {
       boxShadow: {
-        default: "0 0 16px 0 rgba(0, 0, 0, 0.08)",
+        default: "0 0 16px 0 rgba(0, 0, 0, 0.04)",
       },
     },
   },

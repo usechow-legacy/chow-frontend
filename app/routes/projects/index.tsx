@@ -67,7 +67,23 @@ export default function Index() {
           </PrimaryButton>
         </div>
 
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-3 gap-4">
+          <ProjectCard
+            project={{
+              id: "1",
+              logicalName: "Huawei",
+              physicalName: "huawei",
+              admins: [],
+            }}
+          />
+          <ProjectCard
+            project={{
+              id: "1",
+              logicalName: "Huawei",
+              physicalName: "huawei",
+              admins: [],
+            }}
+          />
           <ProjectCard
             project={{
               id: "1",
@@ -77,32 +93,6 @@ export default function Index() {
             }}
           />
         </div>
-
-        {/* <div className="grid grid-cols-4 gap-4">
-          {projects.map(({ id, logicalName, physicalName, admins }) => (
-            <div key={id} className="px-4 py-4 space-y-6 shadow-md">
-              <div>
-                <div className="flex flex-row items-end space-x-4">
-                  <h3 className="font-semibold">{logicalName}</h3>
-                  <h4 className="text-sm uppercase text-neutral-400">
-                    #{physicalName}
-                  </h4>
-                </div>
-              </div>
-
-              <div className="flex flex-row -space-x-2">
-                {admins.map(({ id, propic }) => (
-                  <div
-                    key={id}
-                    className="w-10 h-10 overflow-hidden rounded-full"
-                  >
-                    <img src={propic} alt={id} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div> */}
       </div>
     </div>
   );
