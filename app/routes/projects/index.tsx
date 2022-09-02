@@ -1,6 +1,6 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { Navbar } from "~/components/layout";
+import Statusbar from "~/components/layout/statusbar";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { buildApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
@@ -57,7 +57,7 @@ export default function Index() {
 
   return (
     <div>
-      <Navbar user={user} />
+      <Statusbar user={user} />
       <div className="px-4 py-4 space-y-4">
         <div className="flex flex-row items-center justify-between">
           <h1 className="font-semibold">I tuoi progetti</h1>
