@@ -1,21 +1,23 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
-import { Link, useLoaderData } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
 import { Navbar } from "~/components/layout";
+import PrimaryButton from "~/components/ui/primaryButton";
 import { buildApiLink } from "~/constants";
 import type { User } from "~/interfaces/common";
 import type { Project } from "~/interfaces/projects/project";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
-type LoaderData = {
+type LoaderDataType = {
   user: User;
   projects: Array<{
-    id: string;
+    id: number;
     logicalName: string;
     physicalName: string;
     admins: Array<{
       id: string;
-      url: string;
+      firstname: string;
+      lastname: string;
+      propic: string;
     }>;
   }>;
 };
@@ -50,7 +52,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export default function Index() {
-  const { user, projects } = useLoaderData<LoaderData>();
+  const { user, projects } = useLoaderData<LoaderDataType>();
   console.log(projects);
 
   return (
@@ -63,18 +65,6 @@ export default function Index() {
             Crea un progetto
           </PrimaryButton>
         </div>
-
-        {/* <div className="grid grid-cols-4 gap-4">
-          {projects.map(({ id, logical_name }) => (
-            <div key={id} className="border">
-              <Link to={`/projects/${id}`}>
-                <div className="flex flex-row items-center justify-center py-8 transition hover:bg-gray-50">
-                  {logical_name}
-                </div>
-              </Link>
-            </div>
-          ))}
-        </div> */}
 
         <div className="grid grid-cols-4 gap-4">
           {projects.map(({ id, logicalName, physicalName, admins }) => (
@@ -89,12 +79,12 @@ export default function Index() {
               </div>
 
               <div className="flex flex-row -space-x-2">
-                {admins.map(({ id, url }) => (
+                {admins.map(({ id, propic }) => (
                   <div
                     key={id}
                     className="w-10 h-10 overflow-hidden rounded-full"
                   >
-                    <img src={url} alt={id} />
+                    <img src={propic} alt={id} />
                   </div>
                 ))}
               </div>
