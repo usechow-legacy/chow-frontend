@@ -6,9 +6,9 @@
   "sideEffects": false,
   "version": "0.0.1",
   "scripts": {
-    "build": "pnpm build:css && remix build",
+    "build": "yarn build:css && remix build",
     "build:css": "tailwindcss -m -i ./styles/app.css -o app/styles/app.css",
-    "dev": "concurrently \"pnpm dev:css\" \"doppler run --command=\"remix dev\"\"",
+    "dev": "concurrently \"yarn dev:css\" \"doppler run --command=\"remix dev\"\"",
     "dev:css": "tailwindcss -w -i ./styles/app.css -o app/styles/app.css",
     "start": "remix-serve build"
   },
