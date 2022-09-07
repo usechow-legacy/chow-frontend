@@ -33,7 +33,9 @@ export default function Index() {
   return (
     <div>
       <Statusbar user={user} />
-      <Outlet />
+      <div className="px-4 pt-4">
+        <Outlet />
+      </div>
     </div>
   );
 }

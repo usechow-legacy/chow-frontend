@@ -3,12 +3,10 @@ import { useLoaderData, useNavigate } from "@remix-run/react";
 import ProjectCard from "~/components/projects/projectCard";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { buildApiLink } from "~/constants";
-import type { User } from "~/interfaces/common";
 import type { Project } from "~/interfaces/projects/project";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderDataType = {
-  user: User;
   projects: Array<{
     id: string;
     logicalName: string;
@@ -29,14 +27,6 @@ export const meta: MetaFunction = () => ({
 export const loader: LoaderFunction = async ({ request }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);
 
-  const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  const user = await userResponse.json();
-
   const response = await fetch(
     buildApiLink(`/admins/${payload.sub}/projects`),
     {
@@ -48,7 +38,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   );
   const projects: Project[] = await response.json();
 
-  return { user, projects };
+  return { projects };
 };
 
 export default function Index() {
