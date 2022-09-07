@@ -1,5 +1,5 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import Statusbar from "~/components/layout/statusbar";
 import ProjectCard from "~/components/projects/projectCard";
 import PrimaryButton from "~/components/ui/primaryButton";
@@ -54,7 +54,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 
 export default function Index() {
   const { user, projects } = useLoaderData<LoaderDataType>();
-  console.log(projects);
+  const navigate = useNavigate();
 
   return (
     <div>
@@ -62,7 +62,7 @@ export default function Index() {
       <div className="px-4 py-4 space-y-4">
         <div className="flex flex-row items-center justify-between">
           <h1 className="font-semibold">I tuoi progetti</h1>
-          <PrimaryButton onClick={() => console.log("Clicked")}>
+          <PrimaryButton onClick={() => navigate("/projects/new")}>
             Crea un progetto
           </PrimaryButton>
         </div>
