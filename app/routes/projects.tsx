@@ -31,9 +31,11 @@ export default function Index() {
   const { user } = useLoaderData<LoaderDataType>();
 
   return (
-    <div>
-      <Statusbar user={user} />
-      <div className="px-4 pt-4">
+    <div className="flex flex-col h-full">
+      <div>
+        <Statusbar user={user} />
+      </div>
+      <div className="flex-grow px-4 pt-4">
         <Outlet />
       </div>
     </div>

@@ -34,7 +34,7 @@ export default function App() {
         <Meta />
         <Links />
       </head>
-      <body className="w-full h-full">
+      <body className="w-full h-full select-none">
         <Outlet />
         <ScrollRestoration />
         <Scripts />
