@@ -136,7 +136,7 @@ export default function CreateProject() {
                 </div>
                 <div className="flex flex-row justify-center items-center p-0 gap-[12px] w-[140px] h-[24px] flex-none order-2 grow-0">
                     <span className="w-[112px] h-[24px] font-sans normal font-normal text-[16px] leading-[24px] text-gray-40 flex-none order-1 grow-0">
-                        Torna indietro
+                        Torna indietroo
                     </span>
                 </div>
             </div>
