@@ -1,6 +1,8 @@
 import { Form } from "@remix-run/react";
+import { IoArrowBack } from "react-icons/io5";
 import Stepper from "~/components/projects/create/stepper";
 import { Button } from "~/components/ui";
+import { routes } from "~/constants";
 
 export default function CreateProject() {
     return (
@@ -85,8 +87,7 @@ export default function CreateProject() {
                                             type="radio"
                                             name="monthly"
                                             id="monthly"
-                                            className="checked:success"
-                                            placeholder=""
+                                            value=""
                                         />
                                         <span className="w-auto h-[16px] font-sans normal font-normal text-[14px] leading-[16px] flex-none order-1 grow-0">
                                             Pagamento
@@ -137,11 +138,13 @@ export default function CreateProject() {
                         </div>
                     </div>
                 </div>
-                <div className="flex flex-row justify-center items-center p-0 gap-[12px] w-[140px] h-[24px] flex-none order-2 grow-0">
-                    <span className="w-[112px] h-[24px] font-sans normal font-normal text-[16px] leading-[24px] text-gray-40 flex-none order-1 grow-0">
-                        Torna indietro
-                    </span>
-                </div>
+                <a
+                    href={routes.projects.plans}
+                    className="flex flex-row items-center justify-center space-x-2 text-normal transition-colors text-gray-40 hover:text-black order-1 grow-0"
+                >
+                    <IoArrowBack />
+                    <p>Torna indietro</p>
+                </a>
             </div>
         </div>
     )

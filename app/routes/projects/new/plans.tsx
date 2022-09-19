@@ -54,7 +54,7 @@ export default function CreateProject() {
                             </div>
                         </div>
                         <div className="w-[226px] h-[48px] gap-[8px] flex flex-row justify-center items-center pt-[24px] flex-none order-2 self-stretch grow-0">
-                            <Button>Seleziona</Button>
+                            <Button type="submit">Seleziona</Button>
                         </div>
                     </div>
 
@@ -92,7 +92,7 @@ export default function CreateProject() {
                             </div>
                         </div>
                         <div className="mt-[32px] w-[226px] h-[48px] gap-[8px] flex flex-row justify-center items-center pt-[24px] flex-none order-2 self-stretch grow-0">
-                            <Button>Seleziona</Button>
+                            <Button type="submit">Seleziona</Button>
                         </div>
                     </div>
 
@@ -130,15 +130,17 @@ export default function CreateProject() {
                             </div>
                         </div>
                         <div className="w-[226px] h-[48px] gap-[8px] flex flex-row justify-center items-center pt-[24px] flex-none order-2 self-stretch grow-0">
-                            <Button>Seleziona</Button>
+                            <Button type="submit">Seleziona</Button>
                         </div>
                     </div>
                 </div>
-                <div className="flex flex-row justify-center items-center p-0 gap-[12px] w-[140px] h-[24px] flex-none order-2 grow-0">
-                    <span className="w-[112px] h-[24px] font-sans normal font-normal text-[16px] leading-[24px] text-gray-40 flex-none order-1 grow-0">
-                        Torna indietroo
-                    </span>
-                </div>
+                <a
+                    href={routes.projects.new}
+                    className="flex flex-row items-center justify-center space-x-2 text-normal transition-colors text-gray-40 hover:text-black order-1 grow-0"
+                >
+                    <IoArrowBack />
+                    <p>Torna indietro</p>
+                </a>
             </div>
         </div>
     );
