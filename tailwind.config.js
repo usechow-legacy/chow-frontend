@@ -12,6 +12,7 @@ module.exports = {
       "gray-40": "#666666",
       "gray-84": "#CCCCCC",
       "gray-94": "#F5F5F7",
+      "lime":"#BFFF6B",
       primary: "#BFFF6B",
       success: "#3A64C1",
       error: "#FA5A24",
