@@ -7,14 +7,20 @@ module.exports = {
     colors: {
       transparent: "transparent",
       current: "currentColor",
-      black: "#000000",
+      black: "#181A17",
       white: "#ffffff",
       "gray-40": "#666666",
       "gray-84": "#CCCCCC",
       "gray-94": "#F5F5F7",
-      primary: "#90FF00",
+      "lime":"#BFFF6B",
+      primary: "#BFFF6B",
       success: "#3A64C1",
       error: "#FA5A24",
+    },
+    extend: {
+      boxShadow: {
+        default: "0 0 16px 0 rgba(0, 0, 0, 0.04)",
+      },
     },
   },
   plugins: [],

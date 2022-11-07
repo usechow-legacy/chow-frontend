@@ -14,6 +14,12 @@ export const routes = {
     sendVerificationEmail: "/auth/send-verification-email",
     verifyAccount: (email: string) => `/auth/verify-account?email=${email}`,
   },
+  projects: {
+    index: "/projects",
+    new: "/projects/new",
+    plans: "/projects/new/plans",
+    checkout: "/projects/new/checkout",
+  },
 };
 
 export const validations = {
