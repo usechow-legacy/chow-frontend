@@ -16,6 +16,11 @@ export const routes = {
   },
   projects: {
     index: "/projects",
+    new: {
+      info: "/projects/new",
+      plans: "/projects/new/plans",
+      checkout: "/projects/new/checkout",
+    },
   },
 };
 
