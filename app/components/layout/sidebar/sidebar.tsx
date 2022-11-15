@@ -16,7 +16,7 @@ type Props = {
 
 export default function Sidebar({ project: { id } }: Props) {
   return (
-    <div className="inline-block h-full border-r">
+    <div className="inline-block h-full border-r border-gray-94">
       <div className="flex flex-col justify-between h-full">
         <div className="flex flex-col mt-4">
           <ActionIcon to={`/projects/${id}/`} icon={Element3} />

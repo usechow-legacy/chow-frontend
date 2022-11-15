@@ -22,7 +22,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   //   throw redirect(`/models/${models[0].physical_name}`);
   // }
 
-  return models;
+  // return models;
+  return [{ id: 1, logical_name: "test", physical_name: "test" }];
 };
 
 export default function Models() {
@@ -33,7 +34,7 @@ export default function Models() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      <div className="h-full border-r w-80">
+      {/* <div className="h-full border-r w-80">
         <div className="flex flex-col px-4 py-4 space-y-4">
           <h1 className="px-4 text-2xl font-bold">Modelli</h1>
           <div className="flex flex-col space-y-2">
@@ -55,7 +56,7 @@ export default function Models() {
         </div>
       </div>
 
-      <Outlet />
+      <Outlet /> */}
     </div>
   );
 }

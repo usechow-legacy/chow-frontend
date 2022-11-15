@@ -3,7 +3,7 @@ import type { Project as ProjectType } from "../../interfaces/projects/project";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData } from "@remix-run/react";
-import { Navbar, Sidebar } from "~/components/layout";
+import { Sidebar } from "~/components/layout";
 import type { User } from "~/interfaces/common";
 
 type LoaderData = {
@@ -43,13 +43,10 @@ export default function Project() {
   const { user, project } = useLoaderData<LoaderData>();
 
   return (
-    <div className="flex flex-col h-full">
-      <Navbar user={user} />
-      <div className="flex flex-row w-full h-full">
-        <Sidebar project={project} />
+    <div className="flex flex-row w-full h-full">
+      <Sidebar project={project} />
 
-        <Outlet />
-      </div>
+      <Outlet />
     </div>
   );
 }
