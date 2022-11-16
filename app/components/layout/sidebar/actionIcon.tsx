@@ -1,9 +1,9 @@
 import { NavLink } from "@remix-run/react";
-import type { Icon } from "iconsax-react";
+import type { IconType } from "react-icons";
 
 type Props = {
   to: string;
-  icon: Icon;
+  icon: IconType;
 };
 
 export default function ActionIcon({ to, icon }: Props) {
