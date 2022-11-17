@@ -1,5 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { NavLink, Outlet, useLoaderData } from "@remix-run/react";
+import EditorChip from "~/components/models/editor/chip/chip";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -34,29 +35,14 @@ export default function Models() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      {/* <div className="h-full border-r w-80">
-        <div className="flex flex-col px-4 py-4 space-y-4">
-          <h1 className="px-4 text-2xl font-bold">Modelli</h1>
-          <div className="flex flex-col space-y-2">
-            {models.map(({ id, logical_name, physical_name }) => (
-              <NavLink
-                key={id}
-                prefetch="render"
-                to={`${physical_name}`}
-                className={({ isActive }: { isActive: boolean }) => `
-                  px-4 py-2 rounded-lg hover:bg-neutral-100 transition ${
-                    isActive ? "bg-neutral-100" : ""
-                  }
-                `}
-              >
-                <span>{logical_name}</span>
-              </NavLink>
-            ))}
-          </div>
-        </div>
+      <div className="h-full px-4 pt-6 border-r border-r-gray-94 w-80">
+        <h3 className="text-2xl font-semibold leading-none text-black">
+          Editor
+        </h3>
+        <div className="h-3" />
+        <EditorChip />
       </div>
-
-      <Outlet /> */}
+      {/* <Outlet /> */}
     </div>
   );
 }

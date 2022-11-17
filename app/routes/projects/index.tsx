@@ -46,7 +46,7 @@ export default function Index() {
   const navigate = useNavigate();
 
   return (
-    <div className="py-4 space-y-4">
+    <div className="py-4 mx-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
         <PrimaryButton onClick={() => navigate(routes.projects.new.info)}>
