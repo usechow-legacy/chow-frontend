@@ -1,6 +1,13 @@
 import type { LoaderFunction } from "@remix-run/node";
-import { NavLink, Outlet, useLoaderData } from "@remix-run/react";
+import {
+  NavLink,
+  Outlet,
+  useLoaderData,
+  useSearchParams,
+} from "@remix-run/react";
 import EditorChip from "~/components/models/editor/chip/chip";
+import AddModelDialog from "~/components/models/editor/dialogs/addModel";
+import EditorSection from "~/components/models/editor/section/section";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -24,23 +31,59 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   // }
 
   // return models;
-  return [{ id: 1, logical_name: "test", physical_name: "test" }];
+  return [
+    {
+      id: 1,
+      label: "Congresso",
+      models: [
+        { id: 1, label: "Partecipanti", active: true },
+        { id: 2, label: "Edizioni", active: false },
+      ],
+    },
+    {
+      id: 2,
+      label: "Blog",
+      models: [
+        { id: 1, label: "Articoli", active: false },
+        { id: 2, label: "Categorie", active: false },
+      ],
+    },
+  ];
 };
 
 export default function Models() {
-  const models =
-    useLoaderData<
-      { id: number; logical_name: string; physical_name: string }[]
-    >();
+  const [searchParams] = useSearchParams();
+
+  const sections = useLoaderData<
+    {
+      id: number;
+      label: string;
+      models: Array<{
+        id: number;
+        label: string;
+        active: boolean;
+      }>;
+    }[]
+  >();
 
   return (
     <div className="flex flex-row w-full h-full">
-      <div className="h-full px-4 pt-6 border-r border-r-gray-94 w-80">
-        <h3 className="text-2xl font-semibold leading-none text-black">
-          Editor
-        </h3>
+      <div className="h-full px-4 border-r pt-7 border-r-gray-94 w-80">
+        <h3 className="font-semibold leading-none text-black">Editor</h3>
         <div className="h-3" />
         <EditorChip />
+        <div className="h-6" />
+        <div className="flex flex-col w-full">
+          {sections.map(({ id, label, models }) => (
+            <>
+              <EditorSection key={id} label={label} models={models} />
+              <div className="w-full h-px my-6 bg-gray-94" />
+            </>
+          ))}
+          <button className="py-1 transition-all bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
+            Crea sezione
+          </button>
+        </div>
       </div>
       {/* <Outlet /> */}
     </div>
