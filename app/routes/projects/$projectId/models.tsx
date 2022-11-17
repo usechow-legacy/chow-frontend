@@ -86,6 +86,7 @@ export default function Models() {
         </div>
       </div>
       {/* <Outlet /> */}
+      {searchParams.get("add_model") && <AddModelDialog />}
     </div>
   );
 }
