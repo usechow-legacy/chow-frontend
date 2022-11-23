@@ -9,7 +9,7 @@ type Props = {
 
 export default function ProjectCard({ project }: Props) {
   return (
-    <Link to={`${routes.projects.index}/${project.id}`}>
+    <Link to={`${routes.projects.index}/${project.id}/models`}>
       <div className="flex flex-col p-4 space-y-4 rounded-sm shadow-default">
         <img src={project.logo} alt="huawei" className="h-10 w-min" />
         <div className="flex flex-col space-y-3">

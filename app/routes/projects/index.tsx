@@ -5,7 +5,7 @@ import ProjectCard from "~/components/projects/projectCard";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import type { ProjectType } from "~/interfaces/projects.type";
-import { getProjects } from "~/services/projects";
+import { getProjects } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderDataType = {
