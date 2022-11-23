@@ -1,10 +1,5 @@
 import type { LoaderFunction } from "@remix-run/node";
-import {
-  NavLink,
-  Outlet,
-  useLoaderData,
-  useSearchParams,
-} from "@remix-run/react";
+import { useLoaderData, useSearchParams } from "@remix-run/react";
 import EditorChip from "~/components/models/editor/chip/chip";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import EditorSection from "~/components/models/editor/section/section";
