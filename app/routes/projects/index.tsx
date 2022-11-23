@@ -39,30 +39,6 @@ export default function Index() {
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
-        {/* <ProjectCard
-          project={{
-            id: "1",
-            logicalName: "Huawei",
-            physicalName: "huawei",
-            admins: [],
-          }}
-        />
-        <ProjectCard
-          project={{
-            id: "1",
-            logicalName: "Huawei",
-            physicalName: "huawei",
-            admins: [],
-          }}
-        />
-        <ProjectCard
-          project={{
-            id: "1",
-            logicalName: "Huawei",
-            physicalName: "huawei",
-            admins: [],
-          }}
-        /> */}
       </div>
     </div>
   );
