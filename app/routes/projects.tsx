@@ -1,12 +1,13 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
+import { json } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";
 import Statusbar from "~/components/layout/statusbar";
-import { buildApiLink } from "~/constants";
-import type { User } from "~/interfaces/common";
+import type { UserType } from "~/interfaces/common";
+import { getUser } from "~/services/user";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderDataType = {
-  user: User;
+  user: UserType;
 };
 
 export const meta: MetaFunction = () => ({
@@ -15,16 +16,9 @@ export const meta: MetaFunction = () => ({
 
 export const loader: LoaderFunction = async ({ request }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);
+  const user = await getUser(parseInt(payload.sub!), accessToken);
 
-  const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  const user = await userResponse.json();
-
-  return { user };
+  return json<LoaderDataType>({ user });
 };
 
 export default function Index() {

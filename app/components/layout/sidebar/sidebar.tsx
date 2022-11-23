@@ -1,14 +1,9 @@
-import {
-  IoGridOutline,
-  IoAlbumsOutline,
-  IoSettingsOutline,
-  IoGrid,
-} from "react-icons/io5";
-import type { Project } from "~/interfaces/projects/project";
+import { IoAlbumsOutline, IoSettingsOutline, IoGrid } from "react-icons/io5";
+import type { ProjectType } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
 type Props = {
-  project: Project;
+  project: ProjectType;
 };
 
 export default function Sidebar({ project: { id } }: Props) {
