@@ -33,8 +33,8 @@ export default function ProjectCard({ project }: Props) {
                     key={admin.id}
                     className="flex items-center justify-center w-10 h-10 text-sm rounded-full bg-gray-94"
                   >
-                    {project.admins[0].firstname.charAt(0)}
-                    {project.admins[0].lastname.charAt(0)}
+                    {admin.firstname.charAt(0)}
+                    {admin.lastname.charAt(0)}
                   </div>
                 ))}
               </div>
