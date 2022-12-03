@@ -1,5 +1,5 @@
 import type { LoaderFunction } from "@remix-run/node";
-import { useLoaderData, useSearchParams } from "@remix-run/react";
+import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import EditorChip from "~/components/models/editor/chip/chip";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import EditorSection from "~/components/models/editor/section/section";
@@ -80,7 +80,7 @@ export default function Models() {
           </button>
         </div>
       </div>
-      {/* <Outlet /> */}
+      <Outlet />
       {searchParams.get("add_model") && <AddModelDialog />}
     </div>
   );
