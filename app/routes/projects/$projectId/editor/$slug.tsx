@@ -1,6 +1,8 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
+import { IoSettingsOutline } from "react-icons/io5";
+import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 
 type LoaderType = {
@@ -29,6 +31,28 @@ export default function Model() {
           <Button>Modifica</Button>
           <Button>Aggiungi un campo</Button>
         </div>
+      </div>
+      <div className="w-full h-full px-8 py-6 space-y-2">
+        <Field
+          logicalName="Titolo"
+          physicalName="title"
+          description="Titolo dell'articolo"
+        />
+        <Field
+          logicalName="Autore"
+          physicalName="author"
+          description="Titolo dell'autore"
+        />
+        <Field
+          logicalName="Descrizione"
+          physicalName="description"
+          description="Titolo della descrizione"
+        />
+        <Field
+          logicalName="Contenuto"
+          physicalName="content"
+          description="Titolo del contenuto"
+        />
       </div>
     </div>
   );
