@@ -75,7 +75,7 @@ export default function Models() {
               <div className="w-full h-px my-6 bg-gray-94" />
             </>
           ))}
-          <button className="py-1 transition-all bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
+          <button className="py-1 transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
             Crea sezione
           </button>
         </div>
