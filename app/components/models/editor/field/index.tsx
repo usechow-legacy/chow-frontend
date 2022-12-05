@@ -13,7 +13,7 @@ export default function Field({
 }: Props) {
   return (
     <div className="flex flex-row items-center justify-between w-full px-4 py-4 transition-colors rounded-lg cursor-pointer hover:bg-gray-94 hover:bg-opacity-50">
-      <div className="flex flex-row w-1/3">
+      <div className="flex flex-row w-2/6">
         <div className="w-10 h-10 border-l-2 rounded bg-gray-94 border-primary" />
         <div className="w-4" />
         <div className="flex flex-row items-center">
@@ -24,7 +24,7 @@ export default function Field({
         </div>
       </div>
 
-      <div className="w-1/3">
+      <div className="w-1/6">
         <div className="w-min">
           <p className="px-2 py-1 text-xs text-black rounded bg-gray-94">
             testo
@@ -32,7 +32,7 @@ export default function Field({
         </div>
       </div>
 
-      <div className="w-1/3">
+      <div className="w-3/6">
         <p className="text-left text-black text-opacity-70">{description}</p>
       </div>
 
