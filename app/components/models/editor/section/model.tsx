@@ -6,7 +6,7 @@ type Props = {
 export default function SectionModel({ label, active = false }: Props) {
   return (
     <div
-      className={`px-4 py-2 rounded transition-all cursor-pointer ${
+      className={`px-4 w-64 py-2 rounded transition-all cursor-pointer ${
         active ? "bg-gray-94" : "hover:bg-gray-94 hover:bg-opacity-50"
       }`}
     >

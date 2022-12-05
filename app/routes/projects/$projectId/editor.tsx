@@ -81,7 +81,7 @@ export default function Models() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      <div className="h-full px-4 border-r pt-7 border-r-gray-94 w-80">
+      <div className="h-full px-4 border-r pt-7 border-r-gray-94">
         <h3 className="font-semibold leading-none text-black">Editor</h3>
         <div className="h-3" />
         <EditorChip />

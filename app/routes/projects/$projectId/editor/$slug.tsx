@@ -1,7 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import { IoSettingsOutline } from "react-icons/io5";
 import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 
@@ -28,8 +27,8 @@ export default function Model() {
           </p>
         </div>
         <div className="flex flex-row space-x-4">
-          <Button>Modifica</Button>
-          <Button>Aggiungi un campo</Button>
+          <Button variant="secondary">Modifica</Button>
+          <Button variant="primary">Aggiungi un campo</Button>
         </div>
       </div>
       <div className="w-full h-full px-8 py-6 space-y-2">
