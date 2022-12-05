@@ -1,6 +1,4 @@
-import { isEqual } from "lodash";
 import type { HTMLAttributes, ReactNode } from "react";
-import ButtonLoader from "./buttonLoader";
 
 export interface Props extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
