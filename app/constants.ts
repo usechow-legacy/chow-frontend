@@ -22,6 +22,13 @@ export const routes = {
       checkout: "/projects/new/checkout",
     },
   },
+  editor: {
+    index: "/editor",
+    models: {
+      buildAddModelUri: (section: number) =>
+        `?action=add_model&section=${section}`,
+    },
+  },
 };
 
 export const validations = {

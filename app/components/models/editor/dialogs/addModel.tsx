@@ -1,18 +1,24 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { useNavigate } from "@remix-run/react";
+import { Form, useNavigate } from "@remix-run/react";
 import { Fragment } from "react";
 import { IoClose } from "react-icons/io5";
 import { Input } from "~/components/ui/input";
 import PrimaryButton from "~/components/ui/primaryButton";
 
-type Props = {};
+type Props = {
+  section: {
+    id: number;
+    label: string;
+  };
+};
 
-export default function AddModelDialog({}: Props) {
+export default function AddModelDialog({ section }: Props) {
+  console.log({ section });
   const navigate = useNavigate();
 
   function closeModal() {
     console.log({ navigate });
-    navigate("/projects/1/models");
+    navigate("/projects/1/editor");
   }
 
   return (
@@ -42,25 +48,40 @@ export default function AddModelDialog({}: Props) {
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="w-full max-w-md p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded shadow-xl">
-                <div className="flex flex-row items-center justify-between">
-                  <Dialog.Title
-                    as="h3"
-                    className="text-lg font-medium leading-6 text-gray-900"
-                  >
-                    Aggiungi un nuovo modello
-                  </Dialog.Title>
-                  <IoClose className="cursor-pointer" />
-                </div>
-                <div className="h-4" />
-                <Input
-                  type="text"
-                  label="Nome del modello"
-                  placeholder="Inserisci il nome del modello..."
-                />
-                <div className="h-4" />
-                <div className="flex flex-row justify-end w-full">
-                  <PrimaryButton>Avanti</PrimaryButton>
-                </div>
+                <Form method="post" className="space-y-4">
+                  <div className="flex flex-row items-center justify-between">
+                    <Dialog.Title
+                      as="h3"
+                      className="text-lg font-medium leading-6 text-gray-900"
+                    >
+                      Aggiungi un nuovo modello
+                    </Dialog.Title>
+                    <IoClose className="cursor-pointer" />
+                  </div>
+
+                  <input type="hidden" name="action" value="add_model" />
+
+                  <Input
+                    type="text"
+                    label="Nome del modello"
+                    placeholder="Inserisci il nome del modello..."
+                  />
+                  <Input
+                    type="text"
+                    label="Identificativo del modello"
+                    placeholder="Inserisci il l'identificativo..."
+                  />
+                  <Input
+                    type="text"
+                    label="Sezione"
+                    placeholder="Seleziona una sezione..."
+                    defaultValue={section.label}
+                  />
+
+                  <div className="flex flex-row justify-end w-full">
+                    <PrimaryButton type="submit">Avanti</PrimaryButton>
+                  </div>
+                </Form>
               </Dialog.Panel>
             </Transition.Child>
           </div>

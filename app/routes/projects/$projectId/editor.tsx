@@ -1,4 +1,4 @@
-import type { LoaderFunction } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import EditorChip from "~/components/models/editor/chip/chip";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
@@ -46,6 +46,24 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   ];
 };
 
+export const action: ActionFunction = async ({ request }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const body = await request.formData();
+  const action = body.get("action");
+
+  console.log({ action });
+
+  switch (action) {
+    case "add_model":
+      break;
+
+    default:
+      throw new Error("Invalid action");
+  }
+
+  return {};
+};
+
 export default function Models() {
   const [searchParams] = useSearchParams();
 
@@ -71,7 +89,12 @@ export default function Models() {
         <div className="flex flex-col w-full">
           {sections.map(({ id, label, models }) => (
             <>
-              <EditorSection key={id} label={label} models={models} />
+              <EditorSection
+                key={id}
+                section={id}
+                label={label}
+                models={models}
+              />
               <div className="w-full h-px my-6 bg-gray-94" />
             </>
           ))}
@@ -81,7 +104,21 @@ export default function Models() {
         </div>
       </div>
       <Outlet />
-      {searchParams.get("add_model") && <AddModelDialog />}
+      {searchParams.get("action") === "add_model" &&
+        searchParams.get("section") !== undefined && (
+          <AddModelDialog
+            section={{
+              id: sections.find(
+                (section) =>
+                  section.id === parseInt(searchParams.get("section")!)
+              )!.id,
+              label: sections.find(
+                (section) =>
+                  section.id === parseInt(searchParams.get("section")!)
+              )!.label,
+            }}
+          />
+        )}
     </div>
   );
 }
