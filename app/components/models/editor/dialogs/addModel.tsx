@@ -6,19 +6,18 @@ import { Input } from "~/components/ui/input";
 import PrimaryButton from "~/components/ui/primaryButton";
 
 type Props = {
+  url: string;
   section: {
     id: number;
     label: string;
   };
 };
 
-export default function AddModelDialog({ section }: Props) {
-  console.log({ section });
+export default function AddModelDialog({ url, section }: Props) {
   const navigate = useNavigate();
 
   function closeModal() {
-    console.log({ navigate });
-    navigate("/projects/1/editor");
+    navigate(url);
   }
 
   return (

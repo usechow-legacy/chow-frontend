@@ -26,32 +26,33 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   // }
 
   // return models;
-  return [
-    {
-      id: 1,
-      label: "Congresso",
-      models: [
-        { id: 1, label: "Partecipanti", active: true },
-        { id: 2, label: "Edizioni", active: false },
-      ],
-    },
-    {
-      id: 2,
-      label: "Blog",
-      models: [
-        { id: 1, label: "Articoli", active: false },
-        { id: 2, label: "Categorie", active: false },
-      ],
-    },
-  ];
+  return {
+    url: new URL(request.url).pathname,
+    sections: [
+      {
+        id: 1,
+        label: "Congresso",
+        models: [
+          { id: 1, label: "Partecipanti", active: true },
+          { id: 2, label: "Edizioni", active: false },
+        ],
+      },
+      {
+        id: 2,
+        label: "Blog",
+        models: [
+          { id: 1, label: "Articoli", active: false },
+          { id: 2, label: "Categorie", active: false },
+        ],
+      },
+    ],
+  };
 };
 
 export const action: ActionFunction = async ({ request }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
-
-  console.log({ action });
 
   switch (action) {
     case "add_model":
@@ -67,8 +68,9 @@ export const action: ActionFunction = async ({ request }) => {
 export default function Models() {
   const [searchParams] = useSearchParams();
 
-  const sections = useLoaderData<
-    {
+  const { url, sections } = useLoaderData<{
+    url: string;
+    sections: Array<{
       id: number;
       label: string;
       models: Array<{
@@ -76,8 +78,8 @@ export default function Models() {
         label: string;
         active: boolean;
       }>;
-    }[]
-  >();
+    }>;
+  }>();
 
   return (
     <div className="flex flex-row w-full h-full">
@@ -107,6 +109,7 @@ export default function Models() {
       {searchParams.get("action") === "add_model" &&
         searchParams.get("section") !== undefined && (
           <AddModelDialog
+            url={url}
             section={{
               id: sections.find(
                 (section) =>
