@@ -1,12 +1,13 @@
 import { Link } from "@remix-run/react";
 import { IoAddOutline, IoSettingsOutline } from "react-icons/io5";
 import { routes } from "~/constants";
+import type { ModelType } from "~/interfaces/models/model.type";
 import SectionModel from "./model";
 
 type Props = {
   label: string;
   section: number;
-  models: Array<{ id: number; label: string; active: boolean }>;
+  models: Array<ModelType>;
 };
 
 export default function EditorSection({ label, section, models }: Props) {
@@ -22,9 +23,9 @@ export default function EditorSection({ label, section, models }: Props) {
         </div>
       </div>
       <div className="h-3" />
-      <div className="space-y-1">
-        {models.map(({ id, label, active }) => (
-          <SectionModel key={id} label={label} active={active} />
+      <div className="flex flex-col space-y-2">
+        {models.map(({ id, logical_name, physical_name }) => (
+          <SectionModel key={id} label={logical_name} slug={physical_name} />
         ))}
       </div>
     </div>

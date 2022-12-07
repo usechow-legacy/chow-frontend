@@ -1,16 +1,22 @@
+import { NavLink } from "@remix-run/react";
+
 type Props = {
   label: string;
-  active?: boolean;
+  slug: string;
 };
 
-export default function SectionModel({ label, active = false }: Props) {
+export default function SectionModel({ label, slug }: Props) {
   return (
-    <div
-      className={`px-4 w-64 py-2 rounded transition-all cursor-pointer ${
-        active ? "bg-gray-94" : "hover:bg-gray-94 hover:bg-opacity-50"
-      }`}
-    >
-      <p className="text-sm">{label}</p>
-    </div>
+    <NavLink to={slug}>
+      {({ isActive }) => (
+        <div
+          className={`text-sm px-4 w-64 py-2 rounded transition-colors cursor-pointer ${
+            isActive ? "bg-gray-94" : "hover:bg-gray-94 hover:bg-opacity-50"
+          }`}
+        >
+          {label}
+        </div>
+      )}
+    </NavLink>
   );
 }

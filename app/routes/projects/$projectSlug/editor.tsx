@@ -1,53 +1,42 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { json } from "@remix-run/node";
 import { Link, Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import EditorChip from "~/components/models/editor/chip/chip";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionModal from "~/components/models/editor/dialogs/addSection";
 import EditorSection from "~/components/models/editor/section/section";
 import { buildApiLink, routes } from "~/constants";
+import type { SectionType } from "~/interfaces/models/section.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
+
+type LoaderType = {
+  url: string;
+  sections: Array<SectionType>;
+};
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
 
-  const modelsResponse = await fetch(
-    buildApiLink(`/models/${params.projectId}`),
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
+  const sectionsResponse = await fetch(buildApiLink(`/sections`), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      project: params.projectSlug!,
+    },
+  });
 
-  const models = await modelsResponse.json();
+  const sections: Array<SectionType> = await sectionsResponse.json();
+
+  console.log({ sections });
 
   // if (!isEmpty(models)) {
   //   throw redirect(`/models/${models[0].physical_name}`);
   // }
 
-  // return models;
-  return {
+  return json<LoaderType>({
     url: new URL(request.url).pathname,
-    sections: [
-      {
-        id: 1,
-        label: "Congresso",
-        models: [
-          { id: 1, label: "Partecipanti", active: true },
-          { id: 2, label: "Edizioni", active: false },
-        ],
-      },
-      {
-        id: 2,
-        label: "Blog",
-        models: [
-          { id: 1, label: "Articoli", active: false },
-          { id: 2, label: "Categorie", active: false },
-        ],
-      },
-    ],
-  };
+    sections,
+  });
 };
 
 export const action: ActionFunction = async ({ request }) => {
@@ -67,20 +56,8 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export default function Models() {
+  const { url, sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
-
-  const { url, sections } = useLoaderData<{
-    url: string;
-    sections: Array<{
-      id: number;
-      label: string;
-      models: Array<{
-        id: number;
-        label: string;
-        active: boolean;
-      }>;
-    }>;
-  }>();
 
   return (
     <div className="flex flex-row w-full h-full">
@@ -90,12 +67,12 @@ export default function Models() {
         <EditorChip />
         <div className="h-6" />
         <div className="flex flex-col w-full">
-          {sections.map(({ id, label, models }) => (
+          {sections.map(({ id, logical_name, models }) => (
             <>
               <EditorSection
                 key={id}
                 section={id}
-                label={label}
+                label={logical_name}
                 models={models}
               />
               <div className="w-full h-px my-6 bg-gray-94" />
@@ -125,7 +102,7 @@ export default function Models() {
               label: sections.find(
                 (section) =>
                   section.id === parseInt(searchParams.get("section")!)
-              )!.label,
+              )!.logical_name,
             }}
           />
         )}
