@@ -24,14 +24,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       project: params.projectSlug!,
     },
   });
-
   const sections: Array<SectionType> = await sectionsResponse.json();
-
-  console.log({ sections });
-
-  // if (!isEmpty(models)) {
-  //   throw redirect(`/models/${models[0].physical_name}`);
-  // }
 
   return json<LoaderType>({
     url: new URL(request.url).pathname,
