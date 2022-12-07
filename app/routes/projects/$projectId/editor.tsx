@@ -1,9 +1,10 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import { Link, Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import EditorChip from "~/components/models/editor/chip/chip";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
+import AddSectionModal from "~/components/models/editor/dialogs/addSection";
 import EditorSection from "~/components/models/editor/section/section";
-import { buildApiLink } from "~/constants";
+import { buildApiLink, routes } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -100,12 +101,18 @@ export default function Models() {
               <div className="w-full h-px my-6 bg-gray-94" />
             </>
           ))}
-          <button className="py-1 transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
+          <Link
+            to={routes.editor.sections.buildAddSectionUri()}
+            className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
+          >
             Crea sezione
-          </button>
+          </Link>
         </div>
       </div>
       <Outlet />
+      {searchParams.get("action") === "add_section" && (
+        <AddSectionModal url={url} />
+      )}
       {searchParams.get("action") === "add_model" &&
         searchParams.get("section") !== undefined && (
           <AddModelDialog

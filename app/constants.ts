@@ -24,6 +24,9 @@ export const routes = {
   },
   editor: {
     index: "/editor",
+    sections: {
+      buildAddSectionUri: () => `?action=add_section`,
+    },
     models: {
       buildAddModelUri: (section: number) =>
         `?action=add_model&section=${section}`,

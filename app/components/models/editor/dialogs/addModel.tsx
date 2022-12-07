@@ -68,7 +68,7 @@ export default function AddModelDialog({ url, section }: Props) {
                   <Input
                     type="text"
                     label="Identificativo del modello"
-                    placeholder="Inserisci il l'identificativo..."
+                    placeholder="Inserisci l'identificativo..."
                   />
                   <Input
                     type="text"
