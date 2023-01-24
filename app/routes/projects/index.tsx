@@ -1,14 +1,14 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
-import { Link, useLoaderData } from "@remix-run/react";
-import { Navbar } from "~/components/layout";
-import { buildApiLink } from "~/constants";
-import type { User } from "~/interfaces/common";
-import type { Project } from "~/interfaces/projects/project";
+import { json } from "@remix-run/node";
+import { useLoaderData, useNavigate } from "@remix-run/react";
+import ProjectCard from "~/components/projects/projectCard";
+import PrimaryButton from "~/components/ui/primaryButton";
+import type { ProjectType } from "~/interfaces/projects.type";
+import { getProjects } from "~/services/projects";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
-type LoaderData = {
-  user: User;
-  projects: Project[];
+type LoaderDataType = {
+  projects: ProjectType[];
 };
 
 export const meta: MetaFunction = () => ({
@@ -16,57 +16,29 @@ export const meta: MetaFunction = () => ({
 });
 
 export const loader: LoaderFunction = async ({ request }) => {
-  const { accessToken, payload } = await getAccessTokenAndPayload(request);
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const projects = await getProjects(accessToken);
 
-  const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-  const user = await userResponse.json();
-
-  const response = await fetch(
-    buildApiLink(`/admins/${payload.sub}/projects`),
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
-  const projects: Project[] = await response.json();
-
-  return { user, projects };
+  return json<LoaderDataType>({ projects });
 };
 
 export default function Index() {
-  const { user, projects } = useLoaderData<LoaderData>();
+  const { projects } = useLoaderData<LoaderDataType>();
+  const navigate = useNavigate();
 
   return (
-    <div>
-      <Navbar user={user} />
-      <div className="px-4 py-4 space-y-4">
-        <div className="flex flex-row items-center justify-between">
-          <h1 className="text-2xl font-bold">Your projects</h1>
-          <div>
-            <Link to="/projects/create">
-              <span className="underline">Crea progetto</span>
-            </Link>
-          </div>
-        </div>
+    <div className="py-4 space-y-4">
+      <div className="flex flex-row items-center justify-between">
+        <h1 className="font-semibold">I tuoi progetti</h1>
+        <PrimaryButton onClick={() => navigate("/projects/new")}>
+          Crea un progetto
+        </PrimaryButton>
+      </div>
 
-        <div className="grid grid-cols-4 gap-4">
-          {projects.map(({ id, logical_name }) => (
-            <div key={id} className="border">
-              <Link to={`/projects/${id}`}>
-                <div className="flex flex-row items-center justify-center py-8 transition hover:bg-gray-50">
-                  {logical_name}
-                </div>
-              </Link>
-            </div>
-          ))}
-        </div>
+      <div className="grid grid-cols-3 gap-4">
+        {projects.map((project) => (
+          <ProjectCard key={project.id} project={project} />
+        ))}
       </div>
     </div>
   );

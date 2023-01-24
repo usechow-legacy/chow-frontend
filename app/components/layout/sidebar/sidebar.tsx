@@ -7,7 +7,7 @@ import {
   Profile2User,
   Setting2,
 } from "iconsax-react";
-import type { Project } from "~/interfaces/projects/project";
+import type { Project } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
 type Props = {
