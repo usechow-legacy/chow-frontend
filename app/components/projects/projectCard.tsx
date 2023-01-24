@@ -9,7 +9,7 @@ type Props = {
 
 export default function ProjectCard({ project }: Props) {
   return (
-    <Link to={`${routes.projects.index}/${project.id}`}>
+    <Link to={`${routes.projects.index}/${project.physicalName}/editor`}>
       <div className="flex flex-col p-4 space-y-4 rounded-sm shadow-default">
         <img src={project.logo} alt="huawei" className="h-10 w-min" />
         <div className="flex flex-col space-y-3">
@@ -33,8 +33,8 @@ export default function ProjectCard({ project }: Props) {
                     key={admin.id}
                     className="flex items-center justify-center w-10 h-10 text-sm rounded-full bg-gray-94"
                   >
-                    {project.admins[0].firstname.charAt(0)}
-                    {project.admins[0].lastname.charAt(0)}
+                    {admin.firstname.charAt(0)}
+                    {admin.lastname.charAt(0)}
                   </div>
                 ))}
               </div>

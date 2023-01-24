@@ -16,9 +16,21 @@ export const routes = {
   },
   projects: {
     index: "/projects",
-    new: "/projects/new",
-    plans: "/projects/new/plans",
-    checkout: "/projects/new/checkout",
+    new: {
+      info: "/projects/new",
+      plans: "/projects/new/plans",
+      checkout: "/projects/new/checkout",
+    },
+  },
+  editor: {
+    index: "/editor",
+    sections: {
+      buildAddSectionUri: () => `?action=add_section`,
+    },
+    models: {
+      buildAddModelUri: (section: number) =>
+        `?action=add_model&section=${section}`,
+    },
   },
 };
 

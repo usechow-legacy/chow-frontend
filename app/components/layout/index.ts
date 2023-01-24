@@ -1,4 +1,4 @@
-import Navbar from "./statusbar";
+import Statusbar from "./statusbar";
 import Sidebar from "./sidebar/sidebar";
 
-export { Navbar, Sidebar };
+export { Statusbar, Sidebar };

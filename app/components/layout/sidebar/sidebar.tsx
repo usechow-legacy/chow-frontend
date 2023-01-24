@@ -1,33 +1,24 @@
-import {
-  Element3,
-  Layer,
-  Edit2,
-  Cloud,
-  Image,
-  Profile2User,
-  Setting2,
-} from "iconsax-react";
-import type { Project } from "~/interfaces/projects.type";
+import { IoAlbumsOutline, IoSettingsOutline, IoGrid } from "react-icons/io5";
+import type { ProjectType } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
 type Props = {
-  project: Project;
+  project: ProjectType;
 };
 
 export default function Sidebar({ project: { id } }: Props) {
   return (
-    <div className="inline-block h-full border-r">
-      <div className="flex flex-col justify-between h-full">
-        <div className="flex flex-col mt-4">
-          <ActionIcon to={`/projects/${id}/`} icon={Element3} />
-          <ActionIcon to={`/projects/${id}/models`} icon={Layer} />
-          <ActionIcon to={`/projects/${id}/content`} icon={Edit2} />
-          <ActionIcon to={`/projects/${id}/handlers`} icon={Cloud} />
-          <ActionIcon to={`/projects/${id}/media`} icon={Image} />
-          <ActionIcon to={`/projects/${id}/users`} icon={Profile2User} />
+    <div className="inline-block h-full border-r border-gray-94">
+      <div className="flex flex-col justify-between h-full px-6 py-6">
+        <div className="flex flex-col space-y-10">
+          <ActionIcon to={`/projects/${id}/editor`} icon={IoGrid} />
+          <ActionIcon to={`/projects/${id}/content`} icon={IoAlbumsOutline} />
         </div>
-        <div className="flex flex-col mb-4">
-          <ActionIcon to={`/projects/${id}/settings`} icon={Setting2} />
+        <div className="flex flex-col">
+          <ActionIcon
+            to={`/projects/${id}/settings`}
+            icon={IoSettingsOutline}
+          />
         </div>
       </div>
     </div>

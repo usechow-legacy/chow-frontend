@@ -1,10 +1,12 @@
-import { Form } from "@remix-run/react";
+import { Form, useNavigate } from "@remix-run/react";
 import { IoArrowBack, IoImageOutline } from "react-icons/io5";
 import Stepper from "~/components/projects/create/stepper";
 import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 
 export default function CreateProject() {
+  const navigate = useNavigate();
+
   return (
     <div className="flex flex-col items-center justify-center h-full pb-4">
       <div className="flex flex-col items-center space-y-12">
@@ -39,7 +41,12 @@ export default function CreateProject() {
             />
           </div>
 
-          <PrimaryButton type="submit">Avanti</PrimaryButton>
+          <PrimaryButton
+            type="submit"
+            onClick={() => navigate(routes.projects.new.plans)}
+          >
+            Avanti
+          </PrimaryButton>
 
           <div />
           <a
