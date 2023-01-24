@@ -7,7 +7,8 @@ import {
 } from "@tanstack/react-table";
 import { AddSquare, Filter, Setting } from "iconsax-react";
 import { buildApiLink } from "~/constants";
-import type { ModelType } from "~/interfaces/models/model";
+import type { FieldType } from "~/interfaces/models/field.type";
+import type { ModelType } from "~/interfaces/models/model.type";
 import type { ModelFieldType } from "~/interfaces/models/modelField";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -54,7 +55,7 @@ export default function ContentEditor() {
   const { content, model, params } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
-  const columns = model.fields.map((field: ModelFieldType) => ({
+  const columns = model.fields.map((field: FieldType) => ({
     accessorKey: field.physical_name,
     header: () => <>{field.logical_name}</>,
   }));
