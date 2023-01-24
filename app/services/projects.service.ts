@@ -20,6 +20,7 @@ export const getProjects: GetProjectsType = async (token) => {
     });
 
     const projects: ProjectRawType[] = await response.json();
+    console.log({ projects });
     return projects.map((project: ProjectRawType) => ({
       id: project.id,
       physicalName: project.physical_name,

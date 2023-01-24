@@ -40,7 +40,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export default function Project() {
-  const { user, project } = useLoaderData<LoaderData>();
+  const { project } = useLoaderData<LoaderData>();
 
   return (
     <div className="flex flex-row w-full h-full">
