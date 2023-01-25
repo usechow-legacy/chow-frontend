@@ -28,12 +28,15 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const user = await userResponse.json();
 
   // Fetch project data
-  const response = await fetch(buildApiLink(`/projects/${params.projectId}`), {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
+  const response = await fetch(
+    buildApiLink(`/projects/${params.projectSlug}`),
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
   const project: ProjectType = await response.json();
 
   return { user, project };

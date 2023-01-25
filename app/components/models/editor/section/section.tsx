@@ -24,9 +24,10 @@ export default function EditorSection({ label, section, models }: Props) {
       </div>
       <div className="h-3" />
       <div className="flex flex-col space-y-2">
-        {models.map(({ id, logical_name, physical_name }) => (
-          <SectionModel key={id} label={logical_name} slug={physical_name} />
-        ))}
+        {models &&
+          models.map(({ id, logical_name, physical_name }) => (
+            <SectionModel key={id} label={logical_name} slug={physical_name} />
+          ))}
       </div>
     </div>
   );
