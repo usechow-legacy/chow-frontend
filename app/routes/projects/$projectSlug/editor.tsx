@@ -1,12 +1,10 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Link, Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
-import EditorChip from "~/components/models/editor/chip/chip";
+import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionModal from "~/components/models/editor/dialogs/addSection";
-import EditorSection from "~/components/models/editor/section/section";
 import ModelsSidebar from "~/components/models/sidebar";
-import { buildApiLink, routes } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
