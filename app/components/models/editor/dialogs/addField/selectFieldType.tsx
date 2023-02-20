@@ -1,0 +1,99 @@
+import { Dialog, Transition } from "@headlessui/react";
+import { Form, useNavigate } from "@remix-run/react";
+import { Fragment, useState } from "react";
+import { IoClose } from "react-icons/io5";
+import { Button } from "~/components/ui";
+import { Input } from "~/components/ui/input";
+import PrimaryButton from "~/components/ui/primaryButton";
+import FieldType from "./fieldType";
+
+type Props = {
+  url: string;
+};
+
+export default function SelectFieldTypeDialog({ url }: Props) {
+  const navigate = useNavigate();
+  const [selected, setSelected] = useState<number>(0);
+
+  function closeModal() {
+    navigate(url);
+  }
+
+  function handleSelection(id: number) {
+    setSelected(id);
+  }
+
+  return (
+    <Transition appear show={true} as={Fragment}>
+      <Dialog as="div" className="relative z-10" onClose={closeModal}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-black bg-opacity-25" />
+        </Transition.Child>
+
+        <div className="fixed inset-0 overflow-y-auto">
+          <div className="flex items-center justify-center min-h-full p-4 text-center">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 scale-95"
+              enterTo="opacity-100 scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 scale-100"
+              leaveTo="opacity-0 scale-95"
+            >
+              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded shadow-xl">
+                <Form method="post" className="space-y-4">
+                  <div className="flex flex-row items-center justify-between">
+                    <Dialog.Title
+                      as="h3"
+                      className="text-lg font-medium leading-6 text-gray-900"
+                    >
+                      Aggiungi un nuovo campo
+                    </Dialog.Title>
+                    <IoClose className="cursor-pointer" />
+                  </div>
+
+                  <input type="hidden" name="action" value="add_field" />
+
+                  <div className="flex flex-row w-full space-x-4">
+                    <div className="w-full space-y-3">
+                      <FieldType id={0} label="Testo" selected={selected} onClick={handleSelection} />
+                      <FieldType
+                        id={1}
+                        label="Testo formattato"
+                        selected={selected} onClick={handleSelection}
+                      />
+                      <FieldType id={2} label="Email" selected={selected} onClick={handleSelection} />
+                      <FieldType id={3} label="Password" selected={selected} onClick={handleSelection} />
+                    </div>
+
+                    <div className="w-full space-y-3">
+                      <FieldType id={4} label="Numero" selected={selected} onClick={handleSelection} />
+                      <FieldType id={5} label="Media" selected={selected} onClick={handleSelection} />
+                      <FieldType id={6} label="Relazione" selected={selected} onClick={handleSelection} />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-row justify-end space-x-4">
+                    <Button variant="secondary" type="button" onClick={closeModal}>
+                      Annulla
+                    </Button>
+                    <Button type="submit">Avanti</Button>
+                  </div>
+                </Form>
+              </Dialog.Panel>
+            </Transition.Child>
+          </div>
+        </div>
+      </Dialog>
+    </Transition>
+  );
+}

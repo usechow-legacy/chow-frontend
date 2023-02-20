@@ -1,6 +1,7 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import SelectFieldType from "~/components/models/editor/dialogs/addField/selectFieldType";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionModal from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
@@ -74,6 +75,10 @@ export default function Models() {
             }}
           />
         )}
+
+      {searchParams.get("action") === "select_field_type" && (
+        <SelectFieldType url={url} />
+      )}
     </div>
   );
 }

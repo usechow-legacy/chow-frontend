@@ -1,6 +1,6 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
@@ -29,6 +29,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export default function Model() {
   const { model } = useLoaderData<LoaderType>();
+  const navigate = useNavigate();
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -46,7 +47,7 @@ export default function Model() {
         </div>
         <div className="flex flex-row space-x-4">
           <Button variant="secondary">Modifica</Button>
-          <Button variant="primary">Aggiungi un campo</Button>
+          <Button variant="primary" onClick={() => navigate("?action=select_field_type")}>Aggiungi un campo</Button>
         </div>
       </div>
       <div className="w-full h-full px-8 py-6 space-y-2">

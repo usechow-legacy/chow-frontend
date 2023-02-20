@@ -21,7 +21,7 @@ export default function Button({
       {...props}
       type={type}
       disabled={disabled || loading}
-      className={`w-full text-sm px-8 py-2 rounded-sm border whitespace-nowrap border-black select-none
+      className={`outline-none w-full text-sm px-8 py-2 rounded-sm border whitespace-nowrap border-black select-none
       ${
         variant === "primary" &&
         "bg-black text-white hover:bg-opacity-90 transition"
