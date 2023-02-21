@@ -4,7 +4,7 @@ import { Fragment } from "react";
 import { IoClose } from "react-icons/io5";
 import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
-import { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/models/field.type";
 
 type Props = {
   url: string;
@@ -96,7 +96,7 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                   <div className="flex flex-row justify-end space-x-4">
                     <div>
                       <Button
-                        variant="secondary"
+                        variant="error"
                         type="button"
                         onClick={() => console.log("Elimina modello")}
                       >

@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 
 export interface Props extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "error";
   type?: "button" | "submit" | "reset";
   loading?: boolean;
   disabled?: boolean;
@@ -30,6 +30,10 @@ export default function Button({
         variant === "secondary" &&
         "transition-colors bg-white text-black hover:bg-opacity-50 hover:bg-gray-94"
       }
+      ${
+        variant === "error" &&
+        "transition-colors bg-white text-error hover:bg-error hover:text-white active:bg-opacity-50 active:border-opacity-50 border-error"
+      }
       ${disabled || loading ? "cursor-not-allowed" : "hover:bg-neutral-800"}`}
     >
       {getChildren(children, loading, variant)}
@@ -40,7 +44,7 @@ export default function Button({
 const getChildren = (
   children: ReactNode,
   loading: boolean,
-  variant: "primary" | "secondary"
+  variant: "primary" | "secondary" | "error"
 ) => {
   if (loading) {
     return (
