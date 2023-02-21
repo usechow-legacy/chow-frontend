@@ -9,7 +9,7 @@ import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { addField } from "~/services/models.service";
+import { addField, deleteField } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
@@ -37,11 +37,11 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
+  const modelId = Number.parseInt(body.get("model_id") as string);
+  const fieldType = Number.parseInt(body.get("field_type") as string);
 
   switch (action) {
     case "add_field":
-      const modelId = Number.parseInt(body.get("model_id") as string);
-      const fieldType = Number.parseInt(body.get("field_type") as string);
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
       const description = body.get("description") as string;
@@ -56,6 +56,15 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
+      return redirect(`/projects/${params.projectSlug}/editor/articles`);
+
+    case "delete_field":
+      await deleteField({
+        token: accessToken,
+        project: params.projectSlug!,
+        model: params.slug as string,
+        field: body.get("field") as string,
+      });
       return redirect(`/projects/${params.projectSlug}/editor/articles`);
 
     default:

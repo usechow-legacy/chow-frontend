@@ -15,6 +15,18 @@ export type addFieldType = (
   project: string
 ) => Promise<FieldType>;
 
+export type DeleteFieldType = ({
+  token,
+  project,
+  model,
+  field,
+}: {
+  token: string;
+  project: string;
+  model: string;
+  field: string;
+}) => Promise<{}>;
+
 export const addField: addFieldType = async (
   token,
   modelId,
@@ -51,6 +63,32 @@ export const addField: addFieldType = async (
     return response.json();
   } catch (error) {
     console.log({ message: `addField: ${token}`, error });
+    throw error;
+  }
+};
+
+export const deleteField: DeleteFieldType = async ({
+  token,
+  project,
+  model,
+  field,
+}) => {
+  try {
+    const response = await fetch(
+      buildApiLink(`/models/${model}/fields/${field}`),
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          project,
+        },
+      }
+    );
+
+    return response.json();
+  } catch (error) {
+    console.log({ message: `removeField: ${token}`, error });
     throw error;
   }
 };

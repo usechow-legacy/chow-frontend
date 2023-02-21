@@ -60,7 +60,7 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                     />
                   </div>
 
-                  <input type="hidden" name="action" value="add_field" />
+                  <input type="hidden" name="action" value="edit_field" />
                   <input
                     type="hidden"
                     name="field"
@@ -94,15 +94,18 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                   </div>
 
                   <div className="flex flex-row justify-end space-x-4">
-                    <div>
-                      <Button
-                        variant="error"
-                        type="button"
-                        onClick={() => console.log("Elimina modello")}
-                      >
+                    <Form method="post">
+                      <input type="hidden" name="action" value="delete_field" />
+                      <input
+                        type="hidden"
+                        name="field"
+                        value={field.physical_name}
+                      />
+
+                      <Button variant="error" type="submit">
                         Elimina
                       </Button>
-                    </div>
+                    </Form>
 
                     <div>
                       <Button type="submit">Salva</Button>
