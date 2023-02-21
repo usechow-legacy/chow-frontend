@@ -64,21 +64,29 @@ export default function AddFieldDialog({ url }: Props) {
                     name="field_type"
                     value={searchParams.get("field_type") || 0}
                   />
+                  <input
+                    type="hidden"
+                    name="model_id"
+                    value={searchParams.get("model_id") || 0}
+                  />
 
                   <div className="space-y-4">
                     <div className="flex flex-row space-x-4">
                       <Input
+                        name="logical_name"
                         type="text"
                         label="Nome logico"
                         placeholder="Articoli"
                       />
                       <Input
+                        name="physical_name"
                         type="text"
                         label="Nome fisico"
                         placeholder="articles"
                       />
                     </div>
                     <Input
+                      name="description"
                       type="text"
                       label="Descrizione"
                       placeholder="Descrizione del campo"

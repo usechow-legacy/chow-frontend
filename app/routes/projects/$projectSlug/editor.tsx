@@ -42,7 +42,20 @@ export const action: ActionFunction = async ({ request }) => {
     case "add_model":
       break;
 
-    case "add_field": 
+    case "add_field":
+      const modelId = Number.parseInt(body.get("model_id") as string);
+      const fieldType = Number.parseInt(body.get("field_type") as string);
+      const logicalName = body.get("logical_name");
+      const physicalName = body.get("physical_name");
+      const description = body.get("description");
+
+      console.log({
+        modelId,
+        fieldType,
+        logicalName,
+        physicalName,
+        description,
+      });
       break;
 
     default:

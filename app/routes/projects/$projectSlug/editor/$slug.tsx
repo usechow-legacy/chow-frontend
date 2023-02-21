@@ -47,7 +47,14 @@ export default function Model() {
         </div>
         <div className="flex flex-row space-x-4">
           <Button variant="secondary">Modifica</Button>
-          <Button variant="primary" onClick={() => navigate("?action=select_field_type")}>Aggiungi un campo</Button>
+          <Button
+            variant="primary"
+            onClick={() =>
+              navigate(`?action=select_field_type&model_id=${model.id}`)
+            }
+          >
+            Aggiungi un campo
+          </Button>
         </div>
       </div>
       <div className="w-full h-full px-8 py-6 space-y-2">

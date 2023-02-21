@@ -1,5 +1,5 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { Form, useNavigate } from "@remix-run/react";
+import { Form, useNavigate, useSearchParams } from "@remix-run/react";
 import { Fragment, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { Button } from "~/components/ui";
@@ -12,6 +12,7 @@ type Props = {
 export default function SelectFieldTypeDialog({ url }: Props) {
   const navigate = useNavigate();
   const [selected, setSelected] = useState<number>(0);
+  const [searchParams] = useSearchParams();
 
   function closeModal() {
     navigate(url);
@@ -140,7 +141,11 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                       <Button
                         type="button"
                         onClick={() =>
-                          navigate(`?action=add_field&field_type=${selected}`)
+                          navigate(
+                            `?action=add_field&model_id=${searchParams.get(
+                              "model_id"
+                            )}&field_type=${selected}`
+                          )
                         }
                       >
                         Avanti
