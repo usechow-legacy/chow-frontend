@@ -20,9 +20,9 @@ export const getFieldType = (type: number) => {
     case 3:
       return { id: 3, label: "Password", icon: <IoKey /> };
     case 4:
-      return { id: 0, label: "Numero", icon: <IoStatsChart /> };
+      return { id: 4, label: "Numero", icon: <IoStatsChart /> };
     case 5:
-      return { id: 0, label: "Media", icon: <IoImage /> };
+      return { id: 5, label: "Media", icon: <IoImage /> };
     case 6:
       return { id: 6, label: "Relazione", icon: <IoCodeWorking /> };
 
