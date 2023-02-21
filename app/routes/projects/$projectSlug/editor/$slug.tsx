@@ -1,4 +1,5 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
@@ -44,7 +45,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       const physicalName = body.get("physical_name") as string;
       const description = body.get("description") as string;
 
-      const data = await addField(
+      await addField(
         accessToken,
         modelId,
         fieldType,
@@ -54,8 +55,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
-
-      return data;
+      return redirect(`/projects/${params.projectSlug}/editor/articles`);
 
     default:
       throw new Error("Invalid action");
@@ -102,7 +102,8 @@ export default function Model() {
                 key={field.id}
                 logicalName={field.logical_name}
                 physicalName={field.physical_name}
-                description="Titolo dell'articolo"
+                description={field.description}
+                type={field.type}
               />
             ))}
       </div>

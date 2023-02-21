@@ -44,6 +44,7 @@ export const addField: addFieldType = async (
     });
 
     if (!isEqual(response.status, 201)) {
+      console.log({ status: response.status, body: await response.json() });
       throw new Error("Error while adding field");
     }
 
