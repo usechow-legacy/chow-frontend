@@ -9,7 +9,7 @@ type Props = { title: string; sections: Array<SectionType> };
 export default function ModelsSidebar({ title, sections }: Props) {
   return (
     <div className="h-full px-4 border-r pt-7 border-r-gray-94">
-      <h3 className="font-semibold leading-none text-black">Editor</h3>
+      <h3 className="font-semibold leading-none text-black">{title}</h3>
       <div className="h-3" />
       <EditorChip />
       <div className="h-6" />
