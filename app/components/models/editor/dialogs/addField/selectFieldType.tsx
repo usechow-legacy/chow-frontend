@@ -3,8 +3,6 @@ import { Form, useNavigate } from "@remix-run/react";
 import { Fragment, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import { Button } from "~/components/ui";
-import { Input } from "~/components/ui/input";
-import PrimaryButton from "~/components/ui/primaryButton";
 import FieldType from "./fieldType";
 
 type Props = {
@@ -56,37 +54,98 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                       as="h3"
                       className="text-lg font-medium leading-6 text-gray-900"
                     >
-                      Aggiungi un nuovo campo
+                      Seleziona il tipo di campo
                     </Dialog.Title>
-                    <IoClose className="cursor-pointer" />
+                    <IoClose
+                      className="cursor-pointer"
+                      onClick={() => closeModal()}
+                    />
                   </div>
 
-                  <input type="hidden" name="action" value="add_field" />
+                  <input
+                    type="hidden"
+                    name="action"
+                    value="select_field_type"
+                  />
 
                   <div className="flex flex-row w-full space-x-4">
                     <div className="w-full space-y-3">
-                      <FieldType id={0} label="Testo" selected={selected} onClick={handleSelection} />
+                      <FieldType
+                        id={0}
+                        label="Testo"
+                        icon="T"
+                        selected={selected}
+                        onClick={handleSelection}
+                      />
                       <FieldType
                         id={1}
                         label="Testo formattato"
-                        selected={selected} onClick={handleSelection}
+                        icon="TF"
+                        selected={selected}
+                        onClick={handleSelection}
                       />
-                      <FieldType id={2} label="Email" selected={selected} onClick={handleSelection} />
-                      <FieldType id={3} label="Password" selected={selected} onClick={handleSelection} />
+                      <FieldType
+                        id={2}
+                        label="Email"
+                        icon="@"
+                        selected={selected}
+                        onClick={handleSelection}
+                      />
+                      <FieldType
+                        id={3}
+                        label="Password"
+                        icon="P"
+                        selected={selected}
+                        onClick={handleSelection}
+                      />
                     </div>
 
                     <div className="w-full space-y-3">
-                      <FieldType id={4} label="Numero" selected={selected} onClick={handleSelection} />
-                      <FieldType id={5} label="Media" selected={selected} onClick={handleSelection} />
-                      <FieldType id={6} label="Relazione" selected={selected} onClick={handleSelection} />
+                      <FieldType
+                        id={4}
+                        label="Numero"
+                        icon="N"
+                        selected={selected}
+                        onClick={handleSelection}
+                      />
+                      <FieldType
+                        id={5}
+                        label="Media"
+                        icon="M"
+                        selected={selected}
+                        onClick={handleSelection}
+                      />
+                      <FieldType
+                        id={6}
+                        label="Relazione"
+                        icon="R"
+                        selected={selected}
+                        onClick={handleSelection}
+                      />
                     </div>
                   </div>
 
                   <div className="flex flex-row justify-end space-x-4">
-                    <Button variant="secondary" type="button" onClick={closeModal}>
-                      Annulla
-                    </Button>
-                    <Button type="submit">Avanti</Button>
+                    <div>
+                      <Button
+                        variant="secondary"
+                        type="button"
+                        onClick={closeModal}
+                      >
+                        Annulla
+                      </Button>
+                    </div>
+
+                    <div>
+                      <Button
+                        type="button"
+                        onClick={() =>
+                          navigate(`?action=add_field&field_type=${selected}`)
+                        }
+                      >
+                        Avanti
+                      </Button>
+                    </div>
                   </div>
                 </Form>
               </Dialog.Panel>

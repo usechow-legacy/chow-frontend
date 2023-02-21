@@ -1,6 +1,7 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
 import SelectFieldType from "~/components/models/editor/dialogs/addField/selectFieldType";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionModal from "~/components/models/editor/dialogs/addSection";
@@ -33,12 +34,15 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export const action: ActionFunction = async ({ request }) => {
-  const { accessToken } = await getAccessTokenAndPayload(request);
+  await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
 
   switch (action) {
     case "add_model":
+      break;
+
+    case "add_field": 
       break;
 
     default:
@@ -78,6 +82,10 @@ export default function Models() {
 
       {searchParams.get("action") === "select_field_type" && (
         <SelectFieldType url={url} />
+      )}
+
+      {searchParams.get("action") === "add_field" && (
+        <AddFieldDialog url={url} />
       )}
     </div>
   );

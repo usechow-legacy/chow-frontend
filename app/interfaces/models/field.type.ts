@@ -1,4 +1,4 @@
-export interface FieldType {
+export type FieldType = {
   id: number;
   logical_name: string;
   physical_name: string;
