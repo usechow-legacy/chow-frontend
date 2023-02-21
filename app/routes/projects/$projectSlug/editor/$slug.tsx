@@ -1,6 +1,8 @@
-import type { LoaderFunction } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useLoaderData, useNavigate } from "@remix-run/react";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
+import SelectFieldTypeDialog from "~/components/models/editor/dialogs/addField/selectFieldType";
 import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
@@ -8,6 +10,7 @@ import type { ModelType } from "~/interfaces/models/model.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
+  url: string;
   model: ModelType;
 };
 
@@ -24,12 +27,42 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const model: ModelType = await modelResponse.json();
 
-  return json<LoaderType>({ model });
+  return json<LoaderType>({ url: new URL(request.url).pathname, model });
+};
+
+export const action: ActionFunction = async ({ request }) => {
+  await getAccessTokenAndPayload(request);
+  const body = await request.formData();
+  const action = body.get("action");
+
+  switch (action) {
+    case "add_field":
+      const modelId = Number.parseInt(body.get("model_id") as string);
+      const fieldType = Number.parseInt(body.get("field_type") as string);
+      const logicalName = body.get("logical_name");
+      const physicalName = body.get("physical_name");
+      const description = body.get("description");
+
+      console.log({
+        modelId,
+        fieldType,
+        logicalName,
+        physicalName,
+        description,
+      });
+      break;
+
+    default:
+      throw new Error("Invalid action");
+  }
+
+  return {};
 };
 
 export default function Model() {
-  const { model } = useLoaderData<LoaderType>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const { url, model } = useLoaderData<LoaderType>();
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -68,6 +101,14 @@ export default function Model() {
             />
           ))}
       </div>
+
+      {searchParams.get("action") === "select_field_type" && (
+        <SelectFieldTypeDialog url={url} />
+      )}
+
+      {searchParams.get("action") === "add_field" && (
+        <AddFieldDialog url={url} />
+      )}
     </div>
   );
 }

@@ -1,8 +1,6 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
-import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
-import SelectFieldType from "~/components/models/editor/dialogs/addField/selectFieldType";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionModal from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
@@ -42,22 +40,6 @@ export const action: ActionFunction = async ({ request }) => {
     case "add_model":
       break;
 
-    case "add_field":
-      const modelId = Number.parseInt(body.get("model_id") as string);
-      const fieldType = Number.parseInt(body.get("field_type") as string);
-      const logicalName = body.get("logical_name");
-      const physicalName = body.get("physical_name");
-      const description = body.get("description");
-
-      console.log({
-        modelId,
-        fieldType,
-        logicalName,
-        physicalName,
-        description,
-      });
-      break;
-
     default:
       throw new Error("Invalid action");
   }
@@ -92,14 +74,6 @@ export default function Models() {
             }}
           />
         )}
-
-      {searchParams.get("action") === "select_field_type" && (
-        <SelectFieldType url={url} />
-      )}
-
-      {searchParams.get("action") === "add_field" && (
-        <AddFieldDialog url={url} />
-      )}
     </div>
   );
 }
