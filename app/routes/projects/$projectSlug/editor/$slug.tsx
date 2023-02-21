@@ -4,6 +4,7 @@ import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/addField/selectFieldType";
+import UpdateFieldDialog from "~/components/models/editor/dialogs/updateField";
 import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
@@ -100,6 +101,7 @@ export default function Model() {
             .map((field) => (
               <Field
                 key={field.id}
+                id={field.id}
                 logicalName={field.logical_name}
                 physicalName={field.physical_name}
                 description={field.description}
@@ -114,6 +116,19 @@ export default function Model() {
 
       {searchParams.get("action") === "add_field" && (
         <AddFieldDialog url={url} />
+      )}
+
+      {searchParams.get("action") === "edit_field" && (
+        <UpdateFieldDialog
+          url={url}
+          field={
+            model.fields?.find(
+              (field) =>
+                Number.parseInt(searchParams.get("field") as string) ===
+                field.id
+            )!
+          }
+        />
       )}
     </div>
   );
