@@ -7,6 +7,7 @@ import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
+import { addField } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
@@ -30,8 +31,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   return json<LoaderType>({ url: new URL(request.url).pathname, model });
 };
 
-export const action: ActionFunction = async ({ request }) => {
-  await getAccessTokenAndPayload(request);
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
 
@@ -39,24 +40,26 @@ export const action: ActionFunction = async ({ request }) => {
     case "add_field":
       const modelId = Number.parseInt(body.get("model_id") as string);
       const fieldType = Number.parseInt(body.get("field_type") as string);
-      const logicalName = body.get("logical_name");
-      const physicalName = body.get("physical_name");
-      const description = body.get("description");
+      const logicalName = body.get("logical_name") as string;
+      const physicalName = body.get("physical_name") as string;
+      const description = body.get("description") as string;
 
-      console.log({
+      const data = await addField(
+        accessToken,
         modelId,
         fieldType,
         logicalName,
         physicalName,
         description,
-      });
-      break;
+        true,
+        params.projectSlug!
+      );
+
+      return data;
 
     default:
       throw new Error("Invalid action");
   }
-
-  return {};
 };
 
 export default function Model() {
@@ -92,14 +95,16 @@ export default function Model() {
       </div>
       <div className="w-full h-full px-8 py-6 space-y-2">
         {model.fields &&
-          model.fields.map((field) => (
-            <Field
-              key={field.id}
-              logicalName={field.logical_name}
-              physicalName={field.physical_name}
-              description="Titolo dell'articolo"
-            />
-          ))}
+          model.fields
+            .sort((fieldA, fieldB) => fieldA.id - fieldB.id)
+            .map((field) => (
+              <Field
+                key={field.id}
+                logicalName={field.logical_name}
+                physicalName={field.physical_name}
+                description="Titolo dell'articolo"
+              />
+            ))}
       </div>
 
       {searchParams.get("action") === "select_field_type" && (
