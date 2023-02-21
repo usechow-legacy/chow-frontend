@@ -73,29 +73,21 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                     <div className="w-full space-y-3">
                       <FieldType
                         id={0}
-                        label="Testo"
-                        icon="T"
                         selected={selected}
                         onClick={handleSelection}
                       />
                       <FieldType
                         id={1}
-                        label="Testo formattato"
-                        icon="TF"
                         selected={selected}
                         onClick={handleSelection}
                       />
                       <FieldType
                         id={2}
-                        label="Email"
-                        icon="@"
                         selected={selected}
                         onClick={handleSelection}
                       />
                       <FieldType
                         id={3}
-                        label="Password"
-                        icon="P"
                         selected={selected}
                         onClick={handleSelection}
                       />
@@ -104,22 +96,16 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                     <div className="w-full space-y-3">
                       <FieldType
                         id={4}
-                        label="Numero"
-                        icon="N"
                         selected={selected}
                         onClick={handleSelection}
                       />
                       <FieldType
                         id={5}
-                        label="Media"
-                        icon="M"
                         selected={selected}
                         onClick={handleSelection}
                       />
                       <FieldType
                         id={6}
-                        label="Relazione"
-                        icon="R"
                         selected={selected}
                         onClick={handleSelection}
                       />

@@ -1,20 +1,13 @@
 import React from "react";
+import { getFieldType } from "~/data/fields.data";
 
 type Props = {
   id: number;
-  label: string;
-  icon: string;
   selected: number;
   onClick: (id: number) => void;
 };
 
-export default function FieldType({
-  id,
-  label,
-  icon,
-  selected,
-  onClick,
-}: Props) {
+export default function FieldType({ id, selected, onClick }: Props) {
   return (
     <div
       key={id}
@@ -24,10 +17,10 @@ export default function FieldType({
       onClick={() => onClick(id)}
     >
       <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded border-primary">
-        {icon}
+        {getFieldType(id).icon}
       </div>
       <div className="w-4" />
-      {label}
+      {getFieldType(id).label}
     </div>
   );
 }

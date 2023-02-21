@@ -1,4 +1,5 @@
 import { IoSettingsOutline } from "react-icons/io5";
+import { getFieldType } from "~/data/fields.data";
 
 type Props = {
   logicalName: string;
@@ -44,25 +45,3 @@ export default function Field({
     </div>
   );
 }
-
-const getFieldType = (type: number) => {
-  switch (type) {
-    case 0:
-      return { id: 0, label: "Testo", icon: "T" };
-    case 1:
-      return { id: 1, label: "Testo formattato", icon: "TF" };
-    case 2:
-      return { id: 2, label: "Email", icon: "@" };
-    case 3:
-      return { id: 3, label: "Password", icon: "P" };
-    case 4:
-      return { id: 0, label: "Numero", icon: "9" };
-    case 5:
-      return { id: 0, label: "Media", icon: "M" };
-    case 6:
-      return { id: 6, label: "Relazione", icon: "R" };
-
-    default:
-      return { id: -1, label: "Field type not found", icon: "?" };
-  }
-};
