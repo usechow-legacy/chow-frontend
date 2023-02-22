@@ -22,7 +22,7 @@ export default function Field({
   return (
     <div
       onClick={() => {
-        navigate(`?action=edit_field&field=${id}`);
+        navigate(`?action=edit_field&field=${physicalName}`);
       }}
       className="flex flex-row items-center justify-between w-full px-4 py-4 transition-colors rounded-lg cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
     >

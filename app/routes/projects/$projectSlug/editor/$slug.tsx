@@ -9,7 +9,7 @@ import Field from "~/components/models/editor/field";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { addField, deleteField } from "~/services/models.service";
+import { addField, deleteField, updateField } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
@@ -39,12 +39,12 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
   const modelId = Number.parseInt(body.get("model_id") as string);
   const fieldType = Number.parseInt(body.get("field_type") as string);
+  const logicalName = body.get("logical_name") as string;
+  const description = body.get("description") as string;
 
   switch (action) {
     case "add_field":
-      const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
-      const description = body.get("description") as string;
 
       await addField(
         accessToken,
@@ -56,6 +56,18 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
+      return redirect(`/projects/${params.projectSlug}/editor/articles`);
+
+    case "edit_field":
+      const data = await updateField({
+        token: accessToken,
+        project: params.projectSlug as string,
+        model: params.slug as string,
+        field: body.get("field") as string,
+        data: { logical_name: logicalName, description },
+      });
+
+      console.log({ data });
       return redirect(`/projects/${params.projectSlug}/editor/articles`);
 
     case "delete_field":
@@ -133,8 +145,7 @@ export default function Model() {
           field={
             model.fields?.find(
               (field) =>
-                Number.parseInt(searchParams.get("field") as string) ===
-                field.id
+                (searchParams.get("field") as string) === field.physical_name
             )!
           }
         />

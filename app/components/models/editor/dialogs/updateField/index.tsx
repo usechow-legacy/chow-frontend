@@ -64,7 +64,7 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                   <input
                     type="hidden"
                     name="field"
-                    value={searchParams.get("field") || 0}
+                    value={searchParams.get("field") as string}
                   />
 
                   <div className="space-y-4">
