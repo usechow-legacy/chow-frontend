@@ -1,4 +1,3 @@
-import React from "react";
 import { getFieldType } from "~/data/fields.data";
 
 type Props = {
@@ -11,15 +10,12 @@ export default function FieldType({ id, selected, onClick }: Props) {
   return (
     <div
       key={id}
-      className={`py-2 px-3 flex flex-row items-center w-80 rounded hover:bg-gray-94 cursor-pointer ${
-        selected === id && "bg-gray-94"
-      }`}
+      className="flex flex-col justify-center items-center h-24 w-64 border border-gray-84 rounded-2xl"
       onClick={() => onClick(id)}
     >
-      <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded border-primary">
-        {getFieldType(id).icon}
-      </div>
-      <div className="w-4" />
+      <div>{getFieldType(id).icon}</div>
+      <div className="h-1" />
+      <div className="text-sm" />
       {getFieldType(id).label}
     </div>
   );
