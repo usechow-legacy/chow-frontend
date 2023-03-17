@@ -1,20 +1,35 @@
+import { useNavigate } from "@remix-run/react";
 import { IoSettingsOutline } from "react-icons/io5";
+import { getFieldType } from "~/data/fields.data";
 
 type Props = {
+  id: number;
   logicalName: string;
   physicalName: string;
   description: string;
+  type: number;
 };
 
 export default function Field({
+  id,
   logicalName,
   physicalName,
   description,
+  type,
 }: Props) {
+  const navigate = useNavigate();
+
   return (
-    <div className="flex flex-row items-center justify-between w-full px-4 py-4 transition-colors rounded-lg cursor-pointer hover:bg-gray-94 hover:bg-opacity-50">
+    <div
+      onClick={() => {
+        navigate(`?action=edit_field&field=${physicalName}`);
+      }}
+      className="flex flex-row items-center justify-between w-full px-4 py-4 transition-colors rounded-lg cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
+    >
       <div className="flex flex-row w-2/6">
-        <div className="w-10 h-10 border-l-2 rounded bg-gray-94 border-primary" />
+        <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
+          {getFieldType(type).icon}
+        </div>
         <div className="w-4" />
         <div className="flex flex-row items-center">
           <div className="flex flex-row items-baseline space-x-2">
@@ -25,11 +40,9 @@ export default function Field({
       </div>
 
       <div className="w-1/6">
-        <div className="w-min">
-          <p className="px-2 py-1 text-xs text-black rounded bg-gray-94">
-            testo
-          </p>
-        </div>
+        <p className="inline-block px-2 py-1 text-xs text-black rounded bg-gray-94">
+          {getFieldType(type).label}
+        </p>
       </div>
 
       <div className="w-3/6">

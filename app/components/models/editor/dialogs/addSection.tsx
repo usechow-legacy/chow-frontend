@@ -2,8 +2,8 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate } from "@remix-run/react";
 import { Fragment } from "react";
 import { IoClose } from "react-icons/io5";
+import { Button } from "~/components/ui";
 import { Input } from "~/components/ui/input";
-import PrimaryButton from "~/components/ui/primaryButton";
 
 type Props = {
   url: string;
@@ -54,21 +54,34 @@ export default function AddSectionModal({ url }: Props) {
                     <IoClose className="cursor-pointer" />
                   </div>
 
-                  <input type="hidden" name="action" value="add_model" />
+                  <input type="hidden" name="action" value="add_section" />
 
                   <Input
+                    name="logical_name"
                     type="text"
                     label="Nome della sezione"
                     placeholder="Inserisci il nome della sezione..."
                   />
                   <Input
+                    name="physical_name"
                     type="text"
                     label="Identificativo della sezione"
                     placeholder="Inserisci l'identificativo..."
                   />
 
-                  <div className="flex flex-row justify-end w-full">
-                    <PrimaryButton type="submit">Avanti</PrimaryButton>
+                  <div className="flex flex-row justify-end space-x-4">
+                    <div>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={closeModal}
+                      >
+                        Annulla
+                      </Button>
+                    </div>
+                    <div>
+                      <Button type="submit">Avanti</Button>
+                    </div>
                   </div>
                 </Form>
               </Dialog.Panel>
