@@ -47,7 +47,9 @@ export default function Input({
           placeholder={placeholder}
           value={value ?? ""}
           onChange={(e) => setValue(e.target.value)}
-          className="w-full outline-none bg-transparent placeholder:text-gray-40 text-sm"
+          className={`w-full outline-none bg-transparent placeholder:text-gray-40 text-sm ${
+            disabled && "text-gray"
+          }`}
         />
         <div className="text-gray">{action}</div>
       </div>

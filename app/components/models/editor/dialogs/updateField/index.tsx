@@ -1,9 +1,9 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate, useSearchParams } from "@remix-run/react";
 import { Fragment } from "react";
-import { IoClose } from "react-icons/io5";
-import { Button } from "~/components/ui";
-import { Input } from "~/components/ui/input";
+import { IoClose, IoReload } from "react-icons/io5";
+import Button from "~/components/core/button";
+import Input from "~/components/core/input";
 import type { FieldType } from "~/interfaces/models/field.type";
 
 type Props = {
@@ -45,8 +45,8 @@ export default function UpdateFieldDialog({ url, field }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded shadow-xl">
-                <Form method="post" className="space-y-4">
+              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+                <Form method="post" className="space-y-6">
                   <div className="flex flex-row items-center justify-between">
                     <Dialog.Title
                       as="h3"
@@ -69,20 +69,32 @@ export default function UpdateFieldDialog({ url, field }: Props) {
 
                   <div className="space-y-4">
                     <div className="flex flex-row space-x-4">
-                      <Input
-                        name="logical_name"
-                        type="text"
-                        label="Nome logico"
-                        placeholder="Articoli"
-                        defaultValue={field.logical_name}
-                      />
-                      <Input
-                        name="physical_name"
-                        type="text"
-                        label="Nome fisico"
-                        placeholder="articles"
-                        defaultValue={field.physical_name}
-                      />
+                      <div className="w-60">
+                        <Input
+                          name="logical_name"
+                          type="text"
+                          label="Nome"
+                          placeholder="Articoli"
+                          defaultValue={field.logical_name}
+                        />
+                      </div>
+                      <div className="w-60">
+                        <Input
+                          name="physical_name"
+                          type="text"
+                          label="Identificatore"
+                          placeholder="@titolo"
+                          disabled
+                          defaultValue={field.physical_name}
+                          action={
+                            <IoReload
+                              size={14}
+                              className="cursor-pointer"
+                              onClick={() => console.log("Slug reloaded")}
+                            />
+                          }
+                        />
+                      </div>
                     </div>
                     <Input
                       name="description"
