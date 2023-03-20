@@ -72,12 +72,20 @@ export default function AddFieldDialog({ url }: Props) {
 
                   <div className="space-y-4">
                     <div className="flex flex-row space-x-4">
-                      <Input
-                        name="logical_name"
-                        type="text"
-                        label="Nome logico"
-                        placeholder="Articoli"
-                      />
+                      <div className="w-64">
+                        <span className="text-xs font-medium text-black">
+                          Nome
+                        </span>
+                        <div className="h-2" />
+                        <div className="flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg">
+                          <input
+                            type="text"
+                            name="logical_name"
+                            className="w-full outline-none bg-transparent placeholder:text-gray-40 text-sm"
+                            placeholder="Titolo"
+                          />
+                        </div>
+                      </div>
                       <Input
                         name="physical_name"
                         type="text"
