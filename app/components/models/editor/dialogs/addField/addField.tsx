@@ -1,9 +1,10 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate, useSearchParams } from "@remix-run/react";
 import { Fragment } from "react";
-import { IoClose } from "react-icons/io5";
-import { Button } from "~/components/ui";
-import { Input } from "~/components/ui/input";
+import { IoClose, IoReload } from "react-icons/io5";
+import Button from "~/components/core/button";
+import Input from "~/components/core/input";
+import InputMessage from "~/components/ui/inputMessage";
 
 type Props = {
   url: string;
@@ -43,8 +44,8 @@ export default function AddFieldDialog({ url }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded shadow-xl">
-                <Form method="post" className="space-y-4">
+              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+                <Form method="post" className="space-y-6">
                   <div className="flex flex-row items-center justify-between">
                     <Dialog.Title
                       as="h3"
@@ -71,27 +72,39 @@ export default function AddFieldDialog({ url }: Props) {
                   />
 
                   <div className="space-y-4">
-                    <div className="flex flex-row space-x-4">
-                      <div className="w-64">
-                        <span className="text-xs font-medium text-black">
-                          Nome
-                        </span>
-                        <div className="h-2" />
-                        <div className="flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg">
-                          <input
-                            type="text"
+                    <div>
+                      <div className="flex flex-row space-x-4">
+                        <div className="w-60">
+                          <Input
                             name="logical_name"
-                            className="w-full outline-none bg-transparent placeholder:text-gray-40 text-sm"
+                            type="text"
+                            label="Nome"
                             placeholder="Titolo"
                           />
                         </div>
+
+                        <div className="w-60">
+                          <Input
+                            name="physical_name"
+                            type="text"
+                            label="Identificatore"
+                            placeholder="@titolo"
+                            disabled
+                            action={
+                              <IoReload
+                                size={14}
+                                className="cursor-pointer"
+                                onClick={() => console.log("Slug reloaded")}
+                              />
+                            }
+                          />
+                        </div>
                       </div>
-                      <Input
-                        name="physical_name"
-                        type="text"
-                        label="Nome fisico"
-                        placeholder="articles"
-                      />
+                      <div className="h-1" />
+                      {/* <InputMessage
+                        type="error"
+                        error="Questo nome fisico è già stato utilizzato."
+                      /> */}
                     </div>
                     <Input
                       name="description"
