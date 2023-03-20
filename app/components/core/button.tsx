@@ -32,7 +32,7 @@ export default function Button({
       }
       ${
         variant === "error" &&
-        "transition-colors bg-white text-error hover:bg-error hover:text-white active:bg-opacity-50 active:border-opacity-50 border-error"
+        "transition-colors bg-white text-error hover:bg-error hover:bg-opacity-5 active:bg-opacity-10 border-error"
       }
       ${disabled || loading ? "cursor-not-allowed" : "hover:bg-neutral-800"}`}
     >
