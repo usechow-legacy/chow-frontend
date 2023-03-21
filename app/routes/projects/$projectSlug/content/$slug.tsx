@@ -1,5 +1,11 @@
 import type { LoaderFunction } from "@remix-run/node";
-import { useLoaderData, useNavigate } from "@remix-run/react";
+import {
+  Outlet,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "@remix-run/react";
+import AddContentSheet from "~/components/content/addContentSheet";
 import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -11,6 +17,7 @@ type ParamsType = {
 };
 
 type LoaderDataType = {
+  url: string;
   content: { [key: string]: any }[];
   model: ModelType;
   params: ParamsType;
@@ -38,11 +45,12 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const content = await contentResponse.json();
 
-  return { model, content, params };
+  return { url: new URL(request.url).pathname, model, content, params };
 };
 
 export default function ContentEditor() {
-  const { model, content, params } = useLoaderData<LoaderDataType>();
+  const [searchParams] = useSearchParams();
+  const { url, model, content, params } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
   return (
@@ -70,9 +78,7 @@ export default function ContentEditor() {
           </Button>
           <Button
             variant="primary"
-            onClick={() =>
-              navigate(`?action=select_field_type&model_id=${model.id}`)
-            }
+            onClick={() => navigate(`?action=add_content&model_id=${model.id}`)}
           >
             Aggiungi una riga
           </Button>
@@ -101,6 +107,10 @@ export default function ContentEditor() {
             ))}
         </div>
       </div>
+
+      {searchParams.get("action") === "add_content" && (
+        <AddContentSheet model={model} url={url} />
+      )}
     </div>
   );
 
