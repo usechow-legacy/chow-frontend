@@ -1,8 +1,8 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate } from "@remix-run/react";
+import Button from "~/components/core/button";
 import ProjectCard from "~/components/projects/projectCard";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { getProjects } from "~/services/projects.service";
@@ -31,9 +31,9 @@ export default function Index() {
     <div className="py-4 mx-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
-        <PrimaryButton onClick={() => navigate(routes.projects.new.info)}>
+        <Button onClick={() => navigate(routes.projects.new.info)}>
           Crea un progetto
-        </PrimaryButton>
+        </Button>
       </div>
 
       <div className="grid grid-cols-3 gap-4">

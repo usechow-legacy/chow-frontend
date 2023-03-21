@@ -2,11 +2,11 @@ import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import Button from "~/components/core/button";
 import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/addField/selectFieldType";
 import UpdateFieldDialog from "~/components/models/editor/dialogs/updateField";
 import Field from "~/components/models/editor/field";
-import { Button } from "~/components/ui";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { addField, deleteField, updateField } from "~/services/models.service";
@@ -45,6 +45,15 @@ export const action: ActionFunction = async ({ request, params }) => {
   switch (action) {
     case "add_field":
       const physicalName = body.get("physical_name") as string;
+      console.log({
+        accessToken,
+        modelId,
+        fieldType,
+        logicalName,
+        physicalName,
+        description,
+        project: params.projectSlug!,
+      });
 
       await addField(
         accessToken,

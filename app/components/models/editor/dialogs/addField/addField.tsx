@@ -1,9 +1,11 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate, useSearchParams } from "@remix-run/react";
-import { Fragment } from "react";
-import { IoClose } from "react-icons/io5";
-import { Button } from "~/components/ui";
-import { Input } from "~/components/ui/input";
+import { Fragment, useEffect, useState } from "react";
+import { IoClose, IoReload } from "react-icons/io5";
+import slugify from "slugify";
+import Button from "~/components/core/button";
+import Input from "~/components/core/input";
+import InputMessage from "~/components/ui/inputMessage";
 
 type Props = {
   url: string;
@@ -12,6 +14,19 @@ type Props = {
 export default function AddFieldDialog({ url }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  const [values, setValues] = useState({
+    logical_name: "",
+    physical_name: "",
+    description: "",
+  });
+
+  useEffect(() => {
+    setValues({
+      ...values,
+      physical_name: slugify(values.logical_name.toLowerCase()),
+    });
+  }, [values.logical_name]);
 
   function closeModal() {
     navigate(url);
@@ -43,8 +58,8 @@ export default function AddFieldDialog({ url }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded shadow-xl">
-                <Form method="post" className="space-y-4">
+              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+                <Form method="post" className="space-y-6">
                   <div className="flex flex-row items-center justify-between">
                     <Dialog.Title
                       as="h3"
@@ -71,25 +86,63 @@ export default function AddFieldDialog({ url }: Props) {
                   />
 
                   <div className="space-y-4">
-                    <div className="flex flex-row space-x-4">
-                      <Input
-                        name="logical_name"
-                        type="text"
-                        label="Nome logico"
-                        placeholder="Articoli"
-                      />
-                      <Input
-                        name="physical_name"
-                        type="text"
-                        label="Nome fisico"
-                        placeholder="articles"
-                      />
+                    <div>
+                      <div className="flex flex-row space-x-4">
+                        <div className="w-60">
+                          <Input
+                            name="logical_name"
+                            type="text"
+                            label="Nome"
+                            placeholder="Titolo"
+                            value={values.logical_name}
+                            setValue={(value) =>
+                              setValues({ ...values, logical_name: value })
+                            }
+                          />
+                        </div>
+
+                        <div className="w-60">
+                          <Input
+                            name="_physical_name"
+                            type="text"
+                            label="Identificatore"
+                            placeholder="@titolo"
+                            disabled
+                            value={values.physical_name}
+                            setValue={(value) =>
+                              setValues({ ...values, physical_name: value })
+                            }
+                            action={
+                              <IoReload
+                                size={14}
+                                className="cursor-pointer"
+                                onClick={() => console.log("Slug reloaded")}
+                              />
+                            }
+                          />
+
+                          <input
+                            type="hidden"
+                            name="physical_name"
+                            value={values.physical_name}
+                          />
+                        </div>
+                      </div>
+                      <div className="h-1" />
+                      {/* <InputMessage
+                        type="error"
+                        error="Questo nome fisico è già stato utilizzato."
+                      /> */}
                     </div>
                     <Input
                       name="description"
                       type="text"
                       label="Descrizione"
                       placeholder="Descrizione del campo"
+                      value={values.description}
+                      setValue={(value) =>
+                        setValues({ ...values, description: value })
+                      }
                     />
                   </div>
 

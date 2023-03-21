@@ -28,7 +28,7 @@ export default function Field({
     >
       <div className="flex flex-row w-2/6">
         <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
-          {getFieldType(type).icon}
+          {getFieldType({ type }).icon}
         </div>
         <div className="w-4" />
         <div className="flex flex-row items-center">
@@ -41,7 +41,7 @@ export default function Field({
 
       <div className="w-1/6">
         <p className="inline-block px-2 py-1 text-xs text-black rounded bg-gray-94">
-          {getFieldType(type).label}
+          {getFieldType({ type }).label}
         </p>
       </div>
 
