@@ -6,10 +6,11 @@ import { IoClose } from "react-icons/io5";
 
 type Props = {
   url: string;
+  title: string;
   children: ReactNode;
 };
 
-export default function Dialog({ url, children }: Props) {
+export default function Dialog({ url, title, children }: Props) {
   const navigate = useNavigate();
 
   function closeModal() {
@@ -49,7 +50,7 @@ export default function Dialog({ url, children }: Props) {
                       as="h3"
                       className="text-lg font-medium leading-6 text-gray-900"
                     >
-                      Aggiungi un nuovo modello
+                      {title}
                     </HeadlessDialog.Title>
                     <IoClose className="cursor-pointer" />
                   </div>

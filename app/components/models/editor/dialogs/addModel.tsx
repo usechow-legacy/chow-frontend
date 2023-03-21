@@ -1,4 +1,4 @@
-import { Form, useNavigate } from "@remix-run/react";
+import { Form } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { IoReload } from "react-icons/io5";
 import slugify from "slugify";
@@ -31,7 +31,7 @@ export default function AddModelDialog({ url, section }: Props) {
   }, [values.logical_name]);
 
   return (
-    <Dialog url={url}>
+    <Dialog url={url} title="Aggiungi un nuovo modello">
       <Form method="post" className="space-y-6">
         <input type="hidden" name="action" value="add_model" />
 
