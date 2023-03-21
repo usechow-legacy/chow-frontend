@@ -14,6 +14,8 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   action?: ReactNode;
   disabled?: boolean;
   icon?: IconType;
+  value: string;
+  setValue: (value: string) => void;
 }
 
 export default function Input({
@@ -26,9 +28,11 @@ export default function Input({
   action,
   disabled,
   placeholder,
+  onChange,
+  value,
+  setValue,
   ...props
 }: Props) {
-  const [value, setValue] = useState(defaultValue);
   return (
     <div>
       {label && <Label>{label}</Label>}

@@ -1,7 +1,8 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate, useSearchParams } from "@remix-run/react";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { IoClose, IoReload } from "react-icons/io5";
+import slugify from "slugify";
 import Button from "~/components/core/button";
 import Input from "~/components/core/input";
 import InputMessage from "~/components/ui/inputMessage";
@@ -13,6 +14,19 @@ type Props = {
 export default function AddFieldDialog({ url }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  const [values, setValues] = useState({
+    logical_name: "",
+    physical_name: "",
+    description: "",
+  });
+
+  useEffect(() => {
+    setValues({
+      ...values,
+      physical_name: slugify(values.logical_name.toLowerCase()),
+    });
+  }, [values.logical_name]);
 
   function closeModal() {
     navigate(url);
@@ -80,16 +94,24 @@ export default function AddFieldDialog({ url }: Props) {
                             type="text"
                             label="Nome"
                             placeholder="Titolo"
+                            value={values.logical_name}
+                            setValue={(value) =>
+                              setValues({ ...values, logical_name: value })
+                            }
                           />
                         </div>
 
                         <div className="w-60">
                           <Input
-                            name="physical_name"
+                            name="physical_name_generator"
                             type="text"
                             label="Identificatore"
                             placeholder="@titolo"
                             disabled
+                            value={values.physical_name}
+                            setValue={(value) =>
+                              setValues({ ...values, physical_name: value })
+                            }
                             action={
                               <IoReload
                                 size={14}
@@ -97,6 +119,12 @@ export default function AddFieldDialog({ url }: Props) {
                                 onClick={() => console.log("Slug reloaded")}
                               />
                             }
+                          />
+
+                          <input
+                            type="hidden"
+                            name="physical_name"
+                            value={values.physical_name}
                           />
                         </div>
                       </div>
@@ -111,6 +139,10 @@ export default function AddFieldDialog({ url }: Props) {
                       type="text"
                       label="Descrizione"
                       placeholder="Descrizione del campo"
+                      value={values.description}
+                      setValue={(value) =>
+                        setValues({ ...values, description: value })
+                      }
                     />
                   </div>
 

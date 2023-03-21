@@ -45,6 +45,25 @@ export const action: ActionFunction = async ({ request, params }) => {
   switch (action) {
     case "add_field":
       const physicalName = body.get("physical_name") as string;
+      console.log({
+        accessToken,
+        modelId,
+        fieldType,
+        logicalName,
+        physicalName,
+        description,
+        project: params.projectSlug!,
+      });
+
+      {
+   accessToken: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibWFuZGVlcEB1c2VjaG93LmNvbSIsImNsaWVudF9pZCI6IjBlYTFiZTE4LTkyZDAtNDk2MC1hYmY5LTJmODVmZTU2ZmJlOCIsImlhdCI6MTY3OTM5OTkwOCwiZXhwIjoxNjc5NDAwNTA4fQ.6iwF1mHn3D2cdsfoeOGJJXSS0T8bXhGG0QB19gNo-jc',
+   modelId: 1,
+   fieldType: 0,
+   logicalName: 'Titolo',
+   physicalName: 'titolo',
+   description: "Titolo dell'articolo",
+   project: 'acme'
+ }
 
       await addField(
         accessToken,
