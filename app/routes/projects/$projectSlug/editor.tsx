@@ -7,7 +7,7 @@ import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import { addSection } from "~/services/models.service";
+import { addModel, addSection } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
@@ -42,7 +42,6 @@ export const action: ActionFunction = async ({ request, params }) => {
     case "add_section":
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
-
       await addSection({
         token: accessToken,
         project: params.projectSlug!,
@@ -52,13 +51,20 @@ export const action: ActionFunction = async ({ request, params }) => {
       return redirect(`/projects/${params.projectSlug}/editor`);
 
     case "add_model":
-      break;
+      const createdModel = await addModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        body,
+      });
+      console.log({ createdModel });
+
+      return redirect(
+        `/projects/${params.projectSlug}/editor/${createdModel.physical_name}`
+      );
 
     default:
       throw new Error("Invalid action");
   }
-
-  return {};
 };
 
 export default function Models() {

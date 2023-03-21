@@ -14,6 +14,16 @@ export type AddSectionType = ({
   physicalName: string;
 }) => Promise<{}>;
 
+export type AddModelType = ({
+  token,
+  project,
+  body,
+}: {
+  token: string;
+  project: string;
+  body: FormData;
+}) => Promise<{ physical_name: string }>;
+
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
 export type addFieldType = (
@@ -76,6 +86,40 @@ export const addSection: AddSectionType = async ({
     return response.json();
   } catch (error) {
     console.log({ message: `addSection: ${token}`, error });
+    throw error;
+  }
+};
+
+export const addModel: AddModelType = async ({ token, project, body }) => {
+  const logicalName = body.get("logical_name") as string;
+  const physicalName = body.get("physical_name") as string;
+  const description = body.get("description") as string;
+  const sectionId = Number.parseInt(body.get("section") as string);
+
+  try {
+    const response = await fetch(buildApiLink("/models"), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+      body: JSON.stringify({
+        logical_name: logicalName,
+        physical_name: physicalName,
+        description,
+        section_id: sectionId,
+      }),
+    });
+
+    if (!isEqual(response.status, 201)) {
+      console.log({ status: response.status, body: await response.json() });
+      throw new Error("Error while creating model");
+    }
+
+    return response.json();
+  } catch (error) {
+    console.log({ message: `addModel: ${token}`, error });
     throw error;
   }
 };
