@@ -3,7 +3,7 @@ import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
-import AddSectionModal from "~/components/models/editor/dialogs/addSection";
+import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import type { SectionType } from "~/interfaces/models/section.type";
@@ -70,7 +70,7 @@ export default function Models() {
       <ModelsSidebar title="Editor" sections={sections} />
       <Outlet />
       {searchParams.get("action") === "add_section" && (
-        <AddSectionModal url={url} />
+        <AddSectionDialog url={url} />
       )}
       {searchParams.get("action") === "add_model" &&
         searchParams.get("section") !== undefined && (
