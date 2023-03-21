@@ -103,7 +103,7 @@ export default function AddFieldDialog({ url }: Props) {
 
                         <div className="w-60">
                           <Input
-                            name="physical_name_generator"
+                            name="_physical_name"
                             type="text"
                             label="Identificatore"
                             placeholder="@titolo"
