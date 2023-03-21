@@ -3,11 +3,13 @@ import type { IconType } from "react-icons";
 
 type Props = {
   to: string;
-  icon: IconType;
+  defaultIcon: IconType;
+  activeIcon: IconType;
 };
 
-export default function ActionIcon({ to, icon }: Props) {
-  const PassedIcon = icon;
+export default function ActionIcon({ to, defaultIcon, activeIcon }: Props) {
+  const PassedDefaultIcon = defaultIcon;
+  const PassedActiveIcon = activeIcon;
 
   return (
     <NavLink
@@ -19,7 +21,13 @@ export default function ActionIcon({ to, icon }: Props) {
         }`
       }
     >
-      <PassedIcon size={24} />
+      {({ isActive }: { isActive: boolean }) =>
+        isActive ? (
+          <PassedActiveIcon size={24} />
+        ) : (
+          <PassedDefaultIcon size={24} />
+        )
+      }
     </NavLink>
   );
 }

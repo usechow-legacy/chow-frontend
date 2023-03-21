@@ -1,4 +1,11 @@
-import { IoAlbumsOutline, IoSettingsOutline, IoGrid } from "react-icons/io5";
+import {
+  IoAlbumsOutline,
+  IoSettingsOutline,
+  IoGrid,
+  IoGridOutline,
+  IoAlbums,
+  IoSettings,
+} from "react-icons/io5";
 import type { ProjectRawType } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
@@ -13,17 +20,20 @@ export default function Sidebar({ project }: Props) {
         <div className="flex flex-col space-y-10">
           <ActionIcon
             to={`/projects/${project.physical_name}/editor`}
-            icon={IoGrid}
+            defaultIcon={IoGridOutline}
+            activeIcon={IoGrid}
           />
           <ActionIcon
             to={`/projects/${project.physical_name}/content`}
-            icon={IoAlbumsOutline}
+            defaultIcon={IoAlbumsOutline}
+            activeIcon={IoAlbums}
           />
         </div>
         <div className="flex flex-col">
           <ActionIcon
             to={`/projects/${project.physical_name}/settings`}
-            icon={IoSettingsOutline}
+            defaultIcon={IoSettingsOutline}
+            activeIcon={IoSettings}
           />
         </div>
       </div>
