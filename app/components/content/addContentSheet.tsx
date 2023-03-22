@@ -30,13 +30,13 @@ export default function AddContentSheet({ url, model }: Props) {
 
   return (
     <div
-      className={`transition-opacity ease-in-out duration-150 fixed inset-0 bg-black bg-opacity-25 cursor-pointer ${
+      className={`transition-opacity ease-in-out absolute top-0 bottom-0 left-0 right-0 duration-150 bg-black bg-opacity-25 cursor-pointer ${
         isShowing ? "opacity-100" : "opacity-0"
       }`}
       onClick={closeModalClickingOutside}
     >
       <div
-        className={`cursor-default transition-transform ease-in-out duration-300 absolute bg-white h-full right-0 top-0 p-4 space-y-4 ${
+        className={`cursor-default transition-transform ease-in-out flex flex-col duration-300 absolute bg-white h-screen right-0 top-0 p-4 space-y-6 ${
           isShowing ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -47,7 +47,7 @@ export default function AddContentSheet({ url, model }: Props) {
           <IoClose className="cursor-pointer" onClick={() => closeModal()} />
         </div>
 
-        <div className="flex flex-col justify-between space-y-6">
+        <div className="flex flex-col justify-between flex-1">
           <div className="grid grid-cols-2 gap-x-4 gap-y-4">
             {model?.fields?.map((field) => (
               <div key={field.id}>
