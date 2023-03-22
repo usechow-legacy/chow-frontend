@@ -1,12 +1,7 @@
 import type { LoaderFunction } from "@remix-run/node";
-import {
-  Outlet,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "@remix-run/react";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import AddContentSheet from "~/components/content/addContentSheet";
-import { Button } from "~/components/ui";
+import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
