@@ -6,12 +6,14 @@ import slugify from "slugify";
 import Button from "~/components/core/button";
 import Input from "~/components/core/input";
 import InputMessage from "~/components/ui/inputMessage";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 type Props = {
   url: string;
+  models: Array<ModelType>;
 };
 
-export default function AddFieldDialog({ url }: Props) {
+export default function AddFieldDialog({ url, models }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -144,6 +146,8 @@ export default function AddFieldDialog({ url }: Props) {
                         setValues({ ...values, description: value })
                       }
                     />
+
+                    <div>{models?.map((model) => model.physical_name)}</div>
                   </div>
 
                   <div className="flex flex-row justify-end space-x-4">

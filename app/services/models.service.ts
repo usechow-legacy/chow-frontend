@@ -1,6 +1,7 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
 import type { FieldType } from "~/interfaces/models/field.type";
+import { ModelType } from "~/interfaces/models/model.type";
 
 export type AddSectionType = ({
   token,
@@ -217,6 +218,31 @@ export const deleteField: DeleteFieldType = async ({
     return response.json();
   } catch (error) {
     console.log({ message: `removeField: ${token}`, error });
+    throw error;
+  }
+};
+
+export type GetModelsType = ({
+  token,
+  project,
+}: {
+  token: string;
+  project: string;
+}) => Promise<Array<ModelType>>;
+
+export const getModels: GetModelsType = async ({ token, project }) => {
+  try {
+    const response = await fetch(buildApiLink("/models"), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        project,
+      },
+    });
+
+    return response.json();
+  } catch (error) {
+    console.log({ message: `getModels: ${token}`, error });
     throw error;
   }
 };

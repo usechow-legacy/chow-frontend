@@ -9,18 +9,28 @@ import UpdateFieldDialog from "~/components/models/editor/dialogs/updateField";
 import Field from "~/components/models/editor/field";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { addField, deleteField, updateField } from "~/services/models.service";
+import {
+  addField,
+  deleteField,
+  getModels,
+  updateField,
+} from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { ADD_FIELD } from "~/constants/actions.constants";
 
 type LoaderType = {
   url: string;
   model: ModelType;
+  models: Array<ModelType>;
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const slug = params.slug as string;
   const { accessToken } = await getAccessTokenAndPayload(request);
+  const models = await getModels({
+    token: accessToken,
+    project: params.projectSlug!,
+  });
 
   const modelResponse = await fetch(buildApiLink(`/models/${slug}`), {
     method: "GET",
@@ -31,7 +41,11 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const model: ModelType = await modelResponse.json();
 
-  return json<LoaderType>({ url: new URL(request.url).pathname, model });
+  return json<LoaderType>({
+    url: new URL(request.url).pathname,
+    model,
+    models,
+  });
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
@@ -96,7 +110,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function Model() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { url, model } = useLoaderData<LoaderType>();
+  const { url, model, models } = useLoaderData<LoaderType>();
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -144,7 +158,9 @@ export default function Model() {
         <SelectFieldTypeDialog url={url} />
       )}
 
-      {searchParams.get("action") === ADD_FIELD && <AddFieldDialog url={url} />}
+      {searchParams.get("action") === ADD_FIELD && (
+        <AddFieldDialog url={url} models={models} />
+      )}
 
       {searchParams.get("action") === "edit_field" && (
         <UpdateFieldDialog
