@@ -11,6 +11,7 @@ import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { addField, deleteField, updateField } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
+import { ADD_FIELD } from "~/constants/actions.constants";
 
 type LoaderType = {
   url: string;
@@ -65,7 +66,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
-      return redirect(`/projects/${params.projectSlug}/editor/articles`);
+      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
 
     case "edit_field":
       const data = await updateField({
@@ -76,8 +77,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         data: { logical_name: logicalName, description },
       });
 
-      console.log({ data });
-      return redirect(`/projects/${params.projectSlug}/editor/articles`);
+      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     case "delete_field":
       await deleteField({
@@ -86,7 +86,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         model: params.slug as string,
         field: body.get("field") as string,
       });
-      return redirect(`/projects/${params.projectSlug}/editor/articles`);
+      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     default:
       throw new Error("Invalid action");
@@ -144,9 +144,7 @@ export default function Model() {
         <SelectFieldTypeDialog url={url} />
       )}
 
-      {searchParams.get("action") === "add_field" && (
-        <AddFieldDialog url={url} />
-      )}
+      {searchParams.get("action") === ADD_FIELD && <AddFieldDialog url={url} />}
 
       {searchParams.get("action") === "edit_field" && (
         <UpdateFieldDialog
