@@ -4,6 +4,7 @@ import { IoReload } from "react-icons/io5";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
+import FileUpload from "~/components/core/fileUpload";
 import Input from "~/components/core/input";
 
 type Props = {
@@ -16,7 +17,7 @@ export default function AddProjectDialog({ url }: Props) {
   const [values, setValues] = useState({
     logical_name: "",
     physical_name: "",
-    logo: null,
+    logo: undefined,
   });
 
   useEffect(() => {
@@ -32,49 +33,60 @@ export default function AddProjectDialog({ url }: Props) {
 
   return (
     <Dialog url={url} title="Aggiungi un nuovo progetto">
-      <Form method="post" className="space-y-6">
-        <input type="hidden" name="action" value="add_section" />
+      <Form method="post" className="space-y-6" encType="multipart/form-data">
+        <input type="hidden" name="action" value="add_project" />
 
-        <div className="flex flex-row space-x-4">
-          <div className="w-60">
-            <Input
-              name="logical_name"
-              type="text"
-              label="Nome"
-              placeholder="ACME project"
-              value={values.logical_name}
-              setValue={(value) =>
-                setValues({ ...values, logical_name: value })
-              }
-            />
+        <div className="space-y-4">
+          <div className="flex flex-row space-x-4">
+            <div className="w-60">
+              <Input
+                name="logical_name"
+                type="text"
+                label="Nome"
+                placeholder="ACME project"
+                value={values.logical_name}
+                setValue={(value) =>
+                  setValues({ ...values, logical_name: value })
+                }
+              />
+            </div>
+
+            <div className="w-60">
+              <Input
+                name="physical_name_generator"
+                type="text"
+                label="Identificatore"
+                placeholder="@acme-project"
+                disabled
+                value={values.physical_name}
+                setValue={(value) =>
+                  setValues({ ...values, physical_name: value })
+                }
+                action={
+                  <IoReload
+                    size={14}
+                    className="cursor-pointer"
+                    onClick={() => console.log("Slug reloaded")}
+                  />
+                }
+              />
+
+              <input
+                type="hidden"
+                name="physical_name"
+                value={values.physical_name}
+              />
+            </div>
           </div>
 
-          <div className="w-60">
-            <Input
-              name="physical_name_generator"
-              type="text"
-              label="Identificatore"
-              placeholder="@blog"
-              disabled
-              value={values.physical_name}
-              setValue={(value) =>
-                setValues({ ...values, physical_name: value })
-              }
-              action={
-                <IoReload
-                  size={14}
-                  className="cursor-pointer"
-                  onClick={() => console.log("Slug reloaded")}
-                />
-              }
-            />
-
-            <input
-              type="hidden"
-              name="physical_name"
-              value={values.physical_name}
-            />
-          </div>
+          <FileUpload
+            label="Logo"
+            name="logo"
+            file={values.logo}
+            onChange={(event) => {
+              setValues({ ...values, logo: (event.target as any).files[0] });
+            }}
+          />
         </div>
 
         <div className="flex flex-row justify-end space-x-4">

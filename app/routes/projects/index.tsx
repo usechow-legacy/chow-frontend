@@ -1,11 +1,21 @@
-import type { LoaderFunction, MetaFunction } from "@remix-run/node";
+import type {
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import {
+  useActionData,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "@remix-run/react";
+import { useEffect } from "react";
 import Button from "~/components/core/button";
 import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
 import ProjectCard from "~/components/projects/projectCard";
 import type { ProjectType } from "~/interfaces/projects.type";
-import { getProjects } from "~/services/projects.service";
+import { addProject, getProjects } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderDataType = {
@@ -24,9 +34,24 @@ export const loader: LoaderFunction = async ({ request }) => {
   return json<LoaderDataType>({ url: new URL(request.url).pathname, projects });
 };
 
+export const action: ActionFunction = async ({ request }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const body = await request.formData();
+  const action = body.get("action");
+
+  switch (action) {
+    case "add_project":
+      return json(await addProject(accessToken, body));
+
+    default:
+      throw new Error("Invalid action");
+  }
+};
+
 export default function Index() {
   const [searchParams] = useSearchParams();
   const { url, projects } = useLoaderData<LoaderDataType>();
+  const actionData = useActionData();
   const navigate = useNavigate();
 
   return (
