@@ -1,25 +1,33 @@
 import { NavLink } from "@remix-run/react";
-import type { Icon } from "iconsax-react";
+import type { IconType } from "react-icons";
 
 type Props = {
   to: string;
-  icon: Icon;
+  defaultIcon: IconType;
+  activeIcon: IconType;
 };
 
-export default function ActionIcon({ to, icon }: Props) {
-  const PassedIcon = icon;
+export default function ActionIcon({ to, defaultIcon, activeIcon }: Props) {
+  const PassedDefaultIcon = defaultIcon;
+  const PassedActiveIcon = activeIcon;
 
   return (
     <NavLink
       to={to}
       prefetch="render"
       className={({ isActive }: { isActive: boolean }) =>
-        `m-3 p-3 hover:text-black hover:bg-neutral-100 rounded-lg ${
+        `hover:text-black hover:bg-neutral-100 rounded-lg ${
           isActive ? "text-black bg-neutral-100" : "text-neutral-500"
         }`
       }
     >
-      <PassedIcon size={24} />
+      {({ isActive }: { isActive: boolean }) =>
+        isActive ? (
+          <PassedActiveIcon size={24} />
+        ) : (
+          <PassedDefaultIcon size={24} />
+        )
+      }
     </NavLink>
   );
 }

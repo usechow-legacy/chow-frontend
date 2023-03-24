@@ -49,7 +49,7 @@ const buildLabel = (label?: string) => {
     return null;
   }
 
-  return <span className="text-xs font-semibold text-gray-40">{label}</span>;
+  return <span className="text-xs font-medium text-black">{label}</span>;
 };
 
 const buildIcon = (icon?: IconType) => {

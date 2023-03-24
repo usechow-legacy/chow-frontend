@@ -29,7 +29,7 @@ export default function Index() {
       <div>
         <Statusbar user={user} />
       </div>
-      <div className="flex-grow px-4 pt-4">
+      <div className="flex-grow">
         <Outlet />
       </div>
     </div>

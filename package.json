@@ -4,13 +4,13 @@
   "description": "Chow Frontend",
   "license": "UNLICENSED",
   "sideEffects": false,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "scripts": {
     "build": "yarn build:css && remix build",
     "build:css": "tailwindcss -m -i ./styles/app.css -o app/styles/app.css",
     "dev": "concurrently \"yarn dev:css\" \"doppler run --command=\"remix dev\"\"",
     "dev:css": "tailwindcss -w -i ./styles/app.css -o app/styles/app.css",
-    "start": "remix-serve build"
+    "start": "doppler run --command=\"remix-serve build\""
   },
   "dependencies": {
     "@headlessui/react": "^1.6.4",
@@ -25,7 +25,7 @@
     "lodash-es": "^4.17.21",
     "react": "^18.1.0",
     "react-dom": "^18.1.0",
-    "react-icons": "^4.4.0",
+    "react-icons": "^4.6.0",
     "slugify": "^1.6.5",
     "tiny-invariant": "^1.2.0",
     "validator": "^13.7.0",

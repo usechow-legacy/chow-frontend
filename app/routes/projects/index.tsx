@@ -1,13 +1,25 @@
-import type { LoaderFunction, MetaFunction } from "@remix-run/node";
+import type {
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { useLoaderData, useNavigate } from "@remix-run/react";
+import {
+  useActionData,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "@remix-run/react";
+import { useEffect } from "react";
+import Button from "~/components/core/button";
+import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
 import ProjectCard from "~/components/projects/projectCard";
-import PrimaryButton from "~/components/ui/primaryButton";
 import type { ProjectType } from "~/interfaces/projects.type";
-import { getProjects } from "~/services/projects";
+import { addProject, getProjects } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderDataType = {
+  url: string;
   projects: ProjectType[];
 };
 
@@ -19,20 +31,36 @@ export const loader: LoaderFunction = async ({ request }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const projects = await getProjects(accessToken);
 
-  return json<LoaderDataType>({ projects });
+  return json<LoaderDataType>({ url: new URL(request.url).pathname, projects });
+};
+
+export const action: ActionFunction = async ({ request }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const body = await request.formData();
+  const action = body.get("action");
+
+  switch (action) {
+    case "add_project":
+      return json(await addProject(accessToken, body));
+
+    default:
+      throw new Error("Invalid action");
+  }
 };
 
 export default function Index() {
-  const { projects } = useLoaderData<LoaderDataType>();
+  const [searchParams] = useSearchParams();
+  const { url, projects } = useLoaderData<LoaderDataType>();
+  const actionData = useActionData();
   const navigate = useNavigate();
 
   return (
-    <div className="py-4 space-y-4">
+    <div className="py-4 mx-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
-        <PrimaryButton onClick={() => navigate("/projects/new")}>
+        <Button onClick={() => navigate("?action=add_project")}>
           Crea un progetto
-        </PrimaryButton>
+        </Button>
       </div>
 
       <div className="grid grid-cols-3 gap-4">
@@ -40,6 +68,10 @@ export default function Index() {
           <ProjectCard key={project.id} project={project} />
         ))}
       </div>
+
+      {searchParams.get("action") === "add_project" && (
+        <AddProjectDialog url={url} />
+      )}
     </div>
   );
 }
