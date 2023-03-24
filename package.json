@@ -4,7 +4,7 @@
   "description": "Chow Frontend",
   "license": "UNLICENSED",
   "sideEffects": false,
-  "version": "0.0.1",
+  "version": "0.0.2",
   "scripts": {
     "build": "yarn build:css && remix build",
     "build:css": "tailwindcss -m -i ./styles/app.css -o app/styles/app.css",
