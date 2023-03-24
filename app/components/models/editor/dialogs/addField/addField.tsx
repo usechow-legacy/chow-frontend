@@ -5,13 +5,16 @@ import { IoClose, IoReload } from "react-icons/io5";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Input from "~/components/core/input";
+import Select from "~/components/core/select";
 import InputMessage from "~/components/ui/inputMessage";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 type Props = {
   url: string;
+  models: Array<ModelType>;
 };
 
-export default function AddFieldDialog({ url }: Props) {
+export default function AddFieldDialog({ url, models }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -34,7 +37,7 @@ export default function AddFieldDialog({ url }: Props) {
 
   return (
     <Transition appear show={true} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={closeModal}>
+      <Dialog as="div" className="relative z-1" onClose={closeModal}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -58,7 +61,7 @@ export default function AddFieldDialog({ url }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+              <Dialog.Panel className="p-4 overflow-visible text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
                 <Form method="post" className="space-y-6">
                   <div className="flex flex-row items-center justify-between">
                     <Dialog.Title
@@ -144,6 +147,10 @@ export default function AddFieldDialog({ url }: Props) {
                         setValues({ ...values, description: value })
                       }
                     />
+
+                    <div>
+                      <Select label="Modello" models={models} />
+                    </div>
                   </div>
 
                   <div className="flex flex-row justify-end space-x-4">

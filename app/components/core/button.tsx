@@ -1,4 +1,4 @@
-import { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 
 export interface Props extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
@@ -6,6 +6,7 @@ export interface Props extends HTMLAttributes<HTMLButtonElement> {
   type?: "button" | "submit" | "reset";
   loading?: boolean;
   disabled?: boolean;
+  className?: string;
 }
 
 export default function Button({
@@ -14,6 +15,7 @@ export default function Button({
   type = "submit",
   loading = false,
   disabled = false,
+  className = "",
   ...props
 }: Props) {
   return (
@@ -21,7 +23,7 @@ export default function Button({
       {...props}
       type={type}
       disabled={disabled || loading}
-      className={`rounded-lg outline-none text-sm px-8 py-2 border whitespace-nowrap border-black select-none
+      className={`${className} rounded-lg outline-none text-sm px-8 py-2 border whitespace-nowrap border-black select-none
       ${
         variant === "primary" &&
         "bg-black text-white hover:bg-opacity-90 transition"

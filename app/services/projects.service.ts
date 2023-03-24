@@ -20,6 +20,7 @@ export const getProjects: GetProjectsType = async (token) => {
     });
 
     const projects: ProjectRawType[] = await response.json();
+
     return projects.map((project: ProjectRawType) => ({
       id: project.id,
       physicalName: project.physical_name,
@@ -29,6 +30,32 @@ export const getProjects: GetProjectsType = async (token) => {
     }));
   } catch (error) {
     console.log({ message: `getProjects: ${token}`, error });
+    throw error;
+  }
+};
+
+export type AddProjectType = (token: string, body: FormData) => Promise<void>;
+
+export const addProject: AddProjectType = async (token, body) => {
+  const logical_name = body.get("logical_name") as string;
+  const physical_name = body.get("physical_name") as string;
+  const logo = body.get("logo") as File;
+  const data = new FormData();
+  data.append("physical_name", physical_name);
+  data.append("logical_name", logical_name);
+  data.append("logo", logo);
+
+  try {
+    const response = await fetch(buildApiLink("/projects"), {
+      method: "POST",
+      body: data,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return response.json();
+  } catch (error) {
+    console.log({ message: `addProject: ${token}`, error });
     throw error;
   }
 };
