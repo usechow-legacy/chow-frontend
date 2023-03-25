@@ -131,14 +131,14 @@ export default function FieldDialog({
               <Button
                 variant="secondary"
                 type="button"
-                onClick={() => navigate("?action=select_field_type")}
+                onClick={() => navigate(`?action=${Actions.SELECT_FIELD_TYPE}`)}
               >
                 Indietro
               </Button>
             </div>
           ) : (
             <Form method="post">
-              <input type="hidden" name="action" value="delete_field" />
+              <input type="hidden" name="action" value={Actions.DELETE_FIELD} />
               <input type="hidden" name="field" value={field?.physical_name} />
 
               <Button variant="error" type="submit">

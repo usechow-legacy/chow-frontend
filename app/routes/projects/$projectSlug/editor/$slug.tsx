@@ -130,7 +130,9 @@ export default function Model() {
           <Button
             variant="primary"
             onClick={() =>
-              navigate(`?action=select_field_type&model_id=${model.id}`)
+              navigate(
+                `?action=${Actions.SELECT_FIELD_TYPE}&model_id=${model.id}`
+              )
             }
           >
             Aggiungi un campo
@@ -153,7 +155,7 @@ export default function Model() {
             ))}
       </div>
 
-      {searchParams.get("action") === "select_field_type" && (
+      {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
         <SelectFieldTypeDialog url={url} />
       )}
 
