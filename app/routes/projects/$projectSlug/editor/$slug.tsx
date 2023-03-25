@@ -3,9 +3,8 @@ import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
-import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
-import SelectFieldTypeDialog from "~/components/models/editor/dialogs/addField/selectFieldType";
-import UpdateFieldDialog from "~/components/models/editor/dialogs/updateField";
+import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
+import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Field from "~/components/models/editor/field";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -16,7 +15,7 @@ import {
   updateField,
 } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import { ADD_FIELD } from "~/constants/actions.constants";
+import Actions from "~/constants/actions.constants";
 
 type LoaderType = {
   url: string;
@@ -158,13 +157,21 @@ export default function Model() {
         <SelectFieldTypeDialog url={url} />
       )}
 
-      {searchParams.get("action") === ADD_FIELD && (
-        <AddFieldDialog url={url} models={models} />
+      {searchParams.get("action") === Actions.ADD_FIELD && (
+        <FieldDialog
+          url={url}
+          title="Aggiungi un nuovo campo"
+          action={Actions.ADD_FIELD}
+          models={models}
+        />
       )}
 
-      {searchParams.get("action") === "edit_field" && (
-        <UpdateFieldDialog
+      {searchParams.get("action") === Actions.EDIT_FIELD && (
+        <FieldDialog
           url={url}
+          title="Modifica un campo"
+          action={Actions.EDIT_FIELD}
+          models={models}
           field={
             model.fields?.find(
               (field) =>
