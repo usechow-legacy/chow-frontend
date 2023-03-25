@@ -52,7 +52,10 @@ export default function Dialog({ url, title, children }: Props) {
                     >
                       {title}
                     </HeadlessDialog.Title>
-                    <IoClose className="cursor-pointer" />
+                    <IoClose
+                      className="cursor-pointer"
+                      onClick={() => closeModal()}
+                    />
                   </div>
                   {children}
                 </div>
