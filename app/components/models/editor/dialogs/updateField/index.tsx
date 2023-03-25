@@ -1,9 +1,11 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate, useSearchParams } from "@remix-run/react";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 import { IoClose, IoReload } from "react-icons/io5";
 import Button from "~/components/core/button";
 import Input from "~/components/core/input";
+import Select from "~/components/core/select";
+import TextArea from "~/components/core/textarea";
 import type { FieldType } from "~/interfaces/models/field.type";
 
 type Props = {
@@ -14,6 +16,12 @@ type Props = {
 export default function UpdateFieldDialog({ url, field }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  const [values, setValues] = useState({
+    logical_name: field.logical_name,
+    physical_name: field.physical_name,
+    description: field.description,
+  });
 
   function closeModal() {
     navigate(url);
@@ -75,7 +83,13 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                           type="text"
                           label="Nome"
                           placeholder="Articoli"
-                          defaultValue={field.logical_name}
+                          value={values.logical_name}
+                          setValue={(value) => {
+                            setValues((values) => ({
+                              ...values,
+                              logical_name: value,
+                            }));
+                          }}
                         />
                       </div>
                       <div className="w-60">
@@ -85,7 +99,13 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                           label="Identificatore"
                           placeholder="@titolo"
                           disabled
-                          defaultValue={field.physical_name}
+                          value={field.physical_name}
+                          setValue={(value) => {
+                            setValues((values) => ({
+                              ...values,
+                              physical_name: value,
+                            }));
+                          }}
                           action={
                             <IoReload
                               size={14}
@@ -96,12 +116,15 @@ export default function UpdateFieldDialog({ url, field }: Props) {
                         />
                       </div>
                     </div>
-                    <Input
+
+                    <TextArea
                       name="description"
-                      type="text"
                       label="Descrizione"
                       placeholder="Descrizione del campo"
-                      defaultValue={field.description}
+                      value={values.description}
+                      setValue={(value) =>
+                        setValues({ ...values, description: value })
+                      }
                     />
                   </div>
 
