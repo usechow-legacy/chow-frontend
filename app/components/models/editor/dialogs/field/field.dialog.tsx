@@ -27,8 +27,6 @@ export default function FieldDialog({
   models,
   field,
 }: Props) {
-  console.log({ url, action, models, field });
-
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -120,9 +118,7 @@ export default function FieldDialog({
             setValue={(value) => setValues({ ...values, description: value })}
           />
 
-          <div>
-            <Select label="Modello" models={models} />
-          </div>
+          {/* {console.log(_getFieldType(action, field, searchParams))} */}
         </div>
 
         <div className="flex flex-row justify-end space-x-4">
@@ -137,21 +133,33 @@ export default function FieldDialog({
               </Button>
             </div>
           ) : (
-            <Form method="post">
-              <input type="hidden" name="action" value={Actions.DELETE_FIELD} />
-              <input type="hidden" name="field" value={field?.physical_name} />
-
-              <Button variant="error" type="submit">
-                Elimina
-              </Button>
-            </Form>
+            <Button
+              variant="error"
+              type="submit"
+              name="action"
+              value={Actions.DELETE_FIELD}
+            >
+              Elimina
+            </Button>
           )}
 
-          <div>
-            <Button type="submit">Salva</Button>
-          </div>
+          <Button type="submit" name="action" value={action}>
+            Salva
+          </Button>
         </div>
       </Form>
     </Dialog>
   );
 }
+
+const _getFieldType = (
+  action: string,
+  field: FieldType | undefined,
+  searchParams: URLSearchParams
+) => {
+  if (action === Actions.ADD_FIELD) {
+    return searchParams.get("field_type") || 0;
+  }
+
+  return field?.type || 0;
+};
