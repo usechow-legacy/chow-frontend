@@ -73,7 +73,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
 
     case Actions.EDIT_FIELD:
-      await updateField({
+      const response = await updateField({
         token: accessToken,
         project: params.projectSlug as string,
         model: params.slug as string,
@@ -81,7 +81,8 @@ export const action: ActionFunction = async ({ request, params }) => {
         data: { logical_name: logicalName, description },
       });
 
-      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
+      return response;
+    // return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     case Actions.DELETE_FIELD:
       await deleteField({

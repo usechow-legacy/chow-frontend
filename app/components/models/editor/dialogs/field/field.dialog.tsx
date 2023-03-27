@@ -1,9 +1,4 @@
-import {
-  Form,
-  useNavigate,
-  useSearchParams,
-  useTransition,
-} from "@remix-run/react";
+import { useFetcher, useNavigate, useSearchParams } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { IoReload } from "react-icons/io5";
 import slugify from "slugify";
@@ -34,7 +29,7 @@ export default function FieldDialog({
 }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const transition = useTransition();
+  const fetcher = useFetcher();
 
   const [values, setValues] = useState({
     logical_name:
@@ -55,15 +50,27 @@ export default function FieldDialog({
   });
 
   useEffect(() => {
-    if (transition.state === "submitting") {
+    console.log(fetcher.data);
+
+    if (fetcher.state === "submitting") {
       setFormState((currentState) => ({
         ...currentState,
-        [transition.submission.formData.get("action") as string]: {
+        [fetcher.submission.formData.get("action") as string]: {
           isLoading: true,
         },
       }));
+    } else {
+      setFormState((currentState) => ({
+        ...currentState,
+        [Actions.EDIT_FIELD]: {
+          isLoading: false,
+        },
+        [Actions.DELETE_FIELD]: {
+          isLoading: false,
+        },
+      }));
     }
-  }, [transition]);
+  }, [fetcher]);
 
   useEffect(() => {
     setValues((currentState) => ({
@@ -74,7 +81,7 @@ export default function FieldDialog({
 
   return (
     <Dialog url={url} title={title}>
-      <Form method="post" className="space-y-6">
+      <fetcher.Form method="post" className="space-y-6">
         <input
           type="hidden"
           name="field_type"
@@ -179,7 +186,7 @@ export default function FieldDialog({
             Salva
           </Button>
         </div>
-      </Form>
+      </fetcher.Form>
     </Dialog>
   );
 }

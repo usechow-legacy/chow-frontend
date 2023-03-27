@@ -1,7 +1,7 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
 import type { FieldType } from "~/interfaces/models/field.type";
-import { ModelType } from "~/interfaces/models/model.type";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 export type AddSectionType = ({
   token,
