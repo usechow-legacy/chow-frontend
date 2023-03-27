@@ -52,7 +52,13 @@ export default function Button({
               "absolute flex items-center justify-center w-full h-full"
             }
           >
-            <div className="w-4 h-4 border-b-2 border-white rounded-full animate-spin" />
+            <div
+              className={`w-4 h-4 border-b-2 rounded-full animate-spin ${
+                variant === "primary" && "border-white"
+              }
+              ${variant === "secondary" && "border-black"}
+              ${variant === "error" && "border-error"}`}
+            />
           </div>
         )}
         <div className={`${loading && "invisible"}`}>
