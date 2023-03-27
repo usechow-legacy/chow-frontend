@@ -50,24 +50,15 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
-  const action = body.get("action");
+  const action = body.get("action") as Actions;
   const modelId = Number.parseInt(body.get("model_id") as string);
   const fieldType = Number.parseInt(body.get("field_type") as string);
   const logicalName = body.get("logical_name") as string;
   const description = body.get("description") as string;
 
   switch (action) {
-    case "add_field":
+    case Actions.ADD_FIELD:
       const physicalName = body.get("physical_name") as string;
-      console.log({
-        accessToken,
-        modelId,
-        fieldType,
-        logicalName,
-        physicalName,
-        description,
-        project: params.projectSlug!,
-      });
 
       await addField(
         accessToken,
@@ -81,8 +72,8 @@ export const action: ActionFunction = async ({ request, params }) => {
       );
       return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
 
-    case "edit_field":
-      const data = await updateField({
+    case Actions.EDIT_FIELD:
+      await updateField({
         token: accessToken,
         project: params.projectSlug as string,
         model: params.slug as string,
@@ -92,7 +83,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
       return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
-    case "delete_field":
+    case Actions.DELETE_FIELD:
       await deleteField({
         token: accessToken,
         project: params.projectSlug!,

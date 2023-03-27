@@ -1,4 +1,9 @@
-import { Form, useNavigate, useSearchParams } from "@remix-run/react";
+import {
+  Form,
+  useNavigate,
+  useSearchParams,
+  useTransition,
+} from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { IoReload } from "react-icons/io5";
 import slugify from "slugify";
@@ -29,6 +34,7 @@ export default function FieldDialog({
 }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const transition = useTransition();
 
   const [values, setValues] = useState({
     logical_name:
@@ -39,17 +45,36 @@ export default function FieldDialog({
       action === Actions.EDIT_FIELD && !!field ? field.description : "",
   });
 
+  const [formState, setFormState] = useState({
+    [Actions.EDIT_FIELD]: {
+      isLoading: false,
+    },
+    [Actions.DELETE_FIELD]: {
+      isLoading: false,
+    },
+  });
+
   useEffect(() => {
-    setValues({
-      ...values,
+    if (transition.state === "submitting") {
+      setFormState((currentState) => ({
+        ...currentState,
+        [transition.submission.formData.get("action") as string]: {
+          isLoading: true,
+        },
+      }));
+    }
+  }, [transition]);
+
+  useEffect(() => {
+    setValues((currentState) => ({
+      ...currentState,
       physical_name: slugify(values?.logical_name?.toLowerCase()),
-    });
+    }));
   }, [values.logical_name]);
 
   return (
     <Dialog url={url} title={title}>
       <Form method="post" className="space-y-6">
-        <input type="hidden" name="action" value={action} />
         <input
           type="hidden"
           name="field_type"
@@ -120,6 +145,7 @@ export default function FieldDialog({
 
           {/* {console.log(_getFieldType(action, field, searchParams))} */}
         </div>
+        <input type="hidden" name="field" value={field?.physical_name} />
 
         <div className="flex flex-row justify-end space-x-4">
           {action === Actions.ADD_FIELD ? (
@@ -138,12 +164,18 @@ export default function FieldDialog({
               type="submit"
               name="action"
               value={Actions.DELETE_FIELD}
+              loading={formState.delete_field.isLoading}
             >
               Elimina
             </Button>
           )}
 
-          <Button type="submit" name="action" value={action}>
+          <Button
+            type="submit"
+            name="action"
+            value={action}
+            loading={formState.edit_field.isLoading}
+          >
             Salva
           </Button>
         </div>

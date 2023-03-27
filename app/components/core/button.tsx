@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import Actions from "~/constants/actions.constants";
+import type Actions from "~/constants/actions.constants";
 
 export interface Props extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
