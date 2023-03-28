@@ -82,7 +82,6 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       return response;
-    // return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     case Actions.DELETE_FIELD:
       await deleteField({

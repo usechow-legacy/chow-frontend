@@ -1,0 +1,76 @@
+import * as EmailValidator from "email-validator";
+
+type ValidationParamType<T = boolean | undefined> = {
+  value: T;
+  message?: string;
+};
+
+export type ExecuteValidationInputType = {
+  [key: string]: string | false;
+};
+
+export type ExecuteValidationType = (fields: ExecuteValidationInputType) => {
+  [key: string]: string;
+};
+
+/**
+ * This functions gets an object with the fields validated and returns an object with only the fields with errors.
+ *
+ * @param fiels An object with the fields validated.
+ * @returns An object with only the fields with errors.
+ */
+export const executeValidation: ExecuteValidationType = (fiels) => {
+  const errors: { [key: string]: string } = {};
+  for (const [key, value] of Object.entries(fiels)) {
+    if (value) {
+      errors[key] = value;
+    }
+  }
+
+  return errors;
+};
+
+export type ValidateStringInputType = {
+  required?: ValidationParamType;
+  isEmail?: ValidationParamType;
+  minLength?: ValidationParamType<number>;
+  maxLength?: ValidationParamType<number>;
+};
+
+export type ValidateStringType = (
+  value: string,
+  config: ValidateStringInputType
+) => string | false;
+
+/**
+ * This function validates a string with the given configuration.
+ *
+ * @param value String to validate.
+ * @param config Validation configuration.
+ * @returns Error message or false if the string is valid.
+ */
+export const validateString: ValidateStringType = (value, config) => {
+  if (config.required?.value && !value) {
+    return config.required.message || "Compila questo campo.";
+  }
+
+  if (config.isEmail?.value && !EmailValidator.validate(value)) {
+    return config.isEmail.message || "Inserisci un indirizzo email valido.";
+  }
+
+  if (config.minLength?.value && config.minLength.value > value.length) {
+    return (
+      config.minLength.message ||
+      `Questo campo deve contenere almeno ${config.minLength.value} caratteri.`
+    );
+  }
+
+  if (config.maxLength?.value && config.maxLength.value < value.length) {
+    return (
+      config.maxLength.message ||
+      `Questo campo può contenere massimo ${config.maxLength.value} caratteri.`
+    );
+  }
+
+  return false;
+};

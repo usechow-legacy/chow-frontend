@@ -5,10 +5,10 @@ import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
-import Select from "~/components/core/select";
 import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
+import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 
@@ -29,7 +29,7 @@ export default function FieldDialog({
 }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const fetcher = useFetcher();
+  const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
 
   const [values, setValues] = useState({
     logical_name:
@@ -38,6 +38,11 @@ export default function FieldDialog({
       action === Actions.EDIT_FIELD && !!field ? field.physical_name : "",
     description:
       action === Actions.EDIT_FIELD && !!field ? field.description : "",
+  });
+  const [errors, setErrors] = useState({
+    logical_name: "",
+    physical_name: "",
+    description: "",
   });
 
   const [formState, setFormState] = useState({
@@ -50,7 +55,16 @@ export default function FieldDialog({
   });
 
   useEffect(() => {
-    console.log(fetcher.data);
+    if (fetcher.data) {
+      if (fetcher.data.success) {
+        navigate(url);
+      } else {
+        setErrors((currentState) => ({
+          ...currentState,
+          ...fetcher.data?.data,
+        }));
+      }
+    }
 
     if (fetcher.state === "submitting") {
       setFormState((currentState) => ({
@@ -137,10 +151,7 @@ export default function FieldDialog({
               </div>
             </div>
             <div className="h-1" />
-            {/* <InputMessage
-                        type="error"
-                        error="Questo nome fisico è già stato utilizzato."
-                      /> */}
+            <InputMessage type="error" error={errors.logical_name} />
           </div>
           <TextArea
             name="description"
@@ -148,6 +159,7 @@ export default function FieldDialog({
             placeholder="Descrizione del campo"
             value={values.description}
             setValue={(value) => setValues({ ...values, description: value })}
+            error={errors.description}
           />
 
           {/* {console.log(_getFieldType(action, field, searchParams))} */}

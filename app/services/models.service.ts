@@ -1,7 +1,13 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
+import Errors from "~/constants/errors.constants";
+import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
+import {
+  executeValidation,
+  validateString,
+} from "~/validations/core.validation";
 
 export type AddSectionType = ({
   token,
@@ -50,7 +56,7 @@ export type UpdateFieldType = ({
   model: string;
   field: string;
   data: { logical_name?: string; description?: string };
-}) => Promise<{}>;
+}) => Promise<ServiceResponse<unknown>>;
 
 export type DeleteFieldType = ({
   token,
@@ -172,6 +178,30 @@ export const updateField: UpdateFieldType = async ({
   field,
   data,
 }) => {
+  const fieldErrors = {
+    logical_name: validateString(data.logical_name || "", {
+      required: { value: true, message: "Inserisci un nome per questo campo." },
+      minLength: {
+        value: 3,
+      },
+      maxLength: {
+        value: 255,
+      },
+    }),
+    description: validateString(data.description || "", {
+      required: { value: true, message: "Inserisci una descrizione." },
+    }),
+  };
+  const validationResult = executeValidation(fieldErrors);
+
+  if (Object.keys(validationResult).length > 0) {
+    return {
+      success: false,
+      error: Errors.VALIDATION,
+      data: validationResult,
+    };
+  }
+
   try {
     const response = await fetch(
       buildApiLink(`/models/${model}/fields/${field}`),
@@ -189,10 +219,22 @@ export const updateField: UpdateFieldType = async ({
       }
     );
 
-    return response.json();
+    if (response.status === 400) {
+      return {
+        success: false,
+        error: Errors.VALIDATION,
+        data: await response.json(),
+      };
+    }
+
+    if (response.status === 500) {
+      throw new Error("Error while updating field");
+    }
+
+    return { success: true, data: await response.json() };
   } catch (error) {
     console.log({ message: `updateField: ${token}`, error });
-    throw error;
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
 
