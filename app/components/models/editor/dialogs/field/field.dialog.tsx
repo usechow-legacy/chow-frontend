@@ -5,6 +5,7 @@ import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
+import Select from "~/components/core/select";
 import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
@@ -168,7 +169,9 @@ export default function FieldDialog({
             error={errors.description}
           />
 
-          {/* {console.log(_getFieldType(action, field, searchParams))} */}
+          <div className="h-px w-full bg-gray-94" />
+
+          {_getDetails(_getFieldType(action, field, searchParams), models)}
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />
 
@@ -215,8 +218,20 @@ const _getFieldType = (
   searchParams: URLSearchParams
 ) => {
   if (action === Actions.ADD_FIELD) {
-    return searchParams.get("field_type") || 0;
+    return Number.parseInt(searchParams.get("field_type") as string) || 0;
   }
 
   return field?.type || 0;
+};
+
+const _getDetails = (fieldType: number, models: Array<ModelType>) => {
+  if (fieldType === 7) {
+    return (
+      <div>
+        <Select models={models} />
+      </div>
+    );
+  }
+
+  return "Testo semplice";
 };
