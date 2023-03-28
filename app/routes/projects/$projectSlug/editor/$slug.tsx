@@ -1,5 +1,4 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
@@ -54,12 +53,11 @@ export const action: ActionFunction = async ({ request, params }) => {
   const modelId = Number.parseInt(body.get("model_id") as string);
   const fieldType = Number.parseInt(body.get("field_type") as string);
   const logicalName = body.get("logical_name") as string;
+  const physicalName = body.get("physical_name") as string;
   const description = body.get("description") as string;
 
   switch (action) {
     case Actions.ADD_FIELD:
-      const physicalName = body.get("physical_name") as string;
-
       return addField(
         accessToken,
         modelId,

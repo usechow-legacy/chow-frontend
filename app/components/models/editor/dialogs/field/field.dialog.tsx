@@ -87,10 +87,12 @@ export default function FieldDialog({
   }, [fetcher]);
 
   useEffect(() => {
-    setValues((currentState) => ({
-      ...currentState,
-      physical_name: slugify(values?.logical_name?.toLowerCase()),
-    }));
+    if (action === Actions.ADD_FIELD) {
+      setValues((currentState) => ({
+        ...currentState,
+        physical_name: slugify(values?.logical_name?.toLowerCase()),
+      }));
+    }
   }, [values.logical_name]);
 
   return (
