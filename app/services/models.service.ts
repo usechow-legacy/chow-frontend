@@ -1,6 +1,7 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
+import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -192,17 +193,10 @@ export const updateField: UpdateFieldType = async ({
       required: { value: true, message: "Inserisci una descrizione." },
     }),
   };
-  const validationResult = executeValidation(fieldErrors);
-
-  if (Object.keys(validationResult).length > 0) {
-    return {
-      success: false,
-      error: Errors.VALIDATION,
-      data: validationResult,
-    };
-  }
 
   try {
+    executeValidation(fieldErrors);
+
     const response = await fetch(
       buildApiLink(`/models/${model}/fields/${field}`),
       {
@@ -233,6 +227,10 @@ export const updateField: UpdateFieldType = async ({
 
     return { success: true, data: await response.json() };
   } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
     console.log({ message: `updateField: ${token}`, error });
     return { success: false, error: Errors.SERVER_ERROR, data: error };
   }

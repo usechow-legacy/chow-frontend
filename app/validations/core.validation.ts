@@ -1,4 +1,6 @@
 import * as EmailValidator from "email-validator";
+import Errors from "~/constants/errors.constants";
+import GenericError from "~/errors";
 
 type ValidationParamType<T = boolean | undefined> = {
   value: T;
@@ -9,15 +11,15 @@ export type ExecuteValidationInputType = {
   [key: string]: string | false;
 };
 
-export type ExecuteValidationType = (fields: ExecuteValidationInputType) => {
-  [key: string]: string;
-};
+export type ExecuteValidationType = (
+  fields: ExecuteValidationInputType
+) => void;
 
 /**
  * This functions gets an object with the fields validated and returns an object with only the fields with errors.
  *
  * @param fiels An object with the fields validated.
- * @returns An object with only the fields with errors.
+ * @returns void.
  */
 export const executeValidation: ExecuteValidationType = (fiels) => {
   const errors: { [key: string]: string } = {};
@@ -27,7 +29,9 @@ export const executeValidation: ExecuteValidationType = (fiels) => {
     }
   }
 
-  return errors;
+  if (Object.keys(errors).length > 0) {
+    throw new GenericError({ name: Errors.VALIDATION, data: errors });
+  }
 };
 
 export type ValidateStringInputType = {
