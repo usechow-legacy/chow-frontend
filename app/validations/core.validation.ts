@@ -26,10 +26,12 @@ export const executeValidation: ExecuteValidationType = (fiels) => {
   for (const [key, value] of Object.entries(fiels)) {
     if (value) {
       errors[key] = value;
+    } else {
+      errors[key] = "";
     }
   }
 
-  if (Object.keys(errors).length > 0) {
+  if (Object.values(errors).some((value) => value !== "")) {
     throw new GenericError({ name: Errors.VALIDATION, data: errors });
   }
 };
@@ -37,6 +39,7 @@ export const executeValidation: ExecuteValidationType = (fiels) => {
 export type ValidateStringInputType = {
   required?: ValidationParamType;
   isEmail?: ValidationParamType;
+  isSlug?: ValidationParamType;
   minLength?: ValidationParamType<number>;
   maxLength?: ValidationParamType<number>;
 };
@@ -60,6 +63,13 @@ export const validateString: ValidateStringType = (value, config) => {
 
   if (config.isEmail?.value && !EmailValidator.validate(value)) {
     return config.isEmail.message || "Inserisci un indirizzo email valido.";
+  }
+
+  if (config.isSlug?.value && !/^[a-z0-9-]+$/.test(value)) {
+    return (
+      config.isSlug.message ||
+      "Inserisci un valore che non contenga caratteri speciali."
+    );
   }
 
   if (config.minLength?.value && config.minLength.value > value.length) {

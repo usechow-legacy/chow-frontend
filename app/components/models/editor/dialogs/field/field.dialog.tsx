@@ -95,6 +95,10 @@ export default function FieldDialog({
     }
   }, [values.logical_name]);
 
+  useEffect(() => {
+    // console.log({ errors });
+  }, [errors]);
+
   return (
     <Dialog url={url} title={title}>
       <fetcher.Form method="post" className="space-y-6">
