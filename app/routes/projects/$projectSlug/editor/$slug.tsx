@@ -68,7 +68,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
-    // return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
 
     case Actions.EDIT_FIELD:
       return updateField({
@@ -86,7 +85,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         model: params.slug as string,
         field: body.get("field") as string,
       });
-    // return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     default:
       throw new Error("Invalid action");

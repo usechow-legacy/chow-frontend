@@ -297,10 +297,14 @@ export const deleteField: DeleteFieldType = async ({
       }
     );
 
-    return response.json();
+    return { success: true, data: await response.json() };
   } catch (error) {
-    console.log({ message: `removeField: ${token}`, error });
-    throw error;
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `updateField: ${token}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
 
