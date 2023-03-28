@@ -60,7 +60,7 @@ export const action: ActionFunction = async ({ request, params }) => {
     case Actions.ADD_FIELD:
       const physicalName = body.get("physical_name") as string;
 
-      await addField(
+      return addField(
         accessToken,
         modelId,
         fieldType,
@@ -70,10 +70,10 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
-      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
+    // return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
 
     case Actions.EDIT_FIELD:
-      const response = await updateField({
+      return updateField({
         token: accessToken,
         project: params.projectSlug as string,
         model: params.slug as string,
@@ -81,16 +81,14 @@ export const action: ActionFunction = async ({ request, params }) => {
         data: { logical_name: logicalName, description },
       });
 
-      return response;
-
     case Actions.DELETE_FIELD:
-      await deleteField({
+      return deleteField({
         token: accessToken,
         project: params.projectSlug!,
         model: params.slug as string,
         field: body.get("field") as string,
       });
-      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
+    // return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     default:
       throw new Error("Invalid action");
