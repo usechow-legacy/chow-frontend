@@ -10,9 +10,9 @@ type Props = {
 export default function ProjectCard({ project }: Props) {
   return (
     <Link to={`${routes.projects.index}/${project.physicalName}/editor`}>
-      <div className="flex flex-col p-4 space-y-4 rounded-sm shadow-default">
+      <div className="flex flex-col p-4 space-y-4 rounded-lg bg-white border border-gray-94 hover:bg-gray-94 hover:bg-opacity-50 transition-colors">
         <div className="w-full">
-          <img src={project.logo} alt="huawei" className="h-10" />
+          <img src={project.logo.path} alt="huawei" className="h-10" />
         </div>
         <div className="flex flex-col space-y-3">
           <div className="flex flex-row space-x-3 align-end">

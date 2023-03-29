@@ -3,6 +3,7 @@ import { Form, useNavigate, useSearchParams } from "@remix-run/react";
 import { Fragment, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import Button from "~/components/core/button";
+import Actions from "~/constants/actions.constants";
 import { getAllFieldTypes } from "~/data/fields.data";
 import FieldType from "./fieldType";
 
@@ -67,7 +68,7 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                   <input
                     type="hidden"
                     name="action"
-                    value="select_field_type"
+                    value={Actions.SELECT_FIELD_TYPE}
                   />
 
                   <div className="grid grid-cols-2 w-full gap-4">

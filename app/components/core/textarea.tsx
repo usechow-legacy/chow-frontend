@@ -53,6 +53,7 @@ export default function TextArea({
         <div className="text-gray">{action}</div>
       </div>
 
+      <div className="h-1" />
       <InputMessage error={error} type="error" />
     </div>
   );

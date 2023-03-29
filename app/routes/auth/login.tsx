@@ -20,10 +20,10 @@ import {
 } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 import Logo from "~/components/ui/logo";
-import PrimaryButton from "~/components/ui/primaryButton";
 import InputMessage from "~/components/ui/inputMessage";
 import getRedirectUrl from "~/utils/getRedirectUrl";
 import { routes } from "~/constants";
+import Button from "~/components/core/button";
 
 type LoaderData = { redirectTo?: string };
 
@@ -139,9 +139,9 @@ export default function Login() {
           </fieldset>
 
           <div className="h-2" />
-          <PrimaryButton type="submit" loading={loading}>
+          <Button type="submit" loading={loading}>
             Accedi
-          </PrimaryButton>
+          </Button>
         </Form>
 
         <div className="flex flex-row justify-center">

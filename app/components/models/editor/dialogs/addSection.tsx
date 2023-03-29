@@ -83,7 +83,7 @@ export default function AddSectionDialog({ url }: Props) {
             </Button>
           </div>
           <div>
-            <Button type="submit">Avanti</Button>
+            <Button type="submit">Salva</Button>
           </div>
         </div>
       </Form>

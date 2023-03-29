@@ -12,10 +12,10 @@ import {
 } from "@remix-run/react";
 import { isEmpty } from "lodash";
 import { IoArrowBack } from "react-icons/io5";
+import Button from "~/components/core/button";
 import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
 import OTPInput from "~/components/ui/otp/OTPInput";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import verifyAccount from "~/services/auth/verifyAccount.service";
 import { createUserSession, redirectIfLogged } from "~/utils/session.server";
@@ -116,9 +116,9 @@ export default function VerifyAccount() {
           </fieldset>
 
           <div className="h-4" />
-          <PrimaryButton type="submit" loading={loading}>
+          <Button type="submit" loading={loading}>
             Verifica
-          </PrimaryButton>
+          </Button>
         </Form>
 
         <a
