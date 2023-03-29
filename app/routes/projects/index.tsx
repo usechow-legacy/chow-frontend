@@ -4,13 +4,7 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import {
-  useActionData,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "@remix-run/react";
-import { useEffect } from "react";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
 import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
 import ProjectCard from "~/components/projects/projectCard";
@@ -51,11 +45,10 @@ export const action: ActionFunction = async ({ request }) => {
 export default function Index() {
   const [searchParams] = useSearchParams();
   const { url, projects } = useLoaderData<LoaderDataType>();
-  const actionData = useActionData();
   const navigate = useNavigate();
 
   return (
-    <div className="py-4 mx-4 space-y-4">
+    <div className="py-4 px-4 space-y-4 h-full">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
         <Button onClick={() => navigate("?action=add_project")}>
@@ -63,7 +56,7 @@ export default function Index() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}

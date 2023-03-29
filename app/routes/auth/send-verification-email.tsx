@@ -12,9 +12,9 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { IoMail, IoArrowBack } from "react-icons/io5";
+import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
 import Logo from "~/components/ui/logo";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import sendVerificationEmail from "~/services/auth/sendVerificationEmail.service";
 import getRedirectUrl from "~/utils/getRedirectUrl";
@@ -110,9 +110,9 @@ export default function SendVerifyEmail() {
           </fieldset>
 
           <div className="h-4" />
-          <PrimaryButton type="submit" loading={loading}>
+          <Button type="submit" loading={loading}>
             Invia email
-          </PrimaryButton>
+          </Button>
         </Form>
 
         <a

@@ -1,5 +1,7 @@
-export const API_LINK = "http://api.usechow.com/v1";
-// export const API_LINK = "http://127.0.0.1:8080/v1";
+export const API_LINK =
+  process.env.NODE_ENV === "production"
+    ? "http://api.usechow.com/v1"
+    : "http://127.0.0.1:8080/v1";
 
 export const buildApiLink = (endpoint: string) => `${API_LINK}${endpoint}`;
 

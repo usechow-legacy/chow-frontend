@@ -1,11 +1,9 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
-import AddFieldDialog from "~/components/models/editor/dialogs/addField/addField";
-import SelectFieldTypeDialog from "~/components/models/editor/dialogs/addField/selectFieldType";
-import UpdateFieldDialog from "~/components/models/editor/dialogs/updateField";
+import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
+import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Field from "~/components/models/editor/field";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -16,7 +14,7 @@ import {
   updateField,
 } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import { ADD_FIELD } from "~/constants/actions.constants";
+import Actions from "~/constants/actions.constants";
 
 type LoaderType = {
   url: string;
@@ -51,26 +49,16 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
-  const action = body.get("action");
+  const action = body.get("action") as Actions;
   const modelId = Number.parseInt(body.get("model_id") as string);
   const fieldType = Number.parseInt(body.get("field_type") as string);
   const logicalName = body.get("logical_name") as string;
+  const physicalName = body.get("physical_name") as string;
   const description = body.get("description") as string;
 
   switch (action) {
-    case "add_field":
-      const physicalName = body.get("physical_name") as string;
-      console.log({
-        accessToken,
-        modelId,
-        fieldType,
-        logicalName,
-        physicalName,
-        description,
-        project: params.projectSlug!,
-      });
-
-      await addField(
+    case Actions.ADD_FIELD:
+      return addField(
         accessToken,
         modelId,
         fieldType,
@@ -80,10 +68,9 @@ export const action: ActionFunction = async ({ request, params }) => {
         true,
         params.projectSlug!
       );
-      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}}`);
 
-    case "edit_field":
-      const data = await updateField({
+    case Actions.EDIT_FIELD:
+      return updateField({
         token: accessToken,
         project: params.projectSlug as string,
         model: params.slug as string,
@@ -91,16 +78,13 @@ export const action: ActionFunction = async ({ request, params }) => {
         data: { logical_name: logicalName, description },
       });
 
-      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
-
-    case "delete_field":
-      await deleteField({
+    case Actions.DELETE_FIELD:
+      return deleteField({
         token: accessToken,
         project: params.projectSlug!,
         model: params.slug as string,
         field: body.get("field") as string,
       });
-      return redirect(`/projects/${params.projectSlug}/editor/${params.slug}`);
 
     default:
       throw new Error("Invalid action");
@@ -131,7 +115,9 @@ export default function Model() {
           <Button
             variant="primary"
             onClick={() =>
-              navigate(`?action=select_field_type&model_id=${model.id}`)
+              navigate(
+                `?action=${Actions.SELECT_FIELD_TYPE}&model_id=${model.id}`
+              )
             }
           >
             Aggiungi un campo
@@ -154,17 +140,25 @@ export default function Model() {
             ))}
       </div>
 
-      {searchParams.get("action") === "select_field_type" && (
+      {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
         <SelectFieldTypeDialog url={url} />
       )}
 
-      {searchParams.get("action") === ADD_FIELD && (
-        <AddFieldDialog url={url} models={models} />
+      {searchParams.get("action") === Actions.ADD_FIELD && (
+        <FieldDialog
+          url={url}
+          title="Aggiungi un nuovo campo"
+          action={Actions.ADD_FIELD}
+          models={models}
+        />
       )}
 
-      {searchParams.get("action") === "edit_field" && (
-        <UpdateFieldDialog
+      {searchParams.get("action") === Actions.EDIT_FIELD && (
+        <FieldDialog
           url={url}
+          title="Modifica un campo"
+          action={Actions.EDIT_FIELD}
+          models={models}
           field={
             model.fields?.find(
               (field) =>

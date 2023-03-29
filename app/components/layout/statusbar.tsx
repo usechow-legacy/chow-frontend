@@ -1,16 +1,21 @@
-import type { User } from "~/interfaces/common";
+import type { UserType } from "~/interfaces/common";
 import Logo from "~/components/ui/logo";
 import { IoNotifications } from "react-icons/io5";
+import { useNavigate } from "@remix-run/react";
 
 type Props = {
-  user: User;
+  user: UserType;
 };
 
 export default function Statusbar({ user }: Props) {
+  const navigate = useNavigate();
+
   return (
     <div className="flex flex-row items-center justify-between px-4 py-3 border-b border-gray-94">
       <div className="flex flex-row items-center space-x-4">
-        <Logo />
+        <div className="cursor-pointer" onClick={() => navigate("/projects")}>
+          <Logo />
+        </div>
         <p>Projects</p>
       </div>
       <div className="flex flex-row items-center space-x-8">

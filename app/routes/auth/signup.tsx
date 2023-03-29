@@ -11,10 +11,10 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { IoPerson, IoMail, IoLockClosed } from "react-icons/io5";
+import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
 import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
@@ -160,9 +160,9 @@ export default function Signup() {
           </fieldset>
 
           <div className="h-4" />
-          <PrimaryButton type="submit" loading={loading}>
+          <Button type="submit" loading={loading}>
             Iscriviti
-          </PrimaryButton>
+          </Button>
         </Form>
 
         <div className="flex flex-row justify-center">

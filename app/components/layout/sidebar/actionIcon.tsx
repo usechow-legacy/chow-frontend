@@ -14,7 +14,7 @@ export default function ActionIcon({ to, defaultIcon, activeIcon }: Props) {
   return (
     <NavLink
       to={to}
-      prefetch="render"
+      // prefetch="render"
       className={({ isActive }: { isActive: boolean }) =>
         `hover:text-black hover:bg-neutral-100 rounded-lg ${
           isActive ? "text-black bg-neutral-100" : "text-neutral-500"

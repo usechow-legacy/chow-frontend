@@ -1,7 +1,7 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { useNavigate } from "@remix-run/react";
+import Button from "~/components/core/button";
 import Logo from "~/components/ui/logo";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import { redirectIfLogged } from "~/utils/session.server";
 
@@ -32,14 +32,14 @@ export default function CheckYourEmail() {
             Da ora puoi utilizzare la nuova password per accedere a Chow!
           </p>
         </div>
-        <PrimaryButton
+        <Button
           type="button"
           onClick={() => {
             navigate(routes.auth.login);
           }}
         >
           Accedi
-        </PrimaryButton>
+        </Button>
       </div>
     </div>
   );
