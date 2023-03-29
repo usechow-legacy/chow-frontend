@@ -11,9 +11,9 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { IoArrowBack } from "react-icons/io5";
+import Button from "~/components/core/button";
 import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
-import PrimaryButton from "~/components/ui/primaryButton";
 import { routes } from "~/constants";
 import { forgotPassword, redirectIfLogged } from "~/utils/session.server";
 import { validateEmail } from "~/utils/validation";
@@ -95,9 +95,9 @@ export default function CheckYourEmail() {
 
           {actionData && <div className="h-4" />}
 
-          <PrimaryButton type="submit" loading={loading}>
+          <Button type="submit" loading={loading}>
             Reinvia email
-          </PrimaryButton>
+          </Button>
         </Form>
 
         <a
