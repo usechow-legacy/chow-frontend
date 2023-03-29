@@ -98,7 +98,7 @@ export default function AddModelDialog({ url, section }: Props) {
         </div>
 
         <div className="flex flex-row justify-end w-full">
-          <Button type="submit">Avanti</Button>
+          <Button type="submit">Salva</Button>
         </div>
       </Form>
     </Dialog>

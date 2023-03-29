@@ -13,7 +13,7 @@ export default function Select({ label, models }: Props) {
   const [selected, setSelected] = useState<ModelType>(models[0]);
 
   return (
-    <div className="">
+    <div className="relative">
       {label && <Label>{label}</Label>}
       <div className="h-1" />
       <div className="flex flex-row items-center border border-gray-84 rounded-lg">
@@ -43,7 +43,7 @@ export default function Select({ label, models }: Props) {
                         active ? "bg-amber-100 text-amber-900" : "text-gray-900"
                       }`
                     }
-                    value={model.logical_name}
+                    value={model.id}
                   >
                     {({ selected }) => (
                       <span

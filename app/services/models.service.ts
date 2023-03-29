@@ -1,7 +1,13 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
-import type { FieldType } from "~/interfaces/models/field.type";
-import { ModelType } from "~/interfaces/models/model.type";
+import Errors from "~/constants/errors.constants";
+import GenericError from "~/errors";
+import type { ServiceResponse } from "~/interfaces/core.type";
+import type { ModelType } from "~/interfaces/models/model.type";
+import {
+  executeValidation,
+  validateString,
+} from "~/validations/core.validation";
 
 export type AddSectionType = ({
   token,
@@ -27,7 +33,7 @@ export type AddModelType = ({
 
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
-export type addFieldType = (
+export type AddFieldType = (
   token: string,
   modelId: number,
   fieldType: number,
@@ -36,7 +42,7 @@ export type addFieldType = (
   description: string,
   required: boolean,
   project: string
-) => Promise<FieldType>;
+) => Promise<ServiceResponse<unknown>>;
 
 export type UpdateFieldType = ({
   token,
@@ -50,7 +56,7 @@ export type UpdateFieldType = ({
   model: string;
   field: string;
   data: { logical_name?: string; description?: string };
-}) => Promise<{}>;
+}) => Promise<ServiceResponse<unknown>>;
 
 export type DeleteFieldType = ({
   token,
@@ -125,7 +131,7 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
   }
 };
 
-export const addField: addFieldType = async (
+export const addField: AddFieldType = async (
   token,
   modelId,
   fieldType,
@@ -135,7 +141,42 @@ export const addField: addFieldType = async (
   required,
   project
 ) => {
+  const fieldErrors = {
+    logical_name: validateString(logicalName || "", {
+      required: { value: true, message: "Inserisci un nome per questo campo." },
+      minLength: {
+        value: 3,
+      },
+      maxLength: {
+        value: 255,
+      },
+    }),
+    physical_name: validateString(physicalName || "", {
+      required: {
+        value: true,
+        message: "Inserisci un identificator valido per questo campo.",
+      },
+      isSlug: {
+        value: true,
+        message: "Inserisci un identificatore valido per questo campo.",
+      },
+      minLength: {
+        value: 3,
+      },
+      maxLength: {
+        value: 255,
+      },
+    }),
+    description: validateString(description || "", {
+      required: {
+        value: true,
+        message: "Inserisci una descrizione valida per questo campo.",
+      },
+    }),
+  };
+
   try {
+    executeValidation(fieldErrors);
     const response = await fetch(buildApiLink("/models/fields"), {
       method: "POST",
       headers: {
@@ -154,14 +195,20 @@ export const addField: addFieldType = async (
     });
 
     if (!isEqual(response.status, 201)) {
-      console.log({ status: response.status, body: await response.json() });
-      throw new Error("Error while adding field");
+      throw new GenericError({
+        name: Errors.SERVER_ERROR,
+        data: await response.json(),
+      });
     }
 
-    return response.json();
+    return { success: true, data: await response.json() };
   } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
     console.log({ message: `addField: ${token}`, error });
-    throw error;
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
 
@@ -172,7 +219,24 @@ export const updateField: UpdateFieldType = async ({
   field,
   data,
 }) => {
+  const fieldErrors = {
+    logical_name: validateString(data.logical_name || "", {
+      required: { value: true, message: "Inserisci un nome valido." },
+      minLength: {
+        value: 3,
+      },
+      maxLength: {
+        value: 255,
+      },
+    }),
+    description: validateString(data.description || "", {
+      required: { value: true, message: "Inserisci una descrizione valida." },
+    }),
+  };
+
   try {
+    executeValidation(fieldErrors);
+
     const response = await fetch(
       buildApiLink(`/models/${model}/fields/${field}`),
       {
@@ -189,10 +253,28 @@ export const updateField: UpdateFieldType = async ({
       }
     );
 
-    return response.json();
+    if (response.status === 400) {
+      throw new GenericError({
+        name: Errors.VALIDATION,
+        data: await response.json(),
+      });
+    }
+
+    if (response.status === 500) {
+      throw new GenericError({
+        name: Errors.SERVER_ERROR,
+        data: await response.json(),
+      });
+    }
+
+    return { success: true, data: await response.json() };
   } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
     console.log({ message: `updateField: ${token}`, error });
-    throw error;
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
 
@@ -215,10 +297,14 @@ export const deleteField: DeleteFieldType = async ({
       }
     );
 
-    return response.json();
+    return { success: true, data: await response.json() };
   } catch (error) {
-    console.log({ message: `removeField: ${token}`, error });
-    throw error;
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `updateField: ${token}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
 

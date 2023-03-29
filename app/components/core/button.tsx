@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
+import type Actions from "~/constants/actions.constants";
 
 export interface Props extends HTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
@@ -7,6 +8,8 @@ export interface Props extends HTMLAttributes<HTMLButtonElement> {
   loading?: boolean;
   disabled?: boolean;
   className?: string;
+  name?: string;
+  value?: Actions;
 }
 
 export default function Button({
@@ -16,6 +19,8 @@ export default function Button({
   loading = false,
   disabled = false,
   className = "",
+  name,
+  value,
   ...props
 }: Props) {
   return (
@@ -23,6 +28,8 @@ export default function Button({
       {...props}
       type={type}
       disabled={disabled || loading}
+      name={name}
+      value={value}
       className={`${className} rounded-lg outline-none text-sm px-8 py-2 border whitespace-nowrap border-black select-none
       ${
         variant === "primary" &&
@@ -45,7 +52,13 @@ export default function Button({
               "absolute flex items-center justify-center w-full h-full"
             }
           >
-            <div className="w-4 h-4 border-b-2 border-white rounded-full animate-spin" />
+            <div
+              className={`w-4 h-4 border-b-2 rounded-full animate-spin ${
+                variant === "primary" && "border-white"
+              }
+              ${variant === "secondary" && "border-black"}
+              ${variant === "error" && "border-error"}`}
+            />
           </div>
         )}
         <div className={`${loading && "invisible"}`}>

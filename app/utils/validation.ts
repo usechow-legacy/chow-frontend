@@ -2,6 +2,8 @@ import validator from "validator";
 import { isNaN } from "lodash";
 import { validations } from "~/constants";
 
+export type ValidateFieldType<T> = (value: T) => string | undefined;
+
 export const validateFirstname = (firstname: string) => {
   if (
     !validator.isLength(firstname, {
@@ -89,9 +91,35 @@ export const validatePasswordConfirmation = (
   }
 };
 
-export const validateLogicalName = (logicalName: string) => {
+export const validateLogicalName: ValidateFieldType<string | undefined> = (
+  logicalName
+) => {
+  if (!logicalName) {
+    return "Compila questo campo.";
+  }
+
   if (logicalName.length < 3) {
-    return "Il nome deve contenere almeno 3 caratteri.";
+    return "Questo campo deve contenere almeno 3 caratteri.";
+  }
+
+  if (logicalName.length > 255) {
+    return "Questo campo può contenere massimo 50 caratteri.";
+  }
+};
+
+export const validatePhysicalName: ValidateFieldType<string> = (
+  logicalName
+) => {
+  if (!logicalName) {
+    return "Compila questo campo.";
+  }
+
+  if (logicalName.length < 3) {
+    return "Questo campo deve contenere almeno 3 caratteri.";
+  }
+
+  if (logicalName.length > 255) {
+    return "Questo campo può contenere massimo 50 caratteri.";
   }
 };
 

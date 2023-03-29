@@ -2,7 +2,7 @@ import type { ActionFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { Form, useActionData, useTransition } from "@remix-run/react";
 import { isEqual } from "lodash";
-import { Button } from "~/components/ui";
+import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";

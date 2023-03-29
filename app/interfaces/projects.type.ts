@@ -12,6 +12,14 @@ export type ProjectType = {
   id: number;
   logicalName: string;
   physicalName: string;
-  logo: string;
+  logo: LogoType;
   admins: Admin[];
+};
+
+export type LogoType = {
+  id: number;
+  name: string;
+  path: string;
+  created_at: string;
+  updated_at: string;
 };

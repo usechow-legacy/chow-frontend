@@ -43,7 +43,7 @@ export default function Dialog({ url, title, children }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <HeadlessDialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+              <HeadlessDialog.Panel className="p-4 text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
                 <div>
                   <div className="flex flex-row items-center justify-between">
                     <HeadlessDialog.Title
@@ -52,7 +52,10 @@ export default function Dialog({ url, title, children }: Props) {
                     >
                       {title}
                     </HeadlessDialog.Title>
-                    <IoClose className="cursor-pointer" />
+                    <IoClose
+                      className="cursor-pointer"
+                      onClick={() => closeModal()}
+                    />
                   </div>
                   {children}
                 </div>
