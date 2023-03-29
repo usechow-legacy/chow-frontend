@@ -21,10 +21,10 @@ export default function AddProjectDialog({ url }: Props) {
   });
 
   useEffect(() => {
-    setValues({
-      ...values,
-      physical_name: slugify(values.logical_name.toLowerCase()),
-    });
+    setValues((currentState) => ({
+      ...currentState,
+      physical_name: slugify(currentState.logical_name.toLowerCase()),
+    }));
   }, [values.logical_name]);
 
   function closeModal() {
@@ -59,6 +59,7 @@ export default function AddProjectDialog({ url }: Props) {
                 placeholder="@acme-project"
                 disabled
                 value={values.physical_name}
+                info="L'identificatore viene generato automaticamente a partire dal nome del progetto. Non può essere modificato in futuro."
                 setValue={(value) =>
                   setValues({ ...values, physical_name: value })
                 }

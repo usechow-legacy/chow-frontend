@@ -1,7 +1,8 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import type { IconType } from "react-icons";
-import { Label } from "./label";
 import InputMessage from "~/components/ui/inputMessage";
+import { Label } from "./label";
+import Help from "./help";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   type: "text" | "email" | "password";
@@ -13,6 +14,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   disabled?: boolean;
   icon?: IconType;
   value: string;
+  info?: string | undefined;
   setValue: (value: string) => void;
 }
 
@@ -29,11 +31,19 @@ export default function Input({
   onChange,
   value,
   setValue,
+  info,
   ...props
 }: Props) {
   return (
     <div>
-      {label && <Label>{label}</Label>}
+      {label && (
+        <Label>
+          <div className="flex flex-row justify-center">
+            {label}
+            <Help text={info} />
+          </div>
+        </Label>
+      )}
       <div className="h-1" />
       <div
         className={`flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg ${
