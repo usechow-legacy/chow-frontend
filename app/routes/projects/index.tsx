@@ -48,7 +48,7 @@ export default function Index() {
   const navigate = useNavigate();
 
   return (
-    <div className="py-4 mx-4 space-y-4 bg-primary">
+    <div className="py-4 px-4 space-y-4 h-full">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
         <Button onClick={() => navigate("?action=add_project")}>
@@ -56,7 +56,7 @@ export default function Index() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
         {projects.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
