@@ -4,13 +4,7 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import {
-  useActionData,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "@remix-run/react";
-import { useEffect } from "react";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
 import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
 import ProjectCard from "~/components/projects/projectCard";
@@ -51,7 +45,6 @@ export const action: ActionFunction = async ({ request }) => {
 export default function Index() {
   const [searchParams] = useSearchParams();
   const { url, projects } = useLoaderData<LoaderDataType>();
-  const actionData = useActionData();
   const navigate = useNavigate();
 
   return (
