@@ -1,6 +1,9 @@
 import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { createColumnHelper } from "@tanstack/react-table";
+import { useMemo } from "react";
 import AddContentSheet from "~/components/content/addContentSheet";
+import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -13,7 +16,7 @@ type ParamsType = {
 
 type LoaderDataType = {
   url: string;
-  content: { [key: string]: any }[];
+  content: Array<any>;
   model: ModelType;
   params: ParamsType;
 };
@@ -34,7 +37,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      project: params.projectSlug as string,
+      "x-api-key":
+        "818744c40d4a.eyJwcm9qZWN0X2lkIjozLCJwcm9qZWN0X25hbWUiOiJhY21lLXByb2plY3QifQ==",
       model: model.id as string,
     },
   });
@@ -47,6 +51,26 @@ export default function ContentEditor() {
   const [searchParams] = useSearchParams();
   const { url, model, content, params } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
+
+  const columnHelper = createColumnHelper();
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor("checked" as any, {
+        header: () => null,
+        cell: (value) => <>{value}</>,
+      }),
+      ...(model.fields?.map((field) => ({
+        accessorKey: field.physical_name,
+        header: () => (
+          <div className="flex flex-row items-baseline space-x-2">
+            <p>{field.logical_name}</p>
+            <p className="text-xs text-gray-40">#{field.physical_name}</p>
+          </div>
+        ),
+      })) || []),
+    ],
+    [model.fields]
+  );
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -79,110 +103,11 @@ export default function ContentEditor() {
           </Button>
         </div>
       </div>
-      <div className="px-8 pt-4">
-        <div className="flex flex-row">
-          {model.fields
-            ?.sort((fieldA, fieldB) => fieldA.id - fieldB.id)
-            .map((field) => (
-              <div key={field.id} className="w-full">
-                <div className="w-full border-b border-gray-84 pb-2">
-                  <span className="font-semibold px-2">
-                    {field.logical_name}
-                  </span>
-                </div>
-
-                <div>
-                  {content.map((row) => (
-                    <div key={row.id} className="px-2 py-4">
-                      {row[field.physical_name]}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-        </div>
-      </div>
+      <Table columns={columns} data={content.map((row) => row) || []} />
 
       {searchParams.get("action") === "add_content" && (
         <AddContentSheet model={model} url={url} />
       )}
     </div>
   );
-
-  // const columns = model.fields.map((field: FieldType) => ({
-  //   accessorKey: field.physical_name,
-  //   header: () => <>{field.logical_name}</>,
-  // }));
-
-  // const instance = useReactTable({
-  //   columns,
-  //   data: content,
-  //   getCoreRowModel: getCoreRowModel(),
-  // });
-
-  // return (
-  //   <div className="w-full h-full bg-white">
-  //     <div className="w-full px-4 py-4 space-y-2 bg-white">
-  //       <div className="flex flex-row items-center justify-between w-full">
-  //         <h1 className="text-2xl font-medium">
-  //           {model.logical_name}
-  //           <span className="text-xl text-neutral-400">
-  //             #{model.physical_name}
-  //           </span>
-  //         </h1>
-  //         <div className="flex flex-row space-x-6">
-  //           <Filter />
-  //           <button
-  //             onClick={() =>
-  //               navigate(
-  //                 `/projects/${params.projectId}/models/${params.contentSlug}`
-  //               )
-  //             }
-  //           >
-  //             <Setting />
-  //           </button>
-  //           <AddSquare />
-  //         </div>
-  //       </div>
-  //       <p>{model.description}</p>
-  //     </div>
-  //     <table className="w-full">
-  //       <thead className="border-b">
-  //         {instance.getHeaderGroups().map((headerGroup) => (
-  //           <tr key={headerGroup.id}>
-  //             {headerGroup.headers.map((header) => (
-  //               <th
-  //                 key={header.id}
-  //                 colSpan={header.colSpan}
-  //                 className="text-left"
-  //               >
-  //                 <p className="px-4 py-2 text-sm font-normal">
-  //                   {header.isPlaceholder
-  //                     ? null
-  //                     : flexRender(
-  //                         header.column.columnDef.header,
-  //                         header.getContext()
-  //                       )}
-  //                 </p>
-  //               </th>
-  //             ))}
-  //           </tr>
-  //         ))}
-  //       </thead>
-  //       <tbody>
-  //         {instance.getRowModel().rows.map((row) => (
-  //           <tr key={row.id} className="cursor-pointer hover:bg-neutral-50">
-  //             {row.getVisibleCells().map((cell) => (
-  //               <td key={cell.id} className="py-4">
-  //                 <p className="px-4 text-sm text-black text-opacity-70">
-  //                   {cell.getValue()}
-  //                 </p>
-  //               </td>
-  //             ))}
-  //           </tr>
-  //         ))}
-  //       </tbody>
-  //     </table>
-  //   </div>
-  // );
 }
