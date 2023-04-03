@@ -2,7 +2,7 @@ import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
-import AddContentSheet from "~/components/content/addContentSheet";
+import ContentSheet from "~/components/content/content";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
@@ -106,7 +106,7 @@ export default function ContentEditor() {
       <Table columns={columns} data={content.map((row) => row) || []} />
 
       {searchParams.get("action") === "add_content" && (
-        <AddContentSheet model={model} url={url} />
+        <ContentSheet model={model} url={url} />
       )}
     </div>
   );

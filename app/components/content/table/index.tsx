@@ -1,9 +1,11 @@
+import { useNavigate } from "@remix-run/react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   flexRender,
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   columns: ColumnDef<any>[];
@@ -11,6 +13,8 @@ type Props = {
 };
 
 export default function Table({ columns, data }: Props) {
+  const navigate = useNavigate();
+
   const table = useReactTable({
     columns,
     data,
@@ -43,9 +47,15 @@ export default function Table({ columns, data }: Props) {
       </thead>
       <tbody>
         {table.getRowModel().rows.map((row) => (
-          <tr key={row.id} className="cursor-pointer hover:bg-neutral-50">
+          <tr
+            key={row.id}
+            className="cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
+            onClick={() =>
+              navigate(`?action=${Actions.EDIT_CONTENT}&id=${row.id}`)
+            }
+          >
             {row.getVisibleCells().map((cell) => (
-              <td key={cell.id} className="px-4 py-4">
+              <td key={cell.id} className="px-4 py-6">
                 <p className="text-sm text-black text-opacity-70">
                   {cell.column.id === "checked" ? (
                     <input type="checkbox" name="checked" id="checked" />
