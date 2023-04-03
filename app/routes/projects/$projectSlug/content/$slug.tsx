@@ -1,4 +1,4 @@
-import type { LoaderFunction } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -52,6 +52,15 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   return { url: new URL(request.url).pathname, model, content, params };
 };
 
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const body = await request.formData();
+  const action = body.get("action") as Actions;
+  console.log({ action });
+
+  return {};
+};
+
 export default function ContentEditor() {
   const [searchParams] = useSearchParams();
   const { url, model, content, params } = useLoaderData<LoaderDataType>();
@@ -74,6 +83,10 @@ export default function ContentEditor() {
         //   </div>
         // ),
       })) || []),
+      columnHelper.accessor("actions" as any, {
+        header: () => null,
+        cell: (value) => <>{value}</>,
+      }),
     ],
     [model.fields]
   );

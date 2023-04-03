@@ -6,6 +6,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import Actions from "~/constants/actions.constants";
+import CellComponent from "./cell";
 
 type Props = {
   columns: ColumnDef<any>[];
@@ -56,13 +57,7 @@ export default function Table({ columns, data }: Props) {
           >
             {row.getVisibleCells().map((cell) => (
               <td key={cell.id} className="px-4 py-6">
-                <p className="text-sm text-black text-opacity-70">
-                  {cell.column.id === "checked" ? (
-                    <input type="checkbox" name="checked" id="checked" />
-                  ) : (
-                    (cell.getValue() as any)
-                  )}
-                </p>
+                <CellComponent cell={cell} />
               </td>
             ))}
           </tr>
