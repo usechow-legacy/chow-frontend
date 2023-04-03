@@ -8,6 +8,7 @@ import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
+import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -24,6 +25,10 @@ type LoaderDataType = {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
 
   const modelResponse = await fetch(buildApiLink(`/models/${params.slug}`), {
     method: "GET",
@@ -38,8 +43,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      "x-api-key":
-        "818744c40d4a.eyJwcm9qZWN0X2lkIjozLCJwcm9qZWN0X25hbWUiOiJhY21lLXByb2plY3QifQ==",
+      "x-api-key": project.apiKey!,
       model: model.id as string,
     },
   });

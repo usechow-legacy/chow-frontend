@@ -34,6 +34,39 @@ export const getProjects: GetProjectsType = async (token) => {
   }
 };
 
+export type GetProjectType = (
+  token: string,
+  physicalName: string
+) => Promise<ProjectType>;
+
+export const getProjectByPhysicalName: GetProjectType = async (
+  token,
+  physicalName
+) => {
+  try {
+    const response = await fetch(buildApiLink(`/projects/${physicalName}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const project: ProjectRawType = await response.json();
+
+    return {
+      id: project.id,
+      physicalName: project.physical_name,
+      logicalName: project.logical_name,
+      apiKey: project.api_key,
+      logo: project.logo,
+      admins: project.admins,
+    };
+  } catch (error) {
+    console.log({ message: `getProject: ${token}`, error });
+    throw error;
+  }
+};
+
 export type AddProjectType = (token: string, body: FormData) => Promise<void>;
 
 export const addProject: AddProjectType = async (token, body) => {
