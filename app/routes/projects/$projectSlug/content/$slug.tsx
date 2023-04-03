@@ -62,12 +62,13 @@ export default function ContentEditor() {
       }),
       ...(model.fields?.map((field) => ({
         accessorKey: field.physical_name,
-        header: () => (
-          <div className="flex flex-row items-baseline space-x-2">
-            <p>{field.logical_name}</p>
-            <p className="text-xs text-gray-40">#{field.physical_name}</p>
-          </div>
-        ),
+        header: () => field.logical_name,
+        // header: () => (
+        //   <div className="flex flex-row items-baseline space-x-2">
+        //     <p>{field.logical_name}</p>
+        //     <p className="text-xs text-gray-40">#{field.physical_name}</p>
+        //   </div>
+        // ),
       })) || []),
     ],
     [model.fields]
@@ -106,6 +107,7 @@ export default function ContentEditor() {
           </Button>
         </div>
       </div>
+
       <Table columns={columns} data={content.map((row) => row) || []} />
 
       {searchParams.get("action") === Actions.ADD_CONTENT && (
@@ -113,7 +115,15 @@ export default function ContentEditor() {
       )}
 
       {searchParams.get("action") === Actions.EDIT_CONTENT && (
-        <ContentSheet action={Actions.EDIT_CONTENT} model={model} url={url} />
+        <ContentSheet
+          action={Actions.EDIT_CONTENT}
+          model={model}
+          url={url}
+          row={content.find(
+            (row) =>
+              Number.parseInt(searchParams.get("id") as string) === row.id
+          )}
+        />
       )}
     </div>
   );

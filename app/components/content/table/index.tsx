@@ -51,7 +51,7 @@ export default function Table({ columns, data }: Props) {
             key={row.id}
             className="cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
             onClick={() =>
-              navigate(`?action=${Actions.EDIT_CONTENT}&id=${row.id}`)
+              navigate(`?action=${Actions.EDIT_CONTENT}&id=${row.original.id}`)
             }
           >
             {row.getVisibleCells().map((cell) => (
