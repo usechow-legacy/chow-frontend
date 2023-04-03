@@ -2,10 +2,11 @@ import type { LoaderFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
-import ContentSheet from "~/components/content/content";
+import ContentSheet from "~/components/content/content.sheet";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
+import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -97,7 +98,9 @@ export default function ContentEditor() {
           </Button>
           <Button
             variant="primary"
-            onClick={() => navigate(`?action=add_content&model_id=${model.id}`)}
+            onClick={() =>
+              navigate(`?action=${Actions.ADD_CONTENT}&model_id=${model.id}`)
+            }
           >
             Aggiungi una riga
           </Button>
@@ -105,8 +108,12 @@ export default function ContentEditor() {
       </div>
       <Table columns={columns} data={content.map((row) => row) || []} />
 
-      {searchParams.get("action") === "add_content" && (
-        <ContentSheet model={model} url={url} />
+      {searchParams.get("action") === Actions.ADD_CONTENT && (
+        <ContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
+      )}
+
+      {searchParams.get("action") === Actions.EDIT_CONTENT && (
+        <ContentSheet action={Actions.EDIT_CONTENT} model={model} url={url} />
       )}
     </div>
   );

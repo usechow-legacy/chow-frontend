@@ -4,8 +4,13 @@ import { IoClose } from "react-icons/io5";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
 import Input from "../core/input";
+import type Actions from "~/constants/actions.constants";
 
-type Props = { url: string; model: ModelType };
+type Props = {
+  url: string;
+  model: ModelType;
+  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
+};
 
 export default function AddContentSheet({ url, model }: Props) {
   const [isShowing, setIsShowing] = useState(false);
