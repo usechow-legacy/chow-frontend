@@ -55,6 +55,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   const logicalName = body.get("logical_name") as string;
   const physicalName = body.get("physical_name") as string;
   const description = body.get("description") as string;
+  const multipleValues = Number.parseInt(body.get("multiple_values") as string);
 
   switch (action) {
     case Actions.ADD_FIELD:
@@ -66,6 +67,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         physicalName,
         description,
         true,
+        multipleValues === 1,
         params.projectSlug!
       );
 

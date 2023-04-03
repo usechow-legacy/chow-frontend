@@ -55,3 +55,14 @@ export const getAllFieldTypes = ({ size = 16 }: { size: number }) => {
     getFieldType({ type: 7, size }),
   ];
 };
+
+export const enum FieldTypes {
+  TEXT = 0,
+  FORMATTED_TEXT = 1,
+  EMAIL = 2,
+  HIDDEN_TEXT = 3,
+  NUMBER = 4,
+  DATE = 5,
+  MEDIA = 6,
+  RELATION = 7,
+}

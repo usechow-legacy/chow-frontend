@@ -44,7 +44,6 @@ export default function Input({
           </div>
         </Label>
       )}
-      <div className="h-1" />
       <div
         className={`flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg ${
           disabled && "bg-gray-94"

@@ -31,7 +31,6 @@ export default function FileUpload({
   return (
     <div>
       {label && <Label>{label}</Label>}
-      <div className="h-1" />
       <div className="relative flex flex-row items-center justify-center w-full h-32 border-2 border-dashed rounded-sm border-gray-84">
         <div className="flex flex-row items-center space-x-2">
           {file ? (

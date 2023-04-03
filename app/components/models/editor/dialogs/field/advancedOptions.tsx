@@ -1,0 +1,41 @@
+import type { ModelType } from "~/interfaces/models/model.type";
+import { FieldTypes } from "~/data/fields.data";
+import Select from "~/components/core/select";
+import Radio from "~/components/core/radio";
+import { useState } from "react";
+
+type Props = {
+  type: FieldTypes;
+  models?: Array<ModelType>;
+};
+
+export default function AdvancedOptions({ type, models = [] }: Props) {
+  const [multipleValues, setMultipleValues] = useState<number>(0);
+
+  switch (type) {
+    case FieldTypes.MEDIA:
+      return (
+        <Radio
+          name="multiple_values"
+          label="Valori multipli"
+          info="Seleziona se vuoi che il campo accetti più di un valore."
+          options={[
+            { id: 0, label: "Singolo" },
+            { id: 1, label: "Multiplo" },
+          ]}
+          value={multipleValues}
+          setValue={setMultipleValues}
+        />
+      );
+
+    case FieldTypes.RELATION:
+      return (
+        <div>
+          <Select models={models} />
+        </div>
+      );
+
+    default:
+      return <>Testo semplice</>;
+  }
+}

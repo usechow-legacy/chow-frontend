@@ -1,0 +1,55 @@
+import Help from "./help";
+import { Label } from "./label";
+
+type Props = {
+  name: string;
+  label?: string;
+  info?: string;
+  options: Array<{ id: number; label: string }>;
+  value: number;
+  setValue: (value: number) => void;
+};
+
+export default function Radio({
+  name,
+  label,
+  info,
+  options,
+  value,
+  setValue,
+}: Props) {
+  return (
+    <div>
+      {label && (
+        <Label>
+          <div className="flex flex-row justify-center">
+            {label}
+            <Help text={info} />
+          </div>
+        </Label>
+      )}
+
+      <div className="flex flex-row w-full space-x-4">
+        {options.map((option) => (
+          <div
+            key={option.id}
+            className={`relative flex flex-row items-center justify-center w-full py-2 border rounded-lg border-gray-94 ${
+              value === option.id && "border-primary"
+            }`}
+            onChange={() => setValue(option.id)}
+          >
+            <input
+              type="radio"
+              id={option.id.toString()}
+              name={`_${name}`}
+              value={option.id}
+              className="absolute top-0 bottom-0 w-full p-0 m-0 ml-0 opacity-0 cursor-pointer"
+            />
+            <input type="hidden" name={name} value={value} />
+            <label>{option.label}</label>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
