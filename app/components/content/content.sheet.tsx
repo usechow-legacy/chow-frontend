@@ -6,6 +6,7 @@ import Button from "../core/button";
 import Input from "../core/input";
 import Actions from "~/constants/actions.constants";
 import { FieldType } from "~/interfaces/models/field.type";
+import FieldSwitch from "./fieldSwitch";
 
 type Props = {
   url: string;
@@ -60,7 +61,8 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
           <div className="grid grid-cols-2 gap-x-4 gap-y-4">
             {model?.fields?.map((field) => (
               <div key={field.id}>
-                <div className="w-60">
+                <FieldSwitch field={field} values={values} />
+                {/* <div className="w-60">
                   <Input
                     label={field.logical_name}
                     type="text"
@@ -69,7 +71,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
                     value={values[field.physical_name] as string}
                     setValue={() => {}}
                   />
-                </div>
+                </div> */}
               </div>
             ))}
           </div>
