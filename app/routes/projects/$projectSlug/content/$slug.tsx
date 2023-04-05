@@ -69,19 +69,13 @@ export default function ContentEditor() {
   const columnHelper = createColumnHelper();
   const columns = useMemo(
     () => [
-      columnHelper.accessor("checked" as any, {
+      columnHelper.accessor("checkbox" as any, {
         header: () => null,
         cell: (value) => <>{value}</>,
       }),
       ...(model.fields?.map((field) => ({
         accessorKey: field.physical_name,
         header: () => field.logical_name,
-        // header: () => (
-        //   <div className="flex flex-row items-baseline space-x-2">
-        //     <p>{field.logical_name}</p>
-        //     <p className="text-xs text-gray-40">#{field.physical_name}</p>
-        //   </div>
-        // ),
       })) || []),
       columnHelper.accessor("actions" as any, {
         header: () => null,

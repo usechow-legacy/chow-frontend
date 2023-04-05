@@ -23,7 +23,7 @@ export default function Table({ columns, data }: Props) {
   });
 
   return (
-    <table className="w-full">
+    <table className="table-auto">
       <thead className="bg-gray-94">
         {table.getHeaderGroups().map((headerGroup) => (
           <tr key={headerGroup.id}>
@@ -33,7 +33,7 @@ export default function Table({ columns, data }: Props) {
                 colSpan={header.colSpan}
                 className="text-left"
               >
-                <p className="px-4 py-4 text-sm font-medium">
+                <p className="px-8 py-4 text-sm font-medium w-fit">
                   {header.isPlaceholder
                     ? null
                     : flexRender(
@@ -46,7 +46,7 @@ export default function Table({ columns, data }: Props) {
           </tr>
         ))}
       </thead>
-      <tbody>
+      <tbody className="">
         {table.getRowModel().rows.map((row) => (
           <tr
             key={row.id}
@@ -56,7 +56,7 @@ export default function Table({ columns, data }: Props) {
             }
           >
             {row.getVisibleCells().map((cell) => (
-              <td key={cell.id} className="px-4 py-6">
+              <td key={cell.id} className="px-8 py-4 w-fit">
                 <CellComponent cell={cell} />
               </td>
             ))}
