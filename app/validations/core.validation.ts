@@ -88,3 +88,20 @@ export const validateString: ValidateStringType = (value, config) => {
 
   return false;
 };
+
+export type ValidateNumberInputType = {
+  required?: ValidationParamType;
+};
+
+export type ValidateNumberType = (
+  value: number,
+  config: ValidateNumberInputType
+) => string | false;
+
+export const validateNumber: ValidateNumberType = (value, config) => {
+  if (config.required?.value && !value) {
+    return config.required.message || "Compila questo campo.";
+  }
+
+  return false;
+};

@@ -7,6 +7,17 @@ enum Actions {
   ADD_FIELD = "add_field",
   EDIT_FIELD = "edit_field",
   DELETE_FIELD = "delete_field",
+
+  // CONTENT ACTIONS
+  ADD_CONTENT = "add_content",
+  EDIT_CONTENT = "edit_content",
+  DELETE_CONTENT = "delete_content",
+
+  // MEDIA ACTIONS
+  SELECT_MEDIA = "select_media",
+  ADD_MEDIA = "add_media",
+  EDIT_MEDIA = "edit_media",
+  DELETE_MEDIA = "delete_media",
 }
 
 export default Actions;

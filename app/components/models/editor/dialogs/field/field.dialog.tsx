@@ -9,9 +9,11 @@ import Select from "~/components/core/select";
 import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
+import { FieldTypes } from "~/data/fields.data";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
+import AdvancedOptions from "./advancedOptions";
 
 type Props = {
   url: string;
@@ -169,9 +171,9 @@ export default function FieldDialog({
             error={errors.description}
           />
 
-          <div className="h-px w-full bg-gray-94" />
+          {/* <div className="w-full h-px bg-gray-94" /> */}
 
-          {_getDetails(_getFieldType(action, field, searchParams), models)}
+          <AdvancedOptions type={_getFieldType(action, field, searchParams)} />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />
 
@@ -222,16 +224,4 @@ const _getFieldType = (
   }
 
   return field?.type || 0;
-};
-
-const _getDetails = (fieldType: number, models: Array<ModelType>) => {
-  if (fieldType === 7) {
-    return (
-      <div>
-        <Select models={models} />
-      </div>
-    );
-  }
-
-  return "Testo semplice";
 };

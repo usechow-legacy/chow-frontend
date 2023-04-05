@@ -4,12 +4,22 @@ import { IoClose } from "react-icons/io5";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
 import Input from "../core/input";
+import Actions from "~/constants/actions.constants";
+import { FieldType } from "~/interfaces/models/field.type";
+import FieldSwitch from "./fieldSwitch";
 
-type Props = { url: string; model: ModelType };
+type Props = {
+  url: string;
+  model: ModelType;
+  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
+  row?: { [key: string]: unknown };
+};
 
-export default function AddContentSheet({ url, model }: Props) {
+export default function AddContentSheet({ url, model, action, row }: Props) {
   const [isShowing, setIsShowing] = useState(false);
   const navigate = useNavigate();
+
+  const [values, setValues] = useState(getValues(action, model.fields, row));
 
   useEffect(() => {
     setIsShowing(true);
@@ -51,16 +61,17 @@ export default function AddContentSheet({ url, model }: Props) {
           <div className="grid grid-cols-2 gap-x-4 gap-y-4">
             {model?.fields?.map((field) => (
               <div key={field.id}>
-                <div className="w-60">
+                <FieldSwitch field={field} values={values} />
+                {/* <div className="w-60">
                   <Input
                     label={field.logical_name}
                     type="text"
                     name={field.physical_name}
                     placeholder={field.logical_name}
-                    value=""
+                    value={values[field.physical_name] as string}
                     setValue={() => {}}
                   />
-                </div>
+                </div> */}
               </div>
             ))}
           </div>
@@ -76,3 +87,23 @@ export default function AddContentSheet({ url, model }: Props) {
     </div>
   );
 }
+
+const getValues = (
+  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT,
+  fields: Array<FieldType> | undefined,
+  row: { [key: string]: unknown } | undefined
+) => {
+  if (!fields || !row) return {};
+  console.log({ action, fields, row });
+
+  let values: { [key: string]: unknown } = {};
+  fields.forEach(
+    (field) =>
+      (values[field.physical_name] =
+        action === Actions.EDIT_CONTENT && !!row
+          ? row[field.physical_name]
+          : "")
+  );
+
+  return values;
+};

@@ -15,15 +15,14 @@ export default function Select({ label, models }: Props) {
   return (
     <div className="relative">
       {label && <Label>{label}</Label>}
-      <div className="h-1" />
-      <div className="flex flex-row items-center border border-gray-84 rounded-lg">
+      <div className="flex flex-row items-center border rounded-lg border-gray-84">
         <Listbox value={selected} onChange={setSelected}>
           <div className="w-full">
-            <Listbox.Button className="relative px-4 py-3 w-full cursor-default rounded-lg bg-white text-left text-sm">
+            <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
               <span className="block truncate">{selected.logical_name}</span>
-              <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
+              <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
                 <IoChevronDown
-                  className="h-4 w-4 text-gray-400"
+                  className="w-4 h-4 text-gray-400"
                   aria-hidden="true"
                 />
               </span>
@@ -34,7 +33,7 @@ export default function Select({ label, models }: Props) {
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <Listbox.Options className="absolute z-20 mt-2 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+              <Listbox.Options className="absolute z-20 w-full py-1 mt-2 overflow-auto text-base bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
                 {models.map((model) => (
                   <Listbox.Option
                     key={model.id}
