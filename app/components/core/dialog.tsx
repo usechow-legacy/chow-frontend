@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Fragment } from "react";
 import { Dialog as HeadlessDialog, Transition } from "@headlessui/react";
 import { useNavigate } from "@remix-run/react";
-import { IoClose } from "react-icons/io5";
+import { HiXMark } from "react-icons/hi2";
 
 type Props = {
   url: string;
@@ -43,7 +43,7 @@ export default function Dialog({ url, title, children }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <HeadlessDialog.Panel className="p-4 text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+              <HeadlessDialog.Panel className="p-4 text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
                 <div>
                   <div className="flex flex-row items-center justify-between">
                     <HeadlessDialog.Title
@@ -52,8 +52,8 @@ export default function Dialog({ url, title, children }: Props) {
                     >
                       {title}
                     </HeadlessDialog.Title>
-                    <IoClose
-                      className="cursor-pointer"
+                    <HiXMark
+                      className="cursor-pointer stroke-1"
                       onClick={() => closeModal()}
                     />
                   </div>

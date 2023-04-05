@@ -1,11 +1,13 @@
 import {
-  IoAlbumsOutline,
-  IoSettingsOutline,
-  IoGrid,
-  IoGridOutline,
-  IoAlbums,
-  IoSettings,
-} from "react-icons/io5";
+  HiSquares2X2,
+  HiOutlineSquares2X2,
+  HiRectangleStack,
+  HiOutlineRectangleStack,
+  HiOutlinePhoto,
+  HiPhoto,
+  HiCog6Tooth,
+  HiOutlineCog6Tooth,
+} from "react-icons/hi2";
 import type { ProjectRawType } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
@@ -20,20 +22,26 @@ export default function Sidebar({ project }: Props) {
         <div className="flex flex-col space-y-10">
           <ActionIcon
             to={`/projects/${project.physical_name}/editor`}
-            defaultIcon={IoGridOutline}
-            activeIcon={IoGrid}
+            defaultIcon={HiOutlineSquares2X2}
+            activeIcon={HiSquares2X2}
           />
           <ActionIcon
             to={`/projects/${project.physical_name}/content`}
-            defaultIcon={IoAlbumsOutline}
-            activeIcon={IoAlbums}
+            defaultIcon={HiOutlineRectangleStack}
+            activeIcon={HiRectangleStack}
+          />
+          <ActionIcon
+            to={`/projects/${project.physical_name}/media`}
+            defaultIcon={HiOutlinePhoto}
+            activeIcon={HiPhoto}
+            size={22}
           />
         </div>
         <div className="flex flex-col">
           <ActionIcon
             to={`/projects/${project.physical_name}/settings`}
-            defaultIcon={IoSettingsOutline}
-            activeIcon={IoSettings}
+            defaultIcon={HiOutlineCog6Tooth}
+            activeIcon={HiCog6Tooth}
           />
         </div>
       </div>

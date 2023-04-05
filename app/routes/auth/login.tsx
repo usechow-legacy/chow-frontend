@@ -9,7 +9,6 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { IoMail, IoLockClosed } from "react-icons/io5";
 import { isEmpty, isUndefined } from "lodash";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
@@ -24,6 +23,7 @@ import InputMessage from "~/components/ui/inputMessage";
 import getRedirectUrl from "~/utils/getRedirectUrl";
 import { routes } from "~/constants";
 import Button from "~/components/core/button";
+import { HiOutlineEnvelopeOpen, HiOutlineLockClosed } from "react-icons/hi2";
 
 type LoaderData = { redirectTo?: string };
 
@@ -105,7 +105,7 @@ export default function Login() {
                   label="Email"
                   placeholder="example@example.com"
                   defaultValue={actionData?.fields?.email}
-                  icon={IoMail}
+                  icon={HiOutlineEnvelopeOpen}
                   error={actionData?.fieldErrors?.email}
                 />
               </div>
@@ -117,7 +117,7 @@ export default function Login() {
                   label="Password"
                   placeholder="Password"
                   defaultValue={actionData?.fields?.password}
-                  icon={IoLockClosed}
+                  icon={HiOutlineLockClosed}
                   error={actionData?.fieldErrors?.password}
                 />
 

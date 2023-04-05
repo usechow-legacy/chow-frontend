@@ -11,7 +11,7 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { IoArrowBack, IoLockClosed } from "react-icons/io5";
+import { HiArrowLeft, HiOutlineLockClosed } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
 import InputMessage from "~/components/ui/inputMessage";
@@ -118,7 +118,7 @@ export default function ResetPassword() {
               label="Password"
               placeholder="Password"
               defaultValue={actionData?.fields?.password}
-              icon={IoLockClosed}
+              icon={HiOutlineLockClosed}
               error={actionData?.fieldErrors?.password}
             />
 
@@ -128,7 +128,7 @@ export default function ResetPassword() {
               label="Conferma password"
               placeholder="Conferma password"
               defaultValue={actionData?.fields?.passwordConfirmation}
-              icon={IoLockClosed}
+              icon={HiOutlineLockClosed}
               error={actionData?.fieldErrors?.passwordConfirmation}
             />
 
@@ -146,7 +146,7 @@ export default function ResetPassword() {
           href={routes.auth.login}
           className="flex flex-row items-center justify-center space-x-2 text-sm transition-colors text-gray-40 hover:text-black"
         >
-          <IoArrowBack />
+          <HiArrowLeft />
           <p>Torna al login</p>
         </a>
       </div>

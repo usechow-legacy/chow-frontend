@@ -16,7 +16,7 @@ export default function FieldType({ id, selected, onClick }: Props) {
       }`}
       onClick={() => onClick(id)}
     >
-      <div>{getFieldType({ type: id, size: 24 }).icon}</div>
+      <div>{getFieldType({ type: id, size: 20 }).icon}</div>
       <div className="h-1" />
       <div className="text-sm" />
       {getFieldType({ type: id }).label}

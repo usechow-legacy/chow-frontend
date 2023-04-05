@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import type { IconType } from "react-icons";
 import { Label } from "./label";
 import InputMessage from "~/components/ui/inputMessage";
-import { IoClose, IoImageOutline } from "react-icons/io5";
+import { HiOutlinePhoto } from "react-icons/hi2";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   defaultValue?: string;
@@ -38,7 +38,7 @@ export default function FileUpload({
               <p className="text-sm">{file.name}</p>
             </div>
           ) : (
-            <IoImageOutline className="w-8 h-8 stroke-gray-84" />
+            <HiOutlinePhoto className="w-8 h-8 stroke-gray-84" />
           )}
         </div>
         <input

@@ -11,7 +11,7 @@ import {
   useTransition,
 } from "@remix-run/react";
 import { isEmpty } from "lodash";
-import { IoArrowBack } from "react-icons/io5";
+import { HiArrowLeft } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
@@ -125,7 +125,7 @@ export default function VerifyAccount() {
           href={routes.auth.login}
           className="flex flex-row items-center justify-center space-x-2 text-sm transition-colors text-gray-40 hover:text-black"
         >
-          <IoArrowBack />
+          <HiArrowLeft />
           <p>Torna al login</p>
         </a>
       </div>
