@@ -1,13 +1,14 @@
 import {
-  IoAt,
-  IoCodeWorking,
-  IoHelp,
-  IoImage,
-  IoKey,
-  IoList,
-  IoStatsChart,
-  IoText,
-} from "react-icons/io5";
+  HiExclamationTriangle,
+  HiOutlineArrowsRightLeft,
+  HiOutlineAtSymbol,
+  HiOutlineBars3BottomLeft,
+  HiOutlineCalculator,
+  HiOutlineCalendar,
+  HiOutlineDocumentText,
+  HiOutlineLockClosed,
+  HiOutlinePhoto,
+} from "react-icons/hi2";
 
 export const getFieldType = ({
   type,
@@ -18,27 +19,51 @@ export const getFieldType = ({
 }) => {
   switch (type) {
     case 0:
-      return { id: 0, label: "Testo semplice", icon: <IoText size={size} /> };
+      return {
+        id: 0,
+        label: "Testo semplice",
+        icon: <HiOutlineDocumentText size={size} />,
+      };
     case 1:
-      return { id: 1, label: "Testo formattato", icon: <IoList size={size} /> };
+      return {
+        id: 1,
+        label: "Testo formattato",
+        icon: <HiOutlineBars3BottomLeft size={size} />,
+      };
     case 2:
-      return { id: 2, label: "Indirizzo email", icon: <IoAt size={size} /> };
+      return {
+        id: 2,
+        label: "Indirizzo email",
+        icon: <HiOutlineAtSymbol size={size} />,
+      };
     case 3:
-      return { id: 3, label: "Testo nascosto", icon: <IoKey size={size} /> };
+      return {
+        id: 3,
+        label: "Testo nascosto",
+        icon: <HiOutlineLockClosed size={size} />,
+      };
     case 4:
-      return { id: 4, label: "Numero", icon: <IoStatsChart size={size} /> };
+      return {
+        id: 4,
+        label: "Numero",
+        icon: <HiOutlineCalculator size={size} />,
+      };
     case 5:
-      return { id: 5, label: "Data", icon: <IoStatsChart size={size} /> };
+      return { id: 5, label: "Data", icon: <HiOutlineCalendar size={size} /> };
     case 6:
-      return { id: 6, label: "Media", icon: <IoImage size={size} /> };
+      return { id: 6, label: "Media", icon: <HiOutlinePhoto size={size} /> };
     case 7:
-      return { id: 7, label: "Relazione", icon: <IoCodeWorking size={size} /> };
+      return {
+        id: 7,
+        label: "Relazione",
+        icon: <HiOutlineArrowsRightLeft size={size} />,
+      };
 
     default:
       return {
         id: -1,
         label: "Field type not found",
-        icon: <IoHelp size={32} />,
+        icon: <HiExclamationTriangle size={32} />,
       };
   }
 };

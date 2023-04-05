@@ -3,9 +3,8 @@ import { useEffect, useState } from "react";
 import { IoClose } from "react-icons/io5";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
-import Input from "../core/input";
 import Actions from "~/constants/actions.constants";
-import { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/models/field.type";
 import FieldSwitch from "./fieldSwitch";
 
 type Props = {
