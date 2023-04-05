@@ -1,11 +1,11 @@
 import { Dialog, Transition } from "@headlessui/react";
 import { Form, useNavigate, useSearchParams } from "@remix-run/react";
 import { Fragment, useState } from "react";
-import { IoClose } from "react-icons/io5";
 import Button from "~/components/core/button";
 import Actions from "~/constants/actions.constants";
 import { getAllFieldTypes } from "~/data/fields.data";
 import FieldType from "./fieldType";
+import { HiXMark } from "react-icons/hi2";
 
 type Props = {
   url: string;
@@ -50,7 +50,7 @@ export default function SelectFieldTypeDialog({ url }: Props) {
               leaveFrom="opacity-100 scale-100"
               leaveTo="opacity-0 scale-95"
             >
-              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white rounded-2xl shadow-xl">
+              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
                 <Form method="post" className="space-y-6">
                   <div className="flex flex-row items-center justify-between">
                     <Dialog.Title
@@ -59,8 +59,8 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                     >
                       Seleziona il tipo del campo
                     </Dialog.Title>
-                    <IoClose
-                      className="cursor-pointer"
+                    <HiXMark
+                      className="cursor-pointer stroke-1"
                       onClick={() => closeModal()}
                     />
                   </div>
@@ -71,7 +71,7 @@ export default function SelectFieldTypeDialog({ url }: Props) {
                     value={Actions.SELECT_FIELD_TYPE}
                   />
 
-                  <div className="grid grid-cols-2 w-full gap-4">
+                  <div className="grid w-full grid-cols-2 gap-4">
                     {getAllFieldTypes({ size: 32 }).map((fieldType) => (
                       <FieldType
                         key={fieldType.id}

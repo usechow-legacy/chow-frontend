@@ -1,11 +1,11 @@
 import { useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { IoClose } from "react-icons/io5";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
 import Actions from "~/constants/actions.constants";
 import type { FieldType } from "~/interfaces/models/field.type";
 import FieldSwitch from "./fieldSwitch";
+import { HiXMark } from "react-icons/hi2";
 
 type Props = {
   url: string;
@@ -53,7 +53,10 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
           <h3 className="text-lg font-medium leading-6 text-gray-900">
             Aggiungi un nuovo campo
           </h3>
-          <IoClose className="cursor-pointer" onClick={() => closeModal()} />
+          <HiXMark
+            className="cursor-pointer stroke-1"
+            onClick={() => closeModal()}
+          />
         </div>
 
         <div className="flex flex-col justify-between flex-1">
