@@ -1,8 +1,8 @@
 import { Fragment, useState } from "react";
 import { Listbox, Transition } from "@headlessui/react";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { IoChevronDown } from "react-icons/io5";
 import { Label } from "./label";
+import { HiChevronDown } from "react-icons/hi2";
 
 type Props = {
   label?: string;
@@ -21,7 +21,7 @@ export default function Select({ label, models }: Props) {
             <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
               <span className="block truncate">{selected.logical_name}</span>
               <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <IoChevronDown
+                <HiChevronDown
                   className="w-4 h-4 text-gray-400"
                   aria-hidden="true"
                 />

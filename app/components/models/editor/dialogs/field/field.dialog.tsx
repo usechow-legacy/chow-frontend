@@ -1,6 +1,5 @@
 import { useFetcher, useNavigate, useSearchParams } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { IoReload } from "react-icons/io5";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
@@ -14,6 +13,7 @@ import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
+import { HiArrowPath } from "react-icons/hi2";
 
 type Props = {
   url: string;
@@ -144,7 +144,7 @@ export default function FieldDialog({
                     setValues({ ...values, physical_name: value })
                   }
                   action={
-                    <IoReload
+                    <HiArrowPath
                       size={14}
                       className="cursor-pointer"
                       onClick={() => console.log("Slug reloaded")}

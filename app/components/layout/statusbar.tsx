@@ -1,7 +1,7 @@
 import type { UserType } from "~/interfaces/common";
 import Logo from "~/components/ui/logo";
-import { IoNotifications } from "react-icons/io5";
 import { useNavigate } from "@remix-run/react";
+import { HiOutlineBell } from "react-icons/hi2";
 
 type Props = {
   user: UserType;
@@ -20,7 +20,7 @@ export default function Statusbar({ user }: Props) {
       </div>
       <div className="flex flex-row items-center space-x-8">
         <div className="flex flex-row items-center space-x-4">
-          <IoNotifications />
+          <HiOutlineBell />
           <span>{`${user.firstname} ${user.lastname}`}</span>
           <div className="flex flex-row items-center justify-center text-sm font-medium rounded-lg bg-gray-94 w-9 h-9">
             {`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`}

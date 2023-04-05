@@ -1,7 +1,7 @@
 import { Link } from "@remix-run/react";
-import { IoAdd } from "react-icons/io5";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { routes } from "~/constants";
+import { HiPlus } from "react-icons/hi2";
 
 type Props = {
   project: ProjectType;
@@ -10,7 +10,7 @@ type Props = {
 export default function ProjectCard({ project }: Props) {
   return (
     <Link to={`${routes.projects.index}/${project.physicalName}/editor`}>
-      <div className="flex flex-col p-4 space-y-4 rounded-lg bg-white border border-gray-94 hover:bg-gray-94 hover:bg-opacity-50 transition-colors">
+      <div className="flex flex-col p-4 space-y-4 transition-colors bg-white border rounded-lg border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
         <div className="w-full">
           <img src={project.logo.path} alt="huawei" className="h-10" />
         </div>
@@ -28,7 +28,7 @@ export default function ProjectCard({ project }: Props) {
               <p className="text-xs text-black">Professional</p>
             </div>
             <div className="flex flex-row items-center space-x-2">
-              <IoAdd />
+              <HiPlus />
               <div className="flex flex-row -space-x-2.5">
                 {project.admins.map((admin) => (
                   <div

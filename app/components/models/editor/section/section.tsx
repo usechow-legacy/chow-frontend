@@ -1,8 +1,8 @@
 import { Link } from "@remix-run/react";
-import { IoAddOutline, IoSettingsOutline } from "react-icons/io5";
 import { routes } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import SectionModel from "./model";
+import { HiOutlineCog6Tooth, HiPlus } from "react-icons/hi2";
 
 type Props = {
   label: string;
@@ -16,9 +16,9 @@ export default function EditorSection({ label, section, models }: Props) {
       <div className="flex flex-row items-center justify-between">
         <h4 className="font-medium">{label}</h4>
         <div className="flex flex-row items-center space-x-2">
-          <IoSettingsOutline size={16} className="cursor-pointer" />
+          <HiOutlineCog6Tooth size={16} className="cursor-pointer" />
           <Link to={routes.editor.models.buildAddModelUri(section)}>
-            <IoAddOutline size={20} className="cursor-pointer" />
+            <HiPlus size={18} className="cursor-pointer" />
           </Link>
         </div>
       </div>
