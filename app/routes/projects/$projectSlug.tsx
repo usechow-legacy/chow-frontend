@@ -1,14 +1,20 @@
-import type { LoaderFunction, MetaFunction } from "@remix-run/node";
-import type { ProjectType } from "../../interfaces/projects.type";
+import { LoaderFunction, MetaFunction, json } from "@remix-run/node";
+import type {
+  ProjectRawType,
+  ProjectType,
+} from "../../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import { Outlet, useLoaderData } from "@remix-run/react";
+import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
+import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
+import Actions from "~/constants/actions.constants";
 
 type LoaderData = {
   user: UserType;
-  project: ProjectType;
+  url: string;
+  project: ProjectRawType;
 };
 
 export const meta: MetaFunction = () => ({
@@ -37,19 +43,28 @@ export const loader: LoaderFunction = async ({ request, params }) => {
       },
     }
   );
-  const project: ProjectType = await response.json();
+  const project: ProjectRawType = await response.json();
 
-  return { user, project };
+  return json<LoaderData>({
+    user,
+    url: new URL(request.url).pathname,
+    project,
+  });
 };
 
 export default function Project() {
-  const { project } = useLoaderData<LoaderData>();
+  const [searchParams] = useSearchParams();
+  const { url, project } = useLoaderData<LoaderData>();
 
   return (
     <div className="flex flex-row w-full h-full">
       <Sidebar project={project} />
 
       <Outlet />
+
+      {searchParams.get(Actions.SELECT_MEDIA) && (
+        <SelectMediaDialog url={url} />
+      )}
     </div>
   );
 }
