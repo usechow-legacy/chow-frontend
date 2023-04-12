@@ -6,6 +6,7 @@ import { getAllMedia } from "~/services/media.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Button from "~/components/core/button";
+import MediaCard from "~/components/media/mediaCard";
 
 type LoaderType = {
   media: Array<MediaType>;
@@ -28,7 +29,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 };
 
 export default function Media() {
-  const { media } = useLoaderData<LoaderType>();
+  const { media } = useLoaderData();
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -39,17 +40,9 @@ export default function Media() {
         </Button>
       </div>
       <div className="flex flex-row w-full px-8 pb-8">
-        <div className="grid grid-cols-4 gap-4">
-          {media.map((m) => (
-            <div key={m.id} className="">
-              <div className="flex flex-row items-center justify-center w-full h-64 bg-gray-94">
-                <img
-                  src={m.url}
-                  alt={m.description}
-                  className="object-cover w-full h-full"
-                />
-              </div>
-            </div>
+        <div className="grid grid-cols-5 gap-4">
+          {media.map((m: MediaType) => (
+            <MediaCard key={m.id} media={m} />
           ))}
         </div>
       </div>
