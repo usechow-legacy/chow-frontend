@@ -7,12 +7,12 @@ type Props = {
 
 export default function MediaCard({ media }: Props) {
   return (
-    <div className="flex flex-col space-y-2 ">
-      <div className="flex flex-row items-center justify-center w-full h-40 bg-gray-94">
+    <div className="flex flex-col space-y-2">
+      <div className="flex flex-row items-center justify-center w-full bg-gray-94">
         <img
           src={media.url}
           alt={media.description}
-          className="object-cover w-full h-full rounded-lg"
+          className="object-cover w-full h-full rounded-lg aspect-video"
         />
       </div>
 

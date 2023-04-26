@@ -40,7 +40,7 @@ export default function Media() {
         </Button>
       </div>
       <div className="flex flex-row w-full px-8 pb-8">
-        <div className="grid grid-cols-5 gap-4">
+        <div className="grid w-full grid-cols-5 gap-4">
           {media.map((m: MediaType) => (
             <MediaCard key={m.id} media={m} />
           ))}
