@@ -1,7 +1,7 @@
 import type { LoaderFunction } from "@remix-run/node";
 import type { MediaType } from "~/interfaces/media.type";
 import { json } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import { getAllMedia } from "~/services/media.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -30,12 +30,17 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export default function Media() {
   const { media } = useLoaderData();
+  const navigate = useNavigate();
+  const handleClick = () => {
+    const url = new URL(window.location.href);
+    navigate(`${url.pathname.includes("?") ? "&" : "?"}add_media=true`);
+  };
 
   return (
     <div className="flex flex-col w-full h-full">
       <div className="flex flex-row items-center justify-between px-8 py-6">
         <h3 className="font-semibold leading-none text-black">I tuoi files</h3>
-        <Button>
+        <Button onClick={handleClick}>
           <span className="text-sm">Carica un file</span>
         </Button>
       </div>
