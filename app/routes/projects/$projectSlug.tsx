@@ -10,6 +10,7 @@ import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import Actions from "~/constants/actions.constants";
+import AddMediaDialog from "~/components/media/dialogs/media";
 
 type LoaderData = {
   user: UserType;
@@ -59,12 +60,13 @@ export default function Project() {
   return (
     <div className="flex flex-row w-full h-full">
       <Sidebar project={project} />
-
       <Outlet />
 
       {searchParams.get(Actions.SELECT_MEDIA) && (
         <SelectMediaDialog url={url} />
       )}
+
+      {searchParams.get(Actions.ADD_MEDIA) && <AddMediaDialog url={url} />}
     </div>
   );
 }

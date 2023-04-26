@@ -21,10 +21,7 @@ export default function Select({ label, models }: Props) {
             <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
               <span className="block truncate">{selected.logical_name}</span>
               <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-                <HiChevronDown
-                  className="w-4 h-4 text-gray-400"
-                  aria-hidden="true"
-                />
+                <HiChevronDown className="w-4 h-4 text-gray-400" />
               </span>
             </Listbox.Button>
             <Transition
