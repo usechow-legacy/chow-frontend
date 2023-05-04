@@ -31,7 +31,7 @@ export default function AddSectionDialog({ url }: Props) {
 
   return (
     <Dialog url={url} title="Aggiungi una nuova sezione">
-      <Form method="post" className="space-y-6">
+      <Form method="POST" className="space-y-6">
         <input type="hidden" name="action" value="add_section" />
 
         <div className="flex flex-row space-x-4">

@@ -104,7 +104,7 @@ export default function FieldDialog({
 
   return (
     <Dialog url={url} title={title}>
-      <fetcher.Form method="post" className="space-y-6">
+      <fetcher.Form method="POST" className="space-y-6">
         <input
           type="hidden"
           name="field_type"

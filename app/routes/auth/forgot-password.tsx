@@ -72,7 +72,7 @@ export default function ForgotPassword() {
             istruzioni per recuperare la password alla tua email.
           </p>
         </div>
-        <Form method="post" className="flex flex-col">
+        <Form method="POST" className="flex flex-col">
           <fieldset disabled={loading}>
             <Input
               name="email"

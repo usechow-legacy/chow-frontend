@@ -105,7 +105,7 @@ export default function Signup() {
           <Logo size="xl" />
         </div>
         <h1 className="text-3xl font-bold text-center">Iscriviti</h1>
-        <Form method="post" className="flex flex-col">
+        <Form method="POST" className="flex flex-col">
           <input
             type="hidden"
             name="redirectTo"

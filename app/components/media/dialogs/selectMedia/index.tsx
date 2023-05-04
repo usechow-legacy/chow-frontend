@@ -13,7 +13,7 @@ export default function SelectMediaDialog({ url }: Props) {
 
   return (
     <Dialog url={url} title="I tuoi files">
-      <fetcher.Form method="post" className="space-y-6">
+      <fetcher.Form method="POST" className="space-y-6">
         <div className="grid grid-cols-3 gap-4 mt-4">
           <Media id={0} name="Cover articolo 1" createdAt="04/04/2022" />
           <Media id={1} name="Cover articolo 2" createdAt="04/04/2022" />

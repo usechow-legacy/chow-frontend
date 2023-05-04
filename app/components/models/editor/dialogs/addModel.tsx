@@ -32,7 +32,7 @@ export default function AddModelDialog({ url, section }: Props) {
 
   return (
     <Dialog url={url} title="Aggiungi un nuovo modello">
-      <Form method="post" className="space-y-6">
+      <Form method="POST" className="space-y-6">
         <input type="hidden" name="action" value="add_model" />
 
         <div className="space-y-4">

@@ -87,7 +87,7 @@ export default function CheckYourEmail() {
             istruzioni ed ottieni una nuova password!
           </p>
         </div>
-        <Form method="post" className="flex flex-col text-center">
+        <Form method="POST" className="flex flex-col text-center">
           <input type="hidden" name="email" value={email} />
 
           <InputMessage error={actionData?.formError} type="error" />

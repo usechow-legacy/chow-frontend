@@ -2,13 +2,13 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Form } from "@remix-run/react";
 import { isUndefined } from "lodash";
 import { Fragment, useState } from "react";
-import type { ModelFieldType } from "~/interfaces/models/modelField";
-import { Button } from "../ui";
+import type { FieldType } from "~/interfaces/models/field.type";
 import { Input } from "../ui/input";
 import Select from "../ui/select";
+import Button from "../core/button";
 
 type Props = {
-  field: ModelFieldType | undefined;
+  field: FieldType | undefined;
   fieldTypes: { id: number; name: string }[];
   isOpen: boolean;
   setIsOpen: (isOpen: boolean) => void;
@@ -60,7 +60,7 @@ export default function ModelModal({
                 >
                   {isUpdate ? "Modifica campo" : "Aggiungi campo"}
                 </Dialog.Title>
-                <Form method="post">
+                <Form method="POST">
                   <input
                     hidden
                     name="state"

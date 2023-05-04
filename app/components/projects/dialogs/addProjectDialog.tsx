@@ -33,7 +33,7 @@ export default function AddProjectDialog({ url }: Props) {
 
   return (
     <Dialog url={url} title="Aggiungi un nuovo progetto">
-      <Form method="post" className="space-y-6" encType="multipart/form-data">
+      <Form method="POST" className="space-y-6" encType="multipart/form-data">
         <input type="hidden" name="action" value="add_project" />
 
         <div className="space-y-4">

@@ -22,7 +22,7 @@ export default function CellComponent({ cell }: Props) {
   if (cell.column.id === "actions") {
     return (
       <div className="flex justify-end">
-        <fetcher.Form method="post" className="flex">
+        <fetcher.Form method="POST" className="flex">
           <input type="hidden" name="id" value={cell.row.original.id} />
           <button
             type="submit"
