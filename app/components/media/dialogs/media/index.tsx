@@ -1,5 +1,5 @@
 import { useFetcher } from "@remix-run/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HiOutlinePhoto } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
@@ -13,13 +13,48 @@ type Props = {
 
 export default function AddMediaDialog({ url }: Props) {
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
-  const [values, setValues] = useState({ name: "", path: "", description: "" });
+  const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
+  const [values, setValues] = useState<{
+    file: string;
+    name: string;
+    path: string;
+    description: string;
+  }>({
+    file: "",
+    name: "",
+    path: "",
+    description: "",
+  });
+
+  useEffect(() => {
+    if (uploadedFile) {
+      setValues((currentState) => ({
+        ...currentState,
+        name: uploadedFile.name,
+        path: uploadedFile.name,
+        file: URL.createObjectURL(uploadedFile),
+      }));
+    }
+  }, [uploadedFile]);
 
   return (
     <Dialog url={url} title="I tuoi files">
       <fetcher.Form method="post" className="space-y-6">
-        <div className="flex flex-col items-center justify-center w-full mt-4 border rounded-lg aspect-video border-gray-84">
-          <HiOutlinePhoto className="text-gray-40" size={32} />
+        <div className="relative flex flex-col items-center justify-center w-full mt-4 border rounded-lg aspect-video border-gray-84">
+          {values.file ? (
+            <img src={values.file} alt="Uploaded file" className="w-auto" />
+          ) : (
+            <>
+              <input
+                type="file"
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                onChange={(e) => {
+                  setUploadedFile(e.target.files?.[0]);
+                }}
+              />
+              <HiOutlinePhoto className="text-gray-40" size={32} />
+            </>
+          )}
         </div>
 
         <div className="flex flex-row space-x-4">

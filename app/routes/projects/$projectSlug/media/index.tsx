@@ -31,6 +31,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 export default function Media() {
   const { media } = useLoaderData();
   const navigate = useNavigate();
+
   const handleClick = () => {
     const url = new URL(window.location.href);
     navigate(`${url.pathname.includes("?") ? "&" : "?"}add_media=true`);
