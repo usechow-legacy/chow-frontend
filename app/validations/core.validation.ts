@@ -105,3 +105,19 @@ export const validateNumber: ValidateNumberType = (value, config) => {
 
   return false;
 };
+
+export type ValidateFileTypeInputType = {
+  required?: ValidationParamType;
+};
+export type ValidateFileType = (
+  value: File | undefined,
+  config: ValidateFileTypeInputType
+) => string | false;
+
+export const validateFile: ValidateFileType = (value, config) => {
+  if (config.required?.value && !value) {
+    return config.required.message || "Inserisci un file.";
+  }
+
+  return false;
+};
