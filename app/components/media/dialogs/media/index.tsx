@@ -1,11 +1,12 @@
-import { useFetcher } from "@remix-run/react";
+import { useFetcher, useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiOutlinePhoto } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
 import TextArea from "~/components/core/textarea";
-import type Actions from "~/constants/actions.constants";
+import InputMessage from "~/components/ui/inputMessage";
+import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 
 type Props = {
@@ -15,6 +16,7 @@ type Props = {
 
 export default function AddMediaDialog({ url, action }: Props) {
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
+  const navigate = useNavigate();
   const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
   const [values, setValues] = useState<{
     file: string;
@@ -28,6 +30,21 @@ export default function AddMediaDialog({ url, action }: Props) {
     description: "",
   });
 
+  const [errors, setErrors] = useState({
+    file: "",
+    name: "",
+    description: "",
+  });
+
+  const [formState, setFormState] = useState({
+    [Actions.ADD_MEDIA]: {
+      isLoading: false,
+    },
+    [Actions.DELETE_MEDIA]: {
+      isLoading: false,
+    },
+  });
+
   useEffect(() => {
     if (uploadedFile) {
       setValues((currentState) => ({
@@ -39,6 +56,38 @@ export default function AddMediaDialog({ url, action }: Props) {
     }
   }, [uploadedFile]);
 
+  useEffect(() => {
+    if (fetcher.data) {
+      if (fetcher.data.success) {
+        navigate(url);
+      } else {
+        setErrors((currentState) => ({
+          ...currentState,
+          ...fetcher.data?.data,
+        }));
+      }
+    }
+
+    if (fetcher.state === "submitting") {
+      setFormState((currentState) => ({
+        ...currentState,
+        [fetcher.submission.formData.get("action") as string]: {
+          isLoading: true,
+        },
+      }));
+    } else {
+      setFormState((currentState) => ({
+        ...currentState,
+        [Actions.ADD_MEDIA]: {
+          isLoading: false,
+        },
+        [Actions.DELETE_MEDIA]: {
+          isLoading: false,
+        },
+      }));
+    }
+  }, [fetcher, navigate, url]);
+
   return (
     <Dialog url={url} title="I tuoi files">
       <fetcher.Form
@@ -48,25 +97,28 @@ export default function AddMediaDialog({ url, action }: Props) {
       >
         <input type="hidden" name="action" value={action} />
 
-        <div className="relative flex flex-col items-center justify-center w-full mt-4 border rounded-lg aspect-video border-gray-84">
-          <img
-            src={values.file}
-            alt="Uploaded file"
-            className={values.file ? "w-auto visible" : "hidden"}
-          />
-          <div className={values.file && "hidden"}>
-            <input
-              name="file"
-              id="file"
-              type="file"
-              // value={uploadedFile}
-              className="absolute inset-0 opacity-0 cursor-pointer"
-              onChange={(e) => {
-                setUploadedFile(e.target.files?.[0]);
-              }}
+        <div>
+          <div className="relative flex flex-col items-center justify-center w-full mt-4 border rounded-lg aspect-video border-gray-84">
+            <img
+              src={values.file}
+              alt="Uploaded file"
+              className={values.file ? "w-auto visible" : "hidden"}
             />
-            <HiOutlinePhoto className="text-gray-40" size={32} />
+            <div className={values.file && "hidden"}>
+              <input
+                name="file"
+                id="file"
+                type="file"
+                // value={uploadedFile}
+                className="absolute inset-0 opacity-0 cursor-pointer"
+                onChange={(e) => {
+                  setUploadedFile(e.target.files?.[0]);
+                }}
+              />
+              <HiOutlinePhoto className="text-gray-40" size={32} />
+            </div>
           </div>
+          <InputMessage error={errors.file} type="error" />
         </div>
 
         <div className="flex flex-row space-x-4">
@@ -78,6 +130,7 @@ export default function AddMediaDialog({ url, action }: Props) {
               placeholder="Nome"
               value={values.name}
               setValue={(value) => setValues({ ...values, name: value })}
+              error={errors.name}
             />
           </div>
 
@@ -100,6 +153,7 @@ export default function AddMediaDialog({ url, action }: Props) {
           placeholder="Descrizione del file"
           value={values.description}
           setValue={(value) => setValues({ ...values, description: value })}
+          error={errors.description}
         />
 
         <div className="flex flex-row justify-end space-x-4">
@@ -107,7 +161,12 @@ export default function AddMediaDialog({ url, action }: Props) {
             Elimina
           </Button>
 
-          <Button type="submit">Seleziona</Button>
+          <Button
+            type="submit"
+            loading={formState[Actions.ADD_MEDIA].isLoading}
+          >
+            Carica file
+          </Button>
         </div>
       </fetcher.Form>
     </Dialog>
