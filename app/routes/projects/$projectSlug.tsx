@@ -1,8 +1,10 @@
-import { LoaderFunction, MetaFunction, json } from "@remix-run/node";
 import type {
-  ProjectRawType,
-  ProjectType,
-} from "../../interfaces/projects.type";
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
+import { json } from "@remix-run/node";
+import type { ProjectRawType } from "../../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
@@ -11,6 +13,8 @@ import type { UserType } from "~/interfaces/common";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import Actions from "~/constants/actions.constants";
 import AddMediaDialog from "~/components/media/dialogs/media";
+import { getProjectByPhysicalName } from "~/services/projects.service";
+import { uploadFile } from "~/services/media.service";
 
 type LoaderData = {
   user: UserType;
@@ -53,6 +57,33 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
 };
 
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug!
+  );
+
+  const body = await request.formData();
+  const action = body.get("action");
+  const file = body.get("file");
+  const name = body.get("name");
+  const description = body.get("description");
+
+  switch (action) {
+    case Actions.ADD_MEDIA:
+      return uploadFile({
+        apiKey: project.apiKey!,
+        file: file as File,
+        name: name as string,
+        description: description as string,
+      });
+
+    default:
+      throw new Error("Invalid action");
+  }
+};
+
 export default function Project() {
   const [searchParams] = useSearchParams();
   const { url, project } = useLoaderData<LoaderData>();
@@ -66,7 +97,9 @@ export default function Project() {
         <SelectMediaDialog url={url} />
       )}
 
-      {searchParams.get(Actions.ADD_MEDIA) && <AddMediaDialog url={url} />}
+      {searchParams.get(Actions.ADD_MEDIA) && (
+        <AddMediaDialog url={url} action={Actions.ADD_MEDIA} />
+      )}
     </div>
   );
 }
