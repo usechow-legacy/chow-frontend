@@ -4,6 +4,7 @@
 module.exports = {
   tailwind: true,
   ignoredRouteFiles: [".*"],
+  serverModuleFormat: "cjs",
   future: {
     unstable_dev: true,
     v2_normalizeFormMethod: true,
