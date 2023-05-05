@@ -10,7 +10,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   url: string;
   defaultValue?: string;
   label?: string;
-  name?: string;
+  name: string;
   error?: string;
   value?: File;
 }
@@ -35,7 +35,7 @@ export default function FileInput({
       <div>
         <div
           onClick={() => {
-            searchParams.append(Actions.SELECT_MEDIA, "true");
+            searchParams.append(Actions.SELECT_MEDIA, name);
             navigate(`?${searchParams.toString()}`);
           }}
           className="relative flex flex-col items-center justify-center w-full border rounded-lg aspect-video border-gray-84"
