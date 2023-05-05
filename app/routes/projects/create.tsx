@@ -47,7 +47,7 @@ export default function CreateProject() {
   return (
     <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
       <h1 className="text-2xl font-bold text-center">Crea progetto</h1>
-      <Form method="post" className="flex flex-col space-y-2 w-96">
+      <Form method="POST" className="flex flex-col space-y-2 w-96">
         <fieldset disabled={loading}>
           <div className="space-y-4">
             <div className="flex flex-col space-y-1">

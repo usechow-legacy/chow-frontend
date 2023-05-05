@@ -109,7 +109,7 @@ export default function ResetPassword() {
             Inserisci una nuova password da utilizzare per il login.
           </p>
         </div>
-        <Form method="post" className="flex flex-col">
+        <Form method="POST" className="flex flex-col">
           <input type="hidden" name="code" value={laoderData.code} />
           <fieldset disabled={loading} className="space-y-4">
             <Input
