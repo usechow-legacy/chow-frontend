@@ -8,11 +8,11 @@ import {
   HiCog6Tooth,
   HiOutlineCog6Tooth,
 } from "react-icons/hi2";
-import type { ProjectRawType } from "~/interfaces/projects.type";
+import type { ProjectType } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
 type Props = {
-  project: ProjectRawType;
+  project: ProjectType;
 };
 
 export default function Sidebar({ project }: Props) {
@@ -21,17 +21,17 @@ export default function Sidebar({ project }: Props) {
       <div className="flex flex-col justify-between h-full px-6 py-6">
         <div className="flex flex-col space-y-10">
           <ActionIcon
-            to={`/projects/${project.physical_name}/editor`}
+            to={`/projects/${project.physicalName}/editor`}
             defaultIcon={HiOutlineSquares2X2}
             activeIcon={HiSquares2X2}
           />
           <ActionIcon
-            to={`/projects/${project.physical_name}/content`}
+            to={`/projects/${project.physicalName}/content`}
             defaultIcon={HiOutlineRectangleStack}
             activeIcon={HiRectangleStack}
           />
           <ActionIcon
-            to={`/projects/${project.physical_name}/media`}
+            to={`/projects/${project.physicalName}/media`}
             defaultIcon={HiOutlinePhoto}
             activeIcon={HiPhoto}
             size={22}
@@ -39,7 +39,7 @@ export default function Sidebar({ project }: Props) {
         </div>
         <div className="flex flex-col">
           <ActionIcon
-            to={`/projects/${project.physical_name}/settings`}
+            to={`/projects/${project.physicalName}/settings`}
             defaultIcon={HiOutlineCog6Tooth}
             activeIcon={HiCog6Tooth}
           />

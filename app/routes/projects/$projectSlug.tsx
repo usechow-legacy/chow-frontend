@@ -4,7 +4,7 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import type { ProjectRawType } from "../../interfaces/projects.type";
+import type { ProjectType } from "../../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
@@ -14,12 +14,14 @@ import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import Actions from "~/constants/actions.constants";
 import AddMediaDialog from "~/components/media/dialogs/media";
 import { getProjectByPhysicalName } from "~/services/projects.service";
-import { uploadFile } from "~/services/media.service";
+import { getAllMedia, uploadFile } from "~/services/media.service";
+import type { MediaType } from "~/interfaces/media.type";
 
 type LoaderData = {
   user: UserType;
   url: string;
-  project: ProjectRawType;
+  project: ProjectType;
+  files: Array<MediaType>;
 };
 
 export const meta: MetaFunction = () => ({
@@ -28,6 +30,10 @@ export const meta: MetaFunction = () => ({
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug!
+  );
 
   // Fetch user data
   const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
@@ -38,22 +44,16 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const user = await userResponse.json();
 
-  // Fetch project data
-  const response = await fetch(
-    buildApiLink(`/projects/${params.projectSlug}`),
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
-  const project: ProjectRawType = await response.json();
+  const files = await getAllMedia({
+    token: accessToken,
+    apiKey: project.apiKey!,
+  });
 
   return json<LoaderData>({
     user,
     url: new URL(request.url).pathname,
     project,
+    files,
   });
 };
 
@@ -86,7 +86,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
 export default function Project() {
   const [searchParams] = useSearchParams();
-  const { url, project } = useLoaderData<LoaderData>();
+  const { url, project, files } = useLoaderData<LoaderData>();
 
   return (
     <div className="flex flex-row w-full h-full">
@@ -94,7 +94,7 @@ export default function Project() {
       <Outlet />
 
       {searchParams.get(Actions.SELECT_MEDIA) && (
-        <SelectMediaDialog url={url} />
+        <SelectMediaDialog url={url} files={files} />
       )}
 
       {searchParams.get(Actions.ADD_MEDIA) && (
