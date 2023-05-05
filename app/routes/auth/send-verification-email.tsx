@@ -91,7 +91,7 @@ export default function SendVerifyEmail() {
             email, così da poterti contattare in futuro.
           </p>
         </div>
-        <Form method="post" className="flex flex-col">
+        <Form method="POST" className="flex flex-col">
           <input
             type="hidden"
             name="redirectTo"

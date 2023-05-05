@@ -51,7 +51,7 @@ export default function SelectFieldTypeDialog({ url }: Props) {
               leaveTo="opacity-0 scale-95"
             >
               <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
-                <Form method="post" className="space-y-6">
+                <Form method="POST" className="space-y-6">
                   <div className="flex flex-row items-center justify-between">
                     <Dialog.Title
                       as="h3"

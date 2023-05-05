@@ -101,7 +101,7 @@ export default function VerifyAccount() {
             , segui le istruzioni e verifica il tuo account!
           </p>
         </div>
-        <Form method="post" className="flex flex-col">
+        <Form method="POST" className="flex flex-col">
           <input type="hidden" name="email" value={loaderData.email} />
           <input
             type="hidden"
