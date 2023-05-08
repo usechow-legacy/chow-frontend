@@ -16,6 +16,8 @@ import AddMediaDialog from "~/components/media/dialogs/media";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAllMedia, uploadFile } from "~/services/media.service";
 import type { MediaType } from "~/interfaces/media.type";
+import { useEffect } from "react";
+import useMediaState from "~/store/media.store";
 
 type LoaderData = {
   user: UserType;
@@ -87,6 +89,11 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function Project() {
   const [searchParams] = useSearchParams();
   const { url, project, files } = useLoaderData<LoaderData>();
+  const addFilesToMediaState = useMediaState((state) => state.addFiles);
+
+  useEffect(() => {
+    addFilesToMediaState(files as any);
+  }, [files]);
 
   return (
     <div className="flex flex-row w-full h-full">

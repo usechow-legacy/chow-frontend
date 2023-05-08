@@ -1,10 +1,11 @@
-import { HTMLAttributes, ReactNode, useState } from "react";
-import type { IconType } from "react-icons";
+import { HTMLAttributes, useEffect, useState } from "react";
 import { Label } from "./label";
 import InputMessage from "~/components/ui/inputMessage";
 import { HiOutlinePhoto } from "react-icons/hi2";
 import { useNavigate, useSearchParams } from "@remix-run/react";
 import Actions from "~/constants/actions.constants";
+import useMediaState from "~/store/media.store";
+import type { MediaType } from "~/interfaces/media.type";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
   url: string;
@@ -12,7 +13,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   label?: string;
   name: string;
   error?: string;
-  value?: File;
+  value?: MediaType;
 }
 
 export default function FileInput({
@@ -27,7 +28,15 @@ export default function FileInput({
 }: Props) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [file, setFile] = useState<File | undefined>(value);
+  const filesFromState = useMediaState((state) => state.files);
+  const [file, setFile] = useState<MediaType | undefined>(value);
+
+  useEffect(() => {
+    const selectedFile = filesFromState.find(
+      (f) => f.id === Number.parseInt(searchParams.get(name) ?? "")
+    );
+    setFile(selectedFile);
+  }, [searchParams]);
 
   return (
     <div>
@@ -35,17 +44,21 @@ export default function FileInput({
       <div>
         <div
           onClick={() => {
+            searchParams.delete(name);
             searchParams.append(Actions.SELECT_MEDIA, name);
             navigate(`?${searchParams.toString()}`);
           }}
           className="relative flex flex-col items-center justify-center w-full border rounded-lg aspect-video border-gray-84"
         >
-          <img
-            src={file && URL.createObjectURL(file)}
-            alt="Uploaded file"
-            className={file ? "w-auto visible" : "hidden"}
-          />
-          <HiOutlinePhoto className="text-gray-40" size={32} />
+          {file ? (
+            <img
+              src={file && file.url}
+              alt="Uploaded file"
+              className={file ? "w-auto visible" : "hidden"}
+            />
+          ) : (
+            <HiOutlinePhoto className="text-gray-40" size={32} />
+          )}
         </div>
         <InputMessage error={error} type="error" />
       </div>
