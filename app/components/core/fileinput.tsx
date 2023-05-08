@@ -48,7 +48,7 @@ export default function FileInput({
             searchParams.append(Actions.SELECT_MEDIA, name);
             navigate(`?${searchParams.toString()}`);
           }}
-          className="relative flex flex-col items-center justify-center w-full border rounded-lg aspect-video border-gray-84"
+          className="relative flex flex-col items-center justify-center w-full border rounded-lg overflow-hidden aspect-video border-gray-84"
         >
           {file ? (
             <img

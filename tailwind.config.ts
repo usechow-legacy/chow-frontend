@@ -23,6 +23,9 @@ export default {
       boxShadow: {
         default: "0 0 16px 0 rgba(0, 0, 0, 0.04)",
       },
+      width: {
+        528: "528px",
+      }
     },
   },
   plugins: [],

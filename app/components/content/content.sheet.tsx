@@ -60,7 +60,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
         </div>
 
         <div className="flex flex-col justify-between flex-1">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
             {model?.fields?.map((field) => (
               <FieldSwitch
                 key={field.id}

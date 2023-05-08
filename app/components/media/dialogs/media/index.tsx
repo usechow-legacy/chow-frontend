@@ -102,7 +102,7 @@ export default function AddMediaDialog({ url, action }: Props) {
             <img
               src={values.file}
               alt="Uploaded file"
-              className={values.file ? "w-auto visible" : "hidden"}
+              className={values.file ? "w-528 visible" : "hidden"}
             />
             <div className={values.file && "hidden"}>
               <input
@@ -122,7 +122,7 @@ export default function AddMediaDialog({ url, action }: Props) {
         </div>
 
         <div className="flex flex-row space-x-4">
-          <div className="w-60">
+          <div className="w-64">
             <Input
               name="name"
               type="text"
@@ -134,7 +134,7 @@ export default function AddMediaDialog({ url, action }: Props) {
             />
           </div>
 
-          <div className="w-60">
+          <div className="w-64">
             <Input
               name="path"
               type="text"
