@@ -1,8 +1,10 @@
-import { LoaderFunction, MetaFunction, json } from "@remix-run/node";
 import type {
-  ProjectRawType,
-  ProjectType,
-} from "../../interfaces/projects.type";
+  ActionFunction,
+  LoaderFunction,
+  MetaFunction,
+} from "@remix-run/node";
+import { json } from "@remix-run/node";
+import type { ProjectType } from "../../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
@@ -10,11 +12,18 @@ import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import Actions from "~/constants/actions.constants";
+import AddMediaDialog from "~/components/media/dialogs/media";
+import { getProjectByPhysicalName } from "~/services/projects.service";
+import { getAllMedia, uploadFile } from "~/services/media.service";
+import type { MediaType } from "~/interfaces/media.type";
+import { useEffect } from "react";
+import useMediaState from "~/store/media.store";
 
 type LoaderData = {
   user: UserType;
   url: string;
-  project: ProjectRawType;
+  project: ProjectType;
+  files: Array<MediaType>;
 };
 
 export const meta: MetaFunction = () => ({
@@ -23,6 +32,10 @@ export const meta: MetaFunction = () => ({
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug!
+  );
 
   // Fetch user data
   const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
@@ -33,37 +46,66 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const user = await userResponse.json();
 
-  // Fetch project data
-  const response = await fetch(
-    buildApiLink(`/projects/${params.projectSlug}`),
-    {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    }
-  );
-  const project: ProjectRawType = await response.json();
+  const files = await getAllMedia({
+    token: accessToken,
+    apiKey: project.apiKey!,
+  });
 
   return json<LoaderData>({
     user,
     url: new URL(request.url).pathname,
     project,
+    files,
   });
+};
+
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug!
+  );
+
+  const body = await request.formData();
+  const action = body.get("action");
+  const file = body.get("file");
+  const name = body.get("name");
+  const description = body.get("description");
+
+  switch (action) {
+    case Actions.ADD_MEDIA:
+      return uploadFile({
+        apiKey: project.apiKey!,
+        file: file as File,
+        name: name as string,
+        description: description as string,
+      });
+
+    default:
+      throw new Error("Invalid action");
+  }
 };
 
 export default function Project() {
   const [searchParams] = useSearchParams();
-  const { url, project } = useLoaderData<LoaderData>();
+  const { url, project, files } = useLoaderData<LoaderData>();
+  const addFilesToMediaState = useMediaState((state) => state.addFiles);
+
+  useEffect(() => {
+    addFilesToMediaState(files as any);
+  }, [files]);
 
   return (
     <div className="flex flex-row w-full h-full">
       <Sidebar project={project} />
-
       <Outlet />
 
       {searchParams.get(Actions.SELECT_MEDIA) && (
-        <SelectMediaDialog url={url} />
+        <SelectMediaDialog url={url} files={files} />
+      )}
+
+      {searchParams.get(Actions.ADD_MEDIA) && (
+        <AddMediaDialog url={url} action={Actions.ADD_MEDIA} />
       )}
     </div>
   );

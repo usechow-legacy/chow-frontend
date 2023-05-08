@@ -6,7 +6,7 @@ module.exports = {
   ignoredRouteFiles: [".*"],
   serverModuleFormat: "cjs",
   future: {
-    unstable_dev: true,
+    // unstable_dev: true,
     v2_normalizeFormMethod: true,
   },
   // appDirectory: "app",

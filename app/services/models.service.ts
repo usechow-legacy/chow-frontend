@@ -177,16 +177,6 @@ export const addField: AddFieldType = async (
     }),
   };
 
-  console.log({
-    logical_name: logicalName,
-    physical_name: physicalName,
-    description,
-    type_id: fieldType,
-    required,
-    model_id: modelId,
-    multiple_values: multipleValues,
-  });
-
   try {
     executeValidation(fieldErrors);
     const response = await fetch(buildApiLink("/models/fields"), {

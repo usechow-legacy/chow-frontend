@@ -51,7 +51,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
       >
         <div className="flex flex-row items-center justify-between">
           <h3 className="text-lg font-medium leading-6 text-gray-900">
-            Aggiungi un nuovo campo
+            {model.logical_name}
           </h3>
           <HiXMark
             className="cursor-pointer stroke-1"
@@ -60,21 +60,14 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
         </div>
 
         <div className="flex flex-col justify-between flex-1">
-          <div className="grid grid-cols-2 gap-x-4 gap-y-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
             {model?.fields?.map((field) => (
-              <div key={field.id}>
-                <FieldSwitch field={field} values={values} />
-                {/* <div className="w-60">
-                  <Input
-                    label={field.logical_name}
-                    type="text"
-                    name={field.physical_name}
-                    placeholder={field.logical_name}
-                    value={values[field.physical_name] as string}
-                    setValue={() => {}}
-                  />
-                </div> */}
-              </div>
+              <FieldSwitch
+                key={field.id}
+                field={field}
+                values={values}
+                url={url}
+              />
             ))}
           </div>
 
@@ -96,7 +89,6 @@ const getValues = (
   row: { [key: string]: unknown } | undefined
 ) => {
   if (!fields || !row) return {};
-  console.log({ action, fields, row });
 
   let values: { [key: string]: unknown } = {};
   fields.forEach(

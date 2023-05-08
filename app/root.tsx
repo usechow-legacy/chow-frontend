@@ -8,7 +8,7 @@ import {
   ScrollRestoration,
 } from "@remix-run/react";
 
-import styles from "./styles/app.css";
+import stylesheet from "~/tailwind.css";
 
 export function links() {
   return [
@@ -17,7 +17,7 @@ export function links() {
       href: "/favicon.ico",
       type: "image/png",
     },
-    { rel: "stylesheet", href: styles },
+    { rel: "stylesheet", href: stylesheet },
   ];
 }
 

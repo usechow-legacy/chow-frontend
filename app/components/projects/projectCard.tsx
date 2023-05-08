@@ -12,7 +12,11 @@ export default function ProjectCard({ project }: Props) {
     <Link to={`${routes.projects.index}/${project.physicalName}/editor`}>
       <div className="flex flex-col p-4 space-y-4 transition-colors bg-white border rounded-lg border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
         <div className="w-full">
-          <img src={project.logo.path} alt="huawei" className="h-10" />
+          <img
+            src={project.logo.path}
+            alt={project.logicalName}
+            className="h-10"
+          />
         </div>
         <div className="flex flex-col space-y-3">
           <div className="flex flex-row space-x-3 align-end">

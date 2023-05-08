@@ -1,15 +1,15 @@
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/models/field.type";
 import Input from "../core/input";
+import FileInput from "../core/fileinput";
 
 type Props = {
+  url: string;
   field: FieldType;
   values: { [key: string]: unknown };
 };
 
-export default function FieldSwitch({ field, values }: Props) {
-  console.log(field);
-
+export default function FieldSwitch({ url, field, values }: Props) {
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
@@ -26,7 +26,15 @@ export default function FieldSwitch({ field, values }: Props) {
       );
 
     case FieldTypes.MEDIA:
-      return <div>ciao</div>;
+      return (
+        <div className="col-span-2">
+          <FileInput
+            label={field.logical_name}
+            name={field.physical_name}
+            url={url}
+          />
+        </div>
+      );
 
     default:
       return <div>Non supportato</div>;

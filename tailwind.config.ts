@@ -1,4 +1,6 @@
-module.exports = {
+import type { Config } from 'tailwindcss'
+
+export default {
   content: ["./app/**/*.{js,ts,jsx,tsx}"],
   theme: {
     fontFamily: {
@@ -21,7 +23,11 @@ module.exports = {
       boxShadow: {
         default: "0 0 16px 0 rgba(0, 0, 0, 0.04)",
       },
+      width: {
+        528: "528px",
+      }
     },
   },
   plugins: [],
-};
+} satisfies Config
+
