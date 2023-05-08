@@ -6,8 +6,7 @@
   "sideEffects": false,
   "version": "0.0.2",
   "scripts": {
-    "build": "yarn build:css && remix build",
-    "build:css": "tailwindcss -m -i ./styles/app.css -o app/styles/app.css",
+    "build": "remix build",
     "dev": "doppler run --command=\"remix dev\"",
     "start": "doppler run --command=\"remix-serve build\""
   },
