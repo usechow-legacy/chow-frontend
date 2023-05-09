@@ -4,7 +4,10 @@ import EditorChip from "./editor/chip/chip";
 import EditorSection from "./editor/section/section";
 import { routes } from "~/constants";
 
-type Props = { title: string; sections: Array<SectionType> };
+type Props = {
+  title: string;
+  sections: Array<SectionType>;
+};
 
 export default function ModelsSidebar({ title, sections }: Props) {
   return (

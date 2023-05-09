@@ -73,7 +73,7 @@ export default function Models() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Editor" sections={sections} />
+      <ModelsSidebar title="Models" sections={sections} />
       <Outlet />
       {searchParams.get("action") === "add_section" && (
         <AddSectionDialog url={url} />
