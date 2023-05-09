@@ -31,10 +31,16 @@ export default function EditorSection({ label, section, models }: Props) {
             <SectionModel
               key={id}
               label={logical_name}
-              slug={`${location.pathname}/${physical_name}`}
+              slug={_getSlug(location.pathname, physical_name)}
             />
           ))}
       </div>
     </div>
   );
 }
+
+const _getSlug = (pathname: string, physicalName: string) => {
+  const splittedPathname = pathname.split("/");
+
+  return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${splittedPathname[4]}/${physicalName}`;
+};
