@@ -63,7 +63,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug!,
         body,
       });
-      console.log({ createdModel });
 
       return redirect(
         `/projects/${params.projectSlug}/editor/${createdModel.physical_name}`
@@ -82,7 +81,10 @@ export default function Models() {
 
   useEffect(() => {
     if (location.pathname && location.pathname.split("/").length === 4) {
-      navigate(`${url}/editor`);
+      const splittedPathname = location.pathname.split("/");
+      navigate(
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
+      );
     }
   }, [location.pathname]);
 
