@@ -36,7 +36,7 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
     case FieldTypes.RELATION:
       return (
         <div className="space-y-4">
-          <input type="hidden" name="model_id" value={relationModel} />
+          <input type="hidden" name="relation_model_id" value={relationModel} />
           <input
             type="hidden"
             name="relation_type"
