@@ -1,4 +1,4 @@
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { Listbox, Transition } from "@headlessui/react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { Label } from "./label";
@@ -7,11 +7,16 @@ import { HiChevronDown } from "react-icons/hi2";
 type Props = {
   label?: string;
   models: Array<ModelType>;
+  selected: number;
+  setSelected: (id: number) => void;
 };
 
-export default function Select({ label, models }: Props) {
-  const [selected, setSelected] = useState<number>(models[0].id);
-
+export default function Select({
+  label,
+  models,
+  selected,
+  setSelected,
+}: Props) {
   const _getModelById = (id: number) => {
     return models.find((model) => model.id === id);
   };
@@ -19,6 +24,7 @@ export default function Select({ label, models }: Props) {
   return (
     <div className="relative">
       {label && <Label>{label}</Label>}
+
       <div className="flex flex-row items-center border rounded-lg border-gray-84">
         <Listbox
           value={selected}
