@@ -10,16 +10,27 @@ type Props = {
 };
 
 export default function Select({ label, models }: Props) {
-  const [selected, setSelected] = useState<ModelType>(models[0]);
+  const [selected, setSelected] = useState<number>(models[0].id);
+
+  const _getModelById = (id: number) => {
+    return models.find((model) => model.id === id);
+  };
 
   return (
     <div className="relative">
       {label && <Label>{label}</Label>}
       <div className="flex flex-row items-center border rounded-lg border-gray-84">
-        <Listbox value={selected} onChange={setSelected}>
+        <Listbox
+          value={selected}
+          onChange={(value) => {
+            setSelected(_getModelById(value)?.id ?? models[0].id);
+          }}
+        >
           <div className="w-full">
             <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
-              <span className="block truncate">{selected.logical_name}</span>
+              <span className="block truncate">
+                {_getModelById(selected)?.logical_name}
+              </span>
               <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
                 <HiChevronDown className="w-4 h-4 text-gray-400" />
               </span>
