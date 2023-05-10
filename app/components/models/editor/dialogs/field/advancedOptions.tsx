@@ -11,6 +11,7 @@ type Props = {
 
 export default function AdvancedOptions({ type, models = [] }: Props) {
   const [multipleValues, setMultipleValues] = useState<number>(0);
+  const [relationType, setRelationType] = useState<number>(0);
 
   switch (type) {
     case FieldTypes.MEDIA:
@@ -30,8 +31,29 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
 
     case FieldTypes.RELATION:
       return (
-        <div>
-          <Select models={models} />
+        <div className="space-y-4">
+          <Select label="Modello" models={models} />
+          <Radio
+            name="relation_type"
+            label="Tipo di relazione"
+            info="Seleziona il tipo della relazione."
+            options={[
+              {
+                id: 0,
+                label: "1 x 1",
+              },
+              {
+                id: 1,
+                label: "1 x N",
+              },
+              {
+                id: 2,
+                label: "N x N",
+              },
+            ]}
+            value={relationType}
+            setValue={setRelationType}
+          />
         </div>
       );
 

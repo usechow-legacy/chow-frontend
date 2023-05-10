@@ -173,7 +173,10 @@ export default function FieldDialog({
 
           {/* <div className="w-full h-px bg-gray-94" /> */}
 
-          <AdvancedOptions type={_getFieldType(action, field, searchParams)} />
+          <AdvancedOptions
+            type={_getFieldType(action, field, searchParams)}
+            models={models}
+          />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />
 
