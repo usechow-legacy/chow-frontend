@@ -1,7 +1,14 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import {
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "@remix-run/react";
+import { useEffect } from "react";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
@@ -70,6 +77,14 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function Models() {
   const { url, sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname && location.pathname.split("/").length === 4) {
+      navigate(`${url}/editor`);
+    }
+  }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">
