@@ -1,7 +1,14 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import {
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "@remix-run/react";
+import { useEffect } from "react";
 import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
@@ -56,7 +63,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug!,
         body,
       });
-      console.log({ createdModel });
 
       return redirect(
         `/projects/${params.projectSlug}/editor/${createdModel.physical_name}`
@@ -70,10 +76,21 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function Models() {
   const { url, sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname && location.pathname.split("/").length === 4) {
+      const splittedPathname = location.pathname.split("/");
+      navigate(
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
+      );
+    }
+  }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Editor" sections={sections} />
+      <ModelsSidebar title="Models" sections={sections} />
       <Outlet />
       {searchParams.get("action") === "add_section" && (
         <AddSectionDialog url={url} />

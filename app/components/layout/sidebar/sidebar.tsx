@@ -21,12 +21,12 @@ export default function Sidebar({ project }: Props) {
       <div className="flex flex-col justify-between h-full px-6 py-6">
         <div className="flex flex-col space-y-10">
           <ActionIcon
-            to={`/projects/${project.physicalName}/editor`}
+            to={`/projects/${project.physicalName}/models`}
             defaultIcon={HiOutlineSquares2X2}
             activeIcon={HiSquares2X2}
           />
           <ActionIcon
-            to={`/projects/${project.physicalName}/content`}
+            to={`/projects/${project.physicalName}/pages`}
             defaultIcon={HiOutlineRectangleStack}
             activeIcon={HiRectangleStack}
           />

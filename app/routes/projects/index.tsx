@@ -5,11 +5,13 @@ import type {
 } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { useEffect } from "react";
 import Button from "~/components/core/button";
 import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
 import ProjectCard from "~/components/projects/projectCard";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { addProject, getProjects } from "~/services/projects.service";
+import useProjectState from "~/store/project.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderDataType = {
@@ -46,6 +48,13 @@ export default function Index() {
   const [searchParams] = useSearchParams();
   const { url, projects } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
+  const setProjects = useProjectState((state) => state.setProjects);
+
+  useEffect(() => {
+    if (setProjects) {
+      setProjects(projects);
+    }
+  }, [projects, setProjects]);
 
   return (
     <div className="py-4 px-4 space-y-4 h-full">

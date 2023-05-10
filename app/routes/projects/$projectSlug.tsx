@@ -18,6 +18,7 @@ import { getAllMedia, uploadFile } from "~/services/media.service";
 import type { MediaType } from "~/interfaces/media.type";
 import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
+import useProjectState from "~/store/project.store";
 
 type LoaderData = {
   user: UserType;
@@ -90,6 +91,13 @@ export default function Project() {
   const [searchParams] = useSearchParams();
   const { url, project, files } = useLoaderData<LoaderData>();
   const addFilesToMediaState = useMediaState((state) => state.addFiles);
+  const setActiveProject = useProjectState((state) => state.setActiveProject);
+
+  useEffect(() => {
+    if (setActiveProject) {
+      setActiveProject(project);
+    }
+  }, [project, setActiveProject]);
 
   useEffect(() => {
     addFilesToMediaState(files as any);
@@ -101,7 +109,7 @@ export default function Project() {
       <Outlet />
 
       {searchParams.get(Actions.SELECT_MEDIA) && (
-        <SelectMediaDialog url={url} files={files} />
+        <SelectMediaDialog url={url} files={files as any} />
       )}
 
       {searchParams.get(Actions.ADD_MEDIA) && (
