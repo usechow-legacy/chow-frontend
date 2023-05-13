@@ -1,24 +1,23 @@
 import { Fragment } from "react";
 import { Listbox, Transition } from "@headlessui/react";
-import type { ModelType } from "~/interfaces/models/model.type";
 import { Label } from "./label";
 import { HiChevronDown } from "react-icons/hi2";
 
 type Props = {
   label?: string;
-  models: Array<ModelType>;
+  values: Array<{ id: number; label: string }>;
   selected: number;
   setSelected: (id: number) => void;
 };
 
 export default function Select({
   label,
-  models,
+  values,
   selected,
   setSelected,
 }: Props) {
-  const _getModelById = (id: number) => {
-    return models.find((model) => model.id === id);
+  const _getValueById = (id: number) => {
+    return values.find((value) => (value as any).id === id);
   };
 
   return (
@@ -29,13 +28,13 @@ export default function Select({
         <Listbox
           value={selected}
           onChange={(value) => {
-            setSelected(_getModelById(value)?.id ?? models[0].id);
+            setSelected(_getValueById(value)?.id ?? values[0].id);
           }}
         >
           <div className="w-full">
             <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
               <span className="block truncate">
-                {_getModelById(selected)?.logical_name}
+                {_getValueById(selected)?.label}
               </span>
               <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
                 <HiChevronDown className="w-4 h-4 text-gray-400" />
@@ -48,15 +47,15 @@ export default function Select({
               leaveTo="opacity-0"
             >
               <Listbox.Options className="absolute z-20 w-full py-1 mt-2 overflow-auto text-base bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                {models.map((model) => (
+                {values.map((value) => (
                   <Listbox.Option
-                    key={model.id}
+                    key={value.id}
                     className={({ active }) =>
                       `relative cursor-default select-none py-2 pl-10 pr-4 ${
                         active ? "bg-amber-100 text-amber-900" : "text-gray-900"
                       }`
                     }
-                    value={model.id}
+                    value={value.id}
                   >
                     {({ selected }) => (
                       <span
@@ -64,7 +63,7 @@ export default function Select({
                           selected ? "font-medium" : "font-normal"
                         }`}
                       >
-                        {model.logical_name}
+                        {value.label}
                       </span>
                     )}
                   </Listbox.Option>

@@ -8,7 +8,6 @@ import Select from "~/components/core/select";
 import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
-import { FieldTypes } from "~/data/fields.data";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -170,8 +169,6 @@ export default function FieldDialog({
             setValue={(value) => setValues({ ...values, description: value })}
             error={errors.description}
           />
-
-          {/* <div className="w-full h-px bg-gray-94" /> */}
 
           <AdvancedOptions
             type={_getFieldType(action, field, searchParams)}

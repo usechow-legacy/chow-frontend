@@ -2,6 +2,7 @@ import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/models/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
+import Select from "../core/select";
 
 type Props = {
   url: string;
@@ -35,6 +36,22 @@ export default function FieldSwitch({ url, field, values }: Props) {
           />
         </div>
       );
+
+    // aggiungere select dei dati
+    case FieldTypes.RELATION: {
+      return (
+        <div>
+          <Select
+            label={field.logical_name}
+            values={[]}
+            selected={0}
+            setSelected={(value) => {
+              console.log({ value });
+            }}
+          />
+        </div>
+      );
+    }
 
     default:
       return <div>Non supportato</div>;

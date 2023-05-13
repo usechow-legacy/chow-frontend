@@ -45,7 +45,10 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
 
           <Select
             label="Modello"
-            models={models}
+            values={models.map((model) => ({
+              id: model.id,
+              label: model.logical_name,
+            }))}
             selected={relationModel}
             setSelected={setRelationModel}
           />
