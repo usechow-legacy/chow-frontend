@@ -3,7 +3,6 @@ import type { SectionType } from "~/interfaces/models/section.type";
 import EditorChip from "./editor/chip/chip";
 import EditorSection from "./editor/section/section";
 import { routes } from "~/constants";
-import { useState } from "react";
 
 type Props = {
   title: string;
@@ -18,9 +17,9 @@ export default function ModelsSidebar({ title, sections }: Props) {
       <EditorChip />
       <div className="h-6" />
       <div className="flex flex-col w-full">
-        {sections.map(({ id, logical_name, models }) => (
+        {sections.map(({ id, logical_name, content }) => (
           <div key={id}>
-            <EditorSection section={id} label={logical_name} models={models} />
+            <EditorSection section={id} label={logical_name} models={content} />
             <div className="w-full h-px my-6 bg-gray-94" />
           </div>
         ))}

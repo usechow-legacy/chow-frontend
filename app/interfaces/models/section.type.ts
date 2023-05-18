@@ -6,5 +6,5 @@ export interface SectionType {
   physical_name: string;
   created_at: string;
   updated_at: string;
-  models: Array<ModelType>;
+  content: Array<ModelType>;
 }
