@@ -43,7 +43,12 @@ export default function FieldSwitch({ url, field, values }: Props) {
         <div>
           <Select
             label={field.logical_name}
-            values={[]}
+            values={[
+              {
+                id: 1,
+                label: "Luca Rossi",
+              },
+            ]}
             selected={0}
             setSelected={(value) => {
               console.log({ value });

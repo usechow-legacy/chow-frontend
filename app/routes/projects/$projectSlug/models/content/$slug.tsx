@@ -7,7 +7,7 @@ import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
-import { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { getRelationData } from "~/services/content.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
@@ -46,7 +46,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   );
 
   console.log({ relationFields });
-  const relationData = await getRelationData(relationFields[0]);
+  const relationData = await getRelationData({
+    apiKey: project.apiKey!,
+    field: relationFields[0],
+  });
   console.log({ relationData });
 
   const contentResponse = await fetch(buildApiLink(`/content`), {
