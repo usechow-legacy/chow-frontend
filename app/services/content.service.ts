@@ -2,11 +2,10 @@ import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
-import type { FieldType } from "~/interfaces/models/field.type";
 
 export type GetRelationDataInput = {
   apiKey: string;
-  field: FieldType;
+  id: string;
 };
 export type GetRelationData = (input: GetRelationDataInput) => Promise<
   ServiceResponse<{
@@ -14,19 +13,17 @@ export type GetRelationData = (input: GetRelationDataInput) => Promise<
   }>
 >;
 
-export const getRelationData: GetRelationData = async ({ apiKey, field }) => {
+export const getRelationData: GetRelationData = async ({ apiKey, id }) => {
   try {
-    const response = await fetch(
-      buildApiLink(`/content/relation/${field.id}`),
-      {
-        method: "GET",
-        headers: {
-          "x-api-key": apiKey,
-        },
-      }
-    );
+    const response = await fetch(buildApiLink(`/content/relation/${id}`), {
+      method: "GET",
+      headers: {
+        "x-api-key": apiKey,
+      },
+    });
 
     if (response.status !== 200) {
+      console.log(response.status);
       throw new Error("SERVER_ERROR");
     }
 

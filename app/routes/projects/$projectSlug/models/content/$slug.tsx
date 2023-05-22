@@ -41,17 +41,6 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const model = await modelResponse.json();
 
-  const relationFields = model.fields.filter(
-    (field: FieldType) => field.type === 7
-  );
-
-  console.log({ relationFields });
-  const relationData = await getRelationData({
-    apiKey: project.apiKey!,
-    field: relationFields[0],
-  });
-  console.log({ relationData });
-
   const contentResponse = await fetch(buildApiLink(`/content`), {
     method: "GET",
     headers: {
@@ -61,8 +50,6 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     },
   });
   const content = await contentResponse.json();
-
-  console.log({ fields: model.fields });
 
   return { url: new URL(request.url).pathname, model, content, params };
 };

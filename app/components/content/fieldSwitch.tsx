@@ -50,6 +50,7 @@ export default function FieldSwitch({ url, field, values }: Props) {
               },
             ]}
             selected={0}
+            loadDataWithFetcher={true}
             setSelected={(value) => {
               console.log({ value });
             }}
