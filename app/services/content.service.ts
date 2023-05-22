@@ -38,3 +38,40 @@ export const getRelationData: GetRelationData = async ({ apiKey, id }) => {
     return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
+
+export type AddContentInput = {
+  apiKey: string;
+  model: number;
+  data: { [key: string]: unknown };
+};
+export type AddContent = (
+  input: AddContentInput
+) => Promise<ServiceResponse<{ [key: string]: unknown }>>;
+
+export const addContent: AddContent = async ({ apiKey, model, data }) => {
+  try {
+    const response = await fetch(buildApiLink(`/content`), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        model: model.toString(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.status !== 200) {
+      console.log(response.status);
+      throw new Error("SERVER_ERROR");
+    }
+
+    return { success: true, data: {} };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `getRelationData: ${apiKey}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
