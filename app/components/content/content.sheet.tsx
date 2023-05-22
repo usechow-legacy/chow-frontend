@@ -66,6 +66,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
                 key={field.id}
                 field={field}
                 values={values}
+                setValues={setValues}
                 url={url}
               />
             ))}

@@ -1,3 +1,4 @@
+import type { Dispatch, SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/models/field.type";
 import Input from "../core/input";
@@ -8,9 +9,10 @@ type Props = {
   url: string;
   field: FieldType;
   values: { [key: string]: unknown };
+  setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
 };
 
-export default function FieldSwitch({ url, field, values }: Props) {
+export default function FieldSwitch({ url, field, values, setValues }: Props) {
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
@@ -43,16 +45,10 @@ export default function FieldSwitch({ url, field, values }: Props) {
         <div>
           <Select
             label={field.logical_name}
-            values={[
-              {
-                id: 1,
-                label: "Luca Rossi",
-              },
-            ]}
-            selected={0}
-            loadDataWithFetcher={true}
+            selected={values[field.physical_name] as number}
+            relationFieldId={field.id}
             setSelected={(value) => {
-              console.log({ value });
+              setValues({ ...values, [field.physical_name]: value });
             }}
           />
         </div>

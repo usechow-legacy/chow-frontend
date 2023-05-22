@@ -1,38 +1,45 @@
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Listbox, Transition } from "@headlessui/react";
 import { Label } from "./label";
 import { HiChevronDown } from "react-icons/hi2";
-import { useFetcher } from "@remix-run/react";
+import { useFetcher, useParams } from "@remix-run/react";
 
 type Props = {
   label?: string;
-  values: Array<{ id: number; label: string }>;
   selected: number;
-  loadDataWithFetcher?: boolean;
+  relationFieldId?: number;
   setSelected: (id: number) => void;
 };
 
 export default function Select({
   label,
-  values,
   selected,
-  loadDataWithFetcher = false,
+  relationFieldId = 0,
   setSelected,
 }: Props) {
+  const [data, setData] = useState<Array<{ id: number; label: string }>>([]);
+  const params = useParams();
   const fetcher = useFetcher();
   const _getValueById = (id: number) => {
-    return values.find((value) => (value as any).id === id);
+    return data?.find((value) => (value as any).id === id);
   };
 
   useEffect(() => {
-    if (loadDataWithFetcher) {
-      fetcher.load("/api/acme-project/models/articoli/relation/15");
-    }
+    fetcher.load(
+      `/api/${params.projectSlug}/models/${params.slug}/relation/${relationFieldId}`
+    );
   }, []);
 
   useEffect(() => {
-    console.log({ fetcher });
-  }, [fetcher]);
+    if (fetcher.data) {
+      setData(
+        fetcher.data?.data?.map((value: any) => ({
+          id: value.id,
+          label: value.nome + " " + value.cognome, // TODO: permettere all'utente di scegliere quale campo visualizzare come label
+        }))
+      );
+    }
+  }, [fetcher.data]);
 
   return (
     <div className="relative">
@@ -42,14 +49,16 @@ export default function Select({
         <Listbox
           value={selected}
           onChange={(value) => {
-            setSelected(_getValueById(value)?.id ?? values[0].id);
+            setSelected(_getValueById(value)?.id ?? data[0].id);
           }}
         >
           <div className="w-full">
             <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
-              <span className="block truncate">
-                {_getValueById(selected)?.label}
-              </span>
+              {selected ? (
+                _getValueById(selected)?.label
+              ) : (
+                <span className="text-black text-opacity-50">Seleziona...</span>
+              )}
               <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
                 <HiChevronDown className="w-4 h-4 text-gray-400" />
               </span>
@@ -60,15 +69,8 @@ export default function Select({
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <Listbox.Options className="absolute z-20 w-full py-1 mt-2 overflow-auto text-base bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                {_buildList(
-                  loadDataWithFetcher && fetcher.data
-                    ? fetcher.data?.data?.map((value: any) => ({
-                        id: value.id,
-                        label: value.id,
-                      }))
-                    : values
-                )}
+              <Listbox.Options className="absolute z-20 w-full mt-2 overflow-auto text-base bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                {_buildList(data, selected)}
               </Listbox.Options>
             </Transition>
           </div>
@@ -78,26 +80,21 @@ export default function Select({
   );
 }
 
-const _buildList = (values: Array<{ id: number; label: string }>) => {
+const _buildList = (
+  values: Array<{ id: number; label: string }>,
+  selected: number
+) => {
   return values.map((value) => (
     <Listbox.Option
       key={value.id}
       className={({ active }) =>
-        `relative cursor-default select-none py-2 pl-10 pr-4 ${
+        `relative cursor-default select-none py-2 px-4 hover:bg-black hover:bg-opacity-5 m-2 rounded ${
           active ? "bg-amber-100 text-amber-900" : "text-gray-900"
-        }`
+        } ${selected === value.id && "bg-primary bg-opacity-20"}`
       }
       value={value.id}
     >
-      {({ selected }) => (
-        <span
-          className={`block truncate ${
-            selected ? "font-medium" : "font-normal"
-          }`}
-        >
-          {value.label}
-        </span>
-      )}
+      <span className={"block truncate"}>{value.label}</span>
     </Listbox.Option>
   ));
 };
