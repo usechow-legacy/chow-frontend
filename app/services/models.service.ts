@@ -346,3 +346,29 @@ export const getModels: GetModelsType = async ({ token, project }) => {
     throw error;
   }
 };
+
+export type GetModelInput = {
+  token: string;
+  project: string;
+  model: string;
+};
+export type GetModel = (
+  input: GetModelInput
+) => Promise<ServiceResponse<ModelType>>;
+
+export const getModel: GetModel = async ({ token, project, model }) => {
+  try {
+    const response = await fetch(buildApiLink(`/models/${model}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        project,
+      },
+    });
+
+    return { success: true, data: await response.json() };
+  } catch (error) {
+    console.log({ message: `getModel: ${token}`, error });
+    throw error;
+  }
+};
