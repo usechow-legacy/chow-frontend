@@ -5,6 +5,7 @@ import Actions from "~/constants/actions.constants";
 import { HiXMark } from "react-icons/hi2";
 import type { ModelType } from "~/interfaces/models/model.type";
 import type { MediaType } from "~/interfaces/media.type";
+import Spinner from "~/components/core/spinner";
 
 type Props = {
   cell: Cell<any, unknown>;
@@ -40,7 +41,11 @@ export default function CellComponent({ cell, model }: Props) {
               event.stopPropagation();
             }}
           >
-            <HiXMark className="stroke-1" />
+            {fetcher.state === "loading" || fetcher.state === "submitting" ? (
+              <Spinner variant="secondary" />
+            ) : (
+              <HiXMark className="stroke-1" />
+            )}
           </button>
         </fetcher.Form>
       </div>
