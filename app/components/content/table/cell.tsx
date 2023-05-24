@@ -16,9 +16,14 @@ export default function CellComponent({ cell, model }: Props) {
 
   if (cell.column.id === "checkbox") {
     return (
-      <div className="w-fit">
-        <input type="checkbox" name="checkbox" id="checkbox" />
-      </div>
+      <input
+        type="checkbox"
+        name="checkbox"
+        id="checkbox"
+        onClick={(event) => {
+          event.stopPropagation();
+        }}
+      />
     );
   }
 
@@ -28,10 +33,12 @@ export default function CellComponent({ cell, model }: Props) {
         <fetcher.Form method="POST" className="flex">
           <input type="hidden" name="id" value={cell.row.original.id} />
           <button
-            type="submit"
             className="p-2"
             name="action"
             value={Actions.DELETE_CONTENT}
+            onClick={(event) => {
+              event.stopPropagation();
+            }}
           >
             <HiXMark className="stroke-1" />
           </button>
