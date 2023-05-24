@@ -177,7 +177,11 @@ export default function ContentEditor() {
         </div>
       </div>
 
-      <Table columns={columns} data={content.map((row) => row) || []} />
+      <Table
+        columns={columns}
+        data={content.map((row) => row) || []}
+        model={model}
+      />
 
       {searchParams.get("action") === Actions.ADD_CONTENT && (
         <ContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />

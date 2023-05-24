@@ -3,12 +3,15 @@ import type { ServiceResponse } from "~/interfaces/core.type";
 import type { Cell } from "@tanstack/react-table";
 import Actions from "~/constants/actions.constants";
 import { HiXMark } from "react-icons/hi2";
+import type { ModelType } from "~/interfaces/models/model.type";
+import type { MediaType } from "~/interfaces/media.type";
 
 type Props = {
   cell: Cell<any, unknown>;
+  model: ModelType;
 };
 
-export default function CellComponent({ cell }: Props) {
+export default function CellComponent({ cell, model }: Props) {
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
 
   if (cell.column.id === "checkbox") {
@@ -39,7 +42,51 @@ export default function CellComponent({ cell }: Props) {
 
   return (
     <p className="text-sm text-black text-opacity-70">
-      {cell.getValue() as any}
+      {_getCellValue(cell, model) as any}
     </p>
   );
 }
+
+const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
+  const field = model.fields?.find(
+    (field) => field.physical_name === cell.column.id
+  );
+  const value = cell.getValue();
+
+  switch (field?.type) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5: {
+      return value;
+    }
+    case 6: {
+      if (!value) {
+        return "Media non presente";
+      }
+      const [media] = value as Array<MediaType>;
+
+      return (
+        <img
+          className="h-10 w-24 object-cover rounded-md"
+          src={media.url}
+          alt={media.description}
+        />
+      );
+    }
+    case 7: {
+      const relation = value as { [key: string]: unknown };
+      if (!relation) {
+        return "Relazione non presente";
+      }
+
+      return relation?.nome + " " + relation?.cognome;
+    }
+
+    default: {
+      return "Campo non supportato";
+    }
+  }
+};
