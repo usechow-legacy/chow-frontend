@@ -7,13 +7,15 @@ import {
 } from "@tanstack/react-table";
 import Actions from "~/constants/actions.constants";
 import CellComponent from "./cell";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 type Props = {
   columns: ColumnDef<any>[];
   data: Array<any>;
+  model: ModelType;
 };
 
-export default function Table({ columns, data }: Props) {
+export default function Table({ columns, data, model }: Props) {
   const navigate = useNavigate();
 
   const table = useReactTable({
@@ -57,7 +59,7 @@ export default function Table({ columns, data }: Props) {
           >
             {row.getVisibleCells().map((cell) => (
               <td key={cell.id} className="px-8 py-4 w-fit">
-                <CellComponent cell={cell} />
+                <CellComponent cell={cell} model={model} />
               </td>
             ))}
           </tr>

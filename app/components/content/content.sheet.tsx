@@ -1,4 +1,4 @@
-import { useNavigate } from "@remix-run/react";
+import { Form, useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
@@ -59,13 +59,15 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
           />
         </div>
 
-        <div className="flex flex-col justify-between flex-1">
+        <Form method="POST" className="flex flex-col justify-between flex-1">
+          <input type="hidden" name="action" value={Actions.ADD_CONTENT} />
           <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
             {model?.fields?.map((field) => (
               <FieldSwitch
                 key={field.id}
                 field={field}
                 values={values}
+                setValues={setValues}
                 url={url}
               />
             ))}
@@ -75,9 +77,11 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
             <Button className="w-full" variant="secondary">
               Annulla
             </Button>
-            <Button className="w-full">Salva</Button>
+            <Button className="w-full" type="submit">
+              Salva
+            </Button>
           </div>
-        </div>
+        </Form>
       </div>
     </div>
   );

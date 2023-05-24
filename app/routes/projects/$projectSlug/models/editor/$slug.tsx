@@ -56,6 +56,10 @@ export const action: ActionFunction = async ({ request, params }) => {
   const physicalName = body.get("physical_name") as string;
   const description = body.get("description") as string;
   const multipleValues = Number.parseInt(body.get("multiple_values") as string);
+  const relationModelId = Number.parseInt(
+    body.get("relation_model_id") as string
+  );
+  const relationType = body.get("relation_type") as string;
 
   switch (action) {
     case Actions.ADD_FIELD:
@@ -68,7 +72,9 @@ export const action: ActionFunction = async ({ request, params }) => {
         description,
         true,
         multipleValues === 1,
-        params.projectSlug!
+        params.projectSlug!,
+        relationModelId,
+        relationType
       );
 
     case Actions.EDIT_FIELD:

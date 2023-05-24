@@ -42,6 +42,7 @@ export const getAllMedia: GetAllMedia = async ({ token, apiKey }) => {
   });
 
   if (response.status !== 200) {
+    console.log(await response.json());
     throw new GenericError({
       name: Errors.SERVER_ERROR,
     });

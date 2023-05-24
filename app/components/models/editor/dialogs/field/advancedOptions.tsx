@@ -3,6 +3,7 @@ import { FieldTypes } from "~/data/fields.data";
 import Select from "~/components/core/select";
 import Radio from "~/components/core/radio";
 import { useState } from "react";
+import relationTypesConstants from "~/constants/relationTypes.constants";
 
 type Props = {
   type: FieldTypes;
@@ -11,6 +12,10 @@ type Props = {
 
 export default function AdvancedOptions({ type, models = [] }: Props) {
   const [multipleValues, setMultipleValues] = useState<number>(0);
+  const [relationModel, setRelationModel] = useState<number>(models[0].id);
+  const [relationType, setRelationType] = useState<number>(
+    relationTypesConstants[0].id
+  );
 
   switch (type) {
     case FieldTypes.MEDIA:
@@ -30,8 +35,31 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
 
     case FieldTypes.RELATION:
       return (
-        <div>
-          <Select models={models} />
+        <div className="space-y-4">
+          <input type="hidden" name="relation_model_id" value={relationModel} />
+          <input
+            type="hidden"
+            name="relation_type"
+            value={relationTypesConstants[relationType].value}
+          />
+
+          <Select
+            label="Modello"
+            values={models.map((model) => ({
+              id: model.id,
+              label: model.logical_name,
+            }))}
+            selected={relationModel}
+            setSelected={setRelationModel}
+          />
+          <Radio
+            name="relation_type_radio"
+            label="Tipo di relazione"
+            info="Seleziona il tipo della relazione."
+            options={relationTypesConstants}
+            value={relationType}
+            setValue={setRelationType}
+          />
         </div>
       );
 

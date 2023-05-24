@@ -25,7 +25,7 @@ export default function Index() {
   const { user } = useLoaderData<LoaderDataType>();
 
   return (
-    <div className="flex flex-col h-full">
+    <div className="flex flex-col h-full w-screen overflow-x-hidden">
       <div>
         <Statusbar user={user} />
       </div>

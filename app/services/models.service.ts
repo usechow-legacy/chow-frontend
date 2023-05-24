@@ -42,7 +42,9 @@ export type AddFieldType = (
   description: string,
   required: boolean,
   multipleValues: boolean,
-  project: string
+  project: string,
+  relationModelId: number,
+  relationType: string
 ) => Promise<ServiceResponse<unknown>>;
 
 export type UpdateFieldType = ({
@@ -141,7 +143,9 @@ export const addField: AddFieldType = async (
   description,
   required,
   multipleValues,
-  project
+  project,
+  relationModelId,
+  relationType
 ) => {
   const fieldErrors = {
     logical_name: validateString(logicalName || "", {
@@ -194,7 +198,14 @@ export const addField: AddFieldType = async (
         required,
         model_id: modelId,
         multiple_values: multipleValues,
+        relation_model_id: relationModelId,
+        relation_type: relationType,
       }),
+    });
+
+    console.log({
+      status: response.status,
+      body: response.status === 201 && (await response.json()),
     });
 
     if (!isEqual(response.status, 201)) {
@@ -332,6 +343,32 @@ export const getModels: GetModelsType = async ({ token, project }) => {
     return response.json();
   } catch (error) {
     console.log({ message: `getModels: ${token}`, error });
+    throw error;
+  }
+};
+
+export type GetModelInput = {
+  token: string;
+  project: string;
+  model: string;
+};
+export type GetModel = (
+  input: GetModelInput
+) => Promise<ServiceResponse<ModelType>>;
+
+export const getModel: GetModel = async ({ token, project, model }) => {
+  try {
+    const response = await fetch(buildApiLink(`/models/${model}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        project,
+      },
+    });
+
+    return { success: true, data: await response.json() };
+  } catch (error) {
+    console.log({ message: `getModel: ${token}`, error });
     throw error;
   }
 };

@@ -46,7 +46,7 @@ export default function Radio({
               className="absolute top-0 bottom-0 w-full p-0 m-0 ml-0 opacity-0 cursor-pointer"
             />
             <input type="hidden" name={name} value={value} />
-            <label>{option.label}</label>
+            <label className="text-sm">{option.label}</label>
           </div>
         ))}
       </div>
