@@ -7,9 +7,9 @@ import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
-import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { getRelationData } from "~/services/content.service";
+import { addContent } from "~/services/content.service";
+import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -56,9 +56,65 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
+
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  console.log({ action });
+  const modelId = Number.parseInt(body.get("model_id") as string);
+
+  switch (action) {
+    case Actions.ADD_CONTENT: {
+      const modelResponse = await getModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        model: params.slug!,
+      });
+
+      if (!modelResponse.success) {
+        throw new Error("Error during model fetching");
+      }
+      const fields = modelResponse.data.fields?.map((field) => field) || [];
+      let data: { [key: string]: unknown } = {};
+      fields.forEach((field) => {
+        switch (field.type) {
+          case 0:
+          case 1:
+          case 2:
+          case 3:
+            data[field.physical_name] = body.get(field.physical_name);
+            break;
+          case 4:
+          case 5:
+          case 6:
+            data[field.physical_name] = [
+              Number.parseInt(body.get(field.physical_name) as string),
+            ];
+            break;
+          case 7:
+            data[field.physical_name] = Number.parseInt(
+              body.get(field.physical_name) as string
+            );
+            break;
+        }
+      });
+      console.log({
+        ...data,
+        model: modelResponse.data.id,
+        apiKey: project.apiKey!,
+      });
+
+      const response = await addContent({
+        apiKey: project.apiKey!,
+        model: modelResponse.data.id,
+        data,
+      });
+
+      return {};
+    }
+  }
 
   return {};
 };

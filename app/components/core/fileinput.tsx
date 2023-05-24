@@ -14,6 +14,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   name: string;
   error?: string;
   value?: MediaType;
+  setValue?: (value: MediaType | undefined) => void;
 }
 
 export default function FileInput({
@@ -22,8 +23,8 @@ export default function FileInput({
   label,
   name,
   error,
-  onChange,
   value,
+  setValue,
   ...props
 }: Props) {
   const navigate = useNavigate();
@@ -37,6 +38,12 @@ export default function FileInput({
     );
     setFile(selectedFile);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (setValue) {
+      setValue(file);
+    }
+  }, [file]);
 
   return (
     <div>

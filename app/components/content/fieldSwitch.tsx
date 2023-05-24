@@ -31,10 +31,21 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
     case FieldTypes.MEDIA:
       return (
         <div className="col-span-2">
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={values[field.physical_name] as string}
+          />
           <FileInput
             label={field.logical_name}
             name={field.physical_name}
             url={url}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value ? value.id : undefined,
+              });
+            }}
           />
         </div>
       );
@@ -43,6 +54,11 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
     case FieldTypes.RELATION: {
       return (
         <div>
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={values[field.physical_name] as string}
+          />
           <Select
             label={field.logical_name}
             selected={values[field.physical_name] as number}

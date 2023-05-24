@@ -61,7 +61,7 @@ export const addContent: AddContent = async ({ apiKey, model, data }) => {
     });
 
     if (response.status !== 200) {
-      console.log(response.status);
+      console.log({ status: response.status, error: await response.json() });
       throw new Error("SERVER_ERROR");
     }
 
