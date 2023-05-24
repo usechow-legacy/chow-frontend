@@ -8,7 +8,7 @@ import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { addContent } from "~/services/content.service";
+import { addContent, deleteContent } from "~/services/content.service";
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -63,7 +63,6 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  const modelId = Number.parseInt(body.get("model_id") as string);
 
   switch (action) {
     case Actions.ADD_CONTENT: {
@@ -100,11 +99,6 @@ export const action: ActionFunction = async ({ request, params }) => {
             break;
         }
       });
-      console.log({
-        ...data,
-        model: modelResponse.data.id,
-        apiKey: project.apiKey!,
-      });
 
       const response = await addContent({
         apiKey: project.apiKey!,
@@ -113,6 +107,25 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       return {};
+    }
+
+    case Actions.DELETE_CONTENT: {
+      const modelResponse = await getModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        model: params.slug!,
+      });
+
+      if (!modelResponse.success) {
+        throw new Error("Error during model fetching");
+      }
+      const modelId = modelResponse.data.id;
+      const rowId = Number.parseInt(body.get("id") as string);
+      await deleteContent({
+        apiKey: project.apiKey!,
+        model: modelId,
+        id: rowId,
+      });
     }
   }
 

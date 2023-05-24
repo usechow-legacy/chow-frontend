@@ -71,7 +71,43 @@ export const addContent: AddContent = async ({ apiKey, model, data }) => {
       return { success: false, error: error.name, data: error.data };
     }
 
-    console.log({ message: `getRelationData: ${apiKey}`, error });
+    console.log({ message: `addContent: ${apiKey}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
+export type DeleteContentInput = {
+  apiKey: string;
+  model: number;
+  id: number;
+};
+export type DeleteContent = (
+  input: DeleteContentInput
+) => Promise<ServiceResponse<{}>>;
+
+export const deleteContent: DeleteContent = async ({ apiKey, model, id }) => {
+  try {
+    const response = await fetch(buildApiLink(`/content/${id}`), {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        model: model.toString(),
+      },
+    });
+
+    if (response.status !== 200) {
+      console.log({ status: response.status, error: await response.json() });
+      throw new Error("SERVER_ERROR");
+    }
+
+    return { success: true, data: {} };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `deleteContent: ${apiKey}`, error });
     return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
