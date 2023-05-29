@@ -22,6 +22,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
 
   useEffect(() => {
     setIsShowing(true);
+    console.log({ row });
   }, []);
 
   function closeModalClickingOutside(
@@ -60,7 +61,8 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
         </div>
 
         <Form method="POST" className="flex flex-col justify-between flex-1">
-          <input type="hidden" name="action" value={Actions.ADD_CONTENT} />
+          <input type="hidden" name="action" value={action} />
+          {row && <input type="hidden" name="id" value={row.id as string} />}
           <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
             {model?.fields?.map((field) => (
               <FieldSwitch

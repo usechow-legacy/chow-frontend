@@ -8,7 +8,11 @@ import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { addContent, deleteContent } from "~/services/content.service";
+import {
+  addContent,
+  deleteContent,
+  updateContent,
+} from "~/services/content.service";
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -65,7 +69,8 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action") as Actions;
 
   switch (action) {
-    case Actions.ADD_CONTENT: {
+    case Actions.ADD_CONTENT:
+    case Actions.EDIT_CONTENT: {
       const modelResponse = await getModel({
         token: accessToken,
         project: params.projectSlug!,
@@ -100,13 +105,20 @@ export const action: ActionFunction = async ({ request, params }) => {
         }
       });
 
-      const response = await addContent({
-        apiKey: project.apiKey!,
-        model: modelResponse.data.id,
-        data,
-      });
-
-      return {};
+      if (action === Actions.ADD_CONTENT) {
+        return addContent({
+          apiKey: project.apiKey!,
+          model: modelResponse.data.id,
+          data,
+        });
+      } else {
+        return updateContent({
+          apiKey: project.apiKey!,
+          model: modelResponse.data.id,
+          id: Number.parseInt(body.get("id") as string),
+          data,
+        });
+      }
     }
 
     case Actions.DELETE_CONTENT: {

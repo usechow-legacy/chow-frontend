@@ -76,6 +76,49 @@ export const addContent: AddContent = async ({ apiKey, model, data }) => {
   }
 };
 
+export type UpdateContentInput = {
+  apiKey: string;
+  model: number;
+  id: number;
+  data: { [key: string]: unknown };
+};
+export type UpdateContent = (
+  input: UpdateContentInput
+) => Promise<ServiceResponse<{ [key: string]: unknown }>>;
+
+export const updateContent: UpdateContent = async ({
+  apiKey,
+  model,
+  id,
+  data,
+}) => {
+  try {
+    const response = await fetch(buildApiLink(`/content/${id}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        model: model.toString(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.status !== 200) {
+      console.log({ status: response.status, error: await response.json() });
+      throw new Error("SERVER_ERROR");
+    }
+
+    return { success: true, data: {} };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `updateContent: ${apiKey}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
 export type DeleteContentInput = {
   apiKey: string;
   model: number;
