@@ -14,11 +14,13 @@ export type AddSectionType = ({
   project,
   logicalName,
   physicalName,
+  sectionFor,
 }: {
   token: string;
   project: string;
   logicalName: string;
   physicalName: string;
+  sectionFor: string;
 }) => Promise<{}>;
 
 export type AddModelType = ({
@@ -78,6 +80,7 @@ export const addSection: AddSectionType = async ({
   project,
   logicalName,
   physicalName,
+  sectionFor,
 }) => {
   try {
     const response = await fetch(buildApiLink("/sections"), {
@@ -90,8 +93,14 @@ export const addSection: AddSectionType = async ({
       body: JSON.stringify({
         logical_name: logicalName,
         physical_name: physicalName,
+        section_for: sectionFor,
       }),
     });
+
+    if (!isEqual(response.status, 201)) {
+      console.log({ status: response.status, body: await response.json() });
+      throw new Error("Error while creating section");
+    }
 
     return response.json();
   } catch (error) {

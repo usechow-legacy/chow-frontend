@@ -47,14 +47,16 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case "add_section":
+    case Actions.ADD_SECTION:
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
+
       await addSection({
         token: accessToken,
         project: params.projectSlug!,
         logicalName,
         physicalName,
+        sectionFor: "model",
       });
       return redirect(`/projects/${params.projectSlug}/models`);
 
