@@ -23,7 +23,12 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
             name={field.physical_name}
             placeholder={field.logical_name}
             value={values[field.physical_name] as string}
-            setValue={() => {}}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
           />
         </div>
       );
