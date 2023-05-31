@@ -60,7 +60,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
       return redirect(`/projects/${params.projectSlug}/models`);
 
-    case "add_model":
+    case Actions.ADD_MODEL:
       const createdModel = await addModel({
         token: accessToken,
         project: params.projectSlug!,
@@ -68,7 +68,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       return redirect(
-        `/projects/${params.projectSlug}/models/${createdModel.physical_name}`
+        `/projects/${params.projectSlug}/models/editor/${createdModel.physical_name}`
       );
 
     default:
