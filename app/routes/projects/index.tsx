@@ -57,7 +57,7 @@ export default function Index() {
   }, [projects, setProjects]);
 
   return (
-    <div className="py-4 px-4 space-y-4 h-full">
+    <div className="py-4 px-4 space-y-4 h-full flex flex-col">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
         <Button onClick={() => navigate("?action=add_project")}>
@@ -65,11 +65,17 @@ export default function Index() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
-        ))}
-      </div>
+      {projects.length === 0 ? (
+        <div className="flex w-full flex-1 items-center justify-center">
+          <p>Non hai ancora creato nessun progetto.</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">
+          {projects.map((project) => (
+            <ProjectCard key={project.id} project={project} />
+          ))}
+        </div>
+      )}
 
       {searchParams.get("action") === "add_project" && (
         <AddProjectDialog url={url} />
