@@ -16,7 +16,7 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
-        <div className="w-60">
+        <div className="w-64">
           <Input
             label={field.logical_name}
             type="text"
