@@ -8,7 +8,11 @@ import Button from "~/components/core/button";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { addContent } from "~/services/content.service";
+import {
+  addContent,
+  deleteContent,
+  updateContent,
+} from "~/services/content.service";
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -63,10 +67,10 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  const modelId = Number.parseInt(body.get("model_id") as string);
 
   switch (action) {
-    case Actions.ADD_CONTENT: {
+    case Actions.ADD_CONTENT:
+    case Actions.EDIT_CONTENT: {
       const modelResponse = await getModel({
         token: accessToken,
         project: params.projectSlug!,
@@ -100,19 +104,40 @@ export const action: ActionFunction = async ({ request, params }) => {
             break;
         }
       });
-      console.log({
-        ...data,
-        model: modelResponse.data.id,
-        apiKey: project.apiKey!,
+
+      if (action === Actions.ADD_CONTENT) {
+        return addContent({
+          apiKey: project.apiKey!,
+          model: modelResponse.data.id,
+          data,
+        });
+      } else {
+        return updateContent({
+          apiKey: project.apiKey!,
+          model: modelResponse.data.id,
+          id: Number.parseInt(body.get("id") as string),
+          data,
+        });
+      }
+    }
+
+    case Actions.DELETE_CONTENT: {
+      const modelResponse = await getModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        model: params.slug!,
       });
 
-      const response = await addContent({
+      if (!modelResponse.success) {
+        throw new Error("Error during model fetching");
+      }
+      const modelId = modelResponse.data.id;
+      const rowId = Number.parseInt(body.get("id") as string);
+      await deleteContent({
         apiKey: project.apiKey!,
-        model: modelResponse.data.id,
-        data,
+        model: modelId,
+        id: rowId,
       });
-
-      return {};
     }
   }
 
