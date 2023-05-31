@@ -2,6 +2,11 @@ enum Actions {
   // MODEL ACTIONS
   ADD_MODEL = "add_model",
 
+  // SECTION ACTIONS
+  ADD_SECTION = "add_section",
+  EDIT_SECTION = "edit_section",
+  DELETE_SECTION = "delete_section",
+
   // FIELD ACTIONS
   SELECT_FIELD_TYPE = "select_field_type",
   ADD_FIELD = "add_field",

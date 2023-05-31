@@ -13,6 +13,7 @@ import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
+import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import { addModel, addSection } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -92,10 +93,10 @@ export default function Models() {
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar title="Models" sections={sections} />
       <Outlet />
-      {searchParams.get("action") === "add_section" && (
+      {searchParams.get("action") === Actions.ADD_SECTION && (
         <AddSectionDialog url={url} />
       )}
-      {searchParams.get("action") === "add_model" &&
+      {searchParams.get("action") === Actions.ADD_MODEL &&
         searchParams.get("section") !== undefined && (
           <AddModelDialog
             url={url}
