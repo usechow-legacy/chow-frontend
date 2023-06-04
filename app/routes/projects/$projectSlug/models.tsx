@@ -13,6 +13,7 @@ import AddModelDialog from "~/components/models/editor/dialogs/addModel";
 import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
+import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import { addModel, addSection } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -46,18 +47,20 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case "add_section":
+    case Actions.ADD_SECTION:
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
+
       await addSection({
         token: accessToken,
         project: params.projectSlug!,
         logicalName,
         physicalName,
+        sectionFor: "model",
       });
-      return redirect(`/projects/${params.projectSlug}/editor`);
+      return redirect(`/projects/${params.projectSlug}/models`);
 
-    case "add_model":
+    case Actions.ADD_MODEL:
       const createdModel = await addModel({
         token: accessToken,
         project: params.projectSlug!,
@@ -65,7 +68,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       return redirect(
-        `/projects/${params.projectSlug}/editor/${createdModel.physical_name}`
+        `/projects/${params.projectSlug}/models/editor/${createdModel.physical_name}`
       );
 
     default:
@@ -92,10 +95,10 @@ export default function Models() {
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar title="Models" sections={sections} />
       <Outlet />
-      {searchParams.get("action") === "add_section" && (
+      {searchParams.get("action") === Actions.ADD_SECTION && (
         <AddSectionDialog url={url} />
       )}
-      {searchParams.get("action") === "add_model" &&
+      {searchParams.get("action") === Actions.ADD_MODEL &&
         searchParams.get("section") !== undefined && (
           <AddModelDialog
             url={url}

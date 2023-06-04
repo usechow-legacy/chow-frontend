@@ -1,45 +1,24 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 import { Listbox, Transition } from "@headlessui/react";
 import { Label } from "./label";
 import { HiChevronDown } from "react-icons/hi2";
-import { useFetcher, useParams } from "@remix-run/react";
 
 type Props = {
   label?: string;
+  values: Array<{ id: number; label: string }>;
   selected: number;
-  relationFieldId?: number;
   setSelected: (id: number) => void;
 };
 
 export default function Select({
   label,
+  values,
   selected,
-  relationFieldId = 0,
   setSelected,
 }: Props) {
-  const [data, setData] = useState<Array<{ id: number; label: string }>>([]);
-  const params = useParams();
-  const fetcher = useFetcher();
   const _getValueById = (id: number) => {
-    return data?.find((value) => (value as any).id === id);
+    return values?.find((value) => (value as any).id === id);
   };
-
-  useEffect(() => {
-    fetcher.load(
-      `/api/${params.projectSlug}/models/${params.slug}/relation/${relationFieldId}`
-    );
-  }, []);
-
-  useEffect(() => {
-    if (fetcher.data) {
-      setData(
-        fetcher.data?.data?.map((value: any) => ({
-          id: value.id,
-          label: value.nome + " " + value.cognome, // TODO: permettere all'utente di scegliere quale campo visualizzare come label
-        }))
-      );
-    }
-  }, [fetcher.data]);
 
   return (
     <div className="relative">
@@ -49,7 +28,7 @@ export default function Select({
         <Listbox
           value={selected}
           onChange={(value) => {
-            setSelected(_getValueById(value)?.id ?? data[0].id);
+            setSelected(_getValueById(value)?.id ?? values[0].id);
           }}
         >
           <div className="w-full">
@@ -70,7 +49,7 @@ export default function Select({
               leaveTo="opacity-0"
             >
               <Listbox.Options className="absolute z-20 w-full mt-2 overflow-auto text-base bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                {_buildList(data, selected)}
+                {_buildList(values, selected)}
               </Listbox.Options>
             </Transition>
           </div>

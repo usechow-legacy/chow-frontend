@@ -4,6 +4,8 @@ import type { FieldType } from "~/interfaces/models/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
 import Select from "../core/select";
+import SelectWithFetcher from "./selectWithFetcher";
+import { useParams } from "@remix-run/react";
 
 type Props = {
   url: string;
@@ -13,10 +15,12 @@ type Props = {
 };
 
 export default function FieldSwitch({ url, field, values, setValues }: Props) {
+  const params = useParams();
+
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
-        <div className="w-60">
+        <div className="w-64">
           <Input
             label={field.logical_name}
             type="text"
@@ -64,10 +68,10 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
             name={field.physical_name}
             value={values[field.physical_name] as string}
           />
-          <Select
+          <SelectWithFetcher
             label={field.logical_name}
+            url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             selected={values[field.physical_name] as number}
-            relationFieldId={field.id}
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });
             }}
