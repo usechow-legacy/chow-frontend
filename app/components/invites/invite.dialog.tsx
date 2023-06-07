@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Dialog from "../core/dialog";
 import { Label } from "../core/label";
 import InputMessage from "../ui/inputMessage";
 import Button from "../core/button";
 import { useFetcher } from "@remix-run/react";
 import Actions from "~/constants/actions.constants";
+import useProjectState from "~/store/project.store";
+import { Admin } from "~/interfaces/users.type";
 
 type Props = {
   url: string;
@@ -16,6 +18,19 @@ export default function InviteDialog({ url, project }: Props) {
   const [disabled, setDisabled] = useState(false);
   const [value, setValue] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
+  const projects = useProjectState((state) => state.projects);
+  const [admins, setAdmins] = useState<Admin[]>([]);
+
+  useEffect(() => {
+    if (projects.length > 0) {
+      const activeProject = projects.find(
+        (currentProject) => currentProject.physicalName === project
+      );
+      if (activeProject) {
+        setAdmins(activeProject.admins);
+      }
+    }
+  }, [project, projects]);
 
   return (
     <Dialog url={url} title="Invita nuovi membri">
@@ -23,10 +38,7 @@ export default function InviteDialog({ url, project }: Props) {
         <input type="hidden" name="project" value={project} />
         <div className="w-528">
           <Label>
-            <div className="flex flex-row justify-center">
-              Indirizzo email
-              {/* <Help text={info} /> */}
-            </div>
+            <div className="flex flex-row justify-center">Indirizzo email</div>
           </Label>
           <div
             className={`flex flex-row items-center p-1 pl-4 border border-gray-84 rounded-lg ${
@@ -55,12 +67,19 @@ export default function InviteDialog({ url, project }: Props) {
         <div className="flex flex-col space-y-4">
           <h4 className="text-sm font-medium">Il tuo team</h4>
 
-          <div className="flex flex-row items-center space-x-4">
-            <div className="h-10 w-10 bg-gray-94 rounded-lg"></div>
-            <div className="flex flex-col">
-              <h4 className="text-sm font-medium">John Doe</h4>
-              <p className="text-xs text-opacity-70">john@usechow.com</p>
-            </div>
+          <div>
+            {admins.map((admin) => (
+              <div
+                className="flex flex-row items-center space-x-4"
+                key={admin.id}
+              >
+                <div className="h-10 w-10 bg-gray-94 rounded-lg"></div>
+                <div className="flex flex-col">
+                  <h4 className="text-sm font-medium">{`${admin.firstname} ${admin.lastname}`}</h4>
+                  <p className="text-xs text-opacity-70">{admin.email}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </fetcher.Form>

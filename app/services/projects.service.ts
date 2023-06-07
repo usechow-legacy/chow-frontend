@@ -118,3 +118,30 @@ export const sendInvite: SendInvite = async ({ token, project, email }) => {
     throw error;
   }
 };
+
+export type AcceptInviteInput = {
+  token: string;
+  code: string;
+};
+export type AcceptInvite = ({
+  token,
+  code,
+}: AcceptInviteInput) => Promise<ServiceResponse<null>>;
+
+export const acceptInvite: AcceptInvite = async ({ token, code }) => {
+  try {
+    const response = await fetch(buildApiLink("/projects/accept-invite"), {
+      method: "POST",
+      body: JSON.stringify({ token: code }),
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    return { success: true, data: null };
+  } catch (error) {
+    console.log({ message: `acceptInvite: ${token}`, error });
+    throw error;
+  }
+};
