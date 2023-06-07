@@ -40,7 +40,10 @@ export default function ProjectCard({ project }: Props) {
                 className="p-2 hover:bg-black hover:bg-opacity-5 rounded-lg border border-black border-opacity-5"
                 onClick={(event) => {
                   event.preventDefault();
-                  searchParams.append(Actions.READ_INVITES, "true");
+                  searchParams.append(
+                    Actions.READ_INVITES,
+                    project.physicalName
+                  );
                   navigate(`?${searchParams.toString()}`);
                 }}
               >
