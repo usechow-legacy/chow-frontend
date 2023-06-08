@@ -40,6 +40,8 @@ export default function Index() {
   }, [searchParams]);
 
   return (
-    <div className="flex w-full h-screen justify-center items-center">ciao</div>
+    <div className="flex w-full h-screen justify-center items-center">
+      Stiamo elaborando la tua richiesta.
+    </div>
   );
 }
