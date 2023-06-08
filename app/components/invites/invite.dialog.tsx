@@ -67,13 +67,15 @@ export default function InviteDialog({ url, project }: Props) {
         <div className="flex flex-col space-y-4">
           <h4 className="text-sm font-medium">Il tuo team</h4>
 
-          <div>
+          <div className="space-y-4">
             {admins.map((admin) => (
               <div
                 className="flex flex-row items-center space-x-4"
                 key={admin.id}
               >
-                <div className="h-10 w-10 bg-gray-94 rounded-lg"></div>
+                <div className="flex flex-row items-center justify-center text-sm font-medium rounded-lg bg-gray-94 w-9 h-9">
+                  {`${admin.firstname.charAt(0)}${admin.lastname.charAt(0)}`}
+                </div>
                 <div className="flex flex-col">
                   <h4 className="text-sm font-medium">{`${admin.firstname} ${admin.lastname}`}</h4>
                   <p className="text-xs text-opacity-70">{admin.email}</p>
