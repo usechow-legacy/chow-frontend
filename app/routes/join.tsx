@@ -1,6 +1,7 @@
-import { ActionFunction, LoaderFunction, redirect } from "@remix-run/node";
+import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
 import { useFetcher, useSearchParams } from "@remix-run/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { acceptInvite } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 

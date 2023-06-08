@@ -6,7 +6,7 @@ import Button from "../core/button";
 import { useFetcher } from "@remix-run/react";
 import Actions from "~/constants/actions.constants";
 import useProjectState from "~/store/project.store";
-import { Admin } from "~/interfaces/users.type";
+import type { Admin } from "~/interfaces/users.type";
 
 type Props = {
   url: string;
@@ -15,7 +15,7 @@ type Props = {
 
 export default function InviteDialog({ url, project }: Props) {
   const fetcher = useFetcher();
-  const [disabled, setDisabled] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [value, setValue] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const projects = useProjectState((state) => state.projects);
@@ -32,6 +32,10 @@ export default function InviteDialog({ url, project }: Props) {
     }
   }, [project, projects]);
 
+  useEffect(() => {
+    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
+  }, [fetcher.state]);
+
   return (
     <Dialog url={url} title="Invita nuovi membri">
       <fetcher.Form method="POST" className="space-y-6">
@@ -42,21 +46,26 @@ export default function InviteDialog({ url, project }: Props) {
           </Label>
           <div
             className={`flex flex-row items-center p-1 pl-4 border border-gray-84 rounded-lg ${
-              disabled && "bg-gray-94"
+              loading && "bg-gray-94"
             }`}
           >
             <input
-              disabled={disabled}
+              disabled={loading}
               type="email"
               name="email"
               placeholder="john@usechow.com"
               value={value ?? ""}
               onChange={(e) => setValue(e.target.value)}
               className={`w-full outline-none bg-transparent placeholder:text-gray-40 text-sm ${
-                disabled && "text-gray"
+                loading && "text-gray"
               }`}
             />
-            <Button type="submit" name="action" value={Actions.READ_INVITES}>
+            <Button
+              type="submit"
+              name="action"
+              value={Actions.READ_INVITES}
+              loading={loading}
+            >
               Invita
             </Button>
           </div>
