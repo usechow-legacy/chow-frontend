@@ -1,4 +1,8 @@
 enum Actions {
+  // INVITES ACTIONS
+  READ_INVITES = "read_invites",
+  SEND_INVITES = "add_invite",
+
   // MODEL ACTIONS
   ADD_MODEL = "add_model",
 

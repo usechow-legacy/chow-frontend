@@ -1,4 +1,5 @@
 import { buildApiLink } from "~/constants";
+import { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
@@ -89,6 +90,58 @@ export const addProject: AddProjectType = async (token, body) => {
     return response.json();
   } catch (error) {
     console.log({ message: `addProject: ${token}`, error });
+    throw error;
+  }
+};
+
+export type SendInviteInput = { token: string; project: string; email: string };
+export type SendInvite = ({
+  token,
+  project,
+  email,
+}: SendInviteInput) => Promise<ServiceResponse<null>>;
+
+export const sendInvite: SendInvite = async ({ token, project, email }) => {
+  try {
+    const response = await fetch(buildApiLink(`/projects/${project}/invite`), {
+      method: "POST",
+      body: JSON.stringify({ receiver_email: email }),
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    return { success: true, data: null };
+  } catch (error) {
+    console.log({ message: `sendInvite: ${token}`, error });
+    throw error;
+  }
+};
+
+export type AcceptInviteInput = {
+  token: string;
+  code: string;
+};
+export type AcceptInvite = ({
+  token,
+  code,
+}: AcceptInviteInput) => Promise<ServiceResponse<null>>;
+
+export const acceptInvite: AcceptInvite = async ({ token, code }) => {
+  try {
+    const response = await fetch(buildApiLink("/projects/accept-invite"), {
+      method: "POST",
+      body: JSON.stringify({ token: code }),
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    return { success: true, data: null };
+  } catch (error) {
+    console.log({ message: `acceptInvite: ${token}`, error });
     throw error;
   }
 };
