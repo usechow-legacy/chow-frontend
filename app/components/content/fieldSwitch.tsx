@@ -12,9 +12,16 @@ type Props = {
   field: FieldType;
   values: { [key: string]: unknown };
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
+  relation?: { id: number; physical_name: string };
 };
 
-export default function FieldSwitch({ url, field, values, setValues }: Props) {
+export default function FieldSwitch({
+  url,
+  field,
+  values,
+  setValues,
+  relation,
+}: Props) {
   const params = useParams();
 
   switch (field.type) {
@@ -59,7 +66,6 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
         </div>
       );
 
-    // aggiungere select dei dati
     case FieldTypes.RELATION: {
       return (
         <div>
@@ -71,6 +77,7 @@ export default function FieldSwitch({ url, field, values, setValues }: Props) {
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
+            labelFieldName={relation?.physical_name ?? "id"}
             selected={values[field.physical_name] as number}
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });

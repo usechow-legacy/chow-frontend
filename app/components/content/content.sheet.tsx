@@ -22,7 +22,6 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
 
   useEffect(() => {
     setIsShowing(true);
-    console.log({ row });
   }, []);
 
   function closeModalClickingOutside(
@@ -71,6 +70,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
                 values={values}
                 setValues={setValues}
                 url={url}
+                relation={field.relation}
               />
             ))}
           </div>
