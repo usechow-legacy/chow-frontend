@@ -45,12 +45,18 @@ export default function Media() {
           <span className="text-sm">Carica un file</span>
         </Button>
       </div>
-      <div className="flex flex-row w-full px-8 pb-8">
-        <div className="grid w-full grid-cols-4 gap-4">
-          {media.map((m: MediaType) => (
-            <MediaCard key={m.id} media={m} />
-          ))}
-        </div>
+      <div className="flex flex-row w-full px-8 pb-8 h-full">
+        {media.length === 0 ? (
+          <div className="flex w-full h-full items-center justify-center">
+            Non è stato caricato nessun file.
+          </div>
+        ) : (
+          <div className="grid w-full grid-cols-4 gap-4">
+            {media.map((m: MediaType) => (
+              <MediaCard key={m.id} media={m} />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

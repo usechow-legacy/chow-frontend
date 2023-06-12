@@ -22,7 +22,7 @@ export default function Media({
     <div
       className={`w-64 flex flex-col space-y-2 rounded-lg border ${
         selected === id
-          ? "bg-primary bg-opacity-25 border-primary"
+          ? "bg-primary bg-opacity-25 border-primary h-min"
           : "border-white"
       }`}
       onClick={() => setSelected(id)}
