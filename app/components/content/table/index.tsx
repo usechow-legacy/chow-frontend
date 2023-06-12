@@ -19,10 +19,6 @@ type Props = {
 export default function Table({ columns, data, model }: Props) {
   const navigate = useNavigate();
 
-  useEffect(() => {
-    console.log({ dataaaa: data });
-  }, [data]);
-
   const table = useReactTable({
     columns,
     data,

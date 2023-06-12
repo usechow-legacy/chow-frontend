@@ -5,6 +5,7 @@ import Select from "../core/select";
 type Props = {
   label?: string;
   selected: number;
+  labelFieldName: string;
   url: string;
   setSelected: (id: number) => void;
 };
@@ -12,6 +13,7 @@ type Props = {
 export default function SelectWithFetcher({
   label,
   selected,
+  labelFieldName,
   url,
   setSelected,
 }: Props) {
@@ -27,15 +29,11 @@ export default function SelectWithFetcher({
       setData(
         fetcher.data?.data?.map((value: any) => ({
           id: value.id,
-          label: value.nome + " " + value.cognome, // TODO: permettere all'utente di scegliere quale campo visualizzare come label
+          label: value[labelFieldName],
         }))
       );
     }
   }, [fetcher.data]);
-
-  useEffect(() => {
-    console.log(data);
-  }, [data]);
 
   return (
     <Select

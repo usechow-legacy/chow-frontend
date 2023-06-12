@@ -46,7 +46,8 @@ export type AddFieldType = (
   multipleValues: boolean,
   project: string,
   relationModelId: number,
-  relationType: string
+  relationType: string,
+  relationLabelFieldId: number
 ) => Promise<ServiceResponse<unknown>>;
 
 export type UpdateFieldType = ({
@@ -154,7 +155,8 @@ export const addField: AddFieldType = async (
   multipleValues,
   project,
   relationModelId,
-  relationType
+  relationType,
+  relationLabelFieldId
 ) => {
   const fieldErrors = {
     logical_name: validateString(logicalName || "", {
@@ -209,6 +211,7 @@ export const addField: AddFieldType = async (
         multiple_values: multipleValues,
         relation_model_id: relationModelId,
         relation_type: relationType,
+        relation_label_field_id: relationLabelFieldId,
       }),
     });
 

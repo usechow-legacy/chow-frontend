@@ -47,7 +47,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: project as string,
         email: email as string,
       });
-      console.log({ data });
 
       return {};
     }

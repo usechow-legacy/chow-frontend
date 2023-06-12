@@ -94,7 +94,7 @@ const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
         return "Relazione non presente";
       }
 
-      return relation?.nome + " " + relation?.cognome;
+      return relation[field.relation.physical_name];
     }
 
     default: {
