@@ -30,20 +30,23 @@ export default function FileInput({
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const filesFromState = useMediaState((state) => state.files);
-  const [file, setFile] = useState<MediaType | undefined>(value);
+  const [file, setFile] = useState<MediaType | undefined>();
 
   useEffect(() => {
     const selectedFile = filesFromState.find(
       (f) => f.id === Number.parseInt(searchParams.get(name) ?? "")
     );
     setFile(selectedFile);
+    if (setValue) {
+      setValue(selectedFile);
+    }
   }, [searchParams]);
 
   useEffect(() => {
-    if (setValue) {
-      setValue(file);
+    if (value) {
+      setFile(value);
     }
-  }, [file]);
+  }, []);
 
   return (
     <div>

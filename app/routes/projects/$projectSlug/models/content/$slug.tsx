@@ -1,4 +1,8 @@
-import type { ActionFunction, LoaderFunction } from "@remix-run/node";
+import {
+  redirect,
+  type ActionFunction,
+  type LoaderFunction,
+} from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
@@ -107,19 +111,21 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       if (action === Actions.ADD_CONTENT) {
-        return addContent({
+        addContent({
           apiKey: project.apiKey!,
           model: modelResponse.data.id,
           data,
         });
       } else {
-        return updateContent({
+        updateContent({
           apiKey: project.apiKey!,
           model: modelResponse.data.id,
           id: Number.parseInt(body.get("id") as string),
           data,
         });
       }
+
+      return redirect(new URL(request.url).pathname);
     }
 
     case Actions.DELETE_CONTENT: {
