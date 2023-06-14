@@ -61,7 +61,9 @@ export default function FileInput({
             <img
               src={file && file.url}
               alt="Uploaded file"
-              className={file ? "w-auto visible" : "hidden"}
+              className={
+                file ? "w-528 visible aspect-video object-contain" : "hidden"
+              }
             />
           ) : (
             <HiOutlinePhoto className="text-gray-40" size={32} />

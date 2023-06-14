@@ -30,7 +30,7 @@ export default function Media({
       <img
         src={url}
         alt={name}
-        className="w-full rounded-lg aspect-video bg-gray-94 object-cover"
+        className="w-full rounded-lg aspect-video bg-gray-94 object-contain"
       />
       <div className="flex flex-col space-y-1 px-2 pb-2">
         <p className="text-sm whitespace-nowrap overflow-clip">{name}</p>
