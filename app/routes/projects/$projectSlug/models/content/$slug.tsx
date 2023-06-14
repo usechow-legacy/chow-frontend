@@ -1,10 +1,11 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ContentSheet from "~/components/content/content.sheet";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
+import Spinner from "~/components/core/spinner";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -149,6 +150,8 @@ export default function ContentEditor() {
   const { url, model, content, params } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
+  const [isLoading, setIsLoading] = useState(true);
+
   const columnHelper = createColumnHelper();
   const columns = useMemo(
     () => [
@@ -167,6 +170,18 @@ export default function ContentEditor() {
     ],
     [model.fields]
   );
+
+  useEffect(() => {
+    setIsLoading(false);
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex w-full items-center justify-center">
+        <Spinner variant="secondary" />
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col w-full h-full">
