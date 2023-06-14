@@ -8,7 +8,6 @@ import {
 import Actions from "~/constants/actions.constants";
 import CellComponent from "./cell";
 import type { ModelType } from "~/interfaces/models/model.type";
-import { useEffect } from "react";
 
 type Props = {
   columns: ColumnDef<any>[];

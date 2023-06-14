@@ -75,17 +75,19 @@ const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
       return value;
     }
     case 6: {
-      if (!value) {
+      const [media] = value as Array<MediaType>;
+      if (!media) {
         return "Media non presente";
       }
-      const [media] = value as Array<MediaType>;
 
       return (
-        <img
-          className="h-10 w-24 object-cover rounded-md"
-          src={media.url}
-          alt={media.description}
-        />
+        <div className="h-10 w-24">
+          <img
+            className="w-full h-full object-contain rounded-md"
+            src={media.url}
+            alt={media.description}
+          />
+        </div>
       );
     }
     case 7: {
