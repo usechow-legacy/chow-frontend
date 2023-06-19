@@ -71,7 +71,6 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.RELATION: {
-      console.log({ value: values[field.physical_name], field });
       return (
         <div>
           <input

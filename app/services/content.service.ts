@@ -2,6 +2,7 @@ import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
+import logger from "~/utils/logger";
 
 export type GetRelationDataInput = {
   apiKey: string;
@@ -110,11 +111,14 @@ export const updateContent: UpdateContent = async ({
 
     return { success: true, data: {} };
   } catch (error) {
+    logger.error({
+      message: `updateContent: ${apiKey}`,
+      error: error,
+    });
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
-    console.log({ message: `updateContent: ${apiKey}`, error });
     return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
