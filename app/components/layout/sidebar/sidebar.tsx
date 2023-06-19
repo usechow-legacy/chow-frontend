@@ -1,16 +1,18 @@
 import {
-  IoAlbumsOutline,
-  IoSettingsOutline,
-  IoGrid,
-  IoGridOutline,
-  IoAlbums,
-  IoSettings,
-} from "react-icons/io5";
-import type { ProjectRawType } from "~/interfaces/projects.type";
+  HiSquares2X2,
+  HiOutlineSquares2X2,
+  HiRectangleStack,
+  HiOutlineRectangleStack,
+  HiOutlinePhoto,
+  HiPhoto,
+  HiCog6Tooth,
+  HiOutlineCog6Tooth,
+} from "react-icons/hi2";
+import type { ProjectType } from "~/interfaces/projects.type";
 import ActionIcon from "./actionIcon";
 
 type Props = {
-  project: ProjectRawType;
+  project: ProjectType;
 };
 
 export default function Sidebar({ project }: Props) {
@@ -19,21 +21,27 @@ export default function Sidebar({ project }: Props) {
       <div className="flex flex-col justify-between h-full px-6 py-6">
         <div className="flex flex-col space-y-10">
           <ActionIcon
-            to={`/projects/${project.physical_name}/editor`}
-            defaultIcon={IoGridOutline}
-            activeIcon={IoGrid}
+            to={`/projects/${project.physicalName}/models`}
+            defaultIcon={HiOutlineSquares2X2}
+            activeIcon={HiSquares2X2}
           />
           <ActionIcon
-            to={`/projects/${project.physical_name}/content`}
-            defaultIcon={IoAlbumsOutline}
-            activeIcon={IoAlbums}
+            to={`/projects/${project.physicalName}/pages`}
+            defaultIcon={HiOutlineRectangleStack}
+            activeIcon={HiRectangleStack}
+          />
+          <ActionIcon
+            to={`/projects/${project.physicalName}/media`}
+            defaultIcon={HiOutlinePhoto}
+            activeIcon={HiPhoto}
+            size={22}
           />
         </div>
         <div className="flex flex-col">
           <ActionIcon
-            to={`/projects/${project.physical_name}/settings`}
-            defaultIcon={IoSettingsOutline}
-            activeIcon={IoSettings}
+            to={`/projects/${project.physicalName}/settings`}
+            defaultIcon={HiOutlineCog6Tooth}
+            activeIcon={HiCog6Tooth}
           />
         </div>
       </div>

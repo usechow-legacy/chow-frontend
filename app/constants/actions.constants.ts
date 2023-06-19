@@ -1,12 +1,32 @@
 enum Actions {
+  // INVITES ACTIONS
+  READ_INVITES = "read_invites",
+  SEND_INVITES = "add_invite",
+
   // MODEL ACTIONS
   ADD_MODEL = "add_model",
+
+  // SECTION ACTIONS
+  ADD_SECTION = "add_section",
+  EDIT_SECTION = "edit_section",
+  DELETE_SECTION = "delete_section",
 
   // FIELD ACTIONS
   SELECT_FIELD_TYPE = "select_field_type",
   ADD_FIELD = "add_field",
   EDIT_FIELD = "edit_field",
   DELETE_FIELD = "delete_field",
+
+  // CONTENT ACTIONS
+  ADD_CONTENT = "add_content",
+  EDIT_CONTENT = "edit_content",
+  DELETE_CONTENT = "delete_content",
+
+  // MEDIA ACTIONS
+  SELECT_MEDIA = "select_media",
+  ADD_MEDIA = "add_media",
+  EDIT_MEDIA = "edit_media",
+  DELETE_MEDIA = "delete_media",
 }
 
 export default Actions;

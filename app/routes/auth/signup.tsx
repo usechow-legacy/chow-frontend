@@ -10,7 +10,11 @@ import {
   useLoaderData,
   useTransition,
 } from "@remix-run/react";
-import { IoPerson, IoMail, IoLockClosed } from "react-icons/io5";
+import {
+  HiOutlineEnvelopeOpen,
+  HiOutlineLockClosed,
+  HiOutlineUser,
+} from "react-icons/hi2";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
 import InputMessage from "~/components/ui/inputMessage";
@@ -101,7 +105,7 @@ export default function Signup() {
           <Logo size="xl" />
         </div>
         <h1 className="text-3xl font-bold text-center">Iscriviti</h1>
-        <Form method="post" className="flex flex-col">
+        <Form method="POST" className="flex flex-col">
           <input
             type="hidden"
             name="redirectTo"
@@ -117,14 +121,14 @@ export default function Signup() {
                     type="text"
                     label="Nome"
                     placeholder="Mario"
-                    icon={IoPerson}
+                    icon={HiOutlineUser}
                   />
                   <Input
                     name="lastname"
                     type="text"
                     label="Cognome"
                     placeholder="Rossi"
-                    icon={IoPerson}
+                    icon={HiOutlineUser}
                   />
                 </div>
                 <InputMessage
@@ -139,7 +143,7 @@ export default function Signup() {
                 label="Email"
                 placeholder="mario.rossi@email.com"
                 defaultValue={actionData?.fields?.email}
-                icon={IoMail}
+                icon={HiOutlineEnvelopeOpen}
                 error={actionData?.fieldErrors?.email}
               />
 
@@ -150,7 +154,7 @@ export default function Signup() {
                   label="Password"
                   placeholder="Password"
                   defaultValue={actionData?.fields?.password}
-                  icon={IoLockClosed}
+                  icon={HiOutlineLockClosed}
                   error={actionData?.fieldErrors?.password}
                 />
 

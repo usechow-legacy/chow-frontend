@@ -4,7 +4,8 @@ export interface ProjectRawType {
   id: number;
   logical_name: string;
   physical_name: string;
-  logo: string;
+  api_key?: string;
+  logo: LogoType;
   admins: Admin[];
 }
 
@@ -12,6 +13,7 @@ export type ProjectType = {
   id: number;
   logicalName: string;
   physicalName: string;
+  apiKey?: string;
   logo: LogoType;
   admins: Admin[];
 };

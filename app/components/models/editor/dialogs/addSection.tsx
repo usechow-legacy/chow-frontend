@@ -1,6 +1,6 @@
 import { Form, useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { IoReload } from "react-icons/io5";
+import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
@@ -31,7 +31,7 @@ export default function AddSectionDialog({ url }: Props) {
 
   return (
     <Dialog url={url} title="Aggiungi una nuova sezione">
-      <Form method="post" className="space-y-6">
+      <Form method="POST" className="space-y-6">
         <input type="hidden" name="action" value="add_section" />
 
         <div className="flex flex-row space-x-4">
@@ -60,7 +60,7 @@ export default function AddSectionDialog({ url }: Props) {
                 setValues({ ...values, physical_name: value })
               }
               action={
-                <IoReload
+                <HiArrowPath
                   size={14}
                   className="cursor-pointer"
                   onClick={() => console.log("Slug reloaded")}

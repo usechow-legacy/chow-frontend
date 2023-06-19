@@ -1,0 +1,109 @@
+import type { ModelType } from "~/interfaces/models/model.type";
+import { FieldTypes } from "~/data/fields.data";
+import Select from "~/components/core/select";
+import Radio from "~/components/core/radio";
+import { useEffect, useState } from "react";
+import relationTypesConstants from "~/constants/relationTypes.constants";
+import { FieldType } from "~/interfaces/models/field.type";
+import { useParams } from "@remix-run/react";
+
+type Props = {
+  type: FieldTypes;
+  models?: Array<ModelType>;
+};
+
+export default function AdvancedOptions({ type, models = [] }: Props) {
+  const params = useParams();
+
+  const [multipleValues, setMultipleValues] = useState<number>(0);
+  const [relationModel, setRelationModel] = useState<number>(models[0].id);
+  const [relationType, setRelationType] = useState<number>(
+    relationTypesConstants[0].id
+  );
+  const [relationLabel, setRelationLabel] = useState<number>(0);
+  const [selectedModelFields, setSelectedModelFields] = useState<
+    Array<FieldType>
+  >([]);
+
+  useEffect(() => {
+    if (type === FieldTypes.RELATION) {
+      const model = models.find((model) => model.id === relationModel);
+
+      if (model) {
+        fetch(`/api/${params.projectSlug}/models/${model.physical_name}`).then(
+          (response) => {
+            response.json().then(({ data }) => {
+              setSelectedModelFields(data.fields);
+            });
+          }
+        );
+      }
+    }
+  }, [relationModel]);
+
+  switch (type) {
+    case FieldTypes.MEDIA:
+      return (
+        <Radio
+          name="multiple_values"
+          label="Valori multipli"
+          info="Seleziona se vuoi che il campo accetti più di un valore."
+          options={[
+            { id: 0, label: "Singolo" },
+            { id: 1, label: "Multiplo" },
+          ]}
+          value={multipleValues}
+          setValue={setMultipleValues}
+        />
+      );
+
+    case FieldTypes.RELATION:
+      return (
+        <div className="space-y-4">
+          <input type="hidden" name="relation_model_id" value={relationModel} />
+          <input
+            type="hidden"
+            name="relation_label_field_id"
+            value={relationLabel}
+          />
+          <input
+            type="hidden"
+            name="relation_type"
+            value={relationTypesConstants[relationType].value}
+          />
+
+          <Select
+            label="Modello"
+            values={models.map((model) => ({
+              id: model.id,
+              label: model.logical_name,
+            }))}
+            selected={relationModel}
+            setSelected={setRelationModel}
+          />
+
+          <Select
+            label="Label relazione"
+            values={selectedModelFields?.map((field) => ({
+              id: field.id,
+              label: field.logical_name,
+            }))}
+            selected={relationLabel}
+            setSelected={setRelationLabel}
+          />
+
+          <Radio
+            name="relation_type_radio"
+            label="Tipo di relazione"
+            info="Seleziona il tipo della relazione."
+            options={relationTypesConstants}
+            value={relationType}
+            setValue={setRelationType}
+          />
+        </div>
+      );
+
+    default:
+      return <>Testo semplice</>;
+  }
+}

@@ -1,17 +1,17 @@
 import { useFetcher, useNavigate, useSearchParams } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { IoReload } from "react-icons/io5";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
-import Select from "~/components/core/select";
 import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/models/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
+import AdvancedOptions from "./advancedOptions";
+import { HiArrowPath } from "react-icons/hi2";
 
 type Props = {
   url: string;
@@ -70,7 +70,7 @@ export default function FieldDialog({
     if (fetcher.state === "submitting") {
       setFormState((currentState) => ({
         ...currentState,
-        [fetcher.submission.formData.get("action") as string]: {
+        [fetcher.formData.get("action") as string]: {
           isLoading: true,
         },
       }));
@@ -102,7 +102,7 @@ export default function FieldDialog({
 
   return (
     <Dialog url={url} title={title}>
-      <fetcher.Form method="post" className="space-y-6">
+      <fetcher.Form method="POST" className="space-y-6">
         <input
           type="hidden"
           name="field_type"
@@ -142,7 +142,7 @@ export default function FieldDialog({
                     setValues({ ...values, physical_name: value })
                   }
                   action={
-                    <IoReload
+                    <HiArrowPath
                       size={14}
                       className="cursor-pointer"
                       onClick={() => console.log("Slug reloaded")}
@@ -169,9 +169,10 @@ export default function FieldDialog({
             error={errors.description}
           />
 
-          <div className="h-px w-full bg-gray-94" />
-
-          {_getDetails(_getFieldType(action, field, searchParams), models)}
+          <AdvancedOptions
+            type={_getFieldType(action, field, searchParams)}
+            models={models}
+          />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />
 
@@ -222,16 +223,4 @@ const _getFieldType = (
   }
 
   return field?.type || 0;
-};
-
-const _getDetails = (fieldType: number, models: Array<ModelType>) => {
-  if (fieldType === 7) {
-    return (
-      <div>
-        <Select models={models} />
-      </div>
-    );
-  }
-
-  return "Testo semplice";
 };

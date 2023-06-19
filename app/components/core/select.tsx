@@ -1,31 +1,45 @@
-import { Fragment, useState } from "react";
+import { Fragment } from "react";
 import { Listbox, Transition } from "@headlessui/react";
-import type { ModelType } from "~/interfaces/models/model.type";
-import { IoChevronDown } from "react-icons/io5";
 import { Label } from "./label";
+import { HiChevronDown } from "react-icons/hi2";
 
 type Props = {
   label?: string;
-  models: Array<ModelType>;
+  values: Array<{ id: number; label: string }>;
+  selected: number;
+  setSelected: (id: number) => void;
 };
 
-export default function Select({ label, models }: Props) {
-  const [selected, setSelected] = useState<ModelType>(models[0]);
+export default function Select({
+  label,
+  values,
+  selected,
+  setSelected,
+}: Props) {
+  const _getValueById = (id: number) => {
+    return values?.find((value) => (value as any).id === id);
+  };
 
   return (
     <div className="relative">
       {label && <Label>{label}</Label>}
-      <div className="h-1" />
-      <div className="flex flex-row items-center border border-gray-84 rounded-lg">
-        <Listbox value={selected} onChange={setSelected}>
+
+      <div className="flex flex-row items-center border rounded-lg border-gray-84">
+        <Listbox
+          value={selected}
+          onChange={(value) => {
+            setSelected(_getValueById(value)?.id ?? values[0].id);
+          }}
+        >
           <div className="w-full">
-            <Listbox.Button className="relative px-4 py-3 w-full cursor-default rounded-lg bg-white text-left text-sm">
-              <span className="block truncate">{selected.logical_name}</span>
-              <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
-                <IoChevronDown
-                  className="h-4 w-4 text-gray-400"
-                  aria-hidden="true"
-                />
+            <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
+              {selected ? (
+                _getValueById(selected)?.label
+              ) : (
+                <span className="text-black text-opacity-50">Seleziona...</span>
+              )}
+              <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                <HiChevronDown className="w-4 h-4 text-gray-400" />
               </span>
             </Listbox.Button>
             <Transition
@@ -34,28 +48,8 @@ export default function Select({ label, models }: Props) {
               leaveFrom="opacity-100"
               leaveTo="opacity-0"
             >
-              <Listbox.Options className="absolute z-20 mt-2 w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
-                {models.map((model) => (
-                  <Listbox.Option
-                    key={model.id}
-                    className={({ active }) =>
-                      `relative cursor-default select-none py-2 pl-10 pr-4 ${
-                        active ? "bg-amber-100 text-amber-900" : "text-gray-900"
-                      }`
-                    }
-                    value={model.id}
-                  >
-                    {({ selected }) => (
-                      <span
-                        className={`block truncate ${
-                          selected ? "font-medium" : "font-normal"
-                        }`}
-                      >
-                        {model.logical_name}
-                      </span>
-                    )}
-                  </Listbox.Option>
-                ))}
+              <Listbox.Options className="absolute z-20 w-full mt-2 overflow-auto text-base bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
+                {_buildList(values, selected)}
               </Listbox.Options>
             </Transition>
           </div>
@@ -64,3 +58,22 @@ export default function Select({ label, models }: Props) {
     </div>
   );
 }
+
+const _buildList = (
+  values: Array<{ id: number; label: string }>,
+  selected: number
+) => {
+  return values.map((value) => (
+    <Listbox.Option
+      key={value.id}
+      className={({ active }) =>
+        `relative cursor-default select-none py-2 px-4 hover:bg-black hover:bg-opacity-5 m-2 rounded ${
+          active ? "bg-amber-100 text-amber-900" : "text-gray-900"
+        } ${selected === value.id && "bg-primary bg-opacity-20"}`
+      }
+      value={value.id}
+    >
+      <span className={"block truncate"}>{value.label}</span>
+    </Listbox.Option>
+  ));
+};

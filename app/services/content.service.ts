@@ -1,0 +1,160 @@
+import { buildApiLink } from "~/constants";
+import Errors from "~/constants/errors.constants";
+import GenericError from "~/errors";
+import type { ServiceResponse } from "~/interfaces/core.type";
+import logger from "~/utils/logger";
+
+export type GetRelationDataInput = {
+  apiKey: string;
+  id: string;
+};
+export type GetRelationData = (input: GetRelationDataInput) => Promise<
+  ServiceResponse<{
+    [key: string]: unknown;
+  }>
+>;
+
+export const getRelationData: GetRelationData = async ({ apiKey, id }) => {
+  try {
+    const response = await fetch(buildApiLink(`/content/relation/${id}`), {
+      method: "GET",
+      headers: {
+        "x-api-key": apiKey,
+      },
+    });
+
+    if (response.status !== 200) {
+      console.log(response.status);
+      throw new Error("SERVER_ERROR");
+    }
+
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `getRelationData: ${apiKey}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
+export type AddContentInput = {
+  apiKey: string;
+  model: number;
+  data: { [key: string]: unknown };
+};
+export type AddContent = (
+  input: AddContentInput
+) => Promise<ServiceResponse<{ [key: string]: unknown }>>;
+
+export const addContent: AddContent = async ({ apiKey, model, data }) => {
+  try {
+    const response = await fetch(buildApiLink(`/content`), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        model: model.toString(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.status !== 200) {
+      console.log({ status: response.status, error: await response.json() });
+      throw new Error("SERVER_ERROR");
+    }
+
+    return { success: true, data: {} };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `addContent: ${apiKey}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
+export type UpdateContentInput = {
+  apiKey: string;
+  model: number;
+  id: number;
+  data: { [key: string]: unknown };
+};
+export type UpdateContent = (
+  input: UpdateContentInput
+) => Promise<ServiceResponse<{ [key: string]: unknown }>>;
+
+export const updateContent: UpdateContent = async ({
+  apiKey,
+  model,
+  id,
+  data,
+}) => {
+  try {
+    const response = await fetch(buildApiLink(`/content/${id}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        model: model.toString(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (response.status !== 200) {
+      console.log({ status: response.status, error: await response.json() });
+      throw new Error("SERVER_ERROR");
+    }
+
+    return { success: true, data: {} };
+  } catch (error) {
+    logger.error({
+      message: `updateContent: ${apiKey}`,
+      error: error,
+    });
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
+export type DeleteContentInput = {
+  apiKey: string;
+  model: number;
+  id: number;
+};
+export type DeleteContent = (
+  input: DeleteContentInput
+) => Promise<ServiceResponse<{}>>;
+
+export const deleteContent: DeleteContent = async ({ apiKey, model, id }) => {
+  try {
+    const response = await fetch(buildApiLink(`/content/${id}`), {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        model: model.toString(),
+      },
+    });
+
+    if (response.status !== 200) {
+      console.log({ status: response.status, error: await response.json() });
+      throw new Error("SERVER_ERROR");
+    }
+
+    return { success: true, data: {} };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `deleteContent: ${apiKey}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};

@@ -1,6 +1,6 @@
 import { Form, useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { IoReload } from "react-icons/io5";
+import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
@@ -21,10 +21,10 @@ export default function AddProjectDialog({ url }: Props) {
   });
 
   useEffect(() => {
-    setValues({
-      ...values,
-      physical_name: slugify(values.logical_name.toLowerCase()),
-    });
+    setValues((currentState) => ({
+      ...currentState,
+      physical_name: slugify(currentState.logical_name.toLowerCase()),
+    }));
   }, [values.logical_name]);
 
   function closeModal() {
@@ -33,7 +33,7 @@ export default function AddProjectDialog({ url }: Props) {
 
   return (
     <Dialog url={url} title="Aggiungi un nuovo progetto">
-      <Form method="post" className="space-y-6" encType="multipart/form-data">
+      <Form method="POST" className="space-y-6" encType="multipart/form-data">
         <input type="hidden" name="action" value="add_project" />
 
         <div className="space-y-4">
@@ -59,11 +59,12 @@ export default function AddProjectDialog({ url }: Props) {
                 placeholder="@acme-project"
                 disabled
                 value={values.physical_name}
+                info="L'identificatore viene generato automaticamente a partire dal nome del progetto. Non può essere modificato in futuro."
                 setValue={(value) =>
                   setValues({ ...values, physical_name: value })
                 }
                 action={
-                  <IoReload
+                  <HiArrowPath
                     size={14}
                     className="cursor-pointer"
                     onClick={() => console.log("Slug reloaded")}

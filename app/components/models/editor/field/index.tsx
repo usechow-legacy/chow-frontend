@@ -1,5 +1,5 @@
 import { useNavigate } from "@remix-run/react";
-import { IoSettingsOutline } from "react-icons/io5";
+import { HiOutlineCog6Tooth } from "react-icons/hi2";
 import { getFieldType } from "~/data/fields.data";
 
 type Props = {
@@ -50,7 +50,7 @@ export default function Field({
       </div>
 
       <div>
-        <IoSettingsOutline />
+        <HiOutlineCog6Tooth />
       </div>
     </div>
   );

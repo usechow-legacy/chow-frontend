@@ -1,0 +1,105 @@
+import type { Dispatch, SetStateAction } from "react";
+import { FieldTypes } from "~/data/fields.data";
+import type { FieldType } from "~/interfaces/models/field.type";
+import Input from "../core/input";
+import FileInput from "../core/fileinput";
+import SelectWithFetcher from "./selectWithFetcher";
+import { useParams } from "@remix-run/react";
+import type { MediaType } from "~/interfaces/media.type";
+import { isObject } from "lodash";
+
+type Props = {
+  url: string;
+  field: FieldType;
+  values: { [key: string]: unknown };
+  setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
+  relation?: { id: number; physical_name: string };
+};
+
+export default function FieldSwitch({
+  url,
+  field,
+  values,
+  setValues,
+  relation,
+}: Props) {
+  const params = useParams();
+
+  switch (field.type) {
+    case FieldTypes.TEXT:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="text"
+            name={field.physical_name}
+            placeholder={field.logical_name}
+            value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.MEDIA:
+      const value = values[field.physical_name] as Array<MediaType>;
+
+      return (
+        <div className="col-span-2">
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={!value ? 0 : value[0].id}
+          />
+          <FileInput
+            label={field.logical_name}
+            name={field.physical_name}
+            url={url}
+            value={!value ? undefined : value[0]}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value ? [value] : undefined,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.RELATION: {
+      return (
+        <div>
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={
+              isObject(values[field.physical_name])
+                ? (values[field.physical_name] as { id: number }).id
+                : (values[field.physical_name] as number)
+            }
+          />
+          <SelectWithFetcher
+            label={field.logical_name}
+            url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
+            labelFieldName={relation?.physical_name ?? "id"}
+            selected={
+              isObject(values[field.physical_name])
+                ? (values[field.physical_name] as { id: number }).id
+                : (values[field.physical_name] as number)
+            }
+            setSelected={(value) => {
+              setValues({ ...values, [field.physical_name]: value });
+            }}
+          />
+        </div>
+      );
+    }
+
+    default:
+      return <div>Non supportato</div>;
+  }
+}

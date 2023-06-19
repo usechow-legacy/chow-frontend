@@ -6,8 +6,11 @@ type Props = {
 
 export const Label: FC<Props> = ({ children, ...props }) => {
   return (
-    <span className="text-xs font-medium text-black" {...props}>
-      {children}
-    </span>
+    <>
+      <span className="flex flex-row text-xs font-medium text-black" {...props}>
+        {children}
+      </span>
+      <div className="h-2" />
+    </>
   );
 };
