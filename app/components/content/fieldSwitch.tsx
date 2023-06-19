@@ -6,6 +6,7 @@ import FileInput from "../core/fileinput";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
+import { isObject } from "lodash";
 
 type Props = {
   url: string;
@@ -70,18 +71,27 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.RELATION: {
+      console.log({ value: values[field.physical_name], field });
       return (
         <div>
           <input
             type="hidden"
             name={field.physical_name}
-            value={values[field.physical_name] as string}
+            value={
+              isObject(values[field.physical_name])
+                ? (values[field.physical_name] as { id: number }).id
+                : (values[field.physical_name] as number)
+            }
           />
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={values[field.physical_name] as number}
+            selected={
+              isObject(values[field.physical_name])
+                ? (values[field.physical_name] as { id: number }).id
+                : (values[field.physical_name] as number)
+            }
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });
             }}
