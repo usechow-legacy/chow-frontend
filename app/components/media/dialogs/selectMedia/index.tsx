@@ -24,7 +24,7 @@ export default function SelectMediaDialog({ url, files }: Props) {
             Non è stato caricato nessun file.
           </div>
         ) : (
-          <div className="grid grid-cols-3 gap-4 mt-4 h-96 overflow-y-auto">
+          <div className="grid grid-cols-2 gap-4 mt-4 h-96 overflow-y-auto">
             {files.map((file) => (
               <Media
                 key={file.id}
