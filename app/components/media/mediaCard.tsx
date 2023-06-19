@@ -12,7 +12,7 @@ export default function MediaCard({ media }: Props) {
         <img
           src={media.url}
           alt={media.description}
-          className="object-cover w-full h-full rounded-lg aspect-video"
+          className="object-contain w-full h-full rounded-lg aspect-video"
         />
       </div>
 

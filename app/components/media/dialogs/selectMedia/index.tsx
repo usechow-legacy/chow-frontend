@@ -18,20 +18,26 @@ export default function SelectMediaDialog({ url, files }: Props) {
 
   return (
     <Dialog url={url} title="I tuoi files">
-      <div className="space-y-6">
-        <div className="grid grid-cols-3 gap-4 mt-4 h-96 overflow-y-scroll">
-          {files.map((file) => (
-            <Media
-              key={file.id}
-              id={file.id}
-              name={file.name}
-              createdAt={file.created_at}
-              url={file.url}
-              selected={selectedFile}
-              setSelected={setSelectedFile}
-            />
-          ))}
-        </div>
+      <div className="flex flex-col space-y-6 w-528">
+        {files.length === 0 ? (
+          <div className="w-full flex items-center h-96 justify-center">
+            Non è stato caricato nessun file.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-4 mt-4 h-96 overflow-y-auto">
+            {files.map((file) => (
+              <Media
+                key={file.id}
+                id={file.id}
+                name={file.name}
+                createdAt={file.created_at}
+                url={file.url}
+                selected={selectedFile}
+                setSelected={setSelectedFile}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-row justify-end space-x-4">
           <Button variant="secondary" type="button">

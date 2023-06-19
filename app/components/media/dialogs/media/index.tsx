@@ -102,7 +102,11 @@ export default function AddMediaDialog({ url, action }: Props) {
             <img
               src={values.file}
               alt="Uploaded file"
-              className={values.file ? "w-528 visible" : "hidden"}
+              className={
+                values.file
+                  ? "w-528 visible aspect-video object-contain"
+                  : "hidden"
+              }
             />
             <div className={values.file && "hidden"}>
               <input
