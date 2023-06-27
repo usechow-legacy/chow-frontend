@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/models/field.type";
 import Input from "../core/input";
@@ -24,6 +24,10 @@ export default function FieldSwitch({
   relation,
 }: Props) {
   const params = useParams();
+
+  useEffect(() => {
+    console.log(values);
+  }, [values]);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -92,7 +96,16 @@ export default function FieldSwitch({
     case FieldTypes.DATE:
       return (
         <div>
-          <input type="date" name={field.physical_name} />
+          <input
+            type="date"
+            name={field.physical_name}
+            onChange={(e) => {
+              setValues({
+                ...values,
+                [field.physical_name]: e.target.value,
+              });
+            }}
+          />
         </div>
       );
 

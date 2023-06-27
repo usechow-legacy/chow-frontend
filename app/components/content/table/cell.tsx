@@ -6,6 +6,7 @@ import { HiXMark } from "react-icons/hi2";
 import type { ModelType } from "~/interfaces/models/model.type";
 import type { MediaType } from "~/interfaces/media.type";
 import Spinner from "~/components/core/spinner";
+import dayjs from "dayjs";
 
 type Props = {
   cell: Cell<any, unknown>;
@@ -67,12 +68,19 @@ const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
 
   switch (field?.type) {
     case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5: {
       return value;
+    case 1:
+      return "Campo non supportato";
+    case 2: {
+      return value;
+    }
+    case 3:
+      return "Testo nascosto";
+    case 4: {
+      return value;
+    }
+    case 5: {
+      return dayjs(value as string).format("DD/MM/YYYY");
     }
     case 6: {
       const [media] = value as Array<MediaType>;
