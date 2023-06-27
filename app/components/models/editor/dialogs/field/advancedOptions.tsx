@@ -4,8 +4,9 @@ import Select from "~/components/core/select";
 import Radio from "~/components/core/radio";
 import { useEffect, useState } from "react";
 import relationTypesConstants from "~/constants/relationTypes.constants";
-import { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/models/field.type";
 import { useParams } from "@remix-run/react";
+import Input from "~/components/core/input";
 
 type Props = {
   type: FieldTypes;
@@ -16,6 +17,7 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
   const params = useParams();
 
   const [multipleValues, setMultipleValues] = useState<number>(0);
+  const [numberType, setNumberType] = useState<number>(0);
   const [relationModel, setRelationModel] = useState<number>(models[0].id);
   const [relationType, setRelationType] = useState<number>(
     relationTypesConstants[0].id
@@ -42,6 +44,48 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
   }, [relationModel]);
 
   switch (type) {
+    case FieldTypes.TEXT:
+    case FieldTypes.FORMATTED_TEXT:
+    case FieldTypes.EMAIL:
+    case FieldTypes.HIDDEN_TEXT:
+    case FieldTypes.DATE:
+      return (
+        <div>
+          <Input
+            type="text"
+            label="Placeholder"
+            value=""
+            setValue={() => {}}
+            placeholder="Placeholder"
+            info="Inserisci il placeholder da visualizzare se il campo è vuoto."
+          />
+        </div>
+      );
+
+    case FieldTypes.NUMBER:
+      return (
+        <div className="space-y-4">
+          <Input
+            type="text"
+            label="Placeholder"
+            value=""
+            setValue={() => {}}
+            placeholder="Placeholder"
+            info="Inserisci il placeholder da visualizzare se il campo è vuoto."
+          />
+          <Radio
+            name="number_type"
+            label="Tipo di numero"
+            options={[
+              { id: 0, label: "Numero intero" },
+              { id: 1, label: "Numero decimale" },
+            ]}
+            value={numberType}
+            setValue={setNumberType}
+          />
+        </div>
+      );
+
     case FieldTypes.MEDIA:
       return (
         <Radio
@@ -104,6 +148,6 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
       );
 
     default:
-      return <>Testo semplice</>;
+      return <>Campo non supportato</>;
   }
 }
