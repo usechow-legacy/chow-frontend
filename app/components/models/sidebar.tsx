@@ -25,7 +25,7 @@ export default function ModelsSidebar({ title, sections, type }: Props) {
           </div>
         ))}
         <Link
-          to={routes.editor.sections.buildAddSectionUri()}
+          to={routes.editor.sections.buildAddSectionUri(type)}
           className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
         >
           Crea sezione
