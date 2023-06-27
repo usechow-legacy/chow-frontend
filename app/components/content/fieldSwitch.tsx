@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/models/field.type";
 import Input from "../core/input";
@@ -25,6 +25,10 @@ export default function FieldSwitch({
 }: Props) {
   const params = useParams();
 
+  useEffect(() => {
+    console.log(values);
+  }, [values]);
+
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
@@ -39,6 +43,66 @@ export default function FieldSwitch({
               setValues({
                 ...values,
                 [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.FORMATTED_TEXT:
+      return <>Testo formattato</>;
+
+    case FieldTypes.EMAIL:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="email"
+            name={field.physical_name}
+            placeholder={field.logical_name}
+            value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.HIDDEN_TEXT:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="password"
+            name={field.physical_name}
+            placeholder={field.logical_name}
+            value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.NUMBER:
+      return <>Numero</>;
+
+    case FieldTypes.DATE:
+      return (
+        <div>
+          <input
+            type="date"
+            name={field.physical_name}
+            onChange={(e) => {
+              setValues({
+                ...values,
+                [field.physical_name]: e.target.value,
               });
             }}
           />

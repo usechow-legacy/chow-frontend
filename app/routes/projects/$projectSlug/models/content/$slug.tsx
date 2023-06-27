@@ -91,12 +91,19 @@ export const action: ActionFunction = async ({ request, params }) => {
         switch (field.type) {
           case 0:
           case 1:
+            data[field.physical_name] = JSON.stringify({
+              message: "Not implemented yet",
+            });
+            break;
           case 2:
           case 3:
             data[field.physical_name] = body.get(field.physical_name);
             break;
           case 4:
           case 5:
+            data[field.physical_name] = body.get(field.physical_name) as string;
+            break;
+
           case 6:
             data[field.physical_name] = [
               Number.parseInt(body.get(field.physical_name) as string),
