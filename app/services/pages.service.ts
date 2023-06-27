@@ -1,6 +1,6 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
-import { Page } from "~/interfaces/pages";
+import type { Page } from "~/interfaces/pages";
 
 type AddPageInput = {
   token: string;
@@ -40,6 +40,43 @@ export const addPage: AddPage = async ({ token, project, body }) => {
     return response.json();
   } catch (error) {
     console.log({ message: `addPage: ${token}`, error });
+    throw error;
+  }
+};
+
+type GetPageByPhysicalNameInput = {
+  token: string;
+  project: string;
+  pagePhysicalName: string;
+};
+
+type GetPageByPhysicalName = (
+  input: GetPageByPhysicalNameInput
+) => Promise<Page>;
+
+export const getPageByPhysicalName: GetPageByPhysicalName = async ({
+  token,
+  project,
+  pagePhysicalName,
+}) => {
+  try {
+    const response = await fetch(buildApiLink(`/pages/${pagePhysicalName}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+    });
+
+    if (!isEqual(response.status, 200)) {
+      console.log({ status: response.status, body: await response.json() });
+      throw new Error("Error while fetching page");
+    }
+
+    return response.json();
+  } catch (error) {
+    console.log({ message: `getPageByPhysicalName: ${token}`, error });
     throw error;
   }
 };
