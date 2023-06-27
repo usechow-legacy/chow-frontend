@@ -45,6 +45,57 @@ export default function FieldSwitch({
         </div>
       );
 
+    case FieldTypes.FORMATTED_TEXT:
+      return <>Testo formattato</>;
+
+    case FieldTypes.EMAIL:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="email"
+            name={field.physical_name}
+            placeholder={field.logical_name}
+            value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.HIDDEN_TEXT:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="password"
+            name={field.physical_name}
+            placeholder={field.logical_name}
+            value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.NUMBER:
+      return <>Numero</>;
+
+    case FieldTypes.DATE:
+      return (
+        <div>
+          <input type="date" name={field.physical_name} />
+        </div>
+      );
+
     case FieldTypes.MEDIA:
       const value = values[field.physical_name] as Array<MediaType>;
 
