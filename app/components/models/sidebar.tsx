@@ -20,7 +20,12 @@ export default function ModelsSidebar({ title, sections, type }: Props) {
       <div className="flex flex-col w-full">
         {sections.map(({ id, logical_name, content }) => (
           <div key={id}>
-            <EditorSection section={id} label={logical_name} models={content} />
+            <EditorSection
+              section={id}
+              label={logical_name}
+              models={content}
+              type={type}
+            />
             <div className="w-full h-px my-6 bg-gray-94" />
           </div>
         ))}

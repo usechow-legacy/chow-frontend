@@ -33,6 +33,10 @@ export const routes = {
       buildAddModelUri: (section: number) =>
         `?action=add_model&section=${section}`,
     },
+    pages: {
+      buildAddPageUri: (section: number) =>
+        `?action=add_page&section=${section}`,
+    },
   },
 };
 
