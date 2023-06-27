@@ -85,6 +85,10 @@ export default function Pages() {
   useEffect(() => {
     if (location.pathname && location.pathname.split("/").length === 4) {
       const splittedPathname = location.pathname.split("/");
+      console.log(
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
+      );
+
       navigate(
         `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
       );
@@ -93,27 +97,8 @@ export default function Pages() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Models" sections={sections} />
+      <ModelsSidebar title="Pages" sections={sections} />
       <Outlet />
-      {searchParams.get("action") === Actions.ADD_SECTION && (
-        <AddSectionDialog url={url} />
-      )}
-      {searchParams.get("action") === Actions.ADD_MODEL &&
-        searchParams.get("section") !== undefined && (
-          <AddModelDialog
-            url={url}
-            section={{
-              id: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get("section")!)
-              )!.id,
-              label: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get("section")!)
-              )!.logical_name,
-            }}
-          />
-        )}
     </div>
   );
 }

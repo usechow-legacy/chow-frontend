@@ -1,0 +1,258 @@
+import {
+  redirect,
+  type ActionFunction,
+  type LoaderFunction,
+} from "@remix-run/node";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { createColumnHelper } from "@tanstack/react-table";
+import { useEffect, useMemo, useState } from "react";
+import ContentSheet from "~/components/content/content.sheet";
+import Table from "~/components/content/table";
+import Button from "~/components/core/button";
+import Spinner from "~/components/core/spinner";
+import { buildApiLink } from "~/constants";
+import Actions from "~/constants/actions.constants";
+import type { ModelType } from "~/interfaces/models/model.type";
+import {
+  addContent,
+  deleteContent,
+  updateContent,
+} from "~/services/content.service";
+import { getModel } from "~/services/models.service";
+import { getProjectByPhysicalName } from "~/services/projects.service";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
+
+type ParamsType = {
+  projectSlug: string;
+  slug: string;
+};
+
+type LoaderDataType = {
+  url: string;
+  content: Array<any>;
+  model: ModelType;
+  params: ParamsType;
+};
+
+export const loader: LoaderFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
+
+  const modelResponse = await fetch(buildApiLink(`/models/${params.slug}`), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      project: params.projectSlug as string,
+    },
+  });
+  const model = await modelResponse.json();
+
+  const contentResponse = await fetch(buildApiLink(`/content`), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "x-api-key": project.apiKey!,
+      model: model.id as string,
+    },
+  });
+  const content = await contentResponse.json();
+
+  return { url: new URL(request.url).pathname, model, content, params };
+};
+
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
+
+  const body = await request.formData();
+  const action = body.get("action") as Actions;
+
+  switch (action) {
+    case Actions.ADD_CONTENT:
+    case Actions.EDIT_CONTENT: {
+      const modelResponse = await getModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        model: params.slug!,
+      });
+
+      if (!modelResponse.success) {
+        throw new Error("Error during model fetching");
+      }
+      const fields = modelResponse.data.fields?.map((field) => field) || [];
+      let data: { [key: string]: unknown } = {};
+      fields.forEach((field) => {
+        switch (field.type) {
+          case 0:
+            data[field.physical_name] = body.get(field.physical_name);
+            break;
+          case 1:
+            data[field.physical_name] = JSON.stringify({
+              message: "Not implemented yet",
+            });
+            break;
+          case 2:
+          case 3:
+            data[field.physical_name] = body.get(field.physical_name);
+            break;
+          case 4:
+          case 5:
+            data[field.physical_name] = body.get(field.physical_name) as string;
+            break;
+
+          case 6:
+            data[field.physical_name] = [
+              Number.parseInt(body.get(field.physical_name) as string),
+            ];
+            break;
+          case 7:
+            data[field.physical_name] = Number.parseInt(
+              body.get(field.physical_name) as string
+            );
+            break;
+        }
+      });
+
+      if (action === Actions.ADD_CONTENT) {
+        addContent({
+          apiKey: project.apiKey!,
+          model: modelResponse.data.id,
+          data,
+        });
+      } else {
+        updateContent({
+          apiKey: project.apiKey!,
+          model: modelResponse.data.id,
+          id: Number.parseInt(body.get("id") as string),
+          data,
+        });
+      }
+
+      return redirect(new URL(request.url).pathname);
+    }
+
+    case Actions.DELETE_CONTENT: {
+      const modelResponse = await getModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        model: params.slug!,
+      });
+
+      if (!modelResponse.success) {
+        throw new Error("Error during model fetching");
+      }
+      const modelId = modelResponse.data.id;
+      const rowId = Number.parseInt(body.get("id") as string);
+      await deleteContent({
+        apiKey: project.apiKey!,
+        model: modelId,
+        id: rowId,
+      });
+    }
+  }
+
+  return {};
+};
+
+export default function ContentEditor() {
+  const [searchParams] = useSearchParams();
+  const { url, model, content, params } = useLoaderData<LoaderDataType>();
+  const navigate = useNavigate();
+
+  const [isLoading, setIsLoading] = useState(true);
+
+  const columnHelper = createColumnHelper();
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor("checkbox" as any, {
+        header: () => null,
+        cell: (value) => <>{value}</>,
+      }),
+      ...(model.fields?.map((field) => ({
+        accessorKey: field.physical_name,
+        header: () => field.logical_name,
+      })) || []),
+      columnHelper.accessor("actions" as any, {
+        header: () => null,
+        cell: (value) => <>{value}</>,
+      }),
+    ],
+    [model.fields]
+  );
+
+  useEffect(() => {
+    setIsLoading(false);
+  }, []);
+
+  if (isLoading) {
+    return (
+      <div className="flex w-full items-center justify-center">
+        <Spinner variant="secondary" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col w-full h-full">
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
+        <div className="flex flex-col space-y-3">
+          <div className="flex flex-row items-baseline space-x-2">
+            <h3 className="font-semibold leading-none text-black">
+              {model.logical_name}
+            </h3>
+            <h4 className="text-sm leading-none text-gray-84">
+              #{model.physical_name}
+            </h4>
+          </div>
+          <p className="text-black text-opacity-70">{model.description}</p>
+        </div>
+        <div className="flex flex-row space-x-4">
+          <Button
+            variant="secondary"
+            onClick={() =>
+              navigate(`/projects/${params.projectSlug}/editor/${params.slug}`)
+            }
+          >
+            Modifica
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() =>
+              navigate(`?action=${Actions.ADD_CONTENT}&model_id=${model.id}`)
+            }
+          >
+            Aggiungi una riga
+          </Button>
+        </div>
+      </div>
+
+      <Table
+        columns={columns}
+        data={content.map((row) => row) || []}
+        model={model}
+      />
+
+      {searchParams.get("action") === Actions.ADD_CONTENT && (
+        <ContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
+      )}
+
+      {searchParams.get("action") === Actions.EDIT_CONTENT && (
+        <ContentSheet
+          action={Actions.EDIT_CONTENT}
+          model={model}
+          url={url}
+          row={content.find(
+            (row) =>
+              Number.parseInt(searchParams.get("id") as string) === row.id
+          )}
+        />
+      )}
+    </div>
+  );
+}
