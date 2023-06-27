@@ -6,16 +6,25 @@ import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
 import TextArea from "~/components/core/textarea";
+import Actions from "~/constants/actions.constants";
+
+type AcceptedActions =
+  | Actions.ADD_MODEL
+  | Actions.EDIT_MODEL
+  | Actions.ADD_PAGE
+  | Actions.EDIT_PAGE;
 
 type Props = {
   url: string;
+  action: AcceptedActions;
+
   section: {
     id: number;
     label: string;
   };
 };
 
-export default function AddModelDialog({ url, section }: Props) {
+export default function AddModelOrPageDialog({ url, action, section }: Props) {
   const [values, setValues] = useState({
     logical_name: "",
     physical_name: "",
@@ -31,9 +40,9 @@ export default function AddModelDialog({ url, section }: Props) {
   }, [values.logical_name]);
 
   return (
-    <Dialog url={url} title="Aggiungi un nuovo modello">
+    <Dialog url={url} title={_getTitle(action)}>
       <Form method="POST" className="space-y-6">
-        <input type="hidden" name="action" value="add_model" />
+        <input type="hidden" name="action" value={action} />
 
         <div className="space-y-4">
           <div className="flex flex-row space-x-4">
@@ -98,9 +107,32 @@ export default function AddModelDialog({ url, section }: Props) {
         </div>
 
         <div className="flex flex-row justify-end w-full">
-          <Button type="submit">Salva</Button>
+          <Button type="submit">
+            {action === Actions.ADD_MODEL || action === Actions.ADD_PAGE
+              ? "Aggiungi"
+              : "Salva"}
+          </Button>
         </div>
       </Form>
     </Dialog>
   );
 }
+
+const _getTitle = (action: AcceptedActions) => {
+  switch (action) {
+    case Actions.ADD_MODEL:
+      return "Aggiungi un nuovo modello";
+
+    case Actions.EDIT_MODEL:
+      return "Modifica un modello";
+
+    case Actions.ADD_PAGE:
+      return "Aggiungi una nuova pagina";
+
+    case Actions.EDIT_PAGE:
+      return "Modifica una pagina";
+
+    default:
+      throw `${action} is not a valid action`;
+  }
+};

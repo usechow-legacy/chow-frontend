@@ -9,14 +9,13 @@ import {
   useSearchParams,
 } from "@remix-run/react";
 import { useEffect } from "react";
-import AddModelDialog from "~/components/models/editor/dialogs/addModel";
-import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
+import AddModelOrPageDialog from "~/components/projects/dialogs/addModelOrPageDialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import { addModel, addSection } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
+import { addPage } from "~/services/pages.service";
 
 type LoaderType = {
   url: string;
@@ -47,30 +46,17 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case Actions.ADD_SECTION:
-      const logicalName = body.get("logical_name") as string;
-      const physicalName = body.get("physical_name") as string;
-
-      await addSection({
-        token: accessToken,
-        project: params.projectSlug!,
-        logicalName,
-        physicalName,
-        sectionFor: "model",
-      });
-      return redirect(`/projects/${params.projectSlug}/models`);
-
-    case Actions.ADD_MODEL:
-      const createdModel = await addModel({
+    case Actions.ADD_PAGE: {
+      const createdPage = await addPage({
         token: accessToken,
         project: params.projectSlug!,
         body,
       });
 
       return redirect(
-        `/projects/${params.projectSlug}/models/editor/${createdModel.physical_name}`
+        `/projects/${params.projectSlug}/models/editor/${createdPage.physical_name}`
       );
-
+    }
     default:
       throw new Error("Invalid action");
   }
@@ -96,6 +82,24 @@ export default function Pages() {
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar title="Pages" sections={sections} type="pages" />
       <Outlet />
+
+      {searchParams.get("action") === Actions.ADD_PAGE &&
+        searchParams.get("section") !== undefined && (
+          <AddModelOrPageDialog
+            url={url}
+            action={Actions.ADD_PAGE}
+            section={{
+              id: sections.find(
+                (section) =>
+                  section.id === parseInt(searchParams.get("section")!)
+              )!.id,
+              label: sections.find(
+                (section) =>
+                  section.id === parseInt(searchParams.get("section")!)
+              )!.logical_name,
+            }}
+          />
+        )}
     </div>
   );
 }

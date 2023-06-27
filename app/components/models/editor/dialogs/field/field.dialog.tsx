@@ -8,7 +8,7 @@ import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
-import type { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import { HiArrowPath } from "react-icons/hi2";

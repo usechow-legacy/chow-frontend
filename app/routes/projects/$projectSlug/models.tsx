@@ -9,7 +9,7 @@ import {
   useSearchParams,
 } from "@remix-run/react";
 import { useEffect } from "react";
-import AddModelDialog from "~/components/models/editor/dialogs/addModel";
+import AddModelOrPageDialog from "~/components/projects/dialogs/addModelOrPageDialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
@@ -84,8 +84,9 @@ export default function Models() {
 
       {searchParams.get("action") === Actions.ADD_MODEL &&
         searchParams.get("section") !== undefined && (
-          <AddModelDialog
+          <AddModelOrPageDialog
             url={url}
+            action={Actions.ADD_MODEL}
             section={{
               id: sections.find(
                 (section) =>

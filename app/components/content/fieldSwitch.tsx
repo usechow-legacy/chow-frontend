@@ -1,6 +1,6 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
-import type { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
 import SelectWithFetcher from "./selectWithFetcher";

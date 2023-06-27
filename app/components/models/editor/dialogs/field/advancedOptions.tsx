@@ -4,7 +4,7 @@ import Select from "~/components/core/select";
 import Radio from "~/components/core/radio";
 import { useEffect, useState } from "react";
 import relationTypesConstants from "~/constants/relationTypes.constants";
-import type { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 import { useParams } from "@remix-run/react";
 import Input from "~/components/core/input";
 
