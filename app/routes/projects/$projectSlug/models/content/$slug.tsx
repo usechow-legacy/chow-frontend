@@ -90,6 +90,8 @@ export const action: ActionFunction = async ({ request, params }) => {
       fields.forEach((field) => {
         switch (field.type) {
           case 0:
+            data[field.physical_name] = body.get(field.physical_name);
+            break;
           case 1:
             data[field.physical_name] = JSON.stringify({
               message: "Not implemented yet",
