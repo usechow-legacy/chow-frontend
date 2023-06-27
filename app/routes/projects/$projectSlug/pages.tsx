@@ -85,19 +85,16 @@ export default function Pages() {
   useEffect(() => {
     if (location.pathname && location.pathname.split("/").length === 4) {
       const splittedPathname = location.pathname.split("/");
-      console.log(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
-      );
 
       navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/content`
       );
     }
   }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Pages" sections={sections} />
+      <ModelsSidebar title="Pages" sections={sections} type="pages" />
       <Outlet />
     </div>
   );

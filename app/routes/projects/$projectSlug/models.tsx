@@ -86,14 +86,14 @@ export default function Models() {
     if (location.pathname && location.pathname.split("/").length === 4) {
       const splittedPathname = location.pathname.split("/");
       navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/content`
       );
     }
   }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Models" sections={sections} />
+      <ModelsSidebar title="Models" sections={sections} type="models" />
       <Outlet />
       {searchParams.get("action") === Actions.ADD_SECTION && (
         <AddSectionDialog url={url} />
