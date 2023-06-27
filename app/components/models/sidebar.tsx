@@ -18,17 +18,19 @@ export default function ModelsSidebar({ title, sections, type }: Props) {
       <EditorChip type={type} />
       <div className="h-6" />
       <div className="flex flex-col w-full">
-        {sections.map(({ id, logical_name, content }) => (
-          <div key={id}>
-            <EditorSection
-              section={id}
-              label={logical_name}
-              models={content}
-              type={type}
-            />
-            <div className="w-full h-px my-6 bg-gray-94" />
-          </div>
-        ))}
+        {sections
+          .filter((section) => section.section_for === type.slice(0, -1))
+          .map(({ id, logical_name, content }) => (
+            <div key={id}>
+              <EditorSection
+                section={id}
+                label={logical_name}
+                models={content}
+                type={type}
+              />
+              <div className="w-full h-px my-6 bg-gray-94" />
+            </div>
+          ))}
         <Link
           to={routes.editor.sections.buildAddSectionUri(type)}
           className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
