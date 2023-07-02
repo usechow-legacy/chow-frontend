@@ -11,11 +11,15 @@ import Input from "~/components/core/input";
 type Props = {
   type: FieldTypes;
   models?: Array<ModelType>;
+  field?: FieldType;
 };
 
-export default function AdvancedOptions({ type, models = [] }: Props) {
+export default function AdvancedOptions({ type, models = [], field }: Props) {
   const params = useParams();
 
+  const [placeholder, setPlaceholder] = useState<string>(
+    field?.placeholder || ""
+  );
   const [multipleValues, setMultipleValues] = useState<number>(0);
   const [numberType, setNumberType] = useState<number>(0);
   const [relationModel, setRelationModel] = useState<number>(models[0].id);
@@ -51,11 +55,13 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
     case FieldTypes.DATE:
       return (
         <div>
+          <input type="hidden" name="placeholder" value={placeholder} />
+
           <Input
             type="text"
             label="Placeholder"
-            value=""
-            setValue={() => {}}
+            value={placeholder}
+            setValue={setPlaceholder}
             placeholder="Placeholder"
             info="Inserisci il placeholder da visualizzare se il campo è vuoto."
           />
@@ -65,11 +71,13 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
     case FieldTypes.NUMBER:
       return (
         <div className="space-y-4">
+          <input type="hidden" name="placeholder" value={placeholder} />
+
           <Input
             type="text"
             label="Placeholder"
-            value=""
-            setValue={() => {}}
+            value={placeholder}
+            setValue={setPlaceholder}
             placeholder="Placeholder"
             info="Inserisci il placeholder da visualizzare se il campo è vuoto."
           />

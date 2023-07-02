@@ -9,4 +9,5 @@ export type FieldType = {
   relation: { id: number; physical_name: string };
   created_at: string;
   updated_at: string;
+  placeholder?: string;
 };
