@@ -5,7 +5,9 @@ import {
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
+import Input from "~/components/core/input";
 import Actions from "~/constants/actions.constants";
+import { getFieldType } from "~/data/fields.data";
 import type { Page } from "~/interfaces/pages";
 import {
   addContent,
@@ -169,6 +171,58 @@ export default function ContentEditor() {
           >
             Aggiungi un campo
           </Button>
+        </div>
+      </div>
+
+      <div className="h-full flex flex-row">
+        <div className="w-full px-8 py-6 border-r border-gray-94 space-y-6">
+          <h3 className="text-lg font-medium leading-6 text-gray-900">
+            Content
+          </h3>
+
+          <Input
+            type="text"
+            value={""}
+            label="Titolo"
+            placeholder="Titolo"
+            setValue={function (value: string): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+        </div>
+
+        <div className="w-528 px-8 py-6 space-y-6">
+          <h3 className="text-lg font-medium leading-6 text-gray-900">
+            Editor
+          </h3>
+
+          <div className="flex flex-col space-y-4">
+            <div className="flex flex-row">
+              <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
+                {getFieldType({ type: 0 }).icon}
+              </div>
+              <div className="w-4" />
+              <div className="flex flex-row items-center">
+                <div className="flex flex-row items-baseline space-x-2">
+                  <h2 className="text-black">Titolo</h2>
+                  <h4 className="text-sm text-gray-84">#titolo</h4>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-row">
+              <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
+                {getFieldType({ type: 1 }).icon}
+              </div>
+              <div className="w-4" />
+              <div className="flex flex-row items-center">
+                <div className="flex flex-row items-baseline space-x-2">
+                  <h2 className="text-black">Contenuto</h2>
+                  <h4 className="text-sm text-gray-84">#contenuto</h4>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
