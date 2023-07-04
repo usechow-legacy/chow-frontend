@@ -21,7 +21,7 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
     field?.placeholder || ""
   );
   const [multipleValues, setMultipleValues] = useState<number>(0);
-  const [numberType, setNumberType] = useState<number>(0);
+  const [numberType, setNumberType] = useState<number>(FieldTypes.NUMBER);
   const [relationModel, setRelationModel] = useState<number>(models[0].id);
   const [relationType, setRelationType] = useState<number>(
     relationTypesConstants[0].id
@@ -85,8 +85,8 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             name="number_type"
             label="Tipo di numero"
             options={[
-              { id: 0, label: "Numero intero" },
-              { id: 1, label: "Numero decimale" },
+              { id: FieldTypes.NUMBER, label: "Numero intero" },
+              { id: FieldTypes.DECIMAL_NUMBER, label: "Numero decimale" },
             ]}
             value={numberType}
             setValue={setNumberType}

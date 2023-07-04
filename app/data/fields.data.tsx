@@ -61,6 +61,12 @@ export const getFieldType = ({
         label: "Numero",
         icon: <HiOutlineCalculator size={size} />,
       };
+    case FieldTypes.DECIMAL_NUMBER:
+      return {
+        id: FieldTypes.DECIMAL_NUMBER,
+        label: "Numero decimale",
+        icon: <HiOutlineCalculator size={size} />,
+      };
     case FieldTypes.DATE:
       return {
         id: FieldTypes.DATE,
