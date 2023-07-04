@@ -10,6 +10,19 @@ import {
   HiOutlinePhoto,
 } from "react-icons/hi2";
 
+export const enum FieldTypes {
+  TEXT = 0,
+  FORMATTED_TEXT = 1,
+  EMAIL = 2,
+  HIDDEN_TEXT = 3,
+  NUMBER = 4,
+  DATE = 5,
+  MEDIA = 6,
+  RELATION = 7,
+  DECIMAL_NUMBER = 8,
+  BOOLEAN = 9,
+}
+
 export const getFieldType = ({
   type,
   size = 16,
@@ -18,43 +31,51 @@ export const getFieldType = ({
   size?: number;
 }) => {
   switch (type) {
-    case 0:
+    case FieldTypes.TEXT:
       return {
-        id: 0,
+        id: FieldTypes.TEXT,
         label: "Testo semplice",
         icon: <HiOutlineDocumentText size={size} />,
       };
-    case 1:
+    case FieldTypes.FORMATTED_TEXT:
       return {
-        id: 1,
+        id: FieldTypes.FORMATTED_TEXT,
         label: "Testo formattato",
         icon: <HiOutlineBars3BottomLeft size={size} />,
       };
-    case 2:
+    case FieldTypes.EMAIL:
       return {
-        id: 2,
+        id: FieldTypes.EMAIL,
         label: "Indirizzo email",
         icon: <HiOutlineAtSymbol size={size} />,
       };
-    case 3:
+    case FieldTypes.HIDDEN_TEXT:
       return {
-        id: 3,
+        id: FieldTypes.HIDDEN_TEXT,
         label: "Testo nascosto",
         icon: <HiOutlineLockClosed size={size} />,
       };
-    case 4:
+    case FieldTypes.NUMBER:
       return {
-        id: 4,
+        id: FieldTypes.NUMBER,
         label: "Numero",
         icon: <HiOutlineCalculator size={size} />,
       };
-    case 5:
-      return { id: 5, label: "Data", icon: <HiOutlineCalendar size={size} /> };
-    case 6:
-      return { id: 6, label: "Media", icon: <HiOutlinePhoto size={size} /> };
-    case 7:
+    case FieldTypes.DATE:
       return {
-        id: 7,
+        id: FieldTypes.DATE,
+        label: "Data",
+        icon: <HiOutlineCalendar size={size} />,
+      };
+    case FieldTypes.MEDIA:
+      return {
+        id: FieldTypes.MEDIA,
+        label: "Media",
+        icon: <HiOutlinePhoto size={size} />,
+      };
+    case FieldTypes.RELATION:
+      return {
+        id: FieldTypes.RELATION,
         label: "Relazione",
         icon: <HiOutlineArrowsRightLeft size={size} />,
       };
@@ -70,24 +91,13 @@ export const getFieldType = ({
 
 export const getAllFieldTypes = ({ size = 16 }: { size: number }) => {
   return [
-    getFieldType({ type: 0, size }),
-    getFieldType({ type: 1, size }),
-    getFieldType({ type: 2, size }),
-    getFieldType({ type: 3, size }),
-    getFieldType({ type: 4, size }),
-    getFieldType({ type: 5, size }),
-    getFieldType({ type: 6, size }),
-    getFieldType({ type: 7, size }),
+    getFieldType({ type: FieldTypes.TEXT, size }),
+    getFieldType({ type: FieldTypes.FORMATTED_TEXT, size }),
+    getFieldType({ type: FieldTypes.EMAIL, size }),
+    getFieldType({ type: FieldTypes.HIDDEN_TEXT, size }),
+    getFieldType({ type: FieldTypes.NUMBER, size }),
+    getFieldType({ type: FieldTypes.DATE, size }),
+    getFieldType({ type: FieldTypes.MEDIA, size }),
+    getFieldType({ type: FieldTypes.RELATION, size }),
   ];
 };
-
-export const enum FieldTypes {
-  TEXT = 0,
-  FORMATTED_TEXT = 1,
-  EMAIL = 2,
-  HIDDEN_TEXT = 3,
-  NUMBER = 4,
-  DATE = 5,
-  MEDIA = 6,
-  RELATION = 7,
-}
