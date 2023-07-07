@@ -91,7 +91,7 @@ export default function FieldDialog({
     if (action === Actions.ADD_FIELD) {
       setValues((currentState) => ({
         ...currentState,
-        physical_name: slugify(values?.logical_name?.toLowerCase()),
+        physical_name: slugify(values?.logical_name?.toLowerCase(), "_"),
       }));
     }
   }, [values.logical_name]);

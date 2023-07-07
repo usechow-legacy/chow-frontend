@@ -218,11 +218,6 @@ export const addField: AddFieldType = async (
       }),
     });
 
-    console.log({
-      status: response.status,
-      body: response.status === 201 && (await response.json()),
-    });
-
     if (!isEqual(response.status, 201)) {
       throw new GenericError({
         name: Errors.SERVER_ERROR,
