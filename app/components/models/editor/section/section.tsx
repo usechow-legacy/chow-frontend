@@ -8,9 +8,10 @@ type Props = {
   label: string;
   section: number;
   models: Array<ModelType>;
+  type: "models" | "pages";
 };
 
-export default function EditorSection({ label, section, models }: Props) {
+export default function EditorSection({ label, section, models, type }: Props) {
   const location = useLocation();
 
   return (
@@ -19,7 +20,13 @@ export default function EditorSection({ label, section, models }: Props) {
         <h4 className="font-medium">{label}</h4>
         <div className="flex flex-row items-center space-x-2">
           <HiOutlineCog6Tooth size={16} className="cursor-pointer" />
-          <Link to={routes.editor.models.buildAddModelUri(section)}>
+          <Link
+            to={
+              type === "models"
+                ? routes.editor.models.buildAddModelUri(section)
+                : routes.editor.pages.buildAddPageUri(section)
+            }
+          >
             <HiPlus size={18} className="cursor-pointer" />
           </Link>
         </div>

@@ -2,7 +2,7 @@ import { Dialog, Transition } from "@headlessui/react";
 import { Form } from "@remix-run/react";
 import { isUndefined } from "lodash";
 import { Fragment, useState } from "react";
-import type { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 import { Input } from "../ui/input";
 import Select from "../ui/select";
 import Button from "../core/button";

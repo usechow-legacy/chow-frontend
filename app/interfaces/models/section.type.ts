@@ -7,4 +7,5 @@ export interface SectionType {
   created_at: string;
   updated_at: string;
   content: Array<ModelType>;
+  section_for: "model" | "page";
 }
