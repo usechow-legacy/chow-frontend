@@ -23,7 +23,7 @@ export default function AddProjectDialog({ url }: Props) {
   useEffect(() => {
     setValues((currentState) => ({
       ...currentState,
-      physical_name: slugify(currentState.logical_name.toLowerCase()),
+      physical_name: slugify(currentState.logical_name.toLowerCase(), "_"),
     }));
   }, [values.logical_name]);
 

@@ -9,13 +9,12 @@ import {
   useSearchParams,
 } from "@remix-run/react";
 import { useEffect } from "react";
-import AddModelDialog from "~/components/models/editor/dialogs/addModel";
-import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
+import AddModelOrPageDialog from "~/components/projects/dialogs/addModelOrPageDialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import { addModel, addSection } from "~/services/models.service";
+import { addModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
@@ -47,19 +46,6 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case Actions.ADD_SECTION:
-      const logicalName = body.get("logical_name") as string;
-      const physicalName = body.get("physical_name") as string;
-
-      await addSection({
-        token: accessToken,
-        project: params.projectSlug!,
-        logicalName,
-        physicalName,
-        sectionFor: "model",
-      });
-      return redirect(`/projects/${params.projectSlug}/models`);
-
     case Actions.ADD_MODEL:
       const createdModel = await addModel({
         token: accessToken,
@@ -72,7 +58,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       );
 
     default:
-      throw new Error("Invalid action");
+      throw new Error(`${action} is not a valid action`);
   }
 };
 
@@ -86,22 +72,21 @@ export default function Models() {
     if (location.pathname && location.pathname.split("/").length === 4) {
       const splittedPathname = location.pathname.split("/");
       navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/editor`
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/content`
       );
     }
   }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Models" sections={sections} />
+      <ModelsSidebar title="Models" sections={sections} type="models" />
       <Outlet />
-      {searchParams.get("action") === Actions.ADD_SECTION && (
-        <AddSectionDialog url={url} />
-      )}
+
       {searchParams.get("action") === Actions.ADD_MODEL &&
         searchParams.get("section") !== undefined && (
-          <AddModelDialog
+          <AddModelOrPageDialog
             url={url}
+            action={Actions.ADD_MODEL}
             section={{
               id: sections.find(
                 (section) =>

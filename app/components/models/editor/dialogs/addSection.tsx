@@ -5,12 +5,14 @@ import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   url: string;
+  type: "models" | "pages";
 };
 
-export default function AddSectionDialog({ url }: Props) {
+export default function AddSectionDialog({ url, type }: Props) {
   const navigate = useNavigate();
 
   const [values, setValues] = useState({
@@ -21,7 +23,7 @@ export default function AddSectionDialog({ url }: Props) {
   useEffect(() => {
     setValues({
       ...values,
-      physical_name: slugify(values.logical_name.toLowerCase()),
+      physical_name: slugify(values.logical_name.toLowerCase(), "_"),
     });
   }, [values.logical_name]);
 
@@ -32,7 +34,7 @@ export default function AddSectionDialog({ url }: Props) {
   return (
     <Dialog url={url} title="Aggiungi una nuova sezione">
       <Form method="POST" className="space-y-6">
-        <input type="hidden" name="action" value="add_section" />
+        <input type="hidden" name="action" value={Actions.ADD_SECTION} />
 
         <div className="flex flex-row space-x-4">
           <div className="w-60">
@@ -67,6 +69,8 @@ export default function AddSectionDialog({ url }: Props) {
                 />
               }
             />
+
+            <input type="hidden" name="section_for" value={type} />
 
             <input
               type="hidden"

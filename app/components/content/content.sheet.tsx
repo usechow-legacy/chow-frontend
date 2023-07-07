@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
 import Actions from "~/constants/actions.constants";
-import type { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import { HiXMark } from "react-icons/hi2";
 
