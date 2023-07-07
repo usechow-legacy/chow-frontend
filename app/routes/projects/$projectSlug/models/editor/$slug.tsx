@@ -63,13 +63,17 @@ export const action: ActionFunction = async ({ request, params }) => {
   const relationLabelFieldId = Number.parseInt(
     body.get("relation_label_field_id") as string
   );
+  const placeholder = body.get("placeholder") as string;
+  const numberType = (body.get("number_type") as string)
+    ? Number.parseInt(body.get("number_type") as string)
+    : undefined;
 
   switch (action) {
     case Actions.ADD_FIELD:
       return addField(
         accessToken,
         modelId,
-        fieldType,
+        numberType ? numberType : fieldType,
         logicalName,
         physicalName,
         description,
@@ -78,7 +82,8 @@ export const action: ActionFunction = async ({ request, params }) => {
         params.projectSlug!,
         relationModelId,
         relationType,
-        relationLabelFieldId
+        relationLabelFieldId,
+        placeholder
       );
 
     case Actions.EDIT_FIELD:

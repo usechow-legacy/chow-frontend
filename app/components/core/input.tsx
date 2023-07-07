@@ -5,7 +5,7 @@ import { Label } from "./label";
 import Help from "./help";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
-  type: "text" | "email" | "password";
+  type: "text" | "email" | "password" | "number";
   defaultValue?: string;
   label?: string;
   name?: string;

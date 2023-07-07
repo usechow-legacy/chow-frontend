@@ -11,13 +11,17 @@ import Input from "~/components/core/input";
 type Props = {
   type: FieldTypes;
   models?: Array<ModelType>;
+  field?: FieldType;
 };
 
-export default function AdvancedOptions({ type, models = [] }: Props) {
+export default function AdvancedOptions({ type, models = [], field }: Props) {
   const params = useParams();
 
+  const [placeholder, setPlaceholder] = useState<string>(
+    field?.placeholder || ""
+  );
   const [multipleValues, setMultipleValues] = useState<number>(0);
-  const [numberType, setNumberType] = useState<number>(0);
+  const [numberType, setNumberType] = useState<number>(FieldTypes.NUMBER);
   const [relationModel, setRelationModel] = useState<number>(models[0].id);
   const [relationType, setRelationType] = useState<number>(
     relationTypesConstants[0].id
@@ -51,11 +55,13 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
     case FieldTypes.DATE:
       return (
         <div>
+          <input type="hidden" name="placeholder" value={placeholder} />
+
           <Input
             type="text"
             label="Placeholder"
-            value=""
-            setValue={() => {}}
+            value={placeholder}
+            setValue={setPlaceholder}
             placeholder="Placeholder"
             info="Inserisci il placeholder da visualizzare se il campo è vuoto."
           />
@@ -65,11 +71,13 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
     case FieldTypes.NUMBER:
       return (
         <div className="space-y-4">
+          <input type="hidden" name="placeholder" value={placeholder} />
+
           <Input
             type="text"
             label="Placeholder"
-            value=""
-            setValue={() => {}}
+            value={placeholder}
+            setValue={setPlaceholder}
             placeholder="Placeholder"
             info="Inserisci il placeholder da visualizzare se il campo è vuoto."
           />
@@ -77,8 +85,8 @@ export default function AdvancedOptions({ type, models = [] }: Props) {
             name="number_type"
             label="Tipo di numero"
             options={[
-              { id: 0, label: "Numero intero" },
-              { id: 1, label: "Numero decimale" },
+              { id: FieldTypes.NUMBER, label: "Numero intero" },
+              { id: FieldTypes.DECIMAL_NUMBER, label: "Numero decimale" },
             ]}
             value={numberType}
             setValue={setNumberType}
