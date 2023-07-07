@@ -37,7 +37,7 @@ export default function FieldSwitch({
             label={field.logical_name}
             type="text"
             name={field.physical_name}
-            placeholder={field.logical_name}
+            placeholder={field.placeholder || field.logical_name}
             value={values[field.physical_name] as string}
             setValue={(value) => {
               setValues({
@@ -59,7 +59,7 @@ export default function FieldSwitch({
             label={field.logical_name}
             type="email"
             name={field.physical_name}
-            placeholder={field.logical_name}
+            placeholder={field.placeholder || field.logical_name}
             value={values[field.physical_name] as string}
             setValue={(value) => {
               setValues({
@@ -78,7 +78,7 @@ export default function FieldSwitch({
             label={field.logical_name}
             type="password"
             name={field.physical_name}
-            placeholder={field.logical_name}
+            placeholder={field.placeholder || field.logical_name}
             value={values[field.physical_name] as string}
             setValue={(value) => {
               setValues({
@@ -91,7 +91,24 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.NUMBER:
-      return <>Numero</>;
+    case FieldTypes.DECIMAL_NUMBER:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="number"
+            name={field.physical_name}
+            placeholder={field.placeholder || field.logical_name}
+            value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
 
     case FieldTypes.DATE:
       return (

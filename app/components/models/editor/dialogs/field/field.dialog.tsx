@@ -91,14 +91,14 @@ export default function FieldDialog({
     if (action === Actions.ADD_FIELD) {
       setValues((currentState) => ({
         ...currentState,
-        physical_name: slugify(values?.logical_name?.toLowerCase()),
+        physical_name: slugify(values?.logical_name?.toLowerCase(), "_"),
       }));
     }
   }, [values.logical_name]);
 
   useEffect(() => {
-    // console.log({ errors });
-  }, [errors]);
+    console.log({ field });
+  }, []);
 
   return (
     <Dialog url={url} title={title}>
@@ -172,6 +172,7 @@ export default function FieldDialog({
           <AdvancedOptions
             type={_getFieldType(action, field, searchParams)}
             models={models}
+            field={field}
           />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />

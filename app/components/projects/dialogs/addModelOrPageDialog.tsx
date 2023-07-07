@@ -35,7 +35,7 @@ export default function AddModelOrPageDialog({ url, action, section }: Props) {
   useEffect(() => {
     setValues({
       ...values,
-      physical_name: slugify(values.logical_name.toLowerCase()),
+      physical_name: slugify(values.logical_name.toLowerCase(), "_"),
     });
   }, [values.logical_name]);
 
