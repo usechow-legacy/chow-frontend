@@ -1,6 +1,5 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { redirect, json } from "@remix-run/node";
 import {
   Outlet,
   useLoaderData,
@@ -73,7 +72,7 @@ export default function Pages() {
       const splittedPathname = location.pathname.split("/");
 
       navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/content`
+        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}`
       );
     }
   }, [location.pathname]);

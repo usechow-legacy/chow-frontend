@@ -3,7 +3,7 @@ import {
   type ActionFunction,
   type LoaderFunction,
 } from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import Button from "~/components/core/button";
 import Input from "~/components/core/input";
 import Actions from "~/constants/actions.constants";
@@ -32,10 +32,11 @@ type LoaderDataType = {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug as string
-  );
+  // const project = await getProjectByPhysicalName(
+  //   accessToken,
+  //   params.projectSlug as string
+  // );
+
   const page = await getPageByPhysicalName({
     token: accessToken,
     project: params.projectSlug!,
@@ -143,8 +144,8 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function ContentEditor() {
-  const [searchParams] = useSearchParams();
-  const { url, params, page } = useLoaderData<LoaderDataType>();
+  // const [searchParams] = useSearchParams();
+  const { page } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
   return (

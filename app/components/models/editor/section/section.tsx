@@ -38,7 +38,7 @@ export default function EditorSection({ label, section, models, type }: Props) {
             <SectionModel
               key={id}
               label={logical_name}
-              slug={_getSlug(location.pathname, physical_name)}
+              slug={_getSlug(type, location.pathname, physical_name)}
             />
           ))}
       </div>
@@ -46,8 +46,16 @@ export default function EditorSection({ label, section, models, type }: Props) {
   );
 }
 
-const _getSlug = (pathname: string, physicalName: string) => {
+const _getSlug = (
+  type: "models" | "pages",
+  pathname: string,
+  physicalName: string
+) => {
   const splittedPathname = pathname.split("/");
 
-  return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${splittedPathname[4]}/${physicalName}`;
+  if (type === "models") {
+    return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${splittedPathname[4]}/${physicalName}`;
+  } else {
+    return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${physicalName}`;
+  }
 };

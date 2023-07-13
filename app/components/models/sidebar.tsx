@@ -12,10 +12,10 @@ type Props = {
 
 export default function ModelsSidebar({ title, sections, type }: Props) {
   return (
-    <div className="h-full px-4 border-r pt-7 border-r-gray-94">
+    <div className="h-full px-4 border-r pt-7 border-r-gray-94 w-96">
       <h3 className="font-semibold leading-none text-black">{title}</h3>
       <div className="h-3" />
-      <EditorChip type={type} />
+      {type === "models" && <EditorChip type={type} />}
       <div className="h-6" />
       <div className="flex flex-col w-full">
         {sections
