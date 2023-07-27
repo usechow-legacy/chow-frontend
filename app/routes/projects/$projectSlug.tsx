@@ -3,7 +3,7 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import type { ProjectType } from "../../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -19,6 +19,8 @@ import type { MediaType } from "~/interfaces/media.type";
 import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
 import useProjectState from "~/store/project.store";
+import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
+import { addSection } from "~/services/models.service";
 
 type LoaderData = {
   user: UserType;
@@ -69,18 +71,36 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const body = await request.formData();
   const action = body.get("action");
-  const file = body.get("file");
-  const name = body.get("name");
-  const description = body.get("description");
+
+  console.log({ action });
 
   switch (action) {
-    case Actions.ADD_MEDIA:
+    case Actions.ADD_MEDIA: {
+      const file = body.get("file");
+      const name = body.get("name");
+      const description = body.get("description");
       return uploadFile({
         apiKey: project.apiKey!,
         file: file as File,
         name: name as string,
         description: description as string,
       });
+    }
+
+    case Actions.ADD_SECTION: {
+      const sectionFor = body.get("section_for") as string;
+      const logicalName = body.get("logical_name") as string;
+      const physicalName = body.get("physical_name") as string;
+
+      await addSection({
+        token: accessToken,
+        project: params.projectSlug!,
+        logicalName,
+        physicalName,
+        sectionFor: sectionFor.slice(0, -1),
+      });
+      return redirect(`/projects/${params.projectSlug}/${sectionFor}`);
+    }
 
     default:
       throw new Error("Invalid action");
@@ -114,6 +134,13 @@ export default function Project() {
 
       {searchParams.get(Actions.ADD_MEDIA) && (
         <AddMediaDialog url={url} action={Actions.ADD_MEDIA} />
+      )}
+
+      {searchParams.get("action") === Actions.ADD_SECTION && (
+        <AddSectionDialog
+          url={url}
+          type={searchParams.get("type") as "models" | "pages"}
+        />
       )}
     </div>
   );

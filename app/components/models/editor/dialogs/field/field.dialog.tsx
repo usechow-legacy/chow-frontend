@@ -8,7 +8,7 @@ import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
-import type { FieldType } from "~/interfaces/models/field.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import { HiArrowPath } from "react-icons/hi2";
@@ -91,14 +91,14 @@ export default function FieldDialog({
     if (action === Actions.ADD_FIELD) {
       setValues((currentState) => ({
         ...currentState,
-        physical_name: slugify(values?.logical_name?.toLowerCase()),
+        physical_name: slugify(values?.logical_name?.toLowerCase(), "_"),
       }));
     }
   }, [values.logical_name]);
 
   useEffect(() => {
-    // console.log({ errors });
-  }, [errors]);
+    console.log({ field });
+  }, []);
 
   return (
     <Dialog url={url} title={title}>
@@ -172,6 +172,7 @@ export default function FieldDialog({
           <AdvancedOptions
             type={_getFieldType(action, field, searchParams)}
             models={models}
+            field={field}
           />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />

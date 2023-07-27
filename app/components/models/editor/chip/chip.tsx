@@ -3,7 +3,11 @@ import EditorChipButton from "./chipButton";
 import useProjectState from "~/store/project.store";
 import { useEffect, useState } from "react";
 
-export default function EditorChip() {
+type Props = {
+  type: "models" | "pages";
+};
+
+export default function EditorChip({ type }: Props) {
   const location = useLocation();
   const activeProject = useProjectState((state) => state.activeProject);
   const [slug, setSlug] = useState<string | undefined>();
@@ -13,20 +17,21 @@ export default function EditorChip() {
   }, [location.pathname]);
 
   return (
-    <div className="flex flex-row w-full p-1 space-x-1 rounded bg-gray-94">
+    <div className="grid grid-cols-2 gap-x-1 w-full p-1 rounded bg-gray-94">
       <EditorChipButton
-        to={`/projects/${activeProject?.physicalName}/models/editor${
-          slug ? `/${slug}` : ""
-        }`}
-        text="Editor"
-        active={true}
-      />
-      <EditorChipButton
-        to={`/projects/${activeProject?.physicalName}/models/content${
+        to={`/projects/${activeProject?.physicalName}/${type}/content${
           slug ? `/${slug}` : ""
         }`}
         text="Content"
         active={false}
+      />
+
+      <EditorChipButton
+        to={`/projects/${activeProject?.physicalName}/${type}/editor${
+          slug ? `/${slug}` : ""
+        }`}
+        text="Editor"
+        active={true}
       />
     </div>
   );

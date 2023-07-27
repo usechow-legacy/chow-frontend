@@ -47,7 +47,8 @@ export type AddFieldType = (
   project: string,
   relationModelId: number,
   relationType: string,
-  relationLabelFieldId: number
+  relationLabelFieldId: number,
+  placeholder?: string
 ) => Promise<ServiceResponse<unknown>>;
 
 export type UpdateFieldType = ({
@@ -156,7 +157,8 @@ export const addField: AddFieldType = async (
   project,
   relationModelId,
   relationType,
-  relationLabelFieldId
+  relationLabelFieldId,
+  placeholder
 ) => {
   const fieldErrors = {
     logical_name: validateString(logicalName || "", {
@@ -212,12 +214,8 @@ export const addField: AddFieldType = async (
         relation_model_id: relationModelId,
         relation_type: relationType,
         relation_label_field_id: relationLabelFieldId,
+        placeholder,
       }),
-    });
-
-    console.log({
-      status: response.status,
-      body: response.status === 201 && (await response.json()),
     });
 
     if (!isEqual(response.status, 201)) {
