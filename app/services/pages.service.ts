@@ -80,3 +80,42 @@ export const getPageByPhysicalName: GetPageByPhysicalName = async ({
     throw error;
   }
 };
+
+type AddFieldToPageInput = {
+  token: string;
+  project: string;
+  logicalName: string;
+  physicalName: string;
+  description: string;
+  typeId: string;
+  multipleValues?: boolean;
+  required?: boolean;
+  pageId: number;
+};
+
+type AddFieldToPage = (input: AddFieldToPageInput) => Promise<Page>;
+
+export const addFieldToPage: AddFieldToPage = async ({
+  token,
+  project,
+  logicalName,
+  physicalName,
+  description,
+  typeId,
+  multipleValues,
+  required,
+  pageId,
+}) => {
+  console.log({
+    token,
+    project,
+    logicalName,
+    physicalName,
+    description,
+    typeId,
+    multipleValues,
+    required,
+    pageId,
+  });
+  return Promise.resolve({} as any);
+};

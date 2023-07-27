@@ -1,22 +1,24 @@
 import {
-  redirect,
+  json,
   type ActionFunction,
   type LoaderFunction,
 } from "@remix-run/node";
-import { useLoaderData, useNavigate } from "@remix-run/react";
+import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
 import Input from "~/components/core/input";
+import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
+import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Actions from "~/constants/actions.constants";
 import { getFieldType } from "~/data/fields.data";
+import { ModelType } from "~/interfaces/models/model.type";
 import type { Page } from "~/interfaces/pages";
+import { getModels } from "~/services/models.service";
+// import { getModel } from "~/services/models.service";
 import {
-  addContent,
-  deleteContent,
-  updateContent,
-} from "~/services/content.service";
-import { getModel } from "~/services/models.service";
-import { getPageByPhysicalName } from "~/services/pages.service";
-import { getProjectByPhysicalName } from "~/services/projects.service";
+  addFieldToPage,
+  getPageByPhysicalName,
+} from "~/services/pages.service";
+// import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -28,6 +30,7 @@ type LoaderDataType = {
   url: string;
   params: ParamsType;
   page: Page;
+  models: Array<ModelType>;
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -36,6 +39,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   //   accessToken,
   //   params.projectSlug as string
   // );
+  const models = await getModels({
+    token: accessToken,
+    project: params.projectSlug!,
+  });
 
   const page = await getPageByPhysicalName({
     token: accessToken,
@@ -43,99 +50,41 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     pagePhysicalName: params.slug!,
   });
 
-  return { url: new URL(request.url).pathname, params, page };
+  return json<LoaderDataType>({
+    url: new URL(request.url).pathname,
+    params: { projectSlug: params.projectSlug!, slug: params.slug! },
+    page,
+    models,
+  });
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug as string
-  );
+  // const project = await getProjectByPhysicalName(
+  //   accessToken,
+  //   params.projectSlug as string
+  // );
 
   const body = await request.formData();
   const action = body.get("action") as Actions;
 
   switch (action) {
-    case Actions.ADD_CONTENT:
-    case Actions.EDIT_CONTENT: {
-      const modelResponse = await getModel({
+    case Actions.ADD_FIELD: {
+      const logicalName = body.get("logical_name") as string;
+      const physicalName = body.get("physical_name") as string;
+      const description = body.get("description") as string;
+      const type = body.get("type") as string;
+
+      await addFieldToPage({
         token: accessToken,
         project: params.projectSlug!,
-        model: params.slug!,
-      });
-
-      if (!modelResponse.success) {
-        throw new Error("Error during model fetching");
-      }
-      const fields = modelResponse.data.fields?.map((field) => field) || [];
-      let data: { [key: string]: unknown } = {};
-      fields.forEach((field) => {
-        switch (field.type) {
-          case 0:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-          case 1:
-            data[field.physical_name] = JSON.stringify({
-              message: "Not implemented yet",
-            });
-            break;
-          case 2:
-          case 3:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-          case 4:
-          case 5:
-            data[field.physical_name] = body.get(field.physical_name) as string;
-            break;
-
-          case 6:
-            data[field.physical_name] = [
-              Number.parseInt(body.get(field.physical_name) as string),
-            ];
-            break;
-          case 7:
-            data[field.physical_name] = Number.parseInt(
-              body.get(field.physical_name) as string
-            );
-            break;
-        }
-      });
-
-      if (action === Actions.ADD_CONTENT) {
-        addContent({
-          apiKey: project.apiKey!,
-          model: modelResponse.data.id,
-          data,
-        });
-      } else {
-        updateContent({
-          apiKey: project.apiKey!,
-          model: modelResponse.data.id,
-          id: Number.parseInt(body.get("id") as string),
-          data,
-        });
-      }
-
-      return redirect(new URL(request.url).pathname);
-    }
-
-    case Actions.DELETE_CONTENT: {
-      const modelResponse = await getModel({
-        token: accessToken,
-        project: params.projectSlug!,
-        model: params.slug!,
-      });
-
-      if (!modelResponse.success) {
-        throw new Error("Error during model fetching");
-      }
-      const modelId = modelResponse.data.id;
-      const rowId = Number.parseInt(body.get("id") as string);
-      await deleteContent({
-        apiKey: project.apiKey!,
-        model: modelId,
-        id: rowId,
+        physicalName: physicalName,
+        logicalName: logicalName,
+        description: description,
+        typeId: type,
+        multipleValues: false,
+        required: false,
+        pageId: 1,
       });
     }
   }
@@ -144,8 +93,8 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function ContentEditor() {
-  // const [searchParams] = useSearchParams();
-  const { page } = useLoaderData<LoaderDataType>();
+  const [searchParams] = useSearchParams();
+  const { url, page, models } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
   return (
@@ -165,9 +114,10 @@ export default function ContentEditor() {
         <div className="flex flex-row space-x-4">
           <Button
             variant="primary"
-            onClick={
-              () =>
-                navigate(`?action=${Actions.ADD_CONTENT}&model_id=${page.id}`) // TODO: aggiornare link
+            onClick={() =>
+              navigate(
+                `?action=${Actions.SELECT_FIELD_TYPE}&page_id=${page.id}`
+              )
             }
           >
             Aggiungi un campo
@@ -226,6 +176,19 @@ export default function ContentEditor() {
           </div>
         </div>
       </div>
+
+      {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
+        <SelectFieldTypeDialog url={url} />
+      )}
+
+      {searchParams.get("action") === Actions.ADD_FIELD && (
+        <FieldDialog
+          url={url}
+          title="Aggiungi un nuovo campo"
+          action={Actions.ADD_FIELD}
+          models={models}
+        />
+      )}
     </div>
   );
 }
