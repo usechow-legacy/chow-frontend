@@ -135,7 +135,7 @@ export default function AddProjectDialog({ url }: Props) {
             </Button>
           </div>
           <div>
-            <Button type="submit">Avanti</Button>
+            <Button type="submit">Crea</Button>
           </div>
         </div>
       </Form>
