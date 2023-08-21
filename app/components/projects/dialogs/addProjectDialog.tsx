@@ -5,7 +5,7 @@ import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
-import InputMessage from "~/components/ui/inputMessage";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   url: string;
@@ -14,13 +14,23 @@ type Props = {
 export default function AddProjectDialog({ url }: Props) {
   const navigate = useNavigate();
 
-  const [values, setValues] = useState({
+  const [values, setValues] = useState<{
+    logical_name: string;
+    physical_name: string;
+    logo: {
+      name: string;
+      path: string;
+      file: string;
+      original: File | undefined;
+    };
+  }>({
     logical_name: "",
     physical_name: "",
     logo: {
       name: "",
       path: "",
       file: "",
+      original: undefined,
     },
   });
 
@@ -45,6 +55,7 @@ export default function AddProjectDialog({ url }: Props) {
           name: uploadedFile.name,
           path: uploadedFile.name,
           file: URL.createObjectURL(uploadedFile),
+          original: uploadedFile,
         },
       }));
     }
@@ -53,7 +64,7 @@ export default function AddProjectDialog({ url }: Props) {
   return (
     <Dialog url={url} title="Aggiungi un nuovo progetto">
       <Form method="POST" className="space-y-6" encType="multipart/form-data">
-        <input type="hidden" name="action" value="add_project" />
+        <input type="hidden" name="action" value={Actions.ADD_PROJECT} />
 
         <div className="space-y-4">
           <div className="flex flex-row space-x-4">

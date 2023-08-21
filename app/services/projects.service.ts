@@ -1,5 +1,5 @@
 import { buildApiLink } from "~/constants";
-import { ServiceResponse } from "~/interfaces/core.type";
+import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
@@ -73,7 +73,7 @@ export type AddProjectType = (token: string, body: FormData) => Promise<void>;
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
-  const logo = body.get("logo") as File;
+  const logo = body.get("file") as File;
   const data = new FormData();
   data.append("physical_name", physical_name);
   data.append("logical_name", logical_name);
@@ -87,7 +87,10 @@ export const addProject: AddProjectType = async (token, body) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    return response.json();
+    const result = await response.json();
+    console.log({ result });
+
+    return result;
   } catch (error) {
     console.log({ message: `addProject: ${token}`, error });
     throw error;
@@ -103,7 +106,7 @@ export type SendInvite = ({
 
 export const sendInvite: SendInvite = async ({ token, project, email }) => {
   try {
-    const response = await fetch(buildApiLink(`/projects/${project}/invite`), {
+    await fetch(buildApiLink(`/projects/${project}/invite`), {
       method: "POST",
       body: JSON.stringify({ receiver_email: email }),
       headers: {
@@ -130,7 +133,7 @@ export type AcceptInvite = ({
 
 export const acceptInvite: AcceptInvite = async ({ token, code }) => {
   try {
-    const response = await fetch(buildApiLink("/projects/accept-invite"), {
+    await fetch(buildApiLink("/projects/accept-invite"), {
       method: "POST",
       body: JSON.stringify({ token: code }),
       headers: {
