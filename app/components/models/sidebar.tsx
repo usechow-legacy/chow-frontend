@@ -8,9 +8,15 @@ type Props = {
   title: string;
   sections: Array<SectionType>;
   type: "models" | "pages";
+  isContent?: boolean;
 };
 
-export default function ModelsSidebar({ title, sections, type }: Props) {
+export default function ModelsSidebar({
+  title,
+  sections,
+  type,
+  isContent = false,
+}: Props) {
   return (
     <div className="h-full px-4 border-r pt-7 border-r-gray-94 w-96">
       <h3 className="font-semibold leading-none text-black">{title}</h3>
@@ -27,16 +33,19 @@ export default function ModelsSidebar({ title, sections, type }: Props) {
                 label={logical_name}
                 models={content}
                 type={type}
+                isContent={isContent}
               />
               <div className="w-full h-px my-6 bg-gray-94" />
             </div>
           ))}
-        <Link
-          to={routes.editor.sections.buildAddSectionUri(type)}
-          className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
-        >
-          Crea sezione
-        </Link>
+        {!isContent && (
+          <Link
+            to={routes.editor.sections.buildAddSectionUri(type)}
+            className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
+          >
+            Crea sezione
+          </Link>
+        )}
       </div>
     </div>
   );
