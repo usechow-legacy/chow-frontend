@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@headlessui/react": "^1.7.15",
+    "@lexical/react": "^0.12.0",
     "@popperjs/core": "^2.11.8",
     "@remix-run/node": "^1.18.0",
     "@remix-run/react": "^1.18.0",
@@ -21,6 +22,7 @@
     "email-validator": "^2.0.4",
     "iconsax-react": "^0.0.8",
     "jwt-decode": "^3.1.2",
+    "lexical": "^0.12.0",
     "lodash": "^4.17.21",
     "lodash-es": "^4.17.21",
     "pino": "^8.14.1",

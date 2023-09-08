@@ -3,6 +3,7 @@ import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
+import Wysiwyg from "../core/wysiwyg";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
@@ -50,7 +51,11 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      return <>Testo formattato</>;
+      return (
+        <div className="col-span-2">
+          <Wysiwyg label={field.logical_name} />
+        </div>
+      );
 
     case FieldTypes.EMAIL:
       return (
