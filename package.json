@@ -12,7 +12,9 @@
   },
   "dependencies": {
     "@headlessui/react": "^1.7.15",
+    "@lexical/list": "^0.12.2",
     "@lexical/react": "^0.12.0",
+    "@lexical/selection": "^0.12.2",
     "@popperjs/core": "^2.11.8",
     "@remix-run/node": "^1.18.0",
     "@remix-run/react": "^1.18.0",
