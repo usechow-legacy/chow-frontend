@@ -16,6 +16,7 @@ import {
   ListItemNode,
   ListNode,
 } from "@lexical/list";
+import { useEffect, useState } from "react";
 
 export interface Props {
   defaultValue?: string;
@@ -31,6 +32,12 @@ const theme = {
   },
   heading: {
     h1: "text-2xl font-bold text-color-primary",
+    h2: "text-xl font-bold text-color-primary",
+    h3: "text-lg font-bold text-color-primary",
+  },
+  list: {
+    ul: "list-disc list-inside",
+    ol: "list-decimal list-inside",
   },
 };
 
@@ -51,20 +58,20 @@ function HeadingToolbarPlugin() {
   };
 
   return (
-    <div className="flex space-x-2">
+    <>
       {headingTags.map((tag) => {
         return (
           <button
             key={tag}
             type="button"
             onClick={() => onClick(tag as "h1" | "h2" | "h3")}
-            className="px-3 py-2 border rounded-md border-gray-94 capitalize"
+            className="h-8 w-8 text-sm uppercase"
           >
             {tag}
           </button>
         );
       })}
-    </div>
+    </>
   );
 }
 
@@ -83,42 +90,62 @@ function ListToolbarPlugin() {
   };
 
   return (
-    <div className="flex space-x-2">
+    <>
       {listTags.map((tag) => {
         return (
           <button
             key={tag}
             type="button"
             onClick={() => onClick(tag as "ol" | "ul")}
-            className="px-3 py-2 border rounded-md border-gray-94 uppercase"
+            className="h-8 w-8 text-sm uppercase"
           >
             {tag}
           </button>
         );
       })}
-    </div>
+    </>
   );
 }
 
 function ToolbarPlugin() {
   return (
-    <div className="flex flex-row space-x-2">
+    <div className="flex flex-row border-t border-l border-r border-gray-84">
       <HeadingToolbarPlugin />
       <ListToolbarPlugin />
     </div>
   );
 }
 
+function OnChangePlugin({ onChange }: { onChange: any }) {
+  const [editor] = useLexicalComposerContext();
+  useEffect(() => {
+    return editor.registerUpdateListener(({ editorState }) => {
+      onChange(editorState);
+    });
+  }, [editor, onChange]);
+
+  return null;
+}
+
 export default function Wysiwyg({ label, info }: Props) {
   const initialConfig = {
-    namespace: "MyEditor",
+    namespace: "Editor",
     theme,
     onError,
     nodes: [HeadingNode, ListNode, ListItemNode],
   };
 
+  const [editorState, setEditorState] = useState();
+  function onChange(editorState: any) {
+    setEditorState(editorState);
+  }
+
   return (
     <div>
+      <input
+        type="hidden"
+        value={JSON.stringify((editorState as any)?.toJSON())}
+      />
       {label && (
         <Label>
           <div className="flex flex-row justify-center">
@@ -127,9 +154,13 @@ export default function Wysiwyg({ label, info }: Props) {
           </div>
         </Label>
       )}
-      <div className="relative border border-gray-84 rounded-lg">
+      <div className="relative border border-gray-84 rounded-b-lg mt-8">
         <LexicalComposer initialConfig={initialConfig}>
           <ListPlugin />
+          <div className="absolute -top-8 left-0">
+            <ToolbarPlugin />
+          </div>
+
           <RichTextPlugin
             contentEditable={
               <ContentEditable className="w-full h-64 px-4 py-3 outline-none bg-transparent text-sm overflow-y-scroll" />
@@ -141,8 +172,8 @@ export default function Wysiwyg({ label, info }: Props) {
             }
             ErrorBoundary={LexicalErrorBoundary}
           />
-          <ToolbarPlugin />
           <HistoryPlugin />
+          <OnChangePlugin onChange={onChange} />
         </LexicalComposer>
       </div>
     </div>
