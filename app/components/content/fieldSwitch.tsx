@@ -3,11 +3,12 @@ import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
-import Wysiwyg from "../core/wysiwyg";
+// import Wysiwyg from "../core/wysiwyg";
 import SelectWithFetcher from "./selectWithFetcher";
-import { useParams } from "@remix-run/react";
+import { useNavigate, useParams, useSearchParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   url: string;
@@ -25,6 +26,8 @@ export default function FieldSwitch({
   relation,
 }: Props) {
   const params = useParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     console.log(values);
@@ -53,7 +56,16 @@ export default function FieldSwitch({
     case FieldTypes.FORMATTED_TEXT:
       return (
         <div className="col-span-2">
-          <Wysiwyg label={field.logical_name} />
+          <button
+            type="button"
+            onClick={() => {
+              searchParams.append(Actions.OPEN_RICH_TEXT_EDITOR, "true");
+              navigate(`?${searchParams.toString()}`);
+            }}
+          >
+            open dialog
+          </button>
+          {/* <Wysiwyg label={field.logical_name} /> */}
         </div>
       );
 

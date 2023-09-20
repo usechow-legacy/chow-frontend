@@ -1,4 +1,4 @@
-import { Form, useNavigate } from "@remix-run/react";
+import { Form, useNavigate, useSearchParams } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
@@ -6,6 +6,7 @@ import Actions from "~/constants/actions.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import { HiXMark } from "react-icons/hi2";
+import RichTextDialog from "./richText/richTextDialog";
 
 type Props = {
   url: string;
@@ -17,6 +18,7 @@ type Props = {
 export default function AddContentSheet({ url, model, action, row }: Props) {
   const [isShowing, setIsShowing] = useState(false);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [values, setValues] = useState(getValues(action, model.fields, row));
 
@@ -85,6 +87,10 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
           </div>
         </Form>
       </div>
+
+      {searchParams.get(Actions.OPEN_RICH_TEXT_EDITOR) && (
+        <RichTextDialog url={url} />
+      )}
     </div>
   );
 }
