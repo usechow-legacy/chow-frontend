@@ -1,4 +1,4 @@
-import { $getSelection, $isRangeSelection } from "lexical";
+import { $getSelection, $isRangeSelection, EditorState } from "lexical";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
@@ -26,6 +26,8 @@ export interface Props {
   name?: string;
   error?: string;
   info?: string | undefined;
+  value: string | undefined;
+  setValue: React.Dispatch<React.SetStateAction<string | undefined>>;
 }
 
 const theme = {
@@ -67,7 +69,7 @@ function HeadingToolbarPlugin() {
             key={tag}
             type="button"
             onClick={() => onClick(tag as "h1" | "h2" | "h3")}
-            className="h-8 w-8 text-sm uppercase"
+            className="w-8 h-8 text-sm uppercase"
           >
             {tag}
           </button>
@@ -99,7 +101,7 @@ function ListToolbarPlugin() {
             key={tag}
             type="button"
             onClick={() => onClick(tag as "ol" | "ul")}
-            className="h-8 w-8 text-sm uppercase"
+            className="w-8 h-8 text-sm uppercase"
           >
             {tag}
           </button>
@@ -164,6 +166,7 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(
     let { editor, coords } = props;
     const shouldShow = coords !== undefined;
 
+    // TODO: usare lo state per modificare gli elementi del menu attivi
     const [state, setState] = useState<FloatingMenuState>({
       isBold: false,
       isCode: false,
@@ -197,7 +200,7 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(
     return (
       <div
         ref={ref}
-        className="z-10 flex items-center justify-between bg-slate-100 border border-gray-84 rounded-md p-1 gap-1 bg-white"
+        className="z-10 flex items-center justify-between gap-1 p-1 bg-white border rounded-md bg-slate-100 border-gray-84"
         aria-hidden={!shouldShow}
         style={{
           position: "absolute",
@@ -289,7 +292,7 @@ function FloatingMenuPlugin() {
   );
 }
 
-export default function Wysiwyg({ label, info }: Props) {
+export default function Wysiwyg({ label, info, value, setValue }: Props) {
   const initialConfig = {
     namespace: "Editor",
     theme,
@@ -297,10 +300,15 @@ export default function Wysiwyg({ label, info }: Props) {
     nodes: [HeadingNode, ListNode, ListItemNode],
   };
 
-  const [editorState, setEditorState] = useState();
-  function onChange(editorState: any) {
+  const [editorState, setEditorState] = useState<EditorState | undefined>();
+  function onChange(editorState: EditorState) {
     setEditorState(editorState);
   }
+
+  useEffect(() => {
+    setValue(JSON.stringify((editorState as any)?.toJSON()));
+    editorState?.read(() => {});
+  }, [editorState]);
 
   return (
     <div className="space-y-6">
@@ -316,16 +324,23 @@ export default function Wysiwyg({ label, info }: Props) {
           </div>
         </Label>
       )}
-      <div className="relative border border-gray-84 rounded-lg">
-        <LexicalComposer initialConfig={initialConfig}>
+      <div className="relative border rounded-lg border-gray-84">
+        <LexicalComposer
+          initialConfig={{
+            ...initialConfig,
+            editorState:
+              value ??
+              '{"root":{"children":[{"children":[],"direction":null,"format":"","indent":0,"type":"paragraph","version":1}],"direction":null,"format":"","indent":0,"type":"root","version":1}}',
+          }}
+        >
           <ListPlugin />
 
           <RichTextPlugin
             contentEditable={
-              <ContentEditable className="w-704 h-64 px-4 py-3 outline-none bg-transparent text-sm overflow-y-scroll" />
+              <ContentEditable className="h-64 px-4 py-3 overflow-y-scroll text-sm bg-transparent outline-none w-704" />
             }
             placeholder={
-              <div className="absolute top-0 px-4 pt-3 text-gray-40 text-sm">
+              <div className="absolute top-0 px-4 pt-3 text-sm text-gray-40">
                 Inserisci il testo
               </div>
             }

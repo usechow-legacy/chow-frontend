@@ -88,9 +88,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
         </Form>
       </div>
 
-      {searchParams.get(Actions.OPEN_RICH_TEXT_EDITOR) && (
-        <RichTextDialog url={url} />
-      )}
+      {searchParams.get(Actions.OPEN_RICH_TEXT_EDITOR) && <RichTextDialog />}
     </div>
   );
 }

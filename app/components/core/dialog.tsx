@@ -5,7 +5,7 @@ import { useNavigate } from "@remix-run/react";
 import { HiXMark } from "react-icons/hi2";
 
 type Props = {
-  url: string;
+  url?: string;
   title: string;
   children: ReactNode;
 };

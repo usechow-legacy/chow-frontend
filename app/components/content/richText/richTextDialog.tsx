@@ -1,23 +1,38 @@
 // import { useSearchParams } from "@remix-run/react";
+import { useNavigate } from "@remix-run/react";
+import { useState } from "react";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Wysiwyg from "~/components/core/wysiwyg";
-// import Actions from "~/constants/actions.constants";
+import useWysiwygState from "~/store/wyiwyg.store";
 
-type Props = { url: string };
+export default function RichTextDialog() {
+  const navigate = useNavigate();
+  const [value, setValue] = useState<string | undefined>(undefined);
+  const text = useWysiwygState((state) => state.text);
+  const setText = useWysiwygState((state) => state.setText);
 
-export default function RichTextDialog({ url }: Props) {
   return (
-    <Dialog url={url} title="Testo formattato">
+    <Dialog title="Testo formattato">
       <div className="flex flex-col space-y-6">
-        <Wysiwyg />
+        <Wysiwyg value={text} setValue={setValue} />
         <div className="flex flex-row justify-end space-x-4">
-          <Button variant="secondary" type="button">
-            Elimina
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => navigate(-1)}
+          >
+            Annulla
           </Button>
 
-          <Button type="button" onClick={() => {}}>
-            Seleziona
+          <Button
+            type="button"
+            onClick={() => {
+              setText(value);
+              navigate(-1);
+            }}
+          >
+            Salva
           </Button>
         </div>
       </div>

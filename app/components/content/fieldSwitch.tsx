@@ -1,14 +1,14 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
-// import Wysiwyg from "../core/wysiwyg";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useNavigate, useParams, useSearchParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
 import Actions from "~/constants/actions.constants";
+import useWysiwygState from "~/store/wyiwyg.store";
 
 type Props = {
   url: string;
@@ -28,10 +28,8 @@ export default function FieldSwitch({
   const params = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    console.log(values);
-  }, [values]);
+  const text = useWysiwygState((state) => state.text);
+  // const setText = useWysiwygState((state) => state.setText);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -54,18 +52,27 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
+      // setText(values[field.physical_name] as string | undefined);
       return (
         <div className="col-span-2">
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={values[field.physical_name] as string | undefined}
+          />
           <button
             type="button"
             onClick={() => {
+              setValues({
+                ...values,
+                [field.physical_name]: text,
+              });
               searchParams.append(Actions.OPEN_RICH_TEXT_EDITOR, "true");
               navigate(`?${searchParams.toString()}`);
             }}
           >
             open dialog
           </button>
-          {/* <Wysiwyg label={field.logical_name} /> */}
         </div>
       );
 
