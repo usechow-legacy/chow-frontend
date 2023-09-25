@@ -14,7 +14,7 @@ export default function Dialog({ url, title, children }: Props) {
   const navigate = useNavigate();
 
   function closeModal() {
-    navigate(url);
+    navigate(-1);
   }
 
   return (
