@@ -1,4 +1,5 @@
-import { useFetcher } from "@remix-run/react";
+import type { NavigateFunction } from "@remix-run/react";
+import { useFetcher, useNavigate, useSearchParams } from "@remix-run/react";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { Cell } from "@tanstack/react-table";
 import Actions from "~/constants/actions.constants";
@@ -15,6 +16,8 @@ type Props = {
 
 export default function CellComponent({ cell, model }: Props) {
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   if (cell.column.id === "checkbox") {
     return (
@@ -55,12 +58,17 @@ export default function CellComponent({ cell, model }: Props) {
 
   return (
     <p className="text-sm text-black text-opacity-70">
-      {_getCellValue(cell, model) as any}
+      {_getCellValue(cell, model, navigate, searchParams) as any}
     </p>
   );
 }
 
-const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
+const _getCellValue = (
+  cell: Cell<any, unknown>,
+  model: ModelType,
+  navigate: NavigateFunction,
+  searchParams: URLSearchParams
+) => {
   const field = model.fields?.find(
     (field) => field.physical_name === cell.column.id
   );
@@ -70,7 +78,23 @@ const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
     case 0:
       return value;
     case 1:
-      return "Campo non supportato";
+      return (
+        <div className="col-span-2">
+          <button
+            type="button"
+            className="px-8 py-2 text-xs font-medium text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
+            onClick={(event) => {
+              event.stopPropagation();
+              searchParams.append("action", Actions.EDIT_CONTENT);
+              searchParams.append("id", cell.row.original.id);
+              searchParams.append(Actions.OPEN_RICH_TEXT_EDITOR, "true");
+              navigate(`?${searchParams.toString()}`);
+            }}
+          >
+            Apri editor
+          </button>
+        </div>
+      );
     case 2: {
       return value;
     }
@@ -89,9 +113,9 @@ const _getCellValue = (cell: Cell<any, unknown>, model: ModelType) => {
       }
 
       return (
-        <div className="h-10 w-24">
+        <div className="w-24 h-10">
           <img
-            className="w-full h-full object-contain rounded-md"
+            className="object-contain w-full h-full rounded-md"
             src={media.url}
             alt={media.description}
           />
