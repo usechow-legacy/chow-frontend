@@ -1,4 +1,4 @@
-import { $getSelection, $isRangeSelection, FORMAT_TEXT_COMMAND } from "lexical";
+import { $getSelection, $isRangeSelection } from "lexical";
 import { LexicalComposer } from "@lexical/react/LexicalComposer";
 import { RichTextPlugin } from "@lexical/react/LexicalRichTextPlugin";
 import { ContentEditable } from "@lexical/react/LexicalContentEditable";
@@ -109,15 +109,6 @@ function ListToolbarPlugin() {
   );
 }
 
-function ToolbarPlugin() {
-  return (
-    <div className="flex flex-row border-t border-l border-r border-gray-84">
-      <HeadingToolbarPlugin />
-      <ListToolbarPlugin />
-    </div>
-  );
-}
-
 function OnChangePlugin({ onChange }: { onChange: any }) {
   const [editor] = useLexicalComposerContext();
   useEffect(() => {
@@ -206,7 +197,7 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(
     return (
       <div
         ref={ref}
-        className="z-10 flex items-center justify-between bg-slate-100 border-[1px] border-slate-300 rounded-md p-1 gap-1"
+        className="z-10 flex items-center justify-between bg-slate-100 border border-gray-84 rounded-md p-1 gap-1 bg-white"
         aria-hidden={!shouldShow}
         style={{
           position: "absolute",
@@ -216,41 +207,8 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(
           opacity: shouldShow ? 1 : 0,
         }}
       >
-        <div
-          onClick={() => {
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, "bold");
-          }}
-        >
-          BOLD
-        </div>
-        <div
-          onClick={() => {
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, "italic");
-          }}
-        >
-          ITALIC
-        </div>
-        <div
-          onClick={() => {
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, "underline");
-          }}
-        >
-          UNDERLINE
-        </div>
-        <div
-          onClick={() => {
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, "strikethrough");
-          }}
-        >
-          STRIKETROUGH
-        </div>
-        <div
-          onClick={() => {
-            editor.dispatchCommand(FORMAT_TEXT_COMMAND, "code");
-          }}
-        >
-          CODE
-        </div>
+        <HeadingToolbarPlugin />
+        <ListToolbarPlugin />
       </div>
     );
   }
@@ -345,7 +303,7 @@ export default function Wysiwyg({ label, info }: Props) {
   }
 
   return (
-    <div className="prose lg:prose-lg">
+    <div className="space-y-6">
       <input
         type="hidden"
         value={JSON.stringify((editorState as any)?.toJSON())}
@@ -358,12 +316,9 @@ export default function Wysiwyg({ label, info }: Props) {
           </div>
         </Label>
       )}
-      <div className="relative border border-gray-84 rounded-b-lg mt-8">
+      <div className="relative border border-gray-84 rounded-lg">
         <LexicalComposer initialConfig={initialConfig}>
           <ListPlugin />
-          <div className="absolute -top-8 left-0">
-            <ToolbarPlugin />
-          </div>
 
           <RichTextPlugin
             contentEditable={
