@@ -307,7 +307,6 @@ export default function Wysiwyg({ label, info, value, setValue }: Props) {
 
   useEffect(() => {
     setValue(JSON.stringify((editorState as any)?.toJSON()));
-    editorState?.read(() => {});
   }, [editorState]);
 
   return (

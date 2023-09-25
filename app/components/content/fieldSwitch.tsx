@@ -9,6 +9,7 @@ import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
 import Actions from "~/constants/actions.constants";
 import useWysiwygState from "~/store/wyiwyg.store";
+import { Label } from "../core/label";
 
 type Props = {
   url: string;
@@ -29,7 +30,7 @@ export default function FieldSwitch({
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const text = useWysiwygState((state) => state.text);
-  // const setText = useWysiwygState((state) => state.setText);
+  const setText = useWysiwygState((state) => state.setText);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -52,26 +53,24 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      // setText(values[field.physical_name] as string | undefined);
+      if (text === undefined && values[field.physical_name]) {
+        setText(
+          JSON.stringify(values[field.physical_name]) as string | undefined
+        );
+      }
       return (
         <div className="col-span-2">
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={values[field.physical_name] as string | undefined}
-          />
+          <input type="hidden" name={field.physical_name} value={text} />
+          <Label>{field.logical_name}</Label>
           <button
             type="button"
+            className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
-              setValues({
-                ...values,
-                [field.physical_name]: text,
-              });
               searchParams.append(Actions.OPEN_RICH_TEXT_EDITOR, "true");
               navigate(`?${searchParams.toString()}`);
             }}
           >
-            open dialog
+            Apri editor
           </button>
         </div>
       );
