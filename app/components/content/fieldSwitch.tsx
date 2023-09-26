@@ -53,20 +53,32 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      if (text === undefined && values[field.physical_name]) {
+      if (
+        text[searchParams.get("id")!]?.[field.physical_name] === undefined &&
+        values[field.physical_name]
+      ) {
         setText(
+          searchParams.get("id")!,
+          field.physical_name,
           JSON.stringify(values[field.physical_name]) as string | undefined
         );
       }
       return (
         <div className="col-span-2">
-          <input type="hidden" name={field.physical_name} value={text} />
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={text[searchParams.get("id")!]?.[field.physical_name]}
+          />
           <Label>{field.logical_name}</Label>
           <button
             type="button"
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
-              searchParams.append(Actions.OPEN_RICH_TEXT_EDITOR, "true");
+              searchParams.append(
+                Actions.OPEN_RICH_TEXT_EDITOR,
+                field.physical_name
+              );
               navigate(`?${searchParams.toString()}`);
             }}
           >
