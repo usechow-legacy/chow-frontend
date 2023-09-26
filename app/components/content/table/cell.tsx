@@ -57,9 +57,9 @@ export default function CellComponent({ cell, model }: Props) {
   }
 
   return (
-    <p className="text-sm text-black text-opacity-70">
+    <div className="text-sm text-black text-opacity-70">
       {_getCellValue(cell, model, navigate, searchParams) as any}
-    </p>
+    </div>
   );
 }
 
