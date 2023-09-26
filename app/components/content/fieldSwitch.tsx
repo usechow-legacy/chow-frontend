@@ -169,7 +169,7 @@ export default function FieldSwitch({
           <input
             type="hidden"
             name={field.physical_name}
-            value={!value ? 0 : value[0].id}
+            value={!value ? "" : value[0].id}
           />
           <FileInput
             label={field.logical_name}
