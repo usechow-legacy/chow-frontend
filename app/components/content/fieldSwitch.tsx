@@ -68,7 +68,7 @@ export default function FieldSwitch({
           <input
             type="hidden"
             name={field.physical_name}
-            value={text[searchParams.get("id")!]?.[field.physical_name]}
+            value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
           />
           <Label>{field.logical_name}</Label>
           <button
@@ -193,20 +193,16 @@ export default function FieldSwitch({
             type="hidden"
             name={field.physical_name}
             value={
-              isObject(values[field.physical_name])
-                ? (values[field.physical_name] as { id: number }).id
-                : (values[field.physical_name] as number)
+              _getSelectChoosenValue(values[field.physical_name] as any) || ""
             }
           />
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={
-              isObject(values[field.physical_name])
-                ? (values[field.physical_name] as { id: number }).id
-                : (values[field.physical_name] as number)
-            }
+            selected={_getSelectChoosenValue(
+              values[field.physical_name] as any
+            )}
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });
             }}
@@ -219,3 +215,11 @@ export default function FieldSwitch({
       return <div>Non supportato</div>;
   }
 }
+
+const _getSelectChoosenValue = (value: unknown) => {
+  if (value === undefined || value === null) {
+    return 0;
+  }
+
+  return isObject(value) ? (value as { id: number }).id : (value as number);
+};
