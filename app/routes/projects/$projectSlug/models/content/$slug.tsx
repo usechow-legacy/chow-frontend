@@ -93,10 +93,6 @@ export const action: ActionFunction = async ({ request, params }) => {
             data[field.physical_name] = body.get(field.physical_name);
             break;
           case 1:
-            console.log({
-              name: field.physical_name,
-              body: body.get(field.physical_name),
-            });
             data[field.physical_name] = body.get(field.physical_name);
             break;
           case 2:
