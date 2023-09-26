@@ -5,7 +5,7 @@ import { useNavigate } from "@remix-run/react";
 import { HiXMark } from "react-icons/hi2";
 
 type Props = {
-  url: string;
+  url?: string;
   title: string;
   children: ReactNode;
 };
@@ -14,7 +14,7 @@ export default function Dialog({ url, title, children }: Props) {
   const navigate = useNavigate();
 
   function closeModal() {
-    navigate(url);
+    navigate(-1);
   }
 
   return (

@@ -12,7 +12,7 @@ type Props = {
 
 export default function SelectWithFetcher({
   label,
-  selected,
+  selected = 0,
   labelFieldName,
   url,
   setSelected,

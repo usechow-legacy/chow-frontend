@@ -35,6 +35,9 @@ enum Actions {
   ADD_MEDIA = "add_media",
   EDIT_MEDIA = "edit_media",
   DELETE_MEDIA = "delete_media",
+
+  // WYSIWYG ACTIONS
+  OPEN_RICH_TEXT_EDITOR = "open_rich_text_editor",
 }
 
 export default Actions;

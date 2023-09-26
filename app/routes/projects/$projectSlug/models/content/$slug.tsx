@@ -93,9 +93,7 @@ export const action: ActionFunction = async ({ request, params }) => {
             data[field.physical_name] = body.get(field.physical_name);
             break;
           case 1:
-            data[field.physical_name] = JSON.stringify({
-              message: "Not implemented yet",
-            });
+            data[field.physical_name] = body.get(field.physical_name);
             break;
           case 2:
           case 3:
@@ -192,7 +190,7 @@ export default function ContentEditor() {
 
   if (isLoading) {
     return (
-      <div className="flex w-full items-center justify-center">
+      <div className="flex items-center justify-center w-full">
         <Spinner variant="secondary" />
       </div>
     );
