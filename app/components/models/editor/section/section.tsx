@@ -9,27 +9,36 @@ type Props = {
   section: number;
   models: Array<ModelType>;
   type: "models" | "pages";
+  isContent?: boolean;
 };
 
-export default function EditorSection({ label, section, models, type }: Props) {
+export default function EditorSection({
+  label,
+  section,
+  models,
+  type,
+  isContent = false,
+}: Props) {
   const location = useLocation();
 
   return (
     <div>
       <div className="flex flex-row items-center justify-between">
         <h4 className="font-medium">{label}</h4>
-        <div className="flex flex-row items-center space-x-2">
-          <HiOutlineCog6Tooth size={16} className="cursor-pointer" />
-          <Link
-            to={
-              type === "models"
-                ? routes.editor.models.buildAddModelUri(section)
-                : routes.editor.pages.buildAddPageUri(section)
-            }
-          >
-            <HiPlus size={18} className="cursor-pointer" />
-          </Link>
-        </div>
+        {!isContent && (
+          <div className="flex flex-row items-center space-x-2">
+            <HiOutlineCog6Tooth size={16} className="cursor-pointer" />
+            <Link
+              to={
+                type === "models"
+                  ? routes.editor.models.buildAddModelUri(section)
+                  : routes.editor.pages.buildAddPageUri(section)
+              }
+            >
+              <HiPlus size={18} className="cursor-pointer" />
+            </Link>
+          </div>
+        )}
       </div>
       <div className="h-3" />
       <div className="flex flex-col space-y-2">

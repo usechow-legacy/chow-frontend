@@ -1,12 +1,15 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
 import SelectWithFetcher from "./selectWithFetcher";
-import { useParams } from "@remix-run/react";
+import { useNavigate, useParams, useSearchParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
+import Actions from "~/constants/actions.constants";
+import useWysiwygState from "~/store/wyiwyg.store";
+import { Label } from "../core/label";
 
 type Props = {
   url: string;
@@ -24,10 +27,10 @@ export default function FieldSwitch({
   relation,
 }: Props) {
   const params = useParams();
-
-  useEffect(() => {
-    console.log(values);
-  }, [values]);
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const text = useWysiwygState((state) => state.text);
+  const setText = useWysiwygState((state) => state.setText);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -50,7 +53,39 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      return <>Testo formattato</>;
+      if (
+        text[searchParams.get("id")!]?.[field.physical_name] === undefined &&
+        values[field.physical_name]
+      ) {
+        setText(
+          searchParams.get("id")!,
+          field.physical_name,
+          JSON.stringify(values[field.physical_name]) as string | undefined
+        );
+      }
+      return (
+        <div className="col-span-2">
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
+          />
+          <Label>{field.logical_name}</Label>
+          <button
+            type="button"
+            className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
+            onClick={() => {
+              searchParams.append(
+                Actions.OPEN_RICH_TEXT_EDITOR,
+                field.physical_name
+              );
+              navigate(`?${searchParams.toString()}`);
+            }}
+          >
+            Apri editor
+          </button>
+        </div>
+      );
 
     case FieldTypes.EMAIL:
       return (
@@ -134,7 +169,7 @@ export default function FieldSwitch({
           <input
             type="hidden"
             name={field.physical_name}
-            value={!value ? 0 : value[0].id}
+            value={!value ? "" : value[0].id}
           />
           <FileInput
             label={field.logical_name}
@@ -158,20 +193,16 @@ export default function FieldSwitch({
             type="hidden"
             name={field.physical_name}
             value={
-              isObject(values[field.physical_name])
-                ? (values[field.physical_name] as { id: number }).id
-                : (values[field.physical_name] as number)
+              _getSelectChoosenValue(values[field.physical_name] as any) || ""
             }
           />
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={
-              isObject(values[field.physical_name])
-                ? (values[field.physical_name] as { id: number }).id
-                : (values[field.physical_name] as number)
-            }
+            selected={_getSelectChoosenValue(
+              values[field.physical_name] as any
+            )}
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });
             }}
@@ -184,3 +215,11 @@ export default function FieldSwitch({
       return <div>Non supportato</div>;
   }
 }
+
+const _getSelectChoosenValue = (value: unknown) => {
+  if (value === undefined || value === null) {
+    return 0;
+  }
+
+  return isObject(value) ? (value as { id: number }).id : (value as number);
+};

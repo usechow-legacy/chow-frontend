@@ -51,8 +51,6 @@ export type AddContent = (
 
 export const addContent: AddContent = async ({ apiKey, model, data }) => {
   try {
-    console.log({ model, data });
-
     const response = await fetch(buildApiLink(`/content`), {
       method: "POST",
       headers: {

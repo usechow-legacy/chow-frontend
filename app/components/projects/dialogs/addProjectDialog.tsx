@@ -1,11 +1,11 @@
 import { Form, useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { HiArrowPath } from "react-icons/hi2";
+import { HiArrowPath, HiOutlinePhoto } from "react-icons/hi2";
 import slugify from "slugify";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
-import FileUpload from "~/components/core/fileUpload";
 import Input from "~/components/core/input";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   url: string;
@@ -14,10 +14,24 @@ type Props = {
 export default function AddProjectDialog({ url }: Props) {
   const navigate = useNavigate();
 
-  const [values, setValues] = useState({
+  const [values, setValues] = useState<{
+    logical_name: string;
+    physical_name: string;
+    logo: {
+      name: string;
+      path: string;
+      file: string;
+      original: File | undefined;
+    };
+  }>({
     logical_name: "",
     physical_name: "",
-    logo: undefined,
+    logo: {
+      name: "",
+      path: "",
+      file: "",
+      original: undefined,
+    },
   });
 
   useEffect(() => {
@@ -31,14 +45,30 @@ export default function AddProjectDialog({ url }: Props) {
     navigate(url);
   }
 
+  const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
+
+  useEffect(() => {
+    if (uploadedFile) {
+      setValues((currentState) => ({
+        ...currentState,
+        logo: {
+          name: uploadedFile.name,
+          path: uploadedFile.name,
+          file: URL.createObjectURL(uploadedFile),
+          original: uploadedFile,
+        },
+      }));
+    }
+  }, [uploadedFile]);
+
   return (
     <Dialog url={url} title="Aggiungi un nuovo progetto">
       <Form method="POST" className="space-y-6" encType="multipart/form-data">
-        <input type="hidden" name="action" value="add_project" />
+        <input type="hidden" name="action" value={Actions.ADD_PROJECT} />
 
         <div className="space-y-4">
           <div className="flex flex-row space-x-4">
-            <div className="w-60">
+            <div className="w-64">
               <Input
                 name="logical_name"
                 type="text"
@@ -51,7 +81,7 @@ export default function AddProjectDialog({ url }: Props) {
               />
             </div>
 
-            <div className="w-60">
+            <div className="w-64">
               <Input
                 name="physical_name_generator"
                 type="text"
@@ -80,14 +110,33 @@ export default function AddProjectDialog({ url }: Props) {
             </div>
           </div>
 
-          <FileUpload
-            label="Logo"
-            name="logo"
-            file={values.logo}
-            onChange={(event) => {
-              setValues({ ...values, logo: (event.target as any).files[0] });
-            }}
-          />
+          <div>
+            <div className="relative flex flex-col items-center justify-center w-full mt-4 border rounded-lg aspect-video border-gray-84">
+              <img
+                src={values.logo.file}
+                alt="Uploaded file"
+                className={
+                  values.logo.file
+                    ? "w-528 visible aspect-video object-contain"
+                    : "hidden"
+                }
+              />
+              <div className={values.logo.file && "hidden"}>
+                <input
+                  name="file"
+                  id="file"
+                  type="file"
+                  // value={uploadedFile}
+                  className="absolute inset-0 opacity-0 cursor-pointer"
+                  onChange={(e) => {
+                    setUploadedFile(e.target.files?.[0]);
+                  }}
+                />
+                <HiOutlinePhoto className="text-gray-40" size={32} />
+              </div>
+            </div>
+            {/* <InputMessage error={"CIao"} type="error" /> */}
+          </div>
         </div>
 
         <div className="flex flex-row justify-end space-x-4">
@@ -97,7 +146,7 @@ export default function AddProjectDialog({ url }: Props) {
             </Button>
           </div>
           <div>
-            <Button type="submit">Avanti</Button>
+            <Button type="submit">Crea</Button>
           </div>
         </div>
       </Form>

@@ -13,7 +13,9 @@ export default function ProjectCard({ project }: Props) {
   const navigate = useNavigate();
 
   return (
-    <Link to={`${routes.projects.index}/${project.physicalName}/models/editor`}>
+    <Link
+      to={`${routes.projects.index}/${project.physicalName}/models/content`}
+    >
       <div className="flex flex-col p-4 space-y-4 transition-colors bg-white border rounded-lg border-gray-94 hover:bg-gray-94 hover:bg-opacity-50">
         <div className="w-full">
           <img
@@ -37,7 +39,7 @@ export default function ProjectCard({ project }: Props) {
             </div>
             <div className="flex flex-row items-center space-x-2">
               <button
-                className="p-2 hover:bg-black hover:bg-opacity-5 rounded-lg border border-black border-opacity-5"
+                className="p-2 border border-black rounded-lg hover:bg-black hover:bg-opacity-5 border-opacity-5"
                 onClick={(event) => {
                   event.preventDefault();
                   searchParams.append(

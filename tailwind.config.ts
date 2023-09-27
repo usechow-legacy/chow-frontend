@@ -1,4 +1,5 @@
-import type { Config } from 'tailwindcss'
+import type { Config } from "tailwindcss";
+/** @type {import('tailwindcss').Config} */
 
 export default {
   content: ["./app/**/*.{js,ts,jsx,tsx}"],
@@ -25,9 +26,9 @@ export default {
       },
       width: {
         528: "528px",
-      }
+        704: "42em",
+      },
     },
   },
-  plugins: [],
-} satisfies Config
-
+  plugins: [require("@tailwindcss/typography")],
+} satisfies Config;

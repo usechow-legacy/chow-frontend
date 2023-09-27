@@ -1,6 +1,5 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { redirect, json } from "@remix-run/node";
 import {
   Outlet,
   useLoaderData,
@@ -77,9 +76,16 @@ export default function Models() {
     }
   }, [location.pathname]);
 
+  useEffect(() => {}, [location]);
+
   return (
     <div className="flex flex-row w-full h-full">
-      <ModelsSidebar title="Models" sections={sections} type="models" />
+      <ModelsSidebar
+        title="Models"
+        sections={sections}
+        type="models"
+        isContent={location.pathname.split("/")[4] === "content"}
+      />
       <Outlet />
 
       {searchParams.get("action") === Actions.ADD_MODEL &&

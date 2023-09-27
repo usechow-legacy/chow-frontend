@@ -33,7 +33,7 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { accessToken, payload } = await getAccessTokenAndPayload(request);
+  const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
 
@@ -42,7 +42,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       const project = body.get("project");
       const email = body.get("email");
 
-      const data = await sendInvite({
+      await sendInvite({
         token: accessToken,
         project: project as string,
         email: email as string,
@@ -61,7 +61,7 @@ export default function Index() {
   const { user, url } = useLoaderData<LoaderDataType>();
 
   return (
-    <div className="flex flex-col h-full w-screen overflow-x-hidden">
+    <div className="flex flex-col w-screen h-full overflow-x-hidden">
       <div>
         <Statusbar user={user} />
       </div>

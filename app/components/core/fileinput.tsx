@@ -33,12 +33,17 @@ export default function FileInput({
   const [file, setFile] = useState<MediaType | undefined>();
 
   useEffect(() => {
-    const selectedFile = filesFromState.find(
-      (f) => f.id === Number.parseInt(searchParams.get(name) ?? "")
-    );
-    setFile(selectedFile);
-    if (setValue) {
-      setValue(selectedFile);
+    if (searchParams?.get(name)) {
+      const selectedFile = filesFromState.find(
+        (f) => f.id === Number.parseInt(searchParams.get(name)!)
+      );
+
+      if (selectedFile) {
+        setFile(selectedFile);
+        if (setValue) {
+          setValue(selectedFile);
+        }
+      }
     }
   }, [searchParams]);
 
@@ -58,7 +63,7 @@ export default function FileInput({
             searchParams.append(Actions.SELECT_MEDIA, name);
             navigate(`?${searchParams.toString()}`);
           }}
-          className="relative flex flex-col items-center justify-center w-full border rounded-lg overflow-hidden aspect-video border-gray-84"
+          className="relative flex flex-col items-center justify-center w-full overflow-hidden border rounded-lg aspect-video border-gray-84"
         >
           {file ? (
             <img
