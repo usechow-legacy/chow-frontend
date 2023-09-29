@@ -29,9 +29,9 @@ type LoaderData = {
   files: Array<MediaType>;
 };
 
-export const meta: MetaFunction = () => [
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
   {
-    title: "Project | Chow",
+    title: `${(data as LoaderData)?.project?.logicalName || "Project"} | Chow`,
   },
 ];
 
@@ -121,6 +121,7 @@ export default function Project() {
 
   useEffect(() => {
     addFilesToMediaState(files as any);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files]);
 
   return (
