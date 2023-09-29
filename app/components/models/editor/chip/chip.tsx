@@ -19,7 +19,7 @@ export default function EditorChip({ type }: Props) {
   return (
     <div className="grid grid-cols-2 gap-x-1 w-full p-1 rounded bg-gray-94">
       <EditorChipButton
-        to={`/projects/${activeProject?.physicalName}/${type}/content${
+        to={`/${activeProject?.physicalName}/${type}/content${
           slug ? `/${slug}` : ""
         }`}
         text="Content"
@@ -27,7 +27,7 @@ export default function EditorChip({ type }: Props) {
       />
 
       <EditorChipButton
-        to={`/projects/${activeProject?.physicalName}/${type}/editor${
+        to={`/${activeProject?.physicalName}/${type}/editor${
           slug ? `/${slug}` : ""
         }`}
         text="Editor"
