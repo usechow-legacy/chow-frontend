@@ -3,59 +3,75 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
-import { Form, useActionData, useTransition } from "@remix-run/react";
-import { HiArrowLeft, HiOutlineEnvelopeOpen } from "react-icons/hi2";
+import { json } from "@remix-run/node";
+import {
+  Form,
+  useActionData,
+  useLoaderData,
+  useNavigation,
+} from "@remix-run/react";
+import { HiArrowLeft } from "react-icons/hi2";
 import Button from "~/components/core/button";
-import { Input } from "~/components/ui/input";
+import InputMessage from "~/components/ui/inputMessage";
 import Logo from "~/components/ui/logo";
 import { routes } from "~/constants";
 import { forgotPassword, redirectIfLogged } from "~/utils/session.server";
 import { validateEmail } from "~/utils/validation";
 
-type ActionData = {
+type LoaderDataType = {
+  email: string;
+};
+
+type ActionDataType = {
+  successMessage?: string;
   formError?: string;
   fields?: { email?: string };
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Password dimenticata | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Controlla la tua email | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);
 
-  return null;
+  const url = new URL(request.url);
+  const email = url.searchParams.get("email");
+
+  return json<LoaderDataType>({ email: email ?? "" });
 };
 
 export const action: ActionFunction = async ({
   request,
-}): Promise<Response | ActionData> => {
+}): Promise<ActionDataType> => {
   const body = await request.formData();
   const email = body.get("email") as string;
 
   const formError = validateEmail(email);
-  if (formError) {
-    return { formError, fields: { email } };
-  }
 
   const sent = await forgotPassword({ email });
 
-  if (!sent) {
+  if (formError || !sent) {
     return {
       formError: "Si è verificato un errore, riprova più tardi.",
       fields: { email },
     };
   }
 
-  return redirect(routes.auth.checkEmail(email));
+  return {
+    successMessage: "Ti abbiamo inviato un'email per cambiare la password.",
+    fields: { email },
+  };
 };
 
-export default function ForgotPassword() {
-  const actionData = useActionData<ActionData>();
-  const transition = useTransition();
+export default function CheckYourEmail() {
+  const { email } = useLoaderData<LoaderDataType>();
+  const actionData = useActionData<ActionDataType>();
+  const navigation = useNavigation();
 
-  const loading = transition.state === "submitting";
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex items-center justify-center w-full h-full">
@@ -65,29 +81,24 @@ export default function ForgotPassword() {
         </div>
         <div className="space-y-4">
           <h1 className="text-3xl font-bold text-center">
-            Recupera la password
+            Controlla la tua email
           </h1>
           <p className="text-sm text-center text-gray-40">
-            Hai dimenticato la password? Non preoccuparti! Invieremo le
-            istruzioni per recuperare la password alla tua email.
+            Abbiamo inviato una email all’indirizzo{" "}
+            <span className="font-semibold text-black">{email}</span>, segui le
+            istruzioni ed ottieni una nuova password!
           </p>
         </div>
-        <Form method="POST" className="flex flex-col">
-          <fieldset disabled={loading}>
-            <Input
-              name="email"
-              type="email"
-              label="Email"
-              placeholder="mario.rossi@email.com"
-              defaultValue={actionData?.fields?.email}
-              icon={HiOutlineEnvelopeOpen}
-              error={actionData?.formError}
-            />
-          </fieldset>
+        <Form method="POST" className="flex flex-col text-center">
+          <input type="hidden" name="email" value={email} />
 
-          <div className="h-4" />
+          <InputMessage error={actionData?.formError} type="error" />
+          <InputMessage error={actionData?.successMessage} type="info" />
+
+          {actionData && <div className="h-4" />}
+
           <Button type="submit" loading={loading}>
-            Invia email
+            Reinvia email
           </Button>
         </Form>
 

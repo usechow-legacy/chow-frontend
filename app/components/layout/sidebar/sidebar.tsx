@@ -21,17 +21,17 @@ export default function Sidebar({ project }: Props) {
       <div className="flex flex-col justify-between h-full px-6 py-6">
         <div className="flex flex-col space-y-10">
           <ActionIcon
-            to={`/projects/${project.physicalName}/models`}
+            to={`/${project.physicalName}/models`}
             defaultIcon={HiOutlineSquares2X2}
             activeIcon={HiSquares2X2}
           />
           <ActionIcon
-            to={`/projects/${project.physicalName}/pages`}
+            to={`/${project.physicalName}/pages`}
             defaultIcon={HiOutlineRectangleStack}
             activeIcon={HiRectangleStack}
           />
           <ActionIcon
-            to={`/projects/${project.physicalName}/media`}
+            to={`/${project.physicalName}/media`}
             defaultIcon={HiOutlinePhoto}
             activeIcon={HiPhoto}
             size={22}
@@ -39,7 +39,7 @@ export default function Sidebar({ project }: Props) {
         </div>
         <div className="flex flex-col">
           <ActionIcon
-            to={`/projects/${project.physicalName}/settings`}
+            to={`/${project.physicalName}/settings`}
             defaultIcon={HiOutlineCog6Tooth}
             activeIcon={HiCog6Tooth}
           />

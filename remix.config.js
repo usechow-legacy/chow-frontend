@@ -5,10 +5,6 @@ module.exports = {
   tailwind: true,
   ignoredRouteFiles: [".*"],
   serverModuleFormat: "cjs",
-  future: {
-    v2_dev: true,
-    v2_normalizeFormMethod: true,
-  },
   // appDirectory: "app",
   // assetsBuildDirectory: "public/build",
   // serverBuildPath: "build/index.js",

@@ -63,8 +63,8 @@ const _getSlug = (
   const splittedPathname = pathname.split("/");
 
   if (type === "models") {
-    return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${splittedPathname[4]}/${physicalName}`;
-  } else {
     return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${physicalName}`;
+  } else {
+    return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${physicalName}`;
   }
 };

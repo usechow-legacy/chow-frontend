@@ -1,6 +1,6 @@
 import type { ActionFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { Form, useActionData, useTransition } from "@remix-run/react";
+import { Form, useActionData, useNavigation } from "@remix-run/react";
 import { isEqual } from "lodash";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
@@ -41,8 +41,8 @@ export const action: ActionFunction = async ({ request }) => {
 
 export default function CreateProject() {
   const actionData = useActionData<ActionData>();
-  const transition = useTransition();
-  const loading = transition.state === "submitting";
+  const navigation = useNavigation();
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex flex-col items-center justify-center w-full h-full space-y-4">

@@ -5,9 +5,11 @@ import Logo from "~/components/ui/logo";
 import { routes } from "~/constants";
 import { redirectIfLogged } from "~/utils/session.server";
 
-export const meta: MetaFunction = () => ({
-  title: "Password aggiornata | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Password aggiornata | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);

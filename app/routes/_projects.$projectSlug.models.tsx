@@ -68,11 +68,9 @@ export default function Models() {
   const location = useLocation();
 
   useEffect(() => {
-    if (location.pathname && location.pathname.split("/").length === 4) {
+    if (location.pathname && location.pathname.split("/").length === 3) {
       const splittedPathname = location.pathname.split("/");
-      navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/content`
-      );
+      navigate(`/${splittedPathname[1]}/${splittedPathname[2]}/content`);
     }
   }, [location.pathname]);
 
@@ -84,7 +82,7 @@ export default function Models() {
         title="Models"
         sections={sections}
         type="models"
-        isContent={location.pathname.split("/")[4] === "content"}
+        isContent={location.pathname.split("/")[3] === "content"}
       />
       <Outlet />
 
