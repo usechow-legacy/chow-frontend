@@ -7,7 +7,7 @@ import {
   Form,
   useActionData,
   useLoaderData,
-  useTransition,
+  useNavigation,
 } from "@remix-run/react";
 import { isEmpty, isUndefined } from "lodash";
 import { Input } from "~/components/ui/input";
@@ -33,9 +33,11 @@ type ActionData = {
   fields?: { email?: string; password?: string };
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Login | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Login | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);
@@ -79,9 +81,9 @@ export const action: ActionFunction = async ({
 export default function Login() {
   const loaderData = useLoaderData<LoaderData>();
   const actionData = useActionData<ActionData>();
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  const loading = transition.state === "submitting";
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex items-center justify-center w-full h-full">

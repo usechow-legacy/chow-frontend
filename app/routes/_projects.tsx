@@ -18,9 +18,11 @@ type LoaderDataType = {
   url: string;
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Projects | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Projects | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);

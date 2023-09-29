@@ -3,13 +3,12 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { json } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import {
   Form,
   useActionData,
   useLoaderData,
-  useTransition,
+  useNavigation,
 } from "@remix-run/react";
 import { HiArrowLeft, HiOutlineEnvelopeOpen } from "react-icons/hi2";
 import Button from "~/components/core/button";
@@ -30,9 +29,11 @@ type ActionDataType = {
   fields?: { email?: string };
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Verifica il tuo account | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Verifica il tuo account | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);
@@ -72,9 +73,9 @@ export const action: ActionFunction = async ({
 export default function SendVerifyEmail() {
   const loaderData = useLoaderData<LoaderDataType>();
   const actionData = useActionData<ActionDataType>();
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  const loading = transition.state === "submitting";
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex items-center justify-center w-full h-full">

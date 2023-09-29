@@ -4,7 +4,7 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { Form, useActionData, useTransition } from "@remix-run/react";
+import { Form, useActionData, useNavigation } from "@remix-run/react";
 import { HiArrowLeft, HiOutlineEnvelopeOpen } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
@@ -18,9 +18,11 @@ type ActionData = {
   fields?: { email?: string };
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Password dimenticata | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Password dimenticata | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);
@@ -53,9 +55,9 @@ export const action: ActionFunction = async ({
 
 export default function ForgotPassword() {
   const actionData = useActionData<ActionData>();
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  const loading = transition.state === "submitting";
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex items-center justify-center w-full h-full">

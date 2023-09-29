@@ -8,7 +8,7 @@ import {
   Form,
   useActionData,
   useLoaderData,
-  useTransition,
+  useNavigation,
 } from "@remix-run/react";
 import {
   HiOutlineEnvelopeOpen,
@@ -43,9 +43,11 @@ type ActionData = {
   };
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Signup | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Signup | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   const token = await getSessionTokens(request);
@@ -94,9 +96,9 @@ export const action: ActionFunction = async ({ request }) => {
 export default function Signup() {
   const loaderData = useLoaderData<LoaderData>();
   const actionData = useActionData<ActionData>();
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  const loading = transition.state === "submitting";
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex items-center justify-center w-full h-full">
