@@ -1,8 +1,7 @@
 import type { Config } from "tailwindcss";
-/** @type {import('tailwindcss').Config} */
 
 export default {
-  content: ["./app/**/*.{js,ts,jsx,tsx}"],
+  content: ["./app/**/*.{js,jsx,ts,tsx}"],
   theme: {
     fontFamily: {
       sans: ["Poppins", "sans-serif"],
@@ -30,5 +29,5 @@ export default {
       },
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [],
 } satisfies Config;

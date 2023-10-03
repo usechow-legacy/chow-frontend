@@ -3,13 +3,12 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { json } from "@remix-run/node";
-import { redirect } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import {
   Form,
   useActionData,
   useLoaderData,
-  useTransition,
+  useNavigation,
 } from "@remix-run/react";
 import { HiArrowLeft, HiOutlineLockClosed } from "react-icons/hi2";
 import Button from "~/components/core/button";
@@ -34,9 +33,11 @@ type ActionDataType = {
   fields?: { password?: string; passwordConfirmation?: string };
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Crea una nuova password | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Crea una nuova password | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   await redirectIfLogged(request);
@@ -91,9 +92,9 @@ export const action: ActionFunction = async ({
 export default function ResetPassword() {
   const laoderData = useLoaderData<LoaderDataType>();
   const actionData = useActionData<ActionDataType>();
-  const transition = useTransition();
+  const navigation = useNavigation();
 
-  const loading = transition.state === "submitting";
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex items-center justify-center w-full h-full">

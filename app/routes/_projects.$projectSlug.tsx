@@ -4,7 +4,7 @@ import type {
   MetaFunction,
 } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import type { ProjectType } from "../../interfaces/projects.type";
+import type { ProjectType } from "../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
@@ -29,9 +29,11 @@ type LoaderData = {
   files: Array<MediaType>;
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Project | Chow",
-});
+export const meta: MetaFunction<typeof loader> = ({ data }) => [
+  {
+    title: `${(data as LoaderData)?.project?.logicalName || "Project"} | Chow`,
+  },
+];
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);
@@ -71,8 +73,6 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   const body = await request.formData();
   const action = body.get("action");
-
-  console.log({ action });
 
   switch (action) {
     case Actions.ADD_MEDIA: {
@@ -121,6 +121,7 @@ export default function Project() {
 
   useEffect(() => {
     addFilesToMediaState(files as any);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files]);
 
   return (

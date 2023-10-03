@@ -20,9 +20,11 @@ type LoaderDataType = {
   projects: ProjectType[];
 };
 
-export const meta: MetaFunction = () => ({
-  title: "Projects | Chow",
-});
+export const meta: MetaFunction = () => [
+  {
+    title: "Projects | Chow",
+  },
+];
 
 export const loader: LoaderFunction = async ({ request }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
