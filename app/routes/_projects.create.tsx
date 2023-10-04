@@ -36,7 +36,7 @@ export const action: ActionFunction = async ({ request }) => {
   }
   const data = await response.json();
 
-  return redirect(`/projects/${data.id}`);
+  return redirect(`/${data.id}`);
 };
 
 export default function CreateProject() {

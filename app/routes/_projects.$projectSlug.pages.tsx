@@ -53,7 +53,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       return redirect(
-        `/projects/${params.projectSlug}/models/editor/${createdPage.physical_name}`
+        `/${params.projectSlug}/models/editor/${createdPage.physical_name}`
       );
     }
     default:
