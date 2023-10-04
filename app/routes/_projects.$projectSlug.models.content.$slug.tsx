@@ -214,7 +214,7 @@ export default function ContentEditor() {
           <Button
             variant="secondary"
             onClick={() =>
-              navigate(`/projects/${params.projectSlug}/editor/${params.slug}`)
+              navigate(`/${params.projectSlug}/editor/${params.slug}`)
             }
           >
             Modifica

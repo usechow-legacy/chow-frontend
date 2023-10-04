@@ -99,7 +99,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         physicalName,
         sectionFor: sectionFor.slice(0, -1),
       });
-      return redirect(`/projects/${params.projectSlug}/${sectionFor}`);
+      return redirect(`/${params.projectSlug}/${sectionFor}`);
     }
 
     default:
