@@ -16,7 +16,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   const body = await request.formData();
   const code = body.get("code") as string;
   await acceptInvite({ token: accessToken, code });
-  return redirect("/projects");
+  return redirect("/");
 };
 
 export default function Index() {
