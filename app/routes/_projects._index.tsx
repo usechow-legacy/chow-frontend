@@ -41,7 +41,7 @@ export const action: ActionFunction = async ({ request }) => {
   switch (action) {
     case Actions.ADD_PROJECT:
       await addProject(accessToken, body);
-      return redirect("/projects");
+      return redirect("/");
 
     default:
       throw new Error("Invalid action");
