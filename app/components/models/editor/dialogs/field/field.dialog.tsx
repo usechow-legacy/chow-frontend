@@ -96,10 +96,6 @@ export default function FieldDialog({
     }
   }, [values.logical_name]);
 
-  useEffect(() => {
-    console.log({ field });
-  }, []);
-
   return (
     <Dialog url={url} title={title}>
       <fetcher.Form method="POST" className="space-y-6">
@@ -183,7 +179,7 @@ export default function FieldDialog({
               <Button
                 variant="secondary"
                 type="button"
-                onClick={() => navigate(`?action=${Actions.SELECT_FIELD_TYPE}`)}
+                onClick={() => navigate(-1)}
               >
                 Indietro
               </Button>

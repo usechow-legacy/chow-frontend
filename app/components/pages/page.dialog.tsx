@@ -56,10 +56,11 @@ const PageDialog: React.FC<Props> = ({ title }) => {
               type="button"
               className="flex flex-row items-center space-x-2 text-gray-40 hover:text-black transition-colors duration-300"
               onClick={() => {
+                searchParams.delete(Actions.EDIT_PAGE);
                 searchParams.append("action", Actions.SELECT_FIELD_TYPE);
                 searchParams.append("type", "pages");
                 searchParams.append("page_id", "1");
-                navigate(searchParams.toString());
+                navigate(`?${searchParams.toString()}`);
               }}
             >
               <HiPlus />

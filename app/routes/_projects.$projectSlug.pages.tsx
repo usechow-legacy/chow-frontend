@@ -1,13 +1,6 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect, json } from "@remix-run/node";
-import {
-  Outlet,
-  useLoaderData,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "@remix-run/react";
-import { useEffect } from "react";
+import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import AddModelOrPageDialog from "~/components/projects/dialogs/addModelOrPageDialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
@@ -65,18 +58,6 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function Pages() {
   const { url, sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    if (location.pathname && location.pathname.split("/").length === 4) {
-      const splittedPathname = location.pathname.split("/");
-
-      navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}`
-      );
-    }
-  }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">

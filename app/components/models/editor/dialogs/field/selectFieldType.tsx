@@ -1,11 +1,10 @@
-import { Dialog, Transition } from "@headlessui/react";
-import { Form, useNavigate, useSearchParams } from "@remix-run/react";
-import { Fragment, useState } from "react";
+import { useNavigate, useSearchParams } from "@remix-run/react";
+import { useState } from "react";
 import Button from "~/components/core/button";
 import Actions from "~/constants/actions.constants";
 import { getAllFieldTypes } from "~/data/fields.data";
 import FieldType from "./fieldType";
-import { HiXMark } from "react-icons/hi2";
+import Dialog from "~/components/core/dialog";
 
 type Props = {
   url: string;
@@ -16,104 +15,56 @@ export default function SelectFieldTypeDialog({ url }: Props) {
   const [selected, setSelected] = useState<number>(0);
   const [searchParams] = useSearchParams();
 
-  function closeModal() {
-    navigate(url);
-  }
-
   function handleSelection(id: number) {
     setSelected(id);
   }
 
   return (
-    <Transition appear show={true} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={closeModal}>
-        <Transition.Child
-          as={Fragment}
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
-          <div className="fixed inset-0 bg-black bg-opacity-25" />
-        </Transition.Child>
+    <Dialog title="Seleziona il tipo del campo">
+      <div className="space-y-6">
+        <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
 
-        <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex items-center justify-center min-h-full p-4 text-center">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 scale-95"
-              enterTo="opacity-100 scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 scale-100"
-              leaveTo="opacity-0 scale-95"
+        <div className="grid w-full grid-cols-2 gap-4">
+          {getAllFieldTypes({ size: 32 }).map((fieldType) => (
+            <FieldType
+              key={fieldType.id}
+              id={fieldType.id}
+              selected={selected}
+              onClick={handleSelection}
+            />
+          ))}
+        </div>
+
+        <div className="flex flex-row justify-end space-x-4">
+          <div>
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => {
+                navigate(-1);
+              }}
             >
-              <Dialog.Panel className="p-4 overflow-hidden text-left align-middle transition-all transform bg-white shadow-xl rounded-2xl">
-                <Form method="POST" className="space-y-6">
-                  <div className="flex flex-row items-center justify-between">
-                    <Dialog.Title
-                      as="h3"
-                      className="text-lg font-medium leading-6 text-gray-900"
-                    >
-                      Seleziona il tipo del campo
-                    </Dialog.Title>
-                    <HiXMark
-                      className="cursor-pointer stroke-1"
-                      onClick={() => closeModal()}
-                    />
-                  </div>
+              Annulla
+            </Button>
+          </div>
 
-                  <input
-                    type="hidden"
-                    name="action"
-                    value={Actions.SELECT_FIELD_TYPE}
-                  />
+          <div>
+            <Button
+              type="button"
+              onClick={(event) => {
+                searchParams.delete("action");
 
-                  <div className="grid w-full grid-cols-2 gap-4">
-                    {getAllFieldTypes({ size: 32 }).map((fieldType) => (
-                      <FieldType
-                        key={fieldType.id}
-                        id={fieldType.id}
-                        selected={selected}
-                        onClick={handleSelection}
-                      />
-                    ))}
-                  </div>
+                searchParams.append("action", Actions.ADD_FIELD);
+                searchParams.append("field_type", selected.toString());
 
-                  <div className="flex flex-row justify-end space-x-4">
-                    <div>
-                      <Button
-                        variant="secondary"
-                        type="button"
-                        onClick={closeModal}
-                      >
-                        Annulla
-                      </Button>
-                    </div>
-
-                    <div>
-                      <Button
-                        type="button"
-                        onClick={() =>
-                          navigate(
-                            `?action=add_field&model_id=${searchParams.get(
-                              "model_id"
-                            )}&field_type=${selected}`
-                          )
-                        }
-                      >
-                        Avanti
-                      </Button>
-                    </div>
-                  </div>
-                </Form>
-              </Dialog.Panel>
-            </Transition.Child>
+                navigate(`?${searchParams.toString()}`);
+              }}
+            >
+              Avanti
+            </Button>
           </div>
         </div>
-      </Dialog>
-    </Transition>
+      </div>
+    </Dialog>
   );
 }
