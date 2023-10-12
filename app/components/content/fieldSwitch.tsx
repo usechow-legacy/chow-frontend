@@ -126,7 +126,6 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.NUMBER:
-    case FieldTypes.DECIMAL_NUMBER:
       return (
         <div className="w-64">
           <Input
@@ -135,6 +134,27 @@ export default function FieldSwitch({
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
             value={values[field.physical_name] as string}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
+    case FieldTypes.DECIMAL_NUMBER:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="number"
+            name={field.physical_name}
+            placeholder={field.placeholder || field.logical_name}
+            value={Number.parseFloat(values[field.physical_name] as string)
+              .toFixed(2)
+              .toString()}
             setValue={(value) => {
               setValues({
                 ...values,

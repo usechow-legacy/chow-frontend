@@ -55,6 +55,7 @@ export default function Input({
           disabled={disabled}
           type={type}
           name={name}
+          step={type === "number" ? "any" : undefined}
           placeholder={placeholder}
           value={value ?? ""}
           onChange={(e) => setValue(e.target.value)}
