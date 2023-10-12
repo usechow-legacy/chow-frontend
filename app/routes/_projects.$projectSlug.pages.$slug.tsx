@@ -4,21 +4,22 @@ import {
   type LoaderFunction,
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { SetStateAction } from "react";
 import Button from "~/components/core/button";
+import FileInput from "~/components/core/fileinput";
 import Input from "~/components/core/input";
+import Wysiwyg from "~/components/core/wysiwyg";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Actions from "~/constants/actions.constants";
-import { getFieldType } from "~/data/fields.data";
-import { ModelType } from "~/interfaces/models/model.type";
+import type { ModelType } from "~/interfaces/models/model.type";
 import type { Page } from "~/interfaces/pages";
 import { getModels } from "~/services/models.service";
-// import { getModel } from "~/services/models.service";
 import {
   addFieldToPage,
   getPageByPhysicalName,
 } from "~/services/pages.service";
-// import { getProjectByPhysicalName } from "~/services/projects.service";
+import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -35,10 +36,10 @@ type LoaderDataType = {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  // const project = await getProjectByPhysicalName(
-  //   accessToken,
-  //   params.projectSlug as string
-  // );
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
   const models = await getModels({
     token: accessToken,
     project: params.projectSlug!,
@@ -60,10 +61,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  // const project = await getProjectByPhysicalName(
-  //   accessToken,
-  //   params.projectSlug as string
-  // );
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
 
   const body = await request.formData();
   const action = body.get("action") as Actions;
@@ -125,56 +126,28 @@ export default function ContentEditor() {
         </div>
       </div>
 
-      <div className="h-full flex flex-row">
-        <div className="w-full px-8 py-6 border-r border-gray-94 space-y-6">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">
-            Content
-          </h3>
+      <div className="grid grid-cols-2 p-8 gap-8">
+        <Input
+          label="Titolo"
+          placeholder="Titolo della pagina"
+          type="text"
+          value=""
+          setValue={function (value: string): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
 
-          <Input
-            type="text"
-            value={""}
-            label="Titolo"
-            placeholder="Titolo"
-            setValue={function (value: string): void {
-              throw new Error("Function not implemented.");
-            }}
-          />
-        </div>
+        <Input
+          label="Sottotitolo"
+          placeholder="Sottotitolo della pagina"
+          type="text"
+          value=""
+          setValue={function (value: string): void {
+            throw new Error("Function not implemented.");
+          }}
+        />
 
-        <div className="w-528 px-8 py-6 space-y-6">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">
-            Editor
-          </h3>
-
-          <div className="flex flex-col space-y-4">
-            <div className="flex flex-row">
-              <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
-                {getFieldType({ type: 0 }).icon}
-              </div>
-              <div className="w-4" />
-              <div className="flex flex-row items-center">
-                <div className="flex flex-row items-baseline space-x-2">
-                  <h2 className="text-black">Titolo</h2>
-                  <h4 className="text-sm text-gray-84">#titolo</h4>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-row">
-              <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
-                {getFieldType({ type: 1 }).icon}
-              </div>
-              <div className="w-4" />
-              <div className="flex flex-row items-center">
-                <div className="flex flex-row items-baseline space-x-2">
-                  <h2 className="text-black">Contenuto</h2>
-                  <h4 className="text-sm text-gray-84">#contenuto</h4>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <FileInput label="Cover" url={""} name={""} />
       </div>
 
       {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
