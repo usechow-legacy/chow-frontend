@@ -17,6 +17,7 @@ type Props = {
   values: { [key: string]: unknown };
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
   relation?: { id: number; physical_name: string };
+  source?: "models" | "pages";
 };
 
 export default function FieldSwitch({
@@ -25,6 +26,7 @@ export default function FieldSwitch({
   values,
   setValues,
   relation,
+  source = "models",
 }: Props) {
   const params = useParams();
   const navigate = useNavigate();
@@ -35,7 +37,7 @@ export default function FieldSwitch({
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
-        <div className="w-64">
+        <div className={source === "models" ? "w-64" : "w-full"}>
           <Input
             label={field.logical_name}
             type="text"
@@ -64,7 +66,7 @@ export default function FieldSwitch({
         );
       }
       return (
-        <div className="col-span-2">
+        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
           <input
             type="hidden"
             name={field.physical_name}
@@ -89,7 +91,7 @@ export default function FieldSwitch({
 
     case FieldTypes.EMAIL:
       return (
-        <div className="w-64">
+        <div className={source === "models" ? "w-64" : "w-full"}>
           <Input
             label={field.logical_name}
             type="email"
@@ -108,7 +110,7 @@ export default function FieldSwitch({
 
     case FieldTypes.HIDDEN_TEXT:
       return (
-        <div className="w-64">
+        <div className={source === "models" ? "w-64" : "w-full"}>
           <Input
             label={field.logical_name}
             type="password"
@@ -127,7 +129,7 @@ export default function FieldSwitch({
 
     case FieldTypes.NUMBER:
       return (
-        <div className="w-64">
+        <div className={source === "models" ? "w-64" : "w-full"}>
           <Input
             label={field.logical_name}
             type="number"
@@ -146,7 +148,7 @@ export default function FieldSwitch({
 
     case FieldTypes.DECIMAL_NUMBER:
       return (
-        <div className="w-64">
+        <div className={source === "models" ? "w-64" : "w-full"}>
           <Input
             label={field.logical_name}
             type="number"
@@ -198,7 +200,7 @@ export default function FieldSwitch({
       const value = values[field.physical_name] as Array<MediaType>;
 
       return (
-        <div className="col-span-2">
+        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
           <input
             type="hidden"
             name={field.physical_name}

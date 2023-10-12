@@ -6,6 +6,7 @@ import {
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { SetStateAction } from "react";
+import FieldSwitch from "~/components/content/fieldSwitch";
 import Button from "~/components/core/button";
 import FileInput from "~/components/core/fileinput";
 import Input from "~/components/core/input";
@@ -139,27 +140,20 @@ export default function ContentEditor() {
       </div>
 
       <div className="grid grid-cols-2 p-8 gap-8">
-        <Input
-          label="Titolo"
-          placeholder="Titolo della pagina"
-          type="text"
-          value=""
-          setValue={function (value: string): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-
-        <Input
-          label="Sottotitolo"
-          placeholder="Sottotitolo della pagina"
-          type="text"
-          value=""
-          setValue={function (value: string): void {
-            throw new Error("Function not implemented.");
-          }}
-        />
-
-        <FileInput label="Cover" url={""} name={""} />
+        {page.fields?.map((field) => (
+          <FieldSwitch
+            source="pages"
+            key={field.id}
+            url={""}
+            field={field}
+            values={{}}
+            setValues={function (
+              value: SetStateAction<{ [key: string]: unknown }>
+            ): void {
+              throw new Error("Function not implemented.");
+            }}
+          />
+        ))}
       </div>
 
       {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
