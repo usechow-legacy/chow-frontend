@@ -126,7 +126,6 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.NUMBER:
-    case FieldTypes.DECIMAL_NUMBER:
       return (
         <div className="w-64">
           <Input
@@ -145,12 +144,46 @@ export default function FieldSwitch({
         </div>
       );
 
+    case FieldTypes.DECIMAL_NUMBER:
+      return (
+        <div className="w-64">
+          <Input
+            label={field.logical_name}
+            type="number"
+            name={field.physical_name}
+            placeholder={field.placeholder || field.logical_name}
+            value={Number.parseFloat(values[field.physical_name] as string)
+              .toFixed(2)
+              .toString()}
+            setValue={(value) => {
+              setValues({
+                ...values,
+                [field.physical_name]: value,
+              });
+            }}
+          />
+        </div>
+      );
+
     case FieldTypes.DATE:
       return (
         <div>
           <input
-            type="date"
+            type="hidden"
             name={field.physical_name}
+            value={values[field.physical_name] as string}
+          />
+          {field.logical_name && (
+            <Label>
+              <div className="flex flex-row justify-center">
+                {field.logical_name}
+              </div>
+            </Label>
+          )}
+          <input
+            className="w-64 flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg text-sm"
+            type="date"
+            name={`${field.physical_name}_date`}
             onChange={(e) => {
               setValues({
                 ...values,

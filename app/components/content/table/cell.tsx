@@ -8,6 +8,7 @@ import type { ModelType } from "~/interfaces/models/model.type";
 import type { MediaType } from "~/interfaces/media.type";
 import Spinner from "~/components/core/spinner";
 import dayjs from "dayjs";
+import { FieldTypes } from "~/data/fields.data";
 
 type Props = {
   cell: Cell<any, unknown>;
@@ -75,9 +76,10 @@ const _getCellValue = (
   const value = cell.getValue();
 
   switch (field?.type) {
-    case 0:
+    case FieldTypes.TEXT:
       return value;
-    case 1:
+
+    case FieldTypes.FORMATTED_TEXT:
       return (
         <div className="col-span-2">
           <button
@@ -95,18 +97,27 @@ const _getCellValue = (
           </button>
         </div>
       );
-    case 2: {
+
+    case FieldTypes.EMAIL: {
       return value;
     }
-    case 3:
+
+    case FieldTypes.HIDDEN_TEXT:
       return "Testo nascosto";
-    case 4: {
+
+    case FieldTypes.NUMBER: {
       return value;
     }
-    case 5: {
+
+    case FieldTypes.DECIMAL_NUMBER: {
+      return Number.parseFloat(value as string).toFixed(2);
+    }
+
+    case FieldTypes.DATE: {
       return dayjs(value as string).format("DD/MM/YYYY");
     }
-    case 6: {
+
+    case FieldTypes.MEDIA: {
       const [media] = value as Array<MediaType>;
       if (!media) {
         return "Media non presente";
@@ -122,7 +133,8 @@ const _getCellValue = (
         </div>
       );
     }
-    case 7: {
+
+    case FieldTypes.RELATION: {
       const relation = value as { [key: string]: unknown };
       if (!relation) {
         return "Relazione non presente";
