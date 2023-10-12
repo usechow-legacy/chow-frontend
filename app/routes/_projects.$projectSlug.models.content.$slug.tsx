@@ -12,6 +12,7 @@ import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
+import { FieldTypes } from "~/data/fields.data";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addContent,
@@ -86,31 +87,53 @@ export const action: ActionFunction = async ({ request, params }) => {
         throw new Error("Error during model fetching");
       }
       const fields = modelResponse.data.fields?.map((field) => field) || [];
+
       let data: { [key: string]: unknown } = {};
       fields.forEach((field) => {
         switch (field.type) {
-          case 0:
+          case FieldTypes.TEXT:
             data[field.physical_name] = body.get(field.physical_name);
-            break;
-          case 1:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-          case 2:
-          case 3:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-          case 4:
-          case 5:
-            data[field.physical_name] = body.get(field.physical_name) as string;
             break;
 
-          case 6:
+          case FieldTypes.FORMATTED_TEXT:
+            data[field.physical_name] = body.get(field.physical_name);
+            break;
+
+          case FieldTypes.EMAIL:
+          case FieldTypes.HIDDEN_TEXT:
+            data[field.physical_name] = body.get(field.physical_name);
+            break;
+
+          case FieldTypes.NUMBER:
+            data[field.physical_name] = Number.parseInt(
+              body.get(field.physical_name) as string
+            );
+            break;
+
+          case FieldTypes.DATE:
+            body.get(field.physical_name) as string;
+            break;
+
+          case FieldTypes.MEDIA:
             data[field.physical_name] = [
               Number.parseInt(body.get(field.physical_name) as string),
             ];
             break;
-          case 7:
+
+          case FieldTypes.RELATION:
             data[field.physical_name] = Number.parseInt(
+              body.get(field.physical_name) as string
+            );
+            break;
+
+          case FieldTypes.DECIMAL_NUMBER:
+            data[field.physical_name] = Number.parseFloat(
+              body.get(field.physical_name) as string
+            );
+            break;
+
+          case FieldTypes.BOOLEAN:
+            data[field.physical_name] = Boolean(
               body.get(field.physical_name) as string
             );
             break;
