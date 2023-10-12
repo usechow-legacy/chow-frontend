@@ -50,6 +50,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         `/${params.projectSlug}/models/editor/${createdPage.physical_name}`
       );
     }
+
     default:
       throw new Error("Invalid action");
   }

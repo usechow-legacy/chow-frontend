@@ -109,6 +109,15 @@ export default function FieldDialog({
           name="model_id"
           value={searchParams.get("model_id") || 0}
         />
+        <input
+          type="hidden"
+          name="data_type"
+          value={
+            (searchParams.get("type") as string) === "pages"
+              ? "pages"
+              : "models"
+          }
+        />
 
         <div className="space-y-4">
           <div>

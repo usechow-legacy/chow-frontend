@@ -1,5 +1,8 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
+import Errors from "~/constants/errors.constants";
+import GenericError from "~/errors";
+import { ServiceResponse } from "~/interfaces/core.type";
 import type { Page } from "~/interfaces/pages";
 
 type AddPageInput = {
@@ -81,41 +84,78 @@ export const getPageByPhysicalName: GetPageByPhysicalName = async ({
   }
 };
 
-type AddFieldToPageInput = {
+export type AddFieldToPageInput = {
   token: string;
-  project: string;
+  pageId: number;
+  fieldType: number;
   logicalName: string;
   physicalName: string;
   description: string;
-  typeId: string;
-  multipleValues?: boolean;
-  required?: boolean;
-  pageId: number;
+  required: boolean;
+  multipleValues: boolean;
+  project: string;
+  relationModelId: number;
+  relationType: string;
+  relationLabelFieldId: number;
+  placeholder?: string;
 };
 
-type AddFieldToPage = (input: AddFieldToPageInput) => Promise<Page>;
+type AddFieldToPage = (
+  input: AddFieldToPageInput
+) => Promise<ServiceResponse<unknown>>;
 
 export const addFieldToPage: AddFieldToPage = async ({
   token,
-  project,
+  pageId,
+  fieldType,
   logicalName,
   physicalName,
   description,
-  typeId,
-  multipleValues,
   required,
-  pageId,
+  multipleValues,
+  project,
+  relationModelId,
+  relationType,
+  relationLabelFieldId,
+  placeholder,
 }) => {
-  console.log({
-    token,
-    project,
-    logicalName,
-    physicalName,
-    description,
-    typeId,
-    multipleValues,
-    required,
-    pageId,
-  });
-  return Promise.resolve({} as any);
+  try {
+    const response = await fetch(buildApiLink("/pages/fields"), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+      body: JSON.stringify({
+        logical_name: logicalName,
+        physical_name: physicalName,
+        description,
+        type_id: fieldType,
+        required,
+        page_id: pageId,
+        multiple_values: multipleValues,
+        relation_model_id: relationModelId,
+        relation_type: relationType,
+        relation_label_field_id: relationLabelFieldId,
+        placeholder,
+      }),
+    });
+
+    if (!isEqual(response.status, 201)) {
+      throw new GenericError({
+        name: Errors.SERVER_ERROR,
+        data: await response.json(),
+      });
+    }
+
+    return { success: true, data: await response.json() };
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    console.log({ message: `addField: ${token}`, error });
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
 };

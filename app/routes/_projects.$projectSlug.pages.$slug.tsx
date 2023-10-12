@@ -2,6 +2,7 @@ import {
   json,
   type ActionFunction,
   type LoaderFunction,
+  redirect,
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import { SetStateAction } from "react";
@@ -74,19 +75,31 @@ export const action: ActionFunction = async ({ request, params }) => {
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
       const description = body.get("description") as string;
-      const type = body.get("type") as string;
+      const type = body.get("field_type") as string;
+      const relationModelId = Number.parseInt(
+        body.get("relation_model_id") as string
+      );
+      const relationType = body.get("relation_type") as string;
+      const relationLabelFieldId = Number.parseInt(
+        body.get("relation_label_field_id") as string
+      );
 
-      await addFieldToPage({
+      const response = await addFieldToPage({
         token: accessToken,
         project: params.projectSlug!,
         physicalName: physicalName,
         logicalName: logicalName,
         description: description,
-        typeId: type,
+        fieldType: Number.parseInt(type!),
         multipleValues: false,
         required: false,
         pageId: 1,
+        relationLabelFieldId,
+        relationModelId,
+        relationType,
       });
+
+      return redirect(`/${params.projectSlug}/pages/${params.slug}`);
     }
   }
 
