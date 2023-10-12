@@ -115,13 +115,12 @@ export default function ContentEditor() {
         <div className="flex flex-row space-x-4">
           <Button
             variant="primary"
-            onClick={() =>
-              navigate(
-                `?action=${Actions.SELECT_FIELD_TYPE}&page_id=${page.id}`
-              )
-            }
+            onClick={() => {
+              searchParams.append(Actions.EDIT_PAGE, "1");
+              navigate(`?${searchParams.toString()}`);
+            }}
           >
-            Aggiungi un campo
+            Modifica
           </Button>
         </div>
       </div>

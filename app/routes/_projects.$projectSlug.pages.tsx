@@ -15,6 +15,7 @@ import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { addPage } from "~/services/pages.service";
+import PageDialog from "~/components/pages/page.dialog";
 
 type LoaderType = {
   url: string;
@@ -81,6 +82,8 @@ export default function Pages() {
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar title="Pages" sections={sections} type="pages" />
       <Outlet />
+
+      {searchParams.get(Actions.EDIT_PAGE) && <PageDialog title="About" />}
 
       {searchParams.get("action") === Actions.ADD_PAGE &&
         searchParams.get("section") !== undefined && (

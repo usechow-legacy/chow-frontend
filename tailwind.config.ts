@@ -24,6 +24,7 @@ export default {
         default: "0 0 16px 0 rgba(0, 0, 0, 0.04)",
       },
       width: {
+        512: "512px",
         528: "528px",
         704: "42em",
       },
