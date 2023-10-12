@@ -10,7 +10,6 @@ import { isObject } from "lodash";
 import Actions from "~/constants/actions.constants";
 import useWysiwygState from "~/store/wyiwyg.store";
 import { Label } from "../core/label";
-import Help from "../core/help";
 
 type Props = {
   url: string;
@@ -169,6 +168,11 @@ export default function FieldSwitch({
     case FieldTypes.DATE:
       return (
         <div>
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={values[field.physical_name] as string}
+          />
           {field.logical_name && (
             <Label>
               <div className="flex flex-row justify-center">
@@ -179,7 +183,7 @@ export default function FieldSwitch({
           <input
             className="w-64 flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg text-sm"
             type="date"
-            name={field.physical_name}
+            name={`${field.physical_name}_date`}
             onChange={(e) => {
               setValues({
                 ...values,

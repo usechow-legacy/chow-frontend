@@ -111,7 +111,7 @@ export const action: ActionFunction = async ({ request, params }) => {
             break;
 
           case FieldTypes.DATE:
-            body.get(field.physical_name) as string;
+            data[field.physical_name] = body.get(field.physical_name) as string;
             break;
 
           case FieldTypes.MEDIA:
