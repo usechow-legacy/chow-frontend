@@ -4,7 +4,8 @@ export type FieldType = {
   physical_name: string;
   description: string;
   type: number;
-  model_id: number;
+  model_id?: number;
+  page_id?: number;
   required: boolean;
   relation: { id: number; physical_name: string };
   created_at: string;

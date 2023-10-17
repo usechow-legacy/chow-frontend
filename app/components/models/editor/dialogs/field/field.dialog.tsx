@@ -96,10 +96,6 @@ export default function FieldDialog({
     }
   }, [values.logical_name]);
 
-  useEffect(() => {
-    console.log({ field });
-  }, []);
-
   return (
     <Dialog url={url} title={title}>
       <fetcher.Form method="POST" className="space-y-6">
@@ -112,6 +108,15 @@ export default function FieldDialog({
           type="hidden"
           name="model_id"
           value={searchParams.get("model_id") || 0}
+        />
+        <input
+          type="hidden"
+          name="data_type"
+          value={
+            (searchParams.get("type") as string) === "pages"
+              ? "pages"
+              : "models"
+          }
         />
 
         <div className="space-y-4">
@@ -183,7 +188,7 @@ export default function FieldDialog({
               <Button
                 variant="secondary"
                 type="button"
-                onClick={() => navigate(`?action=${Actions.SELECT_FIELD_TYPE}`)}
+                onClick={() => navigate(-1)}
               >
                 Indietro
               </Button>

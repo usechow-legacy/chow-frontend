@@ -1,13 +1,6 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { redirect, json } from "@remix-run/node";
-import {
-  Outlet,
-  useLoaderData,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "@remix-run/react";
-import { useEffect } from "react";
+import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import AddModelOrPageDialog from "~/components/projects/dialogs/addModelOrPageDialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
@@ -15,6 +8,7 @@ import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { addPage } from "~/services/pages.service";
+import PageDialog from "~/components/pages/page.dialog";
 
 type LoaderType = {
   url: string;
@@ -56,6 +50,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         `/${params.projectSlug}/models/editor/${createdPage.physical_name}`
       );
     }
+
     default:
       throw new Error("Invalid action");
   }
@@ -64,23 +59,13 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function Pages() {
   const { url, sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const location = useLocation();
-
-  useEffect(() => {
-    if (location.pathname && location.pathname.split("/").length === 4) {
-      const splittedPathname = location.pathname.split("/");
-
-      navigate(
-        `/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}`
-      );
-    }
-  }, [location.pathname]);
 
   return (
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar title="Pages" sections={sections} type="pages" />
       <Outlet />
+
+      {searchParams.get(Actions.EDIT_PAGE) && <PageDialog title="About" />}
 
       {searchParams.get("action") === Actions.ADD_PAGE &&
         searchParams.get("section") !== undefined && (

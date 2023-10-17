@@ -336,7 +336,7 @@ export default function Wysiwyg({ label, info, value, setValue }: Props) {
 
           <RichTextPlugin
             contentEditable={
-              <ContentEditable className="h-64 px-4 py-3 overflow-y-scroll text-sm bg-transparent outline-none w-704" />
+              <ContentEditable className="aspect-video px-4 py-3 overflow-y-scroll text-sm bg-transparent outline-none w-704" />
             }
             placeholder={
               <div className="absolute top-0 px-4 pt-3 text-sm text-gray-40">
