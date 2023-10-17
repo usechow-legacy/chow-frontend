@@ -3,7 +3,7 @@ import Dialog from "~/components/core/dialog";
 import Input from "../core/input";
 import { FieldTypes, getFieldType } from "~/data/fields.data";
 import Button from "../core/button";
-import { HiPlus } from "react-icons/hi2";
+import { HiEllipsisVertical, HiPlus } from "react-icons/hi2";
 import { useNavigate, useSearchParams } from "@remix-run/react";
 import Actions from "~/constants/actions.constants";
 import usePagesState from "~/store/pages.store";
@@ -78,27 +78,31 @@ const PageDialog: React.FC<Props> = ({ title }) => {
             {currentPage?.fields?.map((field) => (
               <div
                 key={field.id}
-                className="flex flex-row items-center hover:bg-gray-94 cursor-pointer rounded-lg pr-2"
+                className="flex flex-row items-center rounded-lg"
               >
-                <div className="flex flex-row space-x-4 w-full">
-                  <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
-                    {getFieldType({ type: field.type }).icon}
-                  </div>
-
-                  <div className="flex flex-row items-center">
-                    <div className="flex flex-row items-baseline space-x-2">
-                      <h2 className="text-black">{field.logical_name}</h2>
-                      <h4 className="text-sm text-gray-84">
-                        #{field.physical_name}
-                      </h4>
-                    </div>
-                  </div>
+                <div className="flex flex-row -space-x-4 text-gray-40">
+                  <HiEllipsisVertical size={20} />
+                  <HiEllipsisVertical size={20} />
                 </div>
 
-                <div>
-                  <p className="inline-block px-2 py-1 text-xs text-black rounded bg-gray-94 whitespace-nowrap">
-                    {getFieldType({ type: field.type }).label}
-                  </p>
+                <div className="hover:bg-gray-94 cursor-pointer flex flex-row w-full items-center rounded-lg transition-colors duration-200 pr-2">
+                  <div className="flex flex-row space-x-4 w-full">
+                    <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
+                      {getFieldType({ type: field.type }).icon}
+                    </div>
+
+                    <div className="flex flex-row items-center">
+                      <div className="flex flex-row items-baseline space-x-2">
+                        <h2 className="text-black">{field.logical_name}</h2>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="inline-block px-2 py-1 text-xs text-black rounded bg-gray-94 whitespace-nowrap">
+                      {getFieldType({ type: field.type }).label}
+                    </p>
+                  </div>
                 </div>
               </div>
             ))}
