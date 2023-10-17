@@ -5,12 +5,9 @@ import {
   redirect,
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
-import { SetStateAction } from "react";
+import { SetStateAction, useEffect } from "react";
 import FieldSwitch from "~/components/content/fieldSwitch";
 import Button from "~/components/core/button";
-import FileInput from "~/components/core/fileinput";
-import Input from "~/components/core/input";
-import Wysiwyg from "~/components/core/wysiwyg";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Actions from "~/constants/actions.constants";
@@ -22,6 +19,7 @@ import {
   getPageByPhysicalName,
 } from "~/services/pages.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
+import usePagesState from "~/store/pages.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -111,6 +109,11 @@ export default function ContentEditor() {
   const [searchParams] = useSearchParams();
   const { url, page, models } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
+  const setCurrentPage = usePagesState((state) => state.setCurrentPage);
+
+  useEffect(() => {
+    setCurrentPage(page);
+  }, [page]);
 
   return (
     <div className="flex flex-col w-full h-full">
