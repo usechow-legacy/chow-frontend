@@ -2,23 +2,24 @@ import {
   json,
   type ActionFunction,
   type LoaderFunction,
+  redirect,
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { SetStateAction, useEffect } from "react";
+import FieldSwitch from "~/components/content/fieldSwitch";
 import Button from "~/components/core/button";
-import Input from "~/components/core/input";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Actions from "~/constants/actions.constants";
-import { getFieldType } from "~/data/fields.data";
-import { ModelType } from "~/interfaces/models/model.type";
+import type { ModelType } from "~/interfaces/models/model.type";
 import type { Page } from "~/interfaces/pages";
 import { getModels } from "~/services/models.service";
-// import { getModel } from "~/services/models.service";
 import {
   addFieldToPage,
   getPageByPhysicalName,
 } from "~/services/pages.service";
-// import { getProjectByPhysicalName } from "~/services/projects.service";
+import { getProjectByPhysicalName } from "~/services/projects.service";
+import usePagesState from "~/store/pages.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -35,10 +36,10 @@ type LoaderDataType = {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  // const project = await getProjectByPhysicalName(
-  //   accessToken,
-  //   params.projectSlug as string
-  // );
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
   const models = await getModels({
     token: accessToken,
     project: params.projectSlug!,
@@ -60,10 +61,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  // const project = await getProjectByPhysicalName(
-  //   accessToken,
-  //   params.projectSlug as string
-  // );
+  const project = await getProjectByPhysicalName(
+    accessToken,
+    params.projectSlug as string
+  );
 
   const body = await request.formData();
   const action = body.get("action") as Actions;
@@ -73,19 +74,31 @@ export const action: ActionFunction = async ({ request, params }) => {
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
       const description = body.get("description") as string;
-      const type = body.get("type") as string;
+      const type = body.get("field_type") as string;
+      const relationModelId = Number.parseInt(
+        body.get("relation_model_id") as string
+      );
+      const relationType = body.get("relation_type") as string;
+      const relationLabelFieldId = Number.parseInt(
+        body.get("relation_label_field_id") as string
+      );
 
-      await addFieldToPage({
+      const response = await addFieldToPage({
         token: accessToken,
         project: params.projectSlug!,
         physicalName: physicalName,
         logicalName: logicalName,
         description: description,
-        typeId: type,
+        fieldType: Number.parseInt(type!),
         multipleValues: false,
         required: false,
         pageId: 1,
+        relationLabelFieldId,
+        relationModelId,
+        relationType,
       });
+
+      return redirect(`/${params.projectSlug}/pages/${params.slug}`);
     }
   }
 
@@ -96,6 +109,11 @@ export default function ContentEditor() {
   const [searchParams] = useSearchParams();
   const { url, page, models } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
+  const setCurrentPage = usePagesState((state) => state.setCurrentPage);
+
+  useEffect(() => {
+    setCurrentPage(page);
+  }, [page]);
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -114,67 +132,31 @@ export default function ContentEditor() {
         <div className="flex flex-row space-x-4">
           <Button
             variant="primary"
-            onClick={() =>
-              navigate(
-                `?action=${Actions.SELECT_FIELD_TYPE}&page_id=${page.id}`
-              )
-            }
+            onClick={() => {
+              searchParams.append(Actions.EDIT_PAGE, "1");
+              navigate(`?${searchParams.toString()}`);
+            }}
           >
-            Aggiungi un campo
+            Modifica
           </Button>
         </div>
       </div>
 
-      <div className="h-full flex flex-row">
-        <div className="w-full px-8 py-6 border-r border-gray-94 space-y-6">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">
-            Content
-          </h3>
-
-          <Input
-            type="text"
-            value={""}
-            label="Titolo"
-            placeholder="Titolo"
-            setValue={function (value: string): void {
+      <div className="grid grid-cols-2 p-8 gap-8">
+        {page.fields?.map((field) => (
+          <FieldSwitch
+            source="pages"
+            key={field.id}
+            url={""}
+            field={field}
+            values={{}}
+            setValues={function (
+              value: SetStateAction<{ [key: string]: unknown }>
+            ): void {
               throw new Error("Function not implemented.");
             }}
           />
-        </div>
-
-        <div className="w-528 px-8 py-6 space-y-6">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">
-            Editor
-          </h3>
-
-          <div className="flex flex-col space-y-4">
-            <div className="flex flex-row">
-              <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
-                {getFieldType({ type: 0 }).icon}
-              </div>
-              <div className="w-4" />
-              <div className="flex flex-row items-center">
-                <div className="flex flex-row items-baseline space-x-2">
-                  <h2 className="text-black">Titolo</h2>
-                  <h4 className="text-sm text-gray-84">#titolo</h4>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-row">
-              <div className="flex items-center justify-center w-10 h-10 border-l-2 rounded bg-gray-94 border-primary">
-                {getFieldType({ type: 1 }).icon}
-              </div>
-              <div className="w-4" />
-              <div className="flex flex-row items-center">
-                <div className="flex flex-row items-baseline space-x-2">
-                  <h2 className="text-black">Contenuto</h2>
-                  <h4 className="text-sm text-gray-84">#contenuto</h4>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        ))}
       </div>
 
       {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
