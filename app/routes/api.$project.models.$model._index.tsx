@@ -1,9 +1,9 @@
-import type { LoaderArgs } from "@remix-run/node";
+import type { LoaderFunctionArgs } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { getModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
-export async function loader({ request, params }: LoaderArgs) {
+export async function loader({ request, params }: LoaderFunctionArgs) {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const response = await getModel({
     token: accessToken,
