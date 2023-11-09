@@ -71,7 +71,7 @@ export default function AddMediaDialog({ url, action }: Props) {
     if (fetcher.state === "submitting") {
       setFormState((currentState) => ({
         ...currentState,
-        [fetcher.submission.formData.get("action") as string]: {
+        [fetcher.formData?.get("action") as string]: {
           isLoading: true,
         },
       }));
