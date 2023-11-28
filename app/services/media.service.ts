@@ -87,15 +87,15 @@ export const uploadFile: UploadFileType = async ({
     };
     executeValidation(fieldErrors);
 
-    const formData = new FormData();
-    formData.append("file", file!);
-    formData.append("name", name!);
-    formData.append("description", description!);
-
     const response = await fetch(buildApiLink("/media"), {
       method: "POST",
-      body: formData,
+      body: JSON.stringify({
+        name: name!,
+        description: description!,
+        filename: file?.name,
+      }),
       headers: {
+        "Content-Type": "application/json",
         "x-api-key": apiKey,
       },
     });
@@ -106,7 +106,31 @@ export const uploadFile: UploadFileType = async ({
       });
     }
 
-    return { success: true, data: await response.json() };
+    const data = await response.json();
+    console.log({ data });
+
+    // put object to s3 with presigned url
+    const fileResponse = await fetch(data.url, {
+      method: "PUT",
+      body: file,
+    });
+
+    if (fileResponse.status !== 200) {
+      console.error({ message: "Error uploading file to S3", fileResponse });
+      await fetch(buildApiLink(`/media/${data.id}`), {
+        method: "DELETE",
+        headers: {
+          "x-api-key": apiKey,
+        },
+      });
+
+      throw new GenericError({
+        name: Errors.SERVER_ERROR,
+        message: "Error uploading file to S3",
+      });
+    }
+
+    return { success: true, data };
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
