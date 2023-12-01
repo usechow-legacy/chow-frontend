@@ -1,4 +1,4 @@
-import { useFetcher, useNavigate } from "@remix-run/react";
+import { useFetcher, useNavigate, useSubmit } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiOutlinePhoto } from "react-icons/hi2";
 import Button from "~/components/core/button";
@@ -15,8 +15,10 @@ type Props = {
 };
 
 export default function AddMediaDialog({ url, action }: Props) {
+  const submit = useSubmit();
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
   const navigate = useNavigate();
+  const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
   const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
   const [values, setValues] = useState<{
     file: string;
@@ -89,7 +91,7 @@ export default function AddMediaDialog({ url, action }: Props) {
   }, [fetcher, navigate, url]);
 
   return (
-    <Dialog url={url} title="I tuoi files">
+    <Dialog title="I tuoi files">
       <fetcher.Form
         method="post"
         encType="multipart/form-data"
@@ -113,7 +115,6 @@ export default function AddMediaDialog({ url, action }: Props) {
                 name="file"
                 id="file"
                 type="file"
-                // value={uploadedFile}
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 onChange={(e) => {
                   setUploadedFile(e.target.files?.[0]);
@@ -168,6 +169,10 @@ export default function AddMediaDialog({ url, action }: Props) {
           <Button
             type="submit"
             loading={formState[Actions.ADD_MEDIA].isLoading}
+            onClick={(event) => {
+              submit(event.currentTarget);
+              navigate(-1);
+            }}
           >
             Carica file
           </Button>

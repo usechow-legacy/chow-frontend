@@ -7,7 +7,12 @@ import { json, redirect } from "@remix-run/node";
 import type { ProjectType } from "../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import {
+  Outlet,
+  useLoaderData,
+  useNavigate,
+  useSearchParams,
+} from "@remix-run/react";
 import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
@@ -21,6 +26,7 @@ import useMediaState from "~/store/media.store";
 import useProjectState from "~/store/project.store";
 import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
 import { addSection } from "~/services/models.service";
+import { redirectBack } from "remix-utils";
 
 type LoaderData = {
   user: UserType;
@@ -79,12 +85,15 @@ export const action: ActionFunction = async ({ request, params }) => {
       const file = body.get("file");
       const name = body.get("name");
       const description = body.get("description");
-      return uploadFile({
+
+      await uploadFile({
         apiKey: project.apiKey!,
         file: file as File,
         name: name as string,
         description: description as string,
       });
+
+      return "";
     }
 
     case Actions.ADD_SECTION: {
