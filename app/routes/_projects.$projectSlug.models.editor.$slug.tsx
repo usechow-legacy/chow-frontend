@@ -93,6 +93,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         model: params.slug as string,
         field: body.get("field") as string,
         data: { logical_name: logicalName, description },
+        placeholder,
       });
 
     case Actions.DELETE_FIELD:

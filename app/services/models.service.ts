@@ -63,6 +63,7 @@ export type UpdateFieldType = ({
   model: string;
   field: string;
   data: { logical_name?: string; description?: string };
+  placeholder?: string;
 }) => Promise<ServiceResponse<unknown>>;
 
 export type DeleteFieldType = ({
@@ -242,7 +243,10 @@ export const updateField: UpdateFieldType = async ({
   model,
   field,
   data,
+  placeholder,
 }) => {
+  console.log({ token, project, model, field, data });
+
   const fieldErrors = {
     logical_name: validateString(data.logical_name || "", {
       required: { value: true, message: "Inserisci un nome valido." },
@@ -273,6 +277,7 @@ export const updateField: UpdateFieldType = async ({
         body: JSON.stringify({
           logical_name: data.logical_name,
           description: data.description,
+          placeholder,
         }),
       }
     );
