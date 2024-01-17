@@ -114,6 +114,47 @@ export const addSection: AddSectionType = async ({
   }
 };
 
+export type DeleteSectionInputType = {
+  token: string;
+  project: string;
+  section: number;
+};
+
+export type DeleteSectionType = ({
+  token,
+  project,
+  section,
+}: DeleteSectionInputType) => Promise<ServiceResponse<undefined | unknown>>;
+
+export const deleteSection: DeleteSectionType = async ({
+  token,
+  project,
+  section,
+}) => {
+  try {
+    const response = await fetch(buildApiLink(`/sections/${section}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+    });
+
+    if (!isEqual(response.status, 200)) {
+      throw {
+        message: "Error while deleting section",
+        status: response.status,
+        body: await response.json(),
+      };
+    }
+
+    return { success: true, data: undefined };
+  } catch (error) {
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
 export const addModel: AddModelType = async ({ token, project, body }) => {
   const logicalName = body.get("logical_name") as string;
   const physicalName = body.get("physical_name") as string;

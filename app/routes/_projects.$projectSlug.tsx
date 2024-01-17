@@ -20,7 +20,8 @@ import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
 import useProjectState from "~/store/project.store";
 import SectionDialog from "~/components/models/editor/dialogs/section.dialog";
-import { addSection } from "~/services/models.service";
+import { addSection, deleteSection } from "~/services/models.service";
+import DeleteSectionDialog from "~/components/models/editor/dialogs/delete.section.dialog";
 
 type LoaderData = {
   user: UserType;
@@ -110,6 +111,32 @@ export const action: ActionFunction = async ({ request, params }) => {
       }
     }
 
+    case Actions.DELETE_SECTION: {
+      const sectionFor = body.get("section_for") as string;
+      const id = Number.parseInt(body.get("id") as string);
+
+      console.log({
+        token: accessToken,
+        project: params.projectSlug!,
+        section: id,
+        sectionFor,
+      });
+
+      const response = await deleteSection({
+        token: accessToken,
+        project: params.projectSlug!,
+        section: id,
+      });
+
+      console.log(`/${params.projectSlug}/${sectionFor}`);
+
+      if (response.success) {
+        return redirect(`/${params.projectSlug}/${sectionFor}`);
+      }
+
+      return response;
+    }
+
     default:
       throw new Error("Invalid action");
   }
@@ -148,7 +175,16 @@ export default function Project() {
       {searchParams.get(Actions.ADD_SECTION) && (
         <SectionDialog
           url={url}
+          action={Actions.ADD_SECTION}
           type={searchParams.get(Actions.ADD_SECTION) as "models" | "pages"}
+        />
+      )}
+
+      {searchParams.get(Actions.DELETE_SECTION) && (
+        <DeleteSectionDialog
+          url={url}
+          type={searchParams.get(Actions.DELETE_SECTION) as "models" | "pages"}
+          id={Number.parseInt(searchParams.get("id")!)}
         />
       )}
     </div>

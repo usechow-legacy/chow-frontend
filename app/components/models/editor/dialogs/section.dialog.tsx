@@ -11,10 +11,11 @@ import { generateRandomSmallHash } from "~/utils";
 
 type Props = {
   url: string;
+  action: Actions;
   type: "models" | "pages";
 };
 
-export default function SectionDialog({ url, type }: Props) {
+export default function SectionDialog({ url, action, type }: Props) {
   const navigate = useNavigate();
   const fetcher = useFetcher();
 
@@ -41,14 +42,22 @@ export default function SectionDialog({ url, type }: Props) {
     if ((fetcher.data as any)?.status === 409) {
       setError("Questo identificatore è già in uso, provane un altro.");
     }
+
+    if ((fetcher.data as any)?.data) {
+      if ((fetcher.data as any)?.data?.status === 404) {
+        setError(
+          "La sezione non è stata trovata, potrebbe essere già stata eliminata."
+        );
+      } else {
+        setError("Si è verificato un errore, riprova più tardi.");
+      }
+    }
   }, [fetcher]);
 
   return (
-    <Dialog title="Aggiungi una nuova sezione">
+    <Dialog title={"Aggiungi una nuova sezione"}>
       <fetcher.Form method="POST" className="space-y-6">
-        <input type="hidden" name="action" value={Actions.ADD_SECTION} />
-
-        <div className="flex flex-col space-y-2">
+        <div className="flex flex-col space-y-2 mt-4">
           <div className="flex flex-row space-x-4">
             <div className="w-60">
               <Input
@@ -116,6 +125,8 @@ export default function SectionDialog({ url, type }: Props) {
           </div>
           <div>
             <Button
+              name="action"
+              value={Actions.ADD_SECTION}
               loading={
                 fetcher.state === "loading" || fetcher.state === "submitting"
               }
