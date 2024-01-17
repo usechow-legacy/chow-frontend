@@ -146,10 +146,10 @@ export default function Project() {
         <AddMediaDialog url={url} action={Actions.ADD_MEDIA} />
       )}
 
-      {searchParams.get("action") === Actions.ADD_SECTION && (
+      {searchParams.get(Actions.ADD_SECTION) && (
         <AddSectionDialog
           url={url}
-          type={searchParams.get("type") as "models" | "pages"}
+          type={searchParams.get(Actions.ADD_SECTION) as "models" | "pages"}
         />
       )}
     </div>

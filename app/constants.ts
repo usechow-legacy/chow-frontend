@@ -1,3 +1,5 @@
+import Actions from "./constants/actions.constants";
+
 export const API_LINK =
   process.env.NODE_ENV === "production"
     ? "http://api.usechow.com/v1"
@@ -27,7 +29,7 @@ export const routes = {
   editor: {
     index: "/editor",
     sections: {
-      buildAddSectionUri: (type: string) => `?action=add_section&type=${type}`,
+      buildAddSectionUri: (type: string) => `?${Actions.ADD_SECTION}=${type}`,
     },
     models: {
       buildAddModelUri: (section: number) =>

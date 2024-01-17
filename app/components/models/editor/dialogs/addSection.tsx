@@ -32,7 +32,7 @@ export default function AddSectionDialog({ url, type }: Props) {
   }
 
   return (
-    <Dialog url={url} title="Aggiungi una nuova sezione">
+    <Dialog title="Aggiungi una nuova sezione">
       <Form method="POST" className="space-y-6">
         <input type="hidden" name="action" value={Actions.ADD_SECTION} />
 
