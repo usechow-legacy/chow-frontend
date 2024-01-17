@@ -7,12 +7,7 @@ import { json, redirect } from "@remix-run/node";
 import type { ProjectType } from "../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import {
-  Outlet,
-  useLoaderData,
-  useNavigate,
-  useSearchParams,
-} from "@remix-run/react";
+import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
 import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
@@ -24,9 +19,8 @@ import type { MediaType } from "~/interfaces/media.type";
 import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
 import useProjectState from "~/store/project.store";
-import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
+import SectionDialog from "~/components/models/editor/dialogs/section.dialog";
 import { addSection } from "~/services/models.service";
-import { redirectBack } from "remix-utils";
 
 type LoaderData = {
   user: UserType;
@@ -101,14 +95,19 @@ export const action: ActionFunction = async ({ request, params }) => {
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
 
-      await addSection({
-        token: accessToken,
-        project: params.projectSlug!,
-        logicalName,
-        physicalName,
-        sectionFor: sectionFor.slice(0, -1),
-      });
-      return redirect(`/${params.projectSlug}/${sectionFor}`);
+      try {
+        await addSection({
+          token: accessToken,
+          project: params.projectSlug!,
+          logicalName,
+          physicalName,
+          sectionFor: sectionFor.slice(0, -1),
+        });
+        return redirect(`/${params.projectSlug}/${sectionFor}`);
+      } catch (error) {
+        console.log({ error });
+        return error;
+      }
     }
 
     default:
@@ -147,7 +146,7 @@ export default function Project() {
       )}
 
       {searchParams.get(Actions.ADD_SECTION) && (
-        <AddSectionDialog
+        <SectionDialog
           url={url}
           type={searchParams.get(Actions.ADD_SECTION) as "models" | "pages"}
         />

@@ -74,8 +74,6 @@ export default function Models() {
     }
   }, [location.pathname]);
 
-  useEffect(() => {}, [location]);
-
   return (
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar

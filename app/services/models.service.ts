@@ -101,13 +101,15 @@ export const addSection: AddSectionType = async ({
     });
 
     if (!isEqual(response.status, 201)) {
-      console.log({ status: response.status, body: await response.json() });
-      throw new Error("Error while creating section");
+      throw {
+        message: "Error while creating section",
+        status: response.status,
+        body: await response.json(),
+      };
     }
 
     return response.json();
   } catch (error) {
-    console.log({ message: `addSection: ${token}`, error });
     throw error;
   }
 };
