@@ -40,19 +40,6 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case Actions.READ_INVITES: {
-      const project = body.get("project");
-      const email = body.get("email");
-
-      await sendInvite({
-        token: accessToken,
-        project: project as string,
-        email: email as string,
-      });
-
-      return {};
-    }
-
     default:
       throw new Error(`Invalid action: ${action}`);
   }

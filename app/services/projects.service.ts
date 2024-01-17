@@ -102,11 +102,11 @@ export type SendInvite = ({
   token,
   project,
   email,
-}: SendInviteInput) => Promise<ServiceResponse<null>>;
+}: SendInviteInput) => Promise<ServiceResponse<{ email: string }>>;
 
 export const sendInvite: SendInvite = async ({ token, project, email }) => {
   try {
-    await fetch(buildApiLink(`/projects/${project}/invite`), {
+    const response = await fetch(buildApiLink(`/projects/${project}/invite`), {
       method: "POST",
       body: JSON.stringify({ receiver_email: email }),
       headers: {
@@ -115,10 +115,30 @@ export const sendInvite: SendInvite = async ({ token, project, email }) => {
       },
     });
 
-    return { success: true, data: null };
-  } catch (error) {
+    if (response.status === 204) {
+      return { success: true, data: { email } };
+    }
+
+    if (response.status === 409) {
+      return {
+        success: false,
+        error: "L'utente è già stato invitato, aspetta che accetti l'invito.",
+        data: { email },
+      };
+    }
+
+    return {
+      success: false,
+      data: { email },
+      error: "Si è verificato un errore, riprova più tardi.",
+    };
+  } catch (error: any) {
     console.log({ message: `sendInvite: ${token}`, error });
-    throw error;
+    return {
+      success: false,
+      error: error.message,
+      data: { ...error },
+    };
   }
 };
 

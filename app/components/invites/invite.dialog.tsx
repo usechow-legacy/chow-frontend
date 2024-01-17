@@ -14,9 +14,10 @@ type Props = {
 };
 
 export default function InviteDialog({ url, project }: Props) {
-  const fetcher = useFetcher();
+  const invites = useFetcher();
   const [loading, setLoading] = useState(false);
   const [value, setValue] = useState<string | undefined>();
+  const [info, setInfo] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const projects = useProjectState((state) => state.projects);
   const [admins, setAdmins] = useState<Admin[]>([]);
@@ -33,12 +34,28 @@ export default function InviteDialog({ url, project }: Props) {
   }, [project, projects]);
 
   useEffect(() => {
-    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
-  }, [fetcher.state]);
+    const result = invites.data as any;
+    setInfo(undefined);
+    setError(undefined);
+
+    if (result && invites.state === "idle") {
+      if (result?.success) {
+        setError(undefined);
+        setInfo(
+          `L'utente ${result?.data?.email} è stato invitato con successo!`
+        );
+      } else {
+        setInfo(undefined);
+        setError(result?.error);
+      }
+    }
+
+    setLoading(invites.state === "submitting" || invites.state === "loading");
+  }, [invites]);
 
   return (
-    <Dialog url={url} title="Invita nuovi membri">
-      <fetcher.Form method="POST" className="space-y-6">
+    <Dialog title="Invita nuovi membri">
+      <invites.Form method="POST" action="/invites" className="space-y-6">
         <input type="hidden" name="project" value={project} />
         <div className="w-528">
           <Label>
@@ -63,14 +80,17 @@ export default function InviteDialog({ url, project }: Props) {
             <Button
               type="submit"
               name="action"
-              value={Actions.READ_INVITES}
+              value={Actions.SEND_INVITES}
               loading={loading}
             >
               Invita
             </Button>
           </div>
 
-          <InputMessage error={error} type="error" />
+          <div className="pt-1">
+            {info && <InputMessage error={info} type="info" />}
+            {error && <InputMessage error={error} type="error" />}
+          </div>
         </div>
 
         <div className="flex flex-col space-y-4">
@@ -93,7 +113,7 @@ export default function InviteDialog({ url, project }: Props) {
             ))}
           </div>
         </div>
-      </fetcher.Form>
+      </invites.Form>
     </Dialog>
   );
 }
