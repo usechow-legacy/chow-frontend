@@ -22,6 +22,12 @@ import useProjectState from "~/store/project.store";
 import SectionDialog from "~/components/models/editor/dialogs/section.dialog";
 import { addSection, deleteSection } from "~/services/models.service";
 import DeleteSectionDialog from "~/components/models/editor/dialogs/delete.section.dialog";
+import {
+  executeValidation,
+  validateString,
+} from "~/validations/core.validation";
+import GenericError from "~/errors";
+import Errors from "~/constants/errors.constants";
 
 type LoaderData = {
   user: UserType;
@@ -92,11 +98,31 @@ export const action: ActionFunction = async ({ request, params }) => {
     }
 
     case Actions.ADD_SECTION: {
-      const sectionFor = body.get("section_for") as string;
+      const sectionFor = body.get("section_for") as "models" | "pages";
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
 
+      const fieldErrors = {
+        logicalName: validateString(logicalName, {
+          required: {
+            value: true,
+            message: "Inserisci un nome per la sezione.",
+          },
+          minLength: {
+            value: 3,
+            message: "Il nome della sezione deve essere di almeno 3 caratteri.",
+          },
+          maxLength: {
+            value: 64,
+            message:
+              "Il nome della sezione deve essere di massimo 50 caratteri.",
+          },
+        }),
+      };
+
       try {
+        executeValidation(fieldErrors);
+
         await addSection({
           token: accessToken,
           project: params.projectSlug!,
@@ -106,8 +132,27 @@ export const action: ActionFunction = async ({ request, params }) => {
         });
         return redirect(`/${params.projectSlug}/${sectionFor}`);
       } catch (error) {
+        if (error instanceof GenericError) {
+          return {
+            success: false,
+            error: error.name,
+            data: {
+              logicalName,
+              physicalName,
+              errors: error.data,
+            },
+          };
+        }
+
         console.log({ error });
-        return error;
+        return {
+          success: false,
+          error: Errors.SERVER_ERROR,
+          data: {
+            logicalName,
+            physicalName,
+          },
+        };
       }
     }
 

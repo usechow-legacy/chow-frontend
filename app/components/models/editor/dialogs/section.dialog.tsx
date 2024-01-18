@@ -7,6 +7,7 @@ import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
+import Errors from "~/constants/errors.constants";
 import { generateRandomSmallHash } from "~/utils";
 
 type Props = {
@@ -39,15 +40,11 @@ export default function SectionDialog({ url, action, type }: Props) {
   }
 
   useEffect(() => {
-    if ((fetcher.data as any)?.status === 409) {
-      setError("Questo identificatore è già in uso, provane un altro.");
-    }
+    const response = fetcher?.data as any;
 
-    if ((fetcher.data as any)?.data) {
-      if ((fetcher.data as any)?.data?.status === 404) {
-        setError(
-          "La sezione non è stata trovata, potrebbe essere già stata eliminata."
-        );
+    if (response?.data && !response?.data?.success) {
+      if (response?.error === Errors.VALIDATION) {
+        setError(response?.data?.errors?.logicalName);
       } else {
         setError("Si è verificato un errore, riprova più tardi.");
       }

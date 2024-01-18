@@ -85,33 +85,39 @@ export const addSection: AddSectionType = async ({
   physicalName,
   sectionFor,
 }) => {
-  try {
-    const response = await fetch(buildApiLink("/sections"), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        project,
+  const response = await fetch(buildApiLink("/sections"), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      project,
+    },
+    body: JSON.stringify({
+      logical_name: logicalName,
+      physical_name: physicalName,
+      section_for: sectionFor,
+    }),
+  });
+
+  if (isEqual(response.status, 409)) {
+    throw new GenericError({
+      name: Errors.VALIDATION,
+      data: {
+        logicalName:
+          "Esiste già una sezione con questo nome, scegline un altro.",
       },
-      body: JSON.stringify({
-        logical_name: logicalName,
-        physical_name: physicalName,
-        section_for: sectionFor,
-      }),
     });
-
-    if (!isEqual(response.status, 201)) {
-      throw {
-        message: "Error while creating section",
-        status: response.status,
-        body: await response.json(),
-      };
-    }
-
-    return response.json();
-  } catch (error) {
-    throw error;
   }
+
+  if (!isEqual(response.status, 201)) {
+    throw {
+      message: "Error while creating section",
+      status: response.status,
+      body: await response.json(),
+    };
+  }
+
+  return response.json();
 };
 
 export type DeleteSectionInputType = {
