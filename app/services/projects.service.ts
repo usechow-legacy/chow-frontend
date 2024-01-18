@@ -1,6 +1,13 @@
 import { buildApiLink } from "~/constants";
+import Errors from "~/constants/errors.constants";
+import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
+import {
+  executeValidation,
+  validateFile,
+  validateString,
+} from "~/validations/core.validation";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
 
@@ -68,18 +75,66 @@ export const getProjectByPhysicalName: GetProjectType = async (
   }
 };
 
-export type AddProjectType = (token: string, body: FormData) => Promise<void>;
+export type AddProjectType = (
+  token: string,
+  body: FormData
+) => Promise<
+  ServiceResponse<{
+    logicalName: string;
+    physicalName: string;
+    logo: File;
+    errors?: { [key: string]: string };
+  }>
+>;
 
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
   const logo = body.get("file") as File;
-  const data = new FormData();
-  data.append("physical_name", physical_name);
-  data.append("logical_name", logical_name);
-  data.append("logo", logo);
 
   try {
+    const fieldErrors = {
+      logicalName: validateString(logical_name, {
+        required: { value: true, message: "Inserisci il nome del progetto." },
+        minLength: {
+          value: 3,
+          message: "Il nome del progetto deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 50,
+          message:
+            "Il nome del progetto può contenere al massimo 50 caratteri.",
+        },
+      }),
+      physicalName: validateString(physical_name, {
+        required: { value: true, message: "Inserisci il nome del progetto." },
+        minLength: {
+          value: 3,
+          message: "Il nome del progetto deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 50,
+          message:
+            "Il nome del progetto può contenere al massimo 50 caratteri.",
+        },
+        isSlug: {
+          value: true,
+          message:
+            "Il nome del progetto può contenere solo caratteri alfanumerici.",
+        },
+      }),
+      logo: validateFile(logo, {
+        required: { value: true, message: "Carica un logo." },
+      }),
+    };
+
+    executeValidation(fieldErrors);
+
+    const data = new FormData();
+    data.append("physical_name", physical_name);
+    data.append("logical_name", logical_name);
+    data.append("logo", logo);
+
     const response = await fetch(buildApiLink("/projects"), {
       method: "POST",
       body: data,
@@ -87,13 +142,36 @@ export const addProject: AddProjectType = async (token, body) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    const result = await response.json();
-    console.log({ result });
+    await response.json();
 
-    return result;
+    return {
+      success: true,
+      data: { logicalName: logical_name, physicalName: physical_name, logo },
+    };
   } catch (error) {
+    if (error instanceof GenericError) {
+      return {
+        success: false,
+        error: error.name,
+        data: {
+          logicalName: logical_name,
+          physicalName: physical_name,
+          logo,
+          errors: error.data,
+        },
+      };
+    }
+
     console.log({ message: `addProject: ${token}`, error });
-    throw error;
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: {
+        logicalName: logical_name,
+        physicalName: physical_name,
+        logo,
+      },
+    };
   }
 };
 
