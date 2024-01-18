@@ -8,6 +8,7 @@ import Input from "~/components/core/input";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import Errors from "~/constants/errors.constants";
+import { generateRandomSmallHash } from "~/utils";
 
 type Props = {
   url: string;
@@ -127,15 +128,24 @@ export default function AddProjectDialog({ url }: Props) {
                   placeholder="@acme-project"
                   disabled
                   value={values.physical_name}
-                  info="L'identificatore viene generato automaticamente a partire dal nome del progetto. Non può essere modificato in futuro."
+                  // info="L'identificatore viene generato automaticamente a partire dal nome del progetto. Non può essere modificato in futuro."
                   setValue={(value) =>
                     setValues({ ...values, physical_name: value })
                   }
                   action={
                     <HiArrowPath
                       size={14}
-                      className="cursor-pointer"
-                      onClick={() => console.log("Slug reloaded")}
+                      className="cursor-pointer text-black"
+                      onClick={() => {
+                        if (values.logical_name === "") return;
+                        setValues({
+                          ...values,
+                          physical_name: slugify(
+                            `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
+                            "_"
+                          ),
+                        });
+                      }}
                     />
                   }
                 />
