@@ -8,7 +8,7 @@ import {
   useSearchParams,
 } from "@remix-run/react";
 import { useEffect } from "react";
-import AddModelOrPageDialog from "~/components/projects/dialogs/addModelOrPageDialog";
+import ModelPageDialog from "~/components/projects/dialogs/model-page.dialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
@@ -17,7 +17,6 @@ import { addModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
-  url: string;
   sections: Array<SectionType>;
 };
 
@@ -34,7 +33,6 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   const sections: Array<SectionType> = await sectionsResponse.json();
 
   return json<LoaderType>({
-    url: new URL(request.url).pathname,
     sections,
   });
 };
@@ -62,7 +60,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function Models() {
-  const { url, sections } = useLoaderData<LoaderType>();
+  const { sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -72,6 +70,7 @@ export default function Models() {
       const splittedPathname = location.pathname.split("/");
       navigate(`/${splittedPathname[1]}/${splittedPathname[2]}/content`);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
   return (
@@ -86,8 +85,7 @@ export default function Models() {
 
       {searchParams.get("action") === Actions.ADD_MODEL &&
         searchParams.get("section") !== undefined && (
-          <AddModelOrPageDialog
-            url={url}
+          <ModelPageDialog
             action={Actions.ADD_MODEL}
             section={{
               id: sections.find(

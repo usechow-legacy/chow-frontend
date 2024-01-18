@@ -15,7 +15,6 @@ type AcceptedActions =
   | Actions.EDIT_PAGE;
 
 type Props = {
-  url: string;
   action: AcceptedActions;
 
   section: {
@@ -24,7 +23,7 @@ type Props = {
   };
 };
 
-export default function AddModelOrPageDialog({ url, action, section }: Props) {
+export default function ModelPageDialog({ action, section }: Props) {
   const [values, setValues] = useState({
     logical_name: "",
     physical_name: "",
@@ -37,10 +36,11 @@ export default function AddModelOrPageDialog({ url, action, section }: Props) {
       ...values,
       physical_name: slugify(values.logical_name.toLowerCase(), "_"),
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values.logical_name]);
 
   return (
-    <Dialog url={url} title={_getTitle(action)}>
+    <Dialog title={_getTitle(action)}>
       <Form method="POST" className="space-y-6">
         <input type="hidden" name="action" value={action} />
 
