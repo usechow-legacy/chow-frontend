@@ -12,6 +12,7 @@ import Errors from "~/constants/errors.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import useModelsState from "~/store/models.store";
+import { generateRandomSmallHash } from "~/utils";
 
 type AcceptedActions =
   | Actions.ADD_MODEL
@@ -153,11 +154,22 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
                     setValues({ ...values, physical_name: value })
                   }
                   action={
-                    <HiArrowPath
-                      size={14}
-                      className="cursor-pointer"
-                      onClick={() => console.log("Slug reloaded")}
-                    />
+                    action === Actions.ADD_MODEL ? (
+                      <HiArrowPath
+                        size={14}
+                        className="cursor-pointer"
+                        onClick={() => {
+                          if (values.logical_name === "") return;
+                          setValues({
+                            ...values,
+                            physical_name: slugify(
+                              `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
+                              "_"
+                            ),
+                          });
+                        }}
+                      />
+                    ) : undefined
                   }
                 />
 

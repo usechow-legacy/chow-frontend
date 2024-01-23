@@ -31,7 +31,7 @@ export type AddModelType = ({
   token: string;
   project: string;
   body: FormData;
-}) => Promise<{ physical_name: string }>;
+}) => Promise<ServiceResponse<undefined | unknown | ModelType>>;
 
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
@@ -168,6 +168,41 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
   const sectionId = Number.parseInt(body.get("section") as string);
 
   try {
+    const fieldErrors = {
+      logicalName: validateString(logicalName, {
+        required: {
+          value: true,
+          message: "Inserisci un nome valido.",
+        },
+        minLength: {
+          value: 3,
+          message: "Il nome del modello deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 64,
+          message: "Il nome del modello può contenere massimo 64 caratteri.",
+        },
+      }),
+      description: validateString(description, {
+        required: {
+          value: true,
+          message: "Inserisci una descrizione valida.",
+        },
+        minLength: {
+          value: 3,
+          message:
+            "la descrizione del modello deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 256,
+          message:
+            "la decrizione del modello può contenere massimo 256 caratteri.",
+        },
+      }),
+    };
+
+    executeValidation(fieldErrors);
+
     const response = await fetch(buildApiLink("/models"), {
       method: "POST",
       headers: {
@@ -183,15 +218,31 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
       }),
     });
 
-    if (!isEqual(response.status, 201)) {
-      console.log({ status: response.status, body: await response.json() });
-      throw new Error("Error while creating model");
+    if (isEqual(response.status, 201)) {
+      return {
+        success: true,
+        data: await response.json(),
+      };
     }
 
-    return response.json();
+    if (isEqual(response.status, 409)) {
+      return {
+        success: false,
+        error: Errors.VALIDATION,
+        data: {
+          logicalName:
+            "Esiste già un modello con questo physical name, scegline un altro.",
+        },
+      };
+    }
+
+    throw new Error("Error while creating model");
   } catch (error) {
-    console.log({ message: `addModel: ${token}`, error });
-    throw error;
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
 

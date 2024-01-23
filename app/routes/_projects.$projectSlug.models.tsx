@@ -44,16 +44,23 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case Actions.ADD_MODEL:
-      const createdModel = await addModel({
+    case Actions.ADD_MODEL: {
+      const response = await addModel({
         token: accessToken,
         project: params.projectSlug!,
         body,
       });
 
-      return redirect(
-        `/${params.projectSlug}/models/editor/${createdModel.physical_name}`
-      );
+      if (response.success) {
+        return redirect(
+          `/${params.projectSlug}/models/editor/${
+            (response.data as ModelType)?.physical_name
+          }`
+        );
+      }
+
+      return response;
+    }
 
     case Actions.EDIT_MODEL: {
       const response = await editModel({
