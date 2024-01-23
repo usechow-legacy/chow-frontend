@@ -183,7 +183,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 
 export default function ContentEditor() {
   const [searchParams] = useSearchParams();
-  const { url, model, content, params } = useLoaderData<LoaderDataType>();
+  const { url, model, content } = useLoaderData<LoaderDataType>();
   const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(true);
@@ -204,6 +204,7 @@ export default function ContentEditor() {
         cell: (value) => <>{value}</>,
       }),
     ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [model.fields]
   );
 
@@ -234,14 +235,6 @@ export default function ContentEditor() {
           <p className="text-black text-opacity-70">{model.description}</p>
         </div>
         <div className="flex flex-row space-x-4">
-          <Button
-            variant="secondary"
-            onClick={() =>
-              navigate(`/${params.projectSlug}/editor/${params.slug}`)
-            }
-          >
-            Modifica
-          </Button>
           <Button
             variant="primary"
             onClick={() =>
