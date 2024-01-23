@@ -44,7 +44,6 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
 
   const [errors, setErrors] = useState({
     logicalName: "",
-    physicalName: "",
     description: "",
     generic: "",
   });
@@ -60,11 +59,19 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
   }, [values.logical_name]);
 
   useEffect(() => {
+    setErrors({
+      logicalName: "",
+      description: "",
+      generic: "",
+    });
+  }, [values]);
+
+  useEffect(() => {
     setCurrentModel(models.find((model) => model.id === modelId));
   }, [modelId, models]);
 
   useEffect(() => {
-    if (currentModel) {
+    if (currentModel && !fetcher.data) {
       setValues((currentState) => ({
         ...currentState,
         logical_name: currentModel.logical_name,
@@ -75,7 +82,13 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
   }, [currentModel]);
 
   useEffect(() => {
-    if (fetcher.data) {
+    setErrors({
+      logicalName: "",
+      description: "",
+      generic: "",
+    });
+
+    if (fetcher.data && fetcher.state === "idle") {
       const data = fetcher.data as ServiceResponse<undefined | unknown>;
 
       if (!data.success) {
@@ -86,7 +99,18 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
           }));
         }
 
-        if (data.error === Errors.SERVER_ERROR || data.error) {
+        if (data.error === Errors.VALIDATION) {
+          const errors = data.data as any;
+          console.log(errors);
+
+          setErrors((currentErrors) => ({
+            ...currentErrors,
+            logicalName: errors?.logicalName,
+            description: errors?.description,
+          }));
+        }
+
+        if (data.error === Errors.SERVER_ERROR) {
           setErrors((currentErrors) => ({
             ...currentErrors,
             generic: "Si è verificato un errore, riprova più tardi.",
@@ -94,65 +118,78 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
         }
       }
     }
-
-    console.log(fetcher);
   }, [fetcher]);
 
   return (
     <Dialog title={_getTitle(action)}>
-      <fetcher.Form method="POST">
+      <fetcher.Form method="POST" className="mt-6">
         <input type="hidden" name="action" value={action} />
 
         <div className="space-y-4">
-          <div className="flex flex-row space-x-4">
-            <div className="w-60">
-              <Input
-                name="logical_name"
-                type="text"
-                label="Nome"
-                placeholder="Articoli"
-                value={values.logical_name}
-                setValue={(value) =>
-                  setValues({ ...values, logical_name: value })
-                }
-              />
+          <div className="flex flex-col space-y-2">
+            <div className="flex flex-row space-x-4">
+              <div className="w-60">
+                <Input
+                  name="logical_name"
+                  type="text"
+                  label="Nome"
+                  placeholder="Articoli"
+                  value={values.logical_name}
+                  setValue={(value) =>
+                    setValues({ ...values, logical_name: value })
+                  }
+                />
+              </div>
+
+              <div className="w-60">
+                <Input
+                  name="physical_name_generator"
+                  type="text"
+                  label="Identificatore"
+                  placeholder="@articoli"
+                  disabled
+                  value={values.physical_name}
+                  setValue={(value) =>
+                    setValues({ ...values, physical_name: value })
+                  }
+                  action={
+                    <HiArrowPath
+                      size={14}
+                      className="cursor-pointer"
+                      onClick={() => console.log("Slug reloaded")}
+                    />
+                  }
+                />
+
+                <input
+                  type="hidden"
+                  name="physical_name"
+                  value={values.physical_name}
+                />
+              </div>
             </div>
 
-            <div className="w-60">
-              <Input
-                name="physical_name_generator"
-                type="text"
-                label="Identificatore"
-                placeholder="@articoli"
-                disabled
-                value={values.physical_name}
-                setValue={(value) =>
-                  setValues({ ...values, physical_name: value })
-                }
-                action={
-                  <HiArrowPath
-                    size={14}
-                    className="cursor-pointer"
-                    onClick={() => console.log("Slug reloaded")}
-                  />
-                }
-              />
-
-              <input
-                type="hidden"
-                name="physical_name"
-                value={values.physical_name}
-              />
-            </div>
+            {errors.logicalName && (
+              <div>
+                <InputMessage error={errors.logicalName} type="error" />
+              </div>
+            )}
           </div>
 
-          <TextArea
-            name="description"
-            label="Descrizione"
-            placeholder="Descrizione del campo"
-            value={values.description}
-            setValue={(value) => setValues({ ...values, description: value })}
-          />
+          <div className="flex flex-col space-y-2">
+            <TextArea
+              name="description"
+              label="Descrizione"
+              placeholder="Descrizione del campo"
+              value={values.description}
+              setValue={(value) => setValues({ ...values, description: value })}
+            />
+            {errors.description && (
+              <div>
+                <InputMessage error={errors.description} type="error" />
+              </div>
+            )}
+          </div>
 
           <Input
             disabled
@@ -172,7 +209,12 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
         )}
 
         <div className="flex flex-row justify-end w-full mt-6">
-          <Button type="submit">
+          <Button
+            type="submit"
+            loading={
+              fetcher.state === "loading" || fetcher.state === "submitting"
+            }
+          >
             {action === Actions.ADD_MODEL || action === Actions.ADD_PAGE
               ? "Aggiungi"
               : "Salva"}

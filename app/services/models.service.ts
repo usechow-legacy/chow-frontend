@@ -211,6 +211,41 @@ export const editModel: EditModelType = async ({ token, project, body }) => {
     const logicalName = body.get("logical_name") as string;
     const description = body.get("description") as string;
 
+    const fieldErrors = {
+      logicalName: validateString(logicalName, {
+        required: {
+          value: true,
+          message: "Inserisci un nome valido.",
+        },
+        minLength: {
+          value: 3,
+          message: "Il nome del modello deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 64,
+          message: "Il nome del modello può contenere massimo 64 caratteri.",
+        },
+      }),
+      description: validateString(description, {
+        required: {
+          value: true,
+          message: "Inserisci una descrizione valida.",
+        },
+        minLength: {
+          value: 3,
+          message:
+            "la descrizione del modello deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 256,
+          message:
+            "la decrizione del modello può contenere massimo 256 caratteri.",
+        },
+      }),
+    };
+
+    executeValidation(fieldErrors);
+
     const response = await fetch(buildApiLink(`/models/${physicalName}`), {
       method: "PATCH",
       headers: {
@@ -234,6 +269,10 @@ export const editModel: EditModelType = async ({ token, project, body }) => {
 
     throw new Error("Error while editing model");
   } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
     return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };
