@@ -70,7 +70,7 @@ export default function FieldDialog({
     if (fetcher.state === "submitting") {
       setFormState((currentState) => ({
         ...currentState,
-        [fetcher.formData.get("action") as string]: {
+        [fetcher.formData?.get("action") as string]: {
           isLoading: true,
         },
       }));
@@ -97,7 +97,7 @@ export default function FieldDialog({
   }, [values.logical_name]);
 
   return (
-    <Dialog url={url} title={title}>
+    <Dialog title={title}>
       <fetcher.Form method="POST" className="space-y-6">
         <input
           type="hidden"

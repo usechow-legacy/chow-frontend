@@ -5,7 +5,7 @@ import Button from "~/components/core/button";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Field from "~/components/models/editor/field";
-import { buildApiLink } from "~/constants";
+import { buildApiLink, routes } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addField,
@@ -15,6 +15,8 @@ import {
 } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
+import { useEffect } from "react";
+import useModelsState from "~/store/models.store";
 
 type LoaderType = {
   url: string;
@@ -113,6 +115,11 @@ export default function Model() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { url, model, models } = useLoaderData<LoaderType>();
+  const setModels = useModelsState((state) => state.setModels);
+
+  useEffect(() => {
+    setModels(models);
+  }, [models, setModels]);
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -129,7 +136,16 @@ export default function Model() {
           <p className="text-black text-opacity-70">{model.description}</p>
         </div>
         <div className="flex flex-row space-x-4">
-          <Button variant="secondary">Modifica</Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              navigate(
+                routes.editor.models.editModelUri(model.id, model.section_id)
+              );
+            }}
+          >
+            Modifica
+          </Button>
           <Button
             variant="primary"
             onClick={() =>
@@ -177,12 +193,10 @@ export default function Model() {
           title="Modifica un campo"
           action={Actions.EDIT_FIELD}
           models={models}
-          field={
-            model.fields?.find(
-              (field) =>
-                (searchParams.get("field") as string) === field.physical_name
-            )!
-          }
+          field={model.fields?.find(
+            (field) =>
+              (searchParams.get("field") as string) === field?.physical_name
+          )}
         />
       )}
     </div>

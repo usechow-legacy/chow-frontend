@@ -83,8 +83,25 @@ export default function Models() {
       />
       <Outlet />
 
-      {searchParams.get("action") === Actions.ADD_MODEL &&
-        searchParams.get("section") !== undefined && (
+      {searchParams.get(Actions.ADD_MODEL) &&
+        searchParams.get(Actions.ADD_MODEL) !== undefined && (
+          <ModelPageDialog
+            action={Actions.ADD_MODEL}
+            section={{
+              id: sections.find(
+                (section) =>
+                  section.id === parseInt(searchParams.get(Actions.ADD_MODEL)!)
+              )!.id,
+              label: sections.find(
+                (section) =>
+                  section.id === parseInt(searchParams.get(Actions.ADD_MODEL)!)
+              )!.logical_name,
+            }}
+          />
+        )}
+
+      {searchParams.get(Actions.EDIT_MODEL) &&
+        searchParams.get(Actions.EDIT_MODEL) !== undefined && (
           <ModelPageDialog
             action={Actions.ADD_MODEL}
             section={{
@@ -97,6 +114,7 @@ export default function Models() {
                   section.id === parseInt(searchParams.get("section")!)
               )!.logical_name,
             }}
+            modelId={parseInt(searchParams.get(Actions.EDIT_MODEL)!)}
           />
         )}
     </div>

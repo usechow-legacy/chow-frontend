@@ -32,8 +32,9 @@ export const routes = {
       buildAddSectionUri: (type: string) => `?${Actions.ADD_SECTION}=${type}`,
     },
     models: {
-      buildAddModelUri: (section: number) =>
-        `?action=add_model&section=${section}`,
+      buildAddModelUri: (section: number) => `?${Actions.ADD_MODEL}=${section}`,
+      editModelUri: (model: number, section: number) =>
+        `?${Actions.EDIT_MODEL}=${model}&section=${section}`,
     },
     pages: {
       buildAddPageUri: (section: number) =>
