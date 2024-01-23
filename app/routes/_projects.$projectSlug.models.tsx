@@ -13,8 +13,9 @@ import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import { addModel } from "~/services/models.service";
+import { addModel, editModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 type LoaderType = {
   sections: Array<SectionType>;
@@ -53,6 +54,24 @@ export const action: ActionFunction = async ({ request, params }) => {
       return redirect(
         `/${params.projectSlug}/models/editor/${createdModel.physical_name}`
       );
+
+    case Actions.EDIT_MODEL: {
+      const response = await editModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        body,
+      });
+
+      if (response.success) {
+        return redirect(
+          `/${params.projectSlug}/models/editor/${
+            (response.data as ModelType)?.physical_name
+          }`
+        );
+      }
+
+      return response;
+    }
 
     default:
       throw new Error(`${action} is not a valid action`);
@@ -103,7 +122,7 @@ export default function Models() {
       {searchParams.get(Actions.EDIT_MODEL) &&
         searchParams.get(Actions.EDIT_MODEL) !== undefined && (
           <ModelPageDialog
-            action={Actions.ADD_MODEL}
+            action={Actions.EDIT_MODEL}
             section={{
               id: sections.find(
                 (section) =>

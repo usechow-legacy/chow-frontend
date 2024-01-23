@@ -195,6 +195,49 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
   }
 };
 
+export type EditModelInputType = {
+  token: string;
+  project: string;
+  body: FormData;
+};
+
+export type EditModelType = (
+  input: EditModelInputType
+) => Promise<ServiceResponse<undefined | unknown | ModelType>>;
+
+export const editModel: EditModelType = async ({ token, project, body }) => {
+  try {
+    const physicalName = body.get("physical_name") as string;
+    const logicalName = body.get("logical_name") as string;
+    const description = body.get("description") as string;
+
+    const response = await fetch(buildApiLink(`/models/${physicalName}`), {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+      body: JSON.stringify({
+        logical_name: logicalName,
+        description,
+      }),
+    });
+
+    if (isEqual(response.status, 200)) {
+      return { success: true, data: await response.json() };
+    }
+
+    if (isEqual(response.status, 404)) {
+      return { success: false, data: undefined, error: Errors.NOT_FOUND };
+    }
+
+    throw new Error("Error while editing model");
+  } catch (error) {
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
 export const addField: AddFieldType = async (
   token,
   modelId,

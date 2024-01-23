@@ -1,4 +1,4 @@
-import { Form } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
@@ -6,7 +6,10 @@ import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
 import TextArea from "~/components/core/textarea";
+import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
+import Errors from "~/constants/errors.constants";
+import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import useModelsState from "~/store/models.store";
 
@@ -26,6 +29,7 @@ type Props = {
 };
 
 export default function ModelPageDialog({ action, section, modelId }: Props) {
+  const fetcher = useFetcher();
   const models = useModelsState((state) => state.models);
 
   const [values, setValues] = useState({
@@ -38,22 +42,26 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
     undefined
   );
 
+  const [errors, setErrors] = useState({
+    logicalName: "",
+    physicalName: "",
+    description: "",
+    generic: "",
+  });
+
   useEffect(() => {
-    setValues({
-      ...values,
-      physical_name: slugify(values.logical_name.toLowerCase(), "_"),
-    });
+    if (action === Actions.ADD_MODEL) {
+      setValues({
+        ...values,
+        physical_name: slugify(values.logical_name.toLowerCase(), "_"),
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values.logical_name]);
 
   useEffect(() => {
-    console.log({
-      modelId,
-      models,
-      cond: models.find((model) => model.id === modelId),
-    });
     setCurrentModel(models.find((model) => model.id === modelId));
-  }, []);
+  }, [modelId, models]);
 
   useEffect(() => {
     if (currentModel) {
@@ -66,9 +74,33 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
     }
   }, [currentModel]);
 
+  useEffect(() => {
+    if (fetcher.data) {
+      const data = fetcher.data as ServiceResponse<undefined | unknown>;
+
+      if (!data.success) {
+        if (data.error === Errors.NOT_FOUND) {
+          setErrors((currentErrors) => ({
+            ...currentErrors,
+            generic: "Modello non trovato.",
+          }));
+        }
+
+        if (data.error === Errors.SERVER_ERROR || data.error) {
+          setErrors((currentErrors) => ({
+            ...currentErrors,
+            generic: "Si è verificato un errore, riprova più tardi.",
+          }));
+        }
+      }
+    }
+
+    console.log(fetcher);
+  }, [fetcher]);
+
   return (
     <Dialog title={_getTitle(action)}>
-      <Form method="POST" className="space-y-6">
+      <fetcher.Form method="POST">
         <input type="hidden" name="action" value={action} />
 
         <div className="space-y-4">
@@ -133,14 +165,20 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
           <input type="hidden" name="section" value={values.section_id} />
         </div>
 
-        <div className="flex flex-row justify-end w-full">
+        {errors.generic && (
+          <div className="mt-2">
+            <InputMessage error={errors.generic} type="error" />
+          </div>
+        )}
+
+        <div className="flex flex-row justify-end w-full mt-6">
           <Button type="submit">
             {action === Actions.ADD_MODEL || action === Actions.ADD_PAGE
               ? "Aggiungi"
               : "Salva"}
           </Button>
         </div>
-      </Form>
+      </fetcher.Form>
     </Dialog>
   );
 }
