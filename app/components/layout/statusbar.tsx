@@ -1,6 +1,6 @@
 import type { UserType } from "~/interfaces/common";
 import Logo from "~/components/ui/logo";
-import { useNavigate } from "@remix-run/react";
+import { Link, useNavigate } from "@remix-run/react";
 import { HiOutlineBell } from "react-icons/hi2";
 
 type Props = {
@@ -22,9 +22,11 @@ export default function Statusbar({ user }: Props) {
         <div className="flex flex-row items-center space-x-4">
           <HiOutlineBell />
           <span>{`${user.firstname} ${user.lastname}`}</span>
-          <div className="flex flex-row items-center justify-center text-sm font-medium rounded-lg bg-gray-94 w-9 h-9">
-            {`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`}
-          </div>
+          <Link to="/auth/logout">
+            <div className="flex flex-row items-center justify-center text-sm font-medium rounded-lg bg-gray-94 w-9 h-9">
+              {`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`}
+            </div>
+          </Link>
         </div>
       </div>
     </div>
