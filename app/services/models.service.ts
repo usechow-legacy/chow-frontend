@@ -328,6 +328,42 @@ export const editModel: EditModelType = async ({ token, project, body }) => {
   }
 };
 
+export type DeleteModelInputType = {
+  token: string;
+  project: string;
+  model: string;
+};
+
+export type DeleteModelType = (
+  input: DeleteModelInputType
+) => Promise<ServiceResponse<undefined | unknown>>;
+
+export const deleteModel: DeleteModelType = async ({
+  token,
+  project,
+  model,
+}) => {
+  try {
+    const response = await fetch(buildApiLink(`/models/${model}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+    });
+
+    if (isEqual(response.status, 200)) {
+      return { success: true, data: undefined };
+    }
+    console.log({ STATUS: response.status });
+
+    throw new Error("Error while deleting model");
+  } catch (error) {
+    return { success: false, error: Errors.SERVER_ERROR, data: error };
+  }
+};
+
 export const addField: AddFieldType = async (
   token,
   modelId,

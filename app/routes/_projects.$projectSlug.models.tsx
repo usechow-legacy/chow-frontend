@@ -13,7 +13,7 @@ import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import { addModel, editModel } from "~/services/models.service";
+import { addModel, deleteModel, editModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import type { ModelType } from "~/interfaces/models/model.type";
 
@@ -75,6 +75,23 @@ export const action: ActionFunction = async ({ request, params }) => {
             (response.data as ModelType)?.physical_name
           }`
         );
+      }
+
+      return response;
+    }
+
+    case Actions.DELETE_MODEL: {
+      const model = body.get("model") as string;
+      console.log({ model });
+
+      const response = await deleteModel({
+        token: accessToken,
+        project: params.projectSlug!,
+        model,
+      });
+
+      if (response.success) {
+        return redirect(`/${params.projectSlug}/models/editor`);
       }
 
       return response;

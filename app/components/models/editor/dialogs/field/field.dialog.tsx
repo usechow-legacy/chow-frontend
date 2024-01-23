@@ -85,6 +85,7 @@ export default function FieldDialog({
         },
       }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   useEffect(() => {
@@ -94,6 +95,7 @@ export default function FieldDialog({
         physical_name: slugify(values?.logical_name?.toLowerCase(), "_"),
       }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values.logical_name]);
 
   return (

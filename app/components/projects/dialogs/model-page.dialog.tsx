@@ -1,4 +1,4 @@
-import { useFetcher } from "@remix-run/react";
+import { useFetcher, useNavigate } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
@@ -30,6 +30,7 @@ type Props = {
 };
 
 export default function ModelPageDialog({ action, section, modelId }: Props) {
+  const navigate = useNavigate();
   const fetcher = useFetcher();
   const models = useModelsState((state) => state.models);
 
@@ -47,6 +48,18 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
     logicalName: "",
     description: "",
     generic: "",
+  });
+
+  const [formState, setFormState] = useState({
+    [Actions.ADD_MODEL]: {
+      isLoading: false,
+    },
+    [Actions.EDIT_MODEL]: {
+      isLoading: false,
+    },
+    [Actions.DELETE_MODEL]: {
+      isLoading: false,
+    },
   });
 
   useEffect(() => {
@@ -80,14 +93,38 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
         description: currentModel.description,
       }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentModel]);
 
   useEffect(() => {
+    console.log(fetcher.formData?.get("action"));
+
     setErrors({
       logicalName: "",
       description: "",
       generic: "",
     });
+
+    if (fetcher.state === "submitting") {
+      setFormState((currentState) => ({
+        ...currentState,
+        [fetcher.formData?.get("action") as string]: {
+          isLoading: true,
+        },
+      }));
+    } else {
+      setFormState((currentState) => ({
+        [Actions.ADD_MODEL]: {
+          isLoading: false,
+        },
+        [Actions.EDIT_MODEL]: {
+          isLoading: false,
+        },
+        [Actions.DELETE_MODEL]: {
+          isLoading: false,
+        },
+      }));
+    }
 
     if (fetcher.data && fetcher.state === "idle") {
       const data = fetcher.data as ServiceResponse<undefined | unknown>;
@@ -121,11 +158,13 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
     }
   }, [fetcher]);
 
+  function closeModal() {
+    navigate(-1);
+  }
+
   return (
     <Dialog title={_getTitle(action)}>
       <fetcher.Form method="POST" className="mt-6">
-        <input type="hidden" name="action" value={action} />
-
         <div className="space-y-4">
           <div className="flex flex-col space-y-2">
             <div className="flex flex-row space-x-4">
@@ -220,12 +259,37 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
           </div>
         )}
 
-        <div className="flex flex-row justify-end w-full mt-6">
+        <div className="flex flex-row justify-end w-full mt-6 space-x-4">
+          {action === Actions.EDIT_MODEL && (
+            <>
+              <input
+                type="hidden"
+                name="model"
+                value={currentModel?.physical_name}
+              />
+              <Button
+                type="submit"
+                loading={formState.delete_model.isLoading}
+                variant="error"
+                name="action"
+                value={Actions.DELETE_MODEL}
+              >
+                Elimina
+              </Button>
+            </>
+          )}
+
+          <Button type="button" variant="secondary" onClick={closeModal}>
+            Annulla
+          </Button>
+
           <Button
             type="submit"
             loading={
-              fetcher.state === "loading" || fetcher.state === "submitting"
+              formState.add_model.isLoading || formState.edit_model.isLoading
             }
+            name="action"
+            value={action}
           >
             {action === Actions.ADD_MODEL || action === Actions.ADD_PAGE
               ? "Aggiungi"
