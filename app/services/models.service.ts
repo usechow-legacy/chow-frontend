@@ -35,22 +35,6 @@ export type AddModelType = ({
 
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
-export type AddFieldType = (
-  token: string,
-  modelId: number,
-  fieldType: number,
-  logicalName: string,
-  physicalName: string,
-  description: string,
-  required: boolean,
-  multipleValues: boolean,
-  project: string,
-  relationModelId: number,
-  relationType: string,
-  relationLabelFieldId: number,
-  placeholder?: string
-) => Promise<ServiceResponse<unknown>>;
-
 export type UpdateFieldType = ({
   token,
   project,
@@ -364,23 +348,40 @@ export const deleteModel: DeleteModelType = async ({
   }
 };
 
-export const addField: AddFieldType = async (
+export type AddFieldInputType = {
+  token: string;
+  project: string;
+  body: FormData;
+};
+
+export type AddFieldType = ({
   token,
-  modelId,
-  fieldType,
-  logicalName,
-  physicalName,
-  description,
-  required,
-  multipleValues,
   project,
-  relationModelId,
-  relationType,
-  relationLabelFieldId,
-  placeholder
-) => {
+  body,
+}: AddFieldInputType) => Promise<ServiceResponse<unknown>>;
+
+export const addField: AddFieldType = async ({ token, project, body }) => {
+  const modelId = Number.parseInt(body.get("model_id") as string);
+  const logicalName = body.get("logical_name") as string;
+  const physicalName = body.get("physical_name") as string;
+  const description = body.get("description") as string;
+  const fieldType = Number.parseInt(body.get("field_type") as string);
+  // const required = Number.parseInt(body.get("required") as string);
+  const multipleValues = Number.parseInt(body.get("multiple_values") as string);
+  const relationModelId = Number.parseInt(
+    body.get("relation_model_id") as string
+  );
+  const relationType = body.get("relation_type") as string;
+  const relationLabelFieldId = Number.parseInt(
+    body.get("relation_label_field_id") as string
+  );
+  const placeholder = body.get("placeholder") as string;
+  const numberType = (body.get("number_type") as string)
+    ? Number.parseInt(body.get("number_type") as string)
+    : undefined;
+
   const fieldErrors = {
-    logical_name: validateString(logicalName || "", {
+    logicalName: validateString(logicalName || "", {
       required: { value: true, message: "Inserisci un nome per questo campo." },
       minLength: {
         value: 3,
@@ -389,7 +390,7 @@ export const addField: AddFieldType = async (
         value: 255,
       },
     }),
-    physical_name: validateString(physicalName || "", {
+    physicalName: validateString(physicalName || "", {
       required: {
         value: true,
         message: "Inserisci un identificator valido per questo campo.",
@@ -411,6 +412,20 @@ export const addField: AddFieldType = async (
         message: "Inserisci una descrizione valida per questo campo.",
       },
     }),
+    placeholder: validateString(placeholder || "", {
+      required: {
+        value: true,
+        message: "Inserisci un placeholder valido per questo campo.",
+      },
+      minLength: {
+        value: 3,
+        message: "Il placeholder deve contenere almeno 3 caratteri.",
+      },
+      maxLength: {
+        value: 255,
+        message: "Il placeholder può contenere massimo 255 caratteri.",
+      },
+    }),
   };
 
   try {
@@ -426,8 +441,8 @@ export const addField: AddFieldType = async (
         logical_name: logicalName,
         physical_name: physicalName,
         description,
-        type_id: fieldType,
-        required,
+        type_id: numberType ? numberType : fieldType,
+        required: true,
         model_id: modelId,
         multiple_values: multipleValues,
         relation_model_id: relationModelId,
@@ -437,21 +452,39 @@ export const addField: AddFieldType = async (
       }),
     });
 
-    if (!isEqual(response.status, 201)) {
-      throw new GenericError({
-        name: Errors.SERVER_ERROR,
-        data: await response.json(),
-      });
+    if (isEqual(response.status, 201)) {
+      return { success: true, data: await response.json() };
     }
 
-    return { success: true, data: await response.json() };
+    if (isEqual(response.status, 409)) {
+      return {
+        success: false,
+        error: Errors.VALIDATION,
+        data: {
+          logicalName:
+            "Esiste già un campo con questo identificatore, scegline un altro.",
+        },
+      };
+    }
+
+    throw new GenericError({
+      name: Errors.SERVER_ERROR,
+      data: await response.json(),
+    });
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
     console.log({ message: `addField: ${token}`, error });
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: {
+        generic:
+          "Si è verificato un errore durante la creazione del campo, riprova più tardi.",
+      },
+    };
   }
 };
 

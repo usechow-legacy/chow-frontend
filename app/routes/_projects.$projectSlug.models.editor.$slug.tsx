@@ -52,41 +52,20 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  const modelId = Number.parseInt(body.get("model_id") as string);
-  const fieldType = Number.parseInt(body.get("field_type") as string);
   const logicalName = body.get("logical_name") as string;
-  const physicalName = body.get("physical_name") as string;
   const description = body.get("description") as string;
-  const multipleValues = Number.parseInt(body.get("multiple_values") as string);
-  const relationModelId = Number.parseInt(
-    body.get("relation_model_id") as string
-  );
-  const relationType = body.get("relation_type") as string;
-  const relationLabelFieldId = Number.parseInt(
-    body.get("relation_label_field_id") as string
-  );
   const placeholder = body.get("placeholder") as string;
-  const numberType = (body.get("number_type") as string)
-    ? Number.parseInt(body.get("number_type") as string)
-    : undefined;
 
   switch (action) {
-    case Actions.ADD_FIELD:
-      return addField(
-        accessToken,
-        modelId,
-        numberType ? numberType : fieldType,
-        logicalName,
-        physicalName,
-        description,
-        true,
-        multipleValues === 1,
-        params.projectSlug!,
-        relationModelId,
-        relationType,
-        relationLabelFieldId,
-        placeholder
-      );
+    case Actions.ADD_FIELD: {
+      const response = await addField({
+        token: accessToken,
+        project: params.projectSlug as string,
+        body,
+      });
+
+      return response;
+    }
 
     case Actions.EDIT_FIELD:
       return updateField({

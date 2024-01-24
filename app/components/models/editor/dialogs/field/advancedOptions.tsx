@@ -7,14 +7,21 @@ import relationTypesConstants from "~/constants/relationTypes.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import { useParams } from "@remix-run/react";
 import Input from "~/components/core/input";
+import InputMessage from "~/components/ui/inputMessage";
 
 type Props = {
   type: FieldTypes;
   models?: Array<ModelType>;
   field?: FieldType;
+  errors?: { [key: string]: string };
 };
 
-export default function AdvancedOptions({ type, models = [], field }: Props) {
+export default function AdvancedOptions({
+  type,
+  models = [],
+  field,
+  errors = {},
+}: Props) {
   const params = useParams();
 
   const [placeholder, setPlaceholder] = useState<string>(
@@ -65,6 +72,9 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             placeholder="Placeholder"
             info="Inserisci il placeholder da visualizzare se il campo è vuoto."
           />
+
+          <div className="h-1" />
+          <InputMessage type="error" error={errors.placeholder} />
         </div>
       );
 
