@@ -8,6 +8,7 @@ type Props = {
   options: Array<{ id: number; label: string }>;
   value: number;
   setValue: (value: number) => void;
+  disabled?: boolean;
 };
 
 export default function Radio({
@@ -17,6 +18,7 @@ export default function Radio({
   options,
   value,
   setValue,
+  disabled = false,
 }: Props) {
   return (
     <div>
@@ -33,7 +35,8 @@ export default function Radio({
         {options.map((option) => (
           <div
             key={option.id}
-            className={`relative flex flex-row items-center justify-center w-full py-2 border rounded-lg border-gray-94 ${
+            className={`relative flex flex-row items-center justify-center w-full py-2 border rounded-lg 
+            ${disabled ? "bg-gray-94 border-gray-84" : "border-gray-94"} ${
               value === option.id && "border-primary bg-primary bg-opacity-10"
             }`}
             onChange={() => setValue(option.id)}
@@ -43,7 +46,10 @@ export default function Radio({
               id={option.id.toString()}
               name={`_${name}`}
               value={option.id}
-              className="absolute top-0 bottom-0 w-full p-0 m-0 ml-0 opacity-0 cursor-pointer"
+              disabled={disabled}
+              className={`absolute top-0 bottom-0 w-full p-0 m-0 ml-0 opacity-0 ${
+                disabled ? "cursor-not-allowed" : "cursor-pointer"
+              }`}
             />
             <input type="hidden" name={name} value={value} />
             <label className="text-sm">{option.label}</label>

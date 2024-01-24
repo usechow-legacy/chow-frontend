@@ -14,6 +14,7 @@ type Props = {
   models?: Array<ModelType>;
   field?: FieldType;
   errors?: { [key: string]: string };
+  disabled?: boolean;
 };
 
 export default function AdvancedOptions({
@@ -21,6 +22,7 @@ export default function AdvancedOptions({
   models = [],
   field,
   errors = {},
+  disabled = false,
 }: Props) {
   const params = useParams();
 
@@ -28,7 +30,9 @@ export default function AdvancedOptions({
     field?.placeholder || ""
   );
   const [multipleValues, setMultipleValues] = useState<number>(0);
-  const [numberType, setNumberType] = useState<number>(FieldTypes.NUMBER);
+  const [numberType, setNumberType] = useState<number>(
+    field?.type || FieldTypes.NUMBER
+  );
   const [relationModel, setRelationModel] = useState<number>(models[0].id);
   const [relationType, setRelationType] = useState<number>(
     relationTypesConstants[0].id
@@ -80,6 +84,7 @@ export default function AdvancedOptions({
       );
 
     case FieldTypes.NUMBER:
+    case FieldTypes.DECIMAL_NUMBER:
       return (
         <div className="space-y-4">
           <input type="hidden" name="placeholder" value={placeholder} />
@@ -106,6 +111,7 @@ export default function AdvancedOptions({
             ]}
             value={numberType}
             setValue={setNumberType}
+            disabled={disabled}
           />
         </div>
       );

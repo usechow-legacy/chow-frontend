@@ -222,6 +222,7 @@ export default function FieldDialog({
             models={models}
             field={field}
             errors={errors}
+            disabled={action === Actions.EDIT_FIELD}
           />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />
