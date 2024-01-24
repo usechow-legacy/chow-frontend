@@ -35,11 +35,18 @@ export default function AdvancedOptions({
   const [numberType, setNumberType] = useState<number>(
     field?.type || FieldTypes.NUMBER
   );
-  const [relationModel, setRelationModel] = useState<number>(models[0].id);
-  const [relationType, setRelationType] = useState<number>(
-    relationTypesConstants[0].id
+  const [relationModel, setRelationModel] = useState<number>(
+    field?.relation?.relation_model_id || models[0]?.id || 0
   );
-  const [relationLabel, setRelationLabel] = useState<number>(0);
+  const [relationType, setRelationType] = useState<number>(
+    relationTypesConstants.find(
+      (currentRelationType) =>
+        currentRelationType.value === field?.relation?.relation_type
+    )?.id || 0
+  );
+  const [relationLabel, setRelationLabel] = useState<number>(
+    field?.relation?.relation_label_field_id || 0
+  );
   const [selectedModelFields, setSelectedModelFields] = useState<
     Array<FieldType>
   >([]);
@@ -119,8 +126,6 @@ export default function AdvancedOptions({
       );
 
     case FieldTypes.MEDIA:
-      console.log({ field });
-
       return (
         <Radio
           name="multiple_values"
@@ -160,6 +165,7 @@ export default function AdvancedOptions({
               }))}
               selected={relationModel}
               setSelected={setRelationModel}
+              disabled={disabled}
             />
 
             <div className="h-1" />
@@ -188,6 +194,7 @@ export default function AdvancedOptions({
             options={relationTypesConstants}
             value={relationType}
             setValue={setRelationType}
+            disabled={disabled}
           />
         </div>
       );
