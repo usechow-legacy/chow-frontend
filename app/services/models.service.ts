@@ -1,11 +1,13 @@
 import { isEqual } from "lodash";
 import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
+import { FieldTypes } from "~/data/fields.data";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   executeValidation,
+  validateNumber,
   validateString,
 } from "~/validations/core.validation";
 
@@ -412,18 +414,33 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
         message: "Inserisci una descrizione valida per questo campo.",
       },
     }),
-    placeholder: validateString(placeholder || "", {
+    placeholder:
+      fieldType !== FieldTypes.MEDIA &&
+      fieldType !== FieldTypes.RELATION &&
+      validateString(placeholder || "", {
+        required: {
+          value: true,
+          message: "Inserisci un placeholder valido per questo campo.",
+        },
+        minLength: {
+          value: 3,
+          message: "Il placeholder deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 255,
+          message: "Il placeholder può contenere massimo 255 caratteri.",
+        },
+      }),
+    relationModelId: validateNumber(relationModelId, {
       required: {
         value: true,
-        message: "Inserisci un placeholder valido per questo campo.",
+        message: "Seleziona un modello per questa relazione.",
       },
-      minLength: {
-        value: 3,
-        message: "Il placeholder deve contenere almeno 3 caratteri.",
-      },
-      maxLength: {
-        value: 255,
-        message: "Il placeholder può contenere massimo 255 caratteri.",
+    }),
+    relationLabelFieldId: validateNumber(relationLabelFieldId, {
+      required: {
+        value: true,
+        message: "Seleziona un campo per questa relazione.",
       },
     }),
   };

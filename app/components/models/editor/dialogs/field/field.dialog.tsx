@@ -72,7 +72,6 @@ export default function FieldDialog({
     const data = fetcher.data as ServiceResponse<unknown>;
 
     if (data && fetcher.state === "idle") {
-      console.log(data);
       if (!data.success) {
         setErrors((currentState) => ({
           ...currentState,

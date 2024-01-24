@@ -140,25 +140,35 @@ export default function AdvancedOptions({
             value={relationTypesConstants[relationType].value}
           />
 
-          <Select
-            label="Modello"
-            values={models.map((model) => ({
-              id: model.id,
-              label: model.logical_name,
-            }))}
-            selected={relationModel}
-            setSelected={setRelationModel}
-          />
+          <div>
+            <Select
+              label="Modello"
+              values={models.map((model) => ({
+                id: model.id,
+                label: model.logical_name,
+              }))}
+              selected={relationModel}
+              setSelected={setRelationModel}
+            />
 
-          <Select
-            label="Label relazione"
-            values={selectedModelFields?.map((field) => ({
-              id: field.id,
-              label: field.logical_name,
-            }))}
-            selected={relationLabel}
-            setSelected={setRelationLabel}
-          />
+            <div className="h-1" />
+            <InputMessage type="error" error={errors.relationModelId} />
+          </div>
+
+          <div>
+            <Select
+              label="Label relazione"
+              values={selectedModelFields?.map((field) => ({
+                id: field.id,
+                label: field.logical_name,
+              }))}
+              selected={relationLabel}
+              setSelected={setRelationLabel}
+            />
+
+            <div className="h-1" />
+            <InputMessage type="error" error={errors.relationLabelFieldId} />
+          </div>
 
           <Radio
             name="relation_type_radio"
