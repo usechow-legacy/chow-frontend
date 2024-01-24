@@ -438,7 +438,7 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
         type_id: numberType ? numberType : fieldType,
         required: true,
         model_id: modelId,
-        multiple_values: multipleValues,
+        multiple_values: !!multipleValues,
         relation_model_id: relationModelId,
         relation_type: relationType,
         relation_label_field_id: relationLabelFieldId,
@@ -568,8 +568,6 @@ export const updateField: UpdateFieldType = async ({
   };
 
   try {
-    console.log({ url: buildApiLink(`/models/${model}/fields/${field}`) });
-
     executeValidation(fieldErrors);
 
     const response = await fetch(

@@ -19,6 +19,7 @@ type Props = {
   title: string;
   action: Actions.ADD_FIELD | Actions.EDIT_FIELD;
   models: Array<ModelType>;
+  fieldType?: number;
   field?: FieldType;
 };
 
@@ -27,6 +28,7 @@ export default function FieldDialog({
   title,
   action,
   models,
+  fieldType,
   field,
 }: Props) {
   const navigate = useNavigate();
@@ -70,6 +72,7 @@ export default function FieldDialog({
       placeholder: "",
     });
     const data = fetcher.data as ServiceResponse<unknown>;
+    console.log(data);
 
     if (data && fetcher.state === "idle") {
       if (!data.success) {
@@ -127,7 +130,11 @@ export default function FieldDialog({
     <Dialog title={title}>
       <fetcher.Form method="POST" className="space-y-6">
         <input type="hidden" name="redirect_to" value={url} />
-        <input type="hidden" name="field_type" value={field?.type || 0} />
+        <input
+          type="hidden"
+          name="field_type"
+          value={fieldType || field?.type || 0}
+        />
         <input
           type="hidden"
           name="model"

@@ -11,4 +11,5 @@ export type FieldType = {
   created_at: string;
   updated_at: string;
   placeholder?: string;
+  multiple_values?: boolean;
 };

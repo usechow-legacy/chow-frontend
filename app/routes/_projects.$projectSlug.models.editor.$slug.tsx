@@ -176,6 +176,7 @@ export default function Model() {
           title="Aggiungi un nuovo campo"
           action={Actions.ADD_FIELD}
           models={models}
+          fieldType={parseInt(searchParams.get("field_type") as string)}
         />
       )}
 

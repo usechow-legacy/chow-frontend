@@ -29,7 +29,9 @@ export default function AdvancedOptions({
   const [placeholder, setPlaceholder] = useState<string>(
     field?.placeholder || ""
   );
-  const [multipleValues, setMultipleValues] = useState<number>(0);
+  const [multipleValues, setMultipleValues] = useState<boolean>(
+    field?.multiple_values || false
+  );
   const [numberType, setNumberType] = useState<number>(
     field?.type || FieldTypes.NUMBER
   );
@@ -117,6 +119,8 @@ export default function AdvancedOptions({
       );
 
     case FieldTypes.MEDIA:
+      console.log({ field });
+
       return (
         <Radio
           name="multiple_values"
@@ -126,8 +130,9 @@ export default function AdvancedOptions({
             { id: 0, label: "Singolo" },
             { id: 1, label: "Multiplo" },
           ]}
-          value={multipleValues}
-          setValue={setMultipleValues}
+          value={multipleValues ? 1 : 0}
+          setValue={(value) => setMultipleValues(value === 1)}
+          disabled={disabled}
         />
       );
 
