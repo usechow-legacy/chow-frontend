@@ -12,6 +12,7 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import { HiArrowPath } from "react-icons/hi2";
+import { generateRandomSmallHash } from "~/utils";
 
 type Props = {
   url: string;
@@ -173,11 +174,22 @@ export default function FieldDialog({
                     setValues({ ...values, physical_name: value })
                   }
                   action={
-                    <HiArrowPath
-                      size={14}
-                      className="cursor-pointer"
-                      onClick={() => console.log("Slug reloaded")}
-                    />
+                    action === Actions.ADD_FIELD && (
+                      <HiArrowPath
+                        size={14}
+                        className="cursor-pointer"
+                        onClick={() => {
+                          if (values.logical_name === "") return;
+                          setValues({
+                            ...values,
+                            physical_name: slugify(
+                              `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
+                              "_"
+                            ),
+                          });
+                        }}
+                      />
+                    )
                   }
                 />
 
