@@ -37,18 +37,6 @@ export type AddModelType = ({
 
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
-export type DeleteFieldType = ({
-  token,
-  project,
-  model,
-  field,
-}: {
-  token: string;
-  project: string;
-  model: string;
-  field: string;
-}) => Promise<{}>;
-
 export const addSection: AddSectionType = async ({
   token,
   project,
@@ -624,6 +612,20 @@ export const updateField: UpdateFieldType = async ({
   }
 };
 
+export type DeleteFieldInputType = {
+  token: string;
+  project: string;
+  model: string;
+  field: string;
+};
+
+export type DeleteFieldType = ({
+  token,
+  project,
+  model,
+  field,
+}: DeleteFieldInputType) => Promise<ServiceResponse<unknown>>;
+
 export const deleteField: DeleteFieldType = async ({
   token,
   project,
@@ -643,14 +645,25 @@ export const deleteField: DeleteFieldType = async ({
       }
     );
 
-    return { success: true, data: await response.json() };
+    if (response.status === 200) {
+      return { success: true, data: undefined };
+    }
+
+    throw new Error("Error while deleting field");
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
     console.log({ message: `updateField: ${token}`, error });
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: {
+        generic:
+          "Si è verificato un errore durante l'eliminazione del campo, riprova più tardi.",
+      },
+    };
   }
 };
 

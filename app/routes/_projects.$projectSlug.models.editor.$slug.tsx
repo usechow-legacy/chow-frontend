@@ -83,13 +83,20 @@ export const action: ActionFunction = async ({ request, params }) => {
       return response;
     }
 
-    case Actions.DELETE_FIELD:
-      return deleteField({
+    case Actions.DELETE_FIELD: {
+      const response = await deleteField({
         token: accessToken,
         project: params.projectSlug!,
         model: params.slug as string,
         field: body.get("field") as string,
       });
+
+      if (response.success) {
+        return redirect(redirectTo);
+      }
+
+      return response;
+    }
 
     default:
       throw new Error("Invalid action");
