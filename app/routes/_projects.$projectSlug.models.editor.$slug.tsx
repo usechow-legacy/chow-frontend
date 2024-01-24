@@ -53,9 +53,6 @@ export const action: ActionFunction = async ({ request, params }) => {
   const body = await request.formData();
   const action = body.get("action") as Actions;
   const redirectTo = body.get("redirect_to") as string;
-  const logicalName = body.get("logical_name") as string;
-  const description = body.get("description") as string;
-  const placeholder = body.get("placeholder") as string;
 
   switch (action) {
     case Actions.ADD_FIELD: {
@@ -72,15 +69,19 @@ export const action: ActionFunction = async ({ request, params }) => {
       return response;
     }
 
-    case Actions.EDIT_FIELD:
-      return updateField({
+    case Actions.EDIT_FIELD: {
+      const response = await updateField({
         token: accessToken,
         project: params.projectSlug as string,
-        model: params.slug as string,
-        field: body.get("field") as string,
-        data: { logical_name: logicalName, description },
-        placeholder,
+        body,
       });
+
+      if (response.success) {
+        return redirect(redirectTo);
+      }
+
+      return response;
+    }
 
     case Actions.DELETE_FIELD:
       return deleteField({

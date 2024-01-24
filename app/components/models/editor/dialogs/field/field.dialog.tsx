@@ -127,10 +127,14 @@ export default function FieldDialog({
     <Dialog title={title}>
       <fetcher.Form method="POST" className="space-y-6">
         <input type="hidden" name="redirect_to" value={url} />
+        <input type="hidden" name="field_type" value={field?.type || 0} />
         <input
           type="hidden"
-          name="field_type"
-          value={searchParams.get("field_type") || 0}
+          name="model"
+          value={
+            models.find((model) => model.id === field?.model_id)
+              ?.physical_name || ""
+          }
         />
         <input
           type="hidden"

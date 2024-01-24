@@ -37,21 +37,6 @@ export type AddModelType = ({
 
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
-export type UpdateFieldType = ({
-  token,
-  project,
-  model,
-  field,
-  data,
-}: {
-  token: string;
-  project: string;
-  model: string;
-  field: string;
-  data: { logical_name?: string; description?: string };
-  placeholder?: string;
-}) => Promise<ServiceResponse<unknown>>;
-
 export type DeleteFieldType = ({
   token,
   project,
@@ -431,18 +416,22 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
           message: "Il placeholder può contenere massimo 255 caratteri.",
         },
       }),
-    relationModelId: validateNumber(relationModelId, {
-      required: {
-        value: true,
-        message: "Seleziona un modello per questa relazione.",
-      },
-    }),
-    relationLabelFieldId: validateNumber(relationLabelFieldId, {
-      required: {
-        value: true,
-        message: "Seleziona un campo per questa relazione.",
-      },
-    }),
+    relationModelId:
+      fieldType === FieldTypes.RELATION &&
+      validateNumber(relationModelId, {
+        required: {
+          value: true,
+          message: "Seleziona un modello per questa relazione.",
+        },
+      }),
+    relationLabelFieldId:
+      fieldType === FieldTypes.RELATION &&
+      validateNumber(relationLabelFieldId, {
+        required: {
+          value: true,
+          message: "Seleziona un campo per questa relazione.",
+        },
+      }),
   };
 
   try {
@@ -505,32 +494,94 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
   }
 };
 
+export type UpdateFieldInputType = {
+  token: string;
+  project: string;
+  body: FormData;
+};
+
+export type UpdateFieldType = ({
+  token,
+  project,
+  body,
+}: UpdateFieldInputType) => Promise<ServiceResponse<unknown>>;
+
 export const updateField: UpdateFieldType = async ({
   token,
   project,
-  model,
-  field,
-  data,
-  placeholder,
+  body,
 }) => {
-  console.log({ token, project, model, field, data });
+  // Devo poter modificare:
+  // - logical_name
+  // - description
+  // - placeholder
+  // - relation label field
+  const model = body.get("model") as string;
+  const field = body.get("field") as string;
+  const logicalName = body.get("logical_name") as string;
+  const description = body.get("description") as string;
+  const placeholder = body.get("placeholder") as string;
+  const fieldType = Number.parseInt(body.get("field_type") as string);
+  const relationLabelFieldId = Number.parseInt(
+    body.get("relation_label_field_id") as string
+  );
+
+  console.log({ fieldType });
 
   const fieldErrors = {
-    logical_name: validateString(data.logical_name || "", {
+    logicalName: validateString(logicalName || "", {
       required: { value: true, message: "Inserisci un nome valido." },
       minLength: {
         value: 3,
+        message: "Il nome del campo deve contenere almeno 3 caratteri.",
       },
       maxLength: {
         value: 255,
+        message: "Il nome del campo può contenere massimo 255 caratteri.",
       },
     }),
-    description: validateString(data.description || "", {
+    description: validateString(description || "", {
       required: { value: true, message: "Inserisci una descrizione valida." },
+      minLength: {
+        value: 3,
+        message: "La descrizione del campo deve contenere almeno 3 caratteri.",
+      },
+      maxLength: {
+        value: 255,
+        message:
+          "La descrizione del campo può contenere massimo 255 caratteri.",
+      },
     }),
+    placeholder:
+      fieldType !== FieldTypes.MEDIA &&
+      fieldType !== FieldTypes.RELATION &&
+      validateString(placeholder || "", {
+        required: {
+          value: true,
+          message: "Inserisci un placeholder valido per questo campo.",
+        },
+        minLength: {
+          value: 3,
+          message: "Il placeholder deve contenere almeno 3 caratteri.",
+        },
+        maxLength: {
+          value: 255,
+          message: "Il placeholder può contenere massimo 255 caratteri.",
+        },
+      }),
+    relationLabelFieldId:
+      fieldType === FieldTypes.RELATION &&
+      validateNumber(relationLabelFieldId, {
+        required: {
+          value: true,
+          message: "Seleziona un campo per questa relazione.",
+        },
+      }),
   };
 
   try {
+    console.log({ url: buildApiLink(`/models/${model}/fields/${field}`) });
+
     executeValidation(fieldErrors);
 
     const response = await fetch(
@@ -543,35 +594,33 @@ export const updateField: UpdateFieldType = async ({
           project,
         },
         body: JSON.stringify({
-          logical_name: data.logical_name,
-          description: data.description,
+          logical_name: logicalName,
+          description: description,
           placeholder,
+          field_id: relationLabelFieldId,
         }),
       }
     );
 
-    if (response.status === 400) {
-      throw new GenericError({
-        name: Errors.VALIDATION,
-        data: await response.json(),
-      });
+    if (response.status === 200) {
+      return { success: true, data: undefined };
     }
 
-    if (response.status === 500) {
-      throw new GenericError({
-        name: Errors.SERVER_ERROR,
-        data: await response.json(),
-      });
-    }
-
-    return { success: true, data: await response.json() };
+    throw new Error("Error while updating field");
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
     console.log({ message: `updateField: ${token}`, error });
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: {
+        generic:
+          "Si è verificato un errore durante l'aggiornamento del campo, riprova più tardi.",
+      },
+    };
   }
 };
 
