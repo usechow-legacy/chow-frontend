@@ -52,6 +52,7 @@ export default function AdvancedOptions({
         );
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relationModel]);
 
   switch (type) {
@@ -83,14 +84,19 @@ export default function AdvancedOptions({
         <div className="space-y-4">
           <input type="hidden" name="placeholder" value={placeholder} />
 
-          <Input
-            type="text"
-            label="Placeholder"
-            value={placeholder}
-            setValue={setPlaceholder}
-            placeholder="Placeholder"
-            info="Inserisci il placeholder da visualizzare se il campo è vuoto."
-          />
+          <div>
+            <Input
+              type="text"
+              label="Placeholder"
+              value={placeholder}
+              setValue={setPlaceholder}
+              placeholder="Placeholder"
+              info="Inserisci il placeholder da visualizzare se il campo è vuoto."
+            />
+
+            <div className="h-1" />
+            <InputMessage type="error" error={errors.placeholder} />
+          </div>
           <Radio
             name="number_type"
             label="Tipo di numero"

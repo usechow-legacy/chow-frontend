@@ -1,5 +1,5 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
@@ -52,6 +52,7 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action") as Actions;
+  const redirectTo = body.get("redirect_to") as string;
   const logicalName = body.get("logical_name") as string;
   const description = body.get("description") as string;
   const placeholder = body.get("placeholder") as string;
@@ -63,6 +64,10 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug as string,
         body,
       });
+
+      if (response.success) {
+        return redirect(redirectTo);
+      }
 
       return response;
     }

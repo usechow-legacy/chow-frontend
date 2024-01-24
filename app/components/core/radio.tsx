@@ -34,7 +34,7 @@ export default function Radio({
           <div
             key={option.id}
             className={`relative flex flex-row items-center justify-center w-full py-2 border rounded-lg border-gray-94 ${
-              value === option.id && "border-primary"
+              value === option.id && "border-primary bg-primary bg-opacity-10"
             }`}
             onChange={() => setValue(option.id)}
           >

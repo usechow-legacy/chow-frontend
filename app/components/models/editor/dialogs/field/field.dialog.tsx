@@ -72,6 +72,7 @@ export default function FieldDialog({
     const data = fetcher.data as ServiceResponse<unknown>;
 
     if (data && fetcher.state === "idle") {
+      console.log(data);
       if (!data.success) {
         setErrors((currentState) => ({
           ...currentState,
@@ -126,6 +127,7 @@ export default function FieldDialog({
   return (
     <Dialog title={title}>
       <fetcher.Form method="POST" className="space-y-6">
+        <input type="hidden" name="redirect_to" value={url} />
         <input
           type="hidden"
           name="field_type"
