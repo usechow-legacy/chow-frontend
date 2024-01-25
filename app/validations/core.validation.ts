@@ -115,8 +115,10 @@ export type ValidateFileType = (
 ) => string | false;
 
 export const validateFile: ValidateFileType = (value, config) => {
-  if (config.required?.value && !value) {
-    return config.required.message || "Inserisci un file.";
+  if (config.required?.value) {
+    if (!value || value.size === 0) {
+      return config.required.message || "Inserisci un file.";
+    }
   }
 
   return false;

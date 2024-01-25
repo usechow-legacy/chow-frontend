@@ -5,7 +5,8 @@ import {
   redirect,
 } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
-import { SetStateAction, useEffect } from "react";
+import type { SetStateAction } from "react";
+import { useEffect } from "react";
 import FieldSwitch from "~/components/content/fieldSwitch";
 import Button from "~/components/core/button";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
@@ -142,7 +143,7 @@ export default function ContentEditor() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 p-8 gap-8">
+      <div className="grid grid-cols-2 gap-8 p-8">
         {page.fields?.map((field) => (
           <FieldSwitch
             source="pages"

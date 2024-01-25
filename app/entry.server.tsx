@@ -1,7 +1,12 @@
 import "dotenv/config";
-import type { EntryContext } from "@remix-run/node";
+import type {
+  ActionFunctionArgs,
+  EntryContext,
+  LoaderFunctionArgs,
+} from "@remix-run/node";
 import { RemixServer } from "@remix-run/react";
 import { renderToString } from "react-dom/server";
+import logger from "./utils/logger";
 
 export default function handleRequest(
   request: Request,
@@ -19,4 +24,13 @@ export default function handleRequest(
     status: responseStatusCode,
     headers: responseHeaders,
   });
+}
+
+export function handleError(
+  error: unknown,
+  { request, params, context }: LoaderFunctionArgs | ActionFunctionArgs
+) {
+  if (!request.signal.aborted) {
+    logger.error(error);
+  }
 }

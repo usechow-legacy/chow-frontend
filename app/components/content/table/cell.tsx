@@ -77,7 +77,9 @@ const _getCellValue = (
 
   switch (field?.type) {
     case FieldTypes.TEXT:
-      return value;
+      return (
+        <p className="whitespace-nowrap overflow-ellipsis">{value as string}</p>
+      );
 
     case FieldTypes.FORMATTED_TEXT:
       return (

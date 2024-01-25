@@ -8,6 +8,7 @@ type Props = {
   values: Array<{ id: number; label: string }>;
   selected: number;
   setSelected: (id: number) => void;
+  disabled?: boolean;
 };
 
 export default function Select({
@@ -15,6 +16,7 @@ export default function Select({
   values,
   selected,
   setSelected,
+  disabled = false,
 }: Props) {
   const _getValueById = (id: number) => {
     return values?.find((value) => (value as any).id === id);
@@ -26,13 +28,18 @@ export default function Select({
 
       <div className="flex flex-row items-center border rounded-lg border-gray-84">
         <Listbox
+          disabled={disabled}
           value={selected}
           onChange={(value) => {
             setSelected(_getValueById(value)?.id ?? values[0].id);
           }}
         >
           <div className="w-full">
-            <Listbox.Button className="relative w-full px-4 py-3 text-sm text-left bg-white rounded-lg cursor-default">
+            <Listbox.Button
+              className={`relative w-full px-4 py-3 text-sm text-left rounded-lg cursor-default ${
+                disabled ? "bg-gray-94" : "bg-white"
+              }`}
+            >
               {selected ? (
                 _getValueById(selected)?.label
               ) : (

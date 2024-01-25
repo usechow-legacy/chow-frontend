@@ -29,6 +29,24 @@ export const meta: MetaFunction = () => [
   },
 ];
 
+export function ErrorBoundary() {
+  return (
+    <html>
+      <head>
+        <title>Si è verificato un errore | Chow</title>
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <div className="flex justify-center items-center h-screen">
+          <h1>Si è verificato un errore</h1>
+        </div>
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
 export default function App() {
   return (
     <html lang="it" className="w-full h-full">

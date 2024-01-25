@@ -1,11 +1,11 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import Button from "~/components/core/button";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Field from "~/components/models/editor/field";
-import { buildApiLink } from "~/constants";
+import { buildApiLink, routes } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addField,
@@ -15,6 +15,8 @@ import {
 } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
+import { useEffect } from "react";
+import useModelsState from "~/store/models.store";
 
 type LoaderType = {
   url: string;
@@ -50,58 +52,51 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  const modelId = Number.parseInt(body.get("model_id") as string);
-  const fieldType = Number.parseInt(body.get("field_type") as string);
-  const logicalName = body.get("logical_name") as string;
-  const physicalName = body.get("physical_name") as string;
-  const description = body.get("description") as string;
-  const multipleValues = Number.parseInt(body.get("multiple_values") as string);
-  const relationModelId = Number.parseInt(
-    body.get("relation_model_id") as string
-  );
-  const relationType = body.get("relation_type") as string;
-  const relationLabelFieldId = Number.parseInt(
-    body.get("relation_label_field_id") as string
-  );
-  const placeholder = body.get("placeholder") as string;
-  const numberType = (body.get("number_type") as string)
-    ? Number.parseInt(body.get("number_type") as string)
-    : undefined;
+  const redirectTo = body.get("redirect_to") as string;
 
   switch (action) {
-    case Actions.ADD_FIELD:
-      return addField(
-        accessToken,
-        modelId,
-        numberType ? numberType : fieldType,
-        logicalName,
-        physicalName,
-        description,
-        true,
-        multipleValues === 1,
-        params.projectSlug!,
-        relationModelId,
-        relationType,
-        relationLabelFieldId,
-        placeholder
-      );
-
-    case Actions.EDIT_FIELD:
-      return updateField({
+    case Actions.ADD_FIELD: {
+      const response = await addField({
         token: accessToken,
         project: params.projectSlug as string,
-        model: params.slug as string,
-        field: body.get("field") as string,
-        data: { logical_name: logicalName, description },
+        body,
       });
 
-    case Actions.DELETE_FIELD:
-      return deleteField({
+      if (response.success) {
+        return redirect(redirectTo);
+      }
+
+      return response;
+    }
+
+    case Actions.EDIT_FIELD: {
+      const response = await updateField({
+        token: accessToken,
+        project: params.projectSlug as string,
+        body,
+      });
+
+      if (response.success) {
+        return redirect(redirectTo);
+      }
+
+      return response;
+    }
+
+    case Actions.DELETE_FIELD: {
+      const response = await deleteField({
         token: accessToken,
         project: params.projectSlug!,
         model: params.slug as string,
         field: body.get("field") as string,
       });
+
+      if (response.success) {
+        return redirect(redirectTo);
+      }
+
+      return response;
+    }
 
     default:
       throw new Error("Invalid action");
@@ -112,6 +107,11 @@ export default function Model() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { url, model, models } = useLoaderData<LoaderType>();
+  const setModels = useModelsState((state) => state.setModels);
+
+  useEffect(() => {
+    setModels(models);
+  }, [models, setModels]);
 
   return (
     <div className="flex flex-col w-full h-full">
@@ -128,7 +128,16 @@ export default function Model() {
           <p className="text-black text-opacity-70">{model.description}</p>
         </div>
         <div className="flex flex-row space-x-4">
-          <Button variant="secondary">Modifica</Button>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              navigate(
+                routes.editor.models.editModelUri(model.id, model.section_id)
+              );
+            }}
+          >
+            Modifica
+          </Button>
           <Button
             variant="primary"
             onClick={() =>
@@ -167,6 +176,7 @@ export default function Model() {
           title="Aggiungi un nuovo campo"
           action={Actions.ADD_FIELD}
           models={models}
+          fieldType={parseInt(searchParams.get("field_type") as string)}
         />
       )}
 
@@ -176,12 +186,10 @@ export default function Model() {
           title="Modifica un campo"
           action={Actions.EDIT_FIELD}
           models={models}
-          field={
-            model.fields?.find(
-              (field) =>
-                (searchParams.get("field") as string) === field.physical_name
-            )!
-          }
+          field={model.fields?.find(
+            (field) =>
+              (searchParams.get("field") as string) === field?.physical_name
+          )}
         />
       )}
     </div>

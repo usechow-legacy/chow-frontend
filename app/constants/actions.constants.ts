@@ -9,6 +9,7 @@ enum Actions {
   // MODEL ACTIONS
   ADD_MODEL = "add_model",
   EDIT_MODEL = "edit_model",
+  DELETE_MODEL = "delete_model",
 
   // PAGE ACTIONS
   ADD_PAGE = "add_page",

@@ -19,8 +19,15 @@ import type { MediaType } from "~/interfaces/media.type";
 import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
 import useProjectState from "~/store/project.store";
-import AddSectionDialog from "~/components/models/editor/dialogs/addSection";
-import { addSection } from "~/services/models.service";
+import SectionDialog from "~/components/models/editor/dialogs/section.dialog";
+import { addSection, deleteSection } from "~/services/models.service";
+import DeleteSectionDialog from "~/components/models/editor/dialogs/delete.section.dialog";
+import {
+  executeValidation,
+  validateString,
+} from "~/validations/core.validation";
+import GenericError from "~/errors";
+import Errors from "~/constants/errors.constants";
 
 type LoaderData = {
   user: UserType;
@@ -79,27 +86,100 @@ export const action: ActionFunction = async ({ request, params }) => {
       const file = body.get("file");
       const name = body.get("name");
       const description = body.get("description");
-      return uploadFile({
+
+      await uploadFile({
         apiKey: project.apiKey!,
         file: file as File,
         name: name as string,
         description: description as string,
       });
+
+      return "";
     }
 
     case Actions.ADD_SECTION: {
-      const sectionFor = body.get("section_for") as string;
+      const sectionFor = body.get("section_for") as "models" | "pages";
       const logicalName = body.get("logical_name") as string;
       const physicalName = body.get("physical_name") as string;
 
-      await addSection({
+      const fieldErrors = {
+        logicalName: validateString(logicalName, {
+          required: {
+            value: true,
+            message: "Inserisci un nome per la sezione.",
+          },
+          minLength: {
+            value: 3,
+            message: "Il nome della sezione deve essere di almeno 3 caratteri.",
+          },
+          maxLength: {
+            value: 64,
+            message:
+              "Il nome della sezione deve essere di massimo 50 caratteri.",
+          },
+        }),
+      };
+
+      try {
+        executeValidation(fieldErrors);
+
+        await addSection({
+          token: accessToken,
+          project: params.projectSlug!,
+          logicalName,
+          physicalName,
+          sectionFor: sectionFor.slice(0, -1),
+        });
+        return redirect(`/${params.projectSlug}/${sectionFor}`);
+      } catch (error) {
+        if (error instanceof GenericError) {
+          return {
+            success: false,
+            error: error.name,
+            data: {
+              logicalName,
+              physicalName,
+              errors: error.data,
+            },
+          };
+        }
+
+        console.log({ error });
+        return {
+          success: false,
+          error: Errors.SERVER_ERROR,
+          data: {
+            logicalName,
+            physicalName,
+          },
+        };
+      }
+    }
+
+    case Actions.DELETE_SECTION: {
+      const sectionFor = body.get("section_for") as string;
+      const id = Number.parseInt(body.get("id") as string);
+
+      console.log({
         token: accessToken,
         project: params.projectSlug!,
-        logicalName,
-        physicalName,
-        sectionFor: sectionFor.slice(0, -1),
+        section: id,
+        sectionFor,
       });
-      return redirect(`/${params.projectSlug}/${sectionFor}`);
+
+      const response = await deleteSection({
+        token: accessToken,
+        project: params.projectSlug!,
+        section: id,
+      });
+
+      console.log(`/${params.projectSlug}/${sectionFor}`);
+
+      if (response.success) {
+        return redirect(`/${params.projectSlug}/${sectionFor}`);
+      }
+
+      return response;
     }
 
     default:
@@ -137,10 +217,19 @@ export default function Project() {
         <AddMediaDialog url={url} action={Actions.ADD_MEDIA} />
       )}
 
-      {searchParams.get("action") === Actions.ADD_SECTION && (
-        <AddSectionDialog
+      {searchParams.get(Actions.ADD_SECTION) && (
+        <SectionDialog
           url={url}
-          type={searchParams.get("type") as "models" | "pages"}
+          action={Actions.ADD_SECTION}
+          type={searchParams.get(Actions.ADD_SECTION) as "models" | "pages"}
+        />
+      )}
+
+      {searchParams.get(Actions.DELETE_SECTION) && (
+        <DeleteSectionDialog
+          url={url}
+          type={searchParams.get(Actions.DELETE_SECTION) as "models" | "pages"}
+          id={Number.parseInt(searchParams.get("id")!)}
         />
       )}
     </div>
