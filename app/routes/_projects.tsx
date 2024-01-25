@@ -9,7 +9,6 @@ import InviteDialog from "~/components/invites/invite.dialog";
 import Statusbar from "~/components/layout/statusbar";
 import Actions from "~/constants/actions.constants";
 import type { UserType } from "~/interfaces/common";
-import { sendInvite } from "~/services/projects.service";
 import { getUser } from "~/services/user";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -35,7 +34,6 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
-  const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
 
