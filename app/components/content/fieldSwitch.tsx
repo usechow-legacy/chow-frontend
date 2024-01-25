@@ -50,11 +50,14 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
           />
         </div>
       );
 
     case FieldTypes.FORMATTED_TEXT:
+      console.log({ field });
+
       if (
         text[searchParams.get("id")!]?.[field.physical_name] === undefined &&
         values[field.physical_name]
@@ -72,7 +75,10 @@ export default function FieldSwitch({
             name={field.physical_name}
             value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
           />
-          <Label>{field.logical_name}</Label>
+          <Label>
+            {field.logical_name}
+            {field.required && <span className="text-error ml-0.5">*</span>}
+          </Label>
           <button
             type="button"
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
@@ -104,6 +110,7 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
           />
         </div>
       );
@@ -123,6 +130,7 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
           />
         </div>
       );
@@ -142,6 +150,7 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
           />
         </div>
       );
@@ -163,6 +172,7 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
           />
         </div>
       );
@@ -179,6 +189,7 @@ export default function FieldSwitch({
             <Label>
               <div className="flex flex-row justify-center">
                 {field.logical_name}
+                {field.required && <span className="text-error ml-0.5">*</span>}
               </div>
             </Label>
           )}
@@ -217,6 +228,7 @@ export default function FieldSwitch({
                 [field.physical_name]: value ? [value] : undefined,
               });
             }}
+            required={field.required}
           />
         </div>
       );
@@ -241,6 +253,7 @@ export default function FieldSwitch({
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });
             }}
+            required={field.required}
           />
         </div>
       );

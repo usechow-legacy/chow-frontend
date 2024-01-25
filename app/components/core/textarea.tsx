@@ -13,6 +13,7 @@ export interface Props extends HTMLAttributes<HTMLTextAreaElement> {
   icon?: IconType;
   value: string;
   setValue: (value: string) => void;
+  required?: boolean;
 }
 
 export default function TextArea({
@@ -27,11 +28,17 @@ export default function TextArea({
   onChange,
   value,
   setValue,
+  required = false,
   ...props
 }: Props) {
   return (
     <div>
-      {label && <Label>{label}</Label>}
+      {label && (
+        <Label>
+          {label}
+          {required && <span className="text-error ml-0.5">*</span>}
+        </Label>
+      )}
       <div
         className={`flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg ${
           disabled && "bg-gray-94"
