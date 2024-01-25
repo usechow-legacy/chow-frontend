@@ -2,7 +2,8 @@ import { Link, useLocation } from "@remix-run/react";
 import { routes } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import SectionModel from "./model";
-import { HiOutlineCog6Tooth, HiPlus } from "react-icons/hi2";
+import { HiOutlineTrash, HiPlus } from "react-icons/hi2";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   label: string;
@@ -27,7 +28,9 @@ export default function EditorSection({
         <h4 className="font-medium">{label}</h4>
         {!isContent && (
           <div className="flex flex-row items-center space-x-2">
-            <HiOutlineCog6Tooth size={16} className="cursor-pointer" />
+            <Link to={`?${Actions.DELETE_SECTION}=${type}&id=${section}`}>
+              <HiOutlineTrash size={18} className="cursor-pointer" />
+            </Link>
             <Link
               to={
                 type === "models"

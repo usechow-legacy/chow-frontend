@@ -7,26 +7,46 @@ import relationTypesConstants from "~/constants/relationTypes.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import { useParams } from "@remix-run/react";
 import Input from "~/components/core/input";
+import InputMessage from "~/components/ui/inputMessage";
 
 type Props = {
   type: FieldTypes;
   models?: Array<ModelType>;
   field?: FieldType;
+  errors?: { [key: string]: string };
+  disabled?: boolean;
 };
 
-export default function AdvancedOptions({ type, models = [], field }: Props) {
+export default function AdvancedOptions({
+  type,
+  models = [],
+  field,
+  errors = {},
+  disabled = false,
+}: Props) {
   const params = useParams();
 
   const [placeholder, setPlaceholder] = useState<string>(
     field?.placeholder || ""
   );
-  const [multipleValues, setMultipleValues] = useState<number>(0);
-  const [numberType, setNumberType] = useState<number>(FieldTypes.NUMBER);
-  const [relationModel, setRelationModel] = useState<number>(models[0].id);
-  const [relationType, setRelationType] = useState<number>(
-    relationTypesConstants[0].id
+  const [multipleValues, setMultipleValues] = useState<boolean>(
+    field?.multiple_values || false
   );
-  const [relationLabel, setRelationLabel] = useState<number>(0);
+  const [numberType, setNumberType] = useState<number>(
+    field?.type || FieldTypes.NUMBER
+  );
+  const [relationModel, setRelationModel] = useState<number>(
+    field?.relation?.relation_model_id || models[0]?.id || 0
+  );
+  const [relationType, setRelationType] = useState<number>(
+    relationTypesConstants.find(
+      (currentRelationType) =>
+        currentRelationType.value === field?.relation?.relation_type
+    )?.id || 0
+  );
+  const [relationLabel, setRelationLabel] = useState<number>(
+    field?.relation?.relation_label_field_id || 0
+  );
   const [selectedModelFields, setSelectedModelFields] = useState<
     Array<FieldType>
   >([]);
@@ -45,6 +65,7 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
         );
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relationModel]);
 
   switch (type) {
@@ -65,22 +86,31 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             placeholder="Placeholder"
             info="Inserisci il placeholder da visualizzare se il campo è vuoto."
           />
+
+          <div className="h-1" />
+          <InputMessage type="error" error={errors.placeholder} />
         </div>
       );
 
     case FieldTypes.NUMBER:
+    case FieldTypes.DECIMAL_NUMBER:
       return (
         <div className="space-y-4">
           <input type="hidden" name="placeholder" value={placeholder} />
 
-          <Input
-            type="text"
-            label="Placeholder"
-            value={placeholder}
-            setValue={setPlaceholder}
-            placeholder="Placeholder"
-            info="Inserisci il placeholder da visualizzare se il campo è vuoto."
-          />
+          <div>
+            <Input
+              type="text"
+              label="Placeholder"
+              value={placeholder}
+              setValue={setPlaceholder}
+              placeholder="Placeholder"
+              info="Inserisci il placeholder da visualizzare se il campo è vuoto."
+            />
+
+            <div className="h-1" />
+            <InputMessage type="error" error={errors.placeholder} />
+          </div>
           <Radio
             name="number_type"
             label="Tipo di numero"
@@ -90,6 +120,7 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             ]}
             value={numberType}
             setValue={setNumberType}
+            disabled={disabled}
           />
         </div>
       );
@@ -104,8 +135,9 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             { id: 0, label: "Singolo" },
             { id: 1, label: "Multiplo" },
           ]}
-          value={multipleValues}
-          setValue={setMultipleValues}
+          value={multipleValues ? 1 : 0}
+          setValue={(value) => setMultipleValues(value === 1)}
+          disabled={disabled}
         />
       );
 
@@ -124,25 +156,36 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             value={relationTypesConstants[relationType].value}
           />
 
-          <Select
-            label="Modello"
-            values={models.map((model) => ({
-              id: model.id,
-              label: model.logical_name,
-            }))}
-            selected={relationModel}
-            setSelected={setRelationModel}
-          />
+          <div>
+            <Select
+              label="Modello"
+              values={models.map((model) => ({
+                id: model.id,
+                label: model.logical_name,
+              }))}
+              selected={relationModel}
+              setSelected={setRelationModel}
+              disabled={disabled}
+            />
 
-          <Select
-            label="Label relazione"
-            values={selectedModelFields?.map((field) => ({
-              id: field.id,
-              label: field.logical_name,
-            }))}
-            selected={relationLabel}
-            setSelected={setRelationLabel}
-          />
+            <div className="h-1" />
+            <InputMessage type="error" error={errors.relationModelId} />
+          </div>
+
+          <div>
+            <Select
+              label="Label relazione"
+              values={selectedModelFields?.map((field) => ({
+                id: field.id,
+                label: field.logical_name,
+              }))}
+              selected={relationLabel}
+              setSelected={setRelationLabel}
+            />
+
+            <div className="h-1" />
+            <InputMessage type="error" error={errors.relationLabelFieldId} />
+          </div>
 
           <Radio
             name="relation_type_radio"
@@ -151,6 +194,7 @@ export default function AdvancedOptions({ type, models = [], field }: Props) {
             options={relationTypesConstants}
             value={relationType}
             setValue={setRelationType}
+            disabled={disabled}
           />
         </div>
       );

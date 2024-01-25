@@ -12,12 +12,14 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import { HiArrowPath } from "react-icons/hi2";
+import { generateRandomSmallHash } from "~/utils";
 
 type Props = {
   url: string;
   title: string;
   action: Actions.ADD_FIELD | Actions.EDIT_FIELD;
   models: Array<ModelType>;
+  fieldType?: number;
   field?: FieldType;
 };
 
@@ -26,6 +28,7 @@ export default function FieldDialog({
   title,
   action,
   models,
+  fieldType,
   field,
 }: Props) {
   const navigate = useNavigate();
@@ -41,12 +44,17 @@ export default function FieldDialog({
       action === Actions.EDIT_FIELD && !!field ? field.description : "",
   });
   const [errors, setErrors] = useState({
-    logical_name: "",
-    physical_name: "",
+    generic: "",
+    logicalName: "",
+    physicalName: "",
     description: "",
+    placeholder: "",
   });
 
   const [formState, setFormState] = useState({
+    [Actions.ADD_FIELD]: {
+      isLoading: false,
+    },
     [Actions.EDIT_FIELD]: {
       isLoading: false,
     },
@@ -56,35 +64,45 @@ export default function FieldDialog({
   });
 
   useEffect(() => {
-    if (fetcher.data) {
-      if (fetcher.data.success) {
-        navigate(url);
-      } else {
+    setErrors({
+      generic: "",
+      logicalName: "",
+      physicalName: "",
+      description: "",
+      placeholder: "",
+    });
+    const data = fetcher.data as ServiceResponse<unknown>;
+
+    if (data && fetcher.state === "idle") {
+      if (!data.success) {
         setErrors((currentState) => ({
           ...currentState,
-          ...fetcher.data?.data,
+          ...(data as any).data,
         }));
       }
     }
 
-    if (fetcher.state === "submitting") {
+    if (fetcher.state === "submitting" || fetcher.state === "loading") {
       setFormState((currentState) => ({
         ...currentState,
-        [fetcher.formData.get("action") as string]: {
+        [fetcher.formData?.get("action") as string]: {
           isLoading: true,
         },
       }));
     } else {
-      setFormState((currentState) => ({
-        ...currentState,
+      setFormState({
+        [Actions.ADD_FIELD]: {
+          isLoading: false,
+        },
         [Actions.EDIT_FIELD]: {
           isLoading: false,
         },
         [Actions.DELETE_FIELD]: {
           isLoading: false,
         },
-      }));
+      });
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   useEffect(() => {
@@ -94,15 +112,35 @@ export default function FieldDialog({
         physical_name: slugify(values?.logical_name?.toLowerCase(), "_"),
       }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values.logical_name]);
 
+  useEffect(() => {
+    setErrors({
+      logicalName: "",
+      physicalName: "",
+      description: "",
+      generic: "",
+      placeholder: "",
+    });
+  }, [values]);
+
   return (
-    <Dialog url={url} title={title}>
+    <Dialog title={title}>
       <fetcher.Form method="POST" className="space-y-6">
+        <input type="hidden" name="redirect_to" value={url} />
         <input
           type="hidden"
           name="field_type"
-          value={searchParams.get("field_type") || 0}
+          value={fieldType || field?.type || 0}
+        />
+        <input
+          type="hidden"
+          name="model"
+          value={
+            models.find((model) => model.id === field?.model_id)
+              ?.physical_name || ""
+          }
         />
         <input
           type="hidden"
@@ -147,11 +185,22 @@ export default function FieldDialog({
                     setValues({ ...values, physical_name: value })
                   }
                   action={
-                    <HiArrowPath
-                      size={14}
-                      className="cursor-pointer"
-                      onClick={() => console.log("Slug reloaded")}
-                    />
+                    action === Actions.ADD_FIELD && (
+                      <HiArrowPath
+                        size={14}
+                        className="cursor-pointer"
+                        onClick={() => {
+                          if (values.logical_name === "") return;
+                          setValues({
+                            ...values,
+                            physical_name: slugify(
+                              `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
+                              "_"
+                            ),
+                          });
+                        }}
+                      />
+                    )
                   }
                 />
 
@@ -163,7 +212,7 @@ export default function FieldDialog({
               </div>
             </div>
             <div className="h-1" />
-            <InputMessage type="error" error={errors.logical_name} />
+            <InputMessage type="error" error={errors.logicalName} />
           </div>
           <TextArea
             name="description"
@@ -178,9 +227,13 @@ export default function FieldDialog({
             type={_getFieldType(action, field, searchParams)}
             models={models}
             field={field}
+            errors={errors}
+            disabled={action === Actions.EDIT_FIELD}
           />
         </div>
         <input type="hidden" name="field" value={field?.physical_name} />
+
+        <InputMessage type="error" error={errors.generic} />
 
         <div className="flex flex-row justify-end space-x-4">
           {action === Actions.ADD_FIELD ? (
@@ -209,7 +262,9 @@ export default function FieldDialog({
             type="submit"
             name="action"
             value={action}
-            loading={formState.edit_field.isLoading}
+            loading={
+              formState.edit_field.isLoading || formState.add_field.isLoading
+            }
           >
             Salva
           </Button>
