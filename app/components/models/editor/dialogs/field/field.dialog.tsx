@@ -108,6 +108,11 @@ export default function FieldDialog({
         <input type="hidden" name="model" value={currentModel.physical_name} />
         <input type="hidden" name="model_id" value={currentModel.id} />
         <input type="hidden" name="data_type" value={type} />
+        <input
+          type="hidden"
+          name="field"
+          value={fieldEditor.currentField?.physical_name}
+        />
 
         <div className="space-y-4">
           <div>
@@ -147,7 +152,7 @@ export default function FieldDialog({
                     })
                   }
                   action={
-                    fieldEditor.action && (
+                    fieldEditor.action === Actions.ADD_FIELD && (
                       <HiArrowPath
                         size={14}
                         className="cursor-pointer"
@@ -195,7 +200,7 @@ export default function FieldDialog({
           <AdvancedOptions
             type={selectFieldType.selected}
             models={models}
-            field={undefined}
+            field={fieldEditor.currentField}
             errors={fieldEditor.errors}
             disabled={fieldEditor.action === Actions.EDIT_FIELD}
           />

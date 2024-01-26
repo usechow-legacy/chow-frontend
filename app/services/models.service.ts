@@ -631,6 +631,8 @@ export const deleteField: DeleteFieldType = async ({
   field,
 }) => {
   try {
+    console.log({ token, project, model, field });
+
     const response = await fetch(
       buildApiLink(`/models/${model}/fields/${field}`),
       {
@@ -647,13 +649,15 @@ export const deleteField: DeleteFieldType = async ({
       return { success: true, data: undefined };
     }
 
+    console.log({ STATUS: response.status });
+
     throw new Error("Error while deleting field");
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
-    console.log({ message: `updateField: ${token}`, error });
+    console.log({ message: `deleteField: ${token}`, error });
     return {
       success: false,
       error: Errors.SERVER_ERROR,

@@ -90,10 +90,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         field: body.get("field") as string,
       });
 
-      if (response.success) {
-        return redirect(redirectTo);
-      }
-
       return response;
     }
 
@@ -164,6 +160,7 @@ export default function Model() {
                 physicalName={field.physical_name}
                 description={field.description}
                 type={field.type}
+                field={field}
               />
             ))}
       </div>
@@ -244,8 +241,14 @@ export default function Model() {
           </div>
         </div>
 
-        <FieldDialog currentModel={model} models={models} type="models" />
+        {editorState.selectFieldType.isOpen && (
+          <FieldDialog currentModel={model} models={models} type="models" />
+        )}
       </Dialog>
+
+      {!editorState.selectFieldType.isOpen && (
+        <FieldDialog currentModel={model} models={models} type="models" />
+      )}
     </div>
   );
 }

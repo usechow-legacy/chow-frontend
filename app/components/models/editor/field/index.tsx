@@ -1,6 +1,8 @@
-import { useNavigate } from "@remix-run/react";
 import { HiOutlineCog6Tooth } from "react-icons/hi2";
+import Actions from "~/constants/actions.constants";
 import { getFieldType } from "~/data/fields.data";
+import type { FieldType } from "~/interfaces/fields/field.type";
+import useEditorState from "~/store/editor.store";
 
 type Props = {
   id: number;
@@ -8,6 +10,7 @@ type Props = {
   physicalName: string;
   description: string;
   type: number;
+  field?: FieldType;
 };
 
 export default function Field({
@@ -16,13 +19,17 @@ export default function Field({
   physicalName,
   description,
   type,
+  field,
 }: Props) {
-  const navigate = useNavigate();
-
+  const { fieldEditor, selectFieldType } = useEditorState((state) => state);
   return (
     <div
       onClick={() => {
-        navigate(`?action=edit_field&field=${physicalName}`);
+        fieldEditor.setAction(Actions.EDIT_FIELD);
+        fieldEditor.setCurrentField(field);
+        fieldEditor.setValues({ ...fieldEditor.values, ...field });
+        selectFieldType.setSelected(type);
+        fieldEditor.setIsOpen(true);
       }}
       className="flex flex-row items-center justify-between w-full px-4 py-4 transition-colors rounded-lg cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
     >

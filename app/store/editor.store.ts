@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import Actions from "~/constants/actions.constants";
 import type { DialogState } from "~/interfaces/core.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
 
 type EditorState = {
   selectFieldType: DialogState & {
@@ -14,6 +15,8 @@ type EditorState = {
     setErrors: (errors: { [key: string]: string }) => void;
     action: Actions.ADD_FIELD | Actions.EDIT_FIELD;
     setAction: (action: Actions.ADD_FIELD | Actions.EDIT_FIELD) => void;
+    currentField: FieldType | undefined;
+    setCurrentField: (currentField: FieldType | undefined) => void;
   };
 };
 
@@ -51,6 +54,11 @@ const useEditorState = create<EditorState>((set) => ({
     setAction: (action) =>
       set((state) => ({
         fieldEditor: { ...state.fieldEditor, action },
+      })),
+    currentField: undefined,
+    setCurrentField: (currentField) =>
+      set((state) => ({
+        fieldEditor: { ...state.fieldEditor, currentField },
       })),
   },
 }));
