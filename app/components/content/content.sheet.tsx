@@ -5,7 +5,7 @@ import Button from "../core/button";
 import Actions from "~/constants/actions.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
-import SideSheet from "../core/side-sheet";
+import { SideSheet } from "../core/side-sheet";
 
 type Props = {
   url: string;
