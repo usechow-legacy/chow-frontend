@@ -15,8 +15,16 @@ import {
 } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import useModelsState from "~/store/models.store";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeading,
+} from "~/components/core/dialog";
+import { getAllFieldTypes } from "~/data/fields.data";
+import FieldType from "~/components/models/editor/dialogs/field/fieldType";
 
 type LoaderType = {
   url: string;
@@ -108,65 +116,64 @@ export default function Model() {
   const [searchParams] = useSearchParams();
   const { url, model, models } = useLoaderData<LoaderType>();
   const setModels = useModelsState((state) => state.setModels);
+  const [isOpen, setIsOpen] = useState(true);
+
+  useEffect(() => {
+    console.log(isOpen);
+  }, [isOpen]);
 
   useEffect(() => {
     setModels(models);
   }, [models, setModels]);
 
   return (
-    <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
-        <div className="flex flex-col space-y-3">
-          <div className="flex flex-row items-baseline space-x-2">
-            <h3 className="font-semibold leading-none text-black">
-              {model.logical_name}
-            </h3>
-            <h4 className="text-sm leading-none text-gray-84">
-              #{model.physical_name}
-            </h4>
+    <Dialog isOpen={isOpen} setIsOpen={setIsOpen}>
+      <div className="flex flex-col w-full h-full">
+        <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
+          <div className="flex flex-col space-y-3">
+            <div className="flex flex-row items-baseline space-x-2">
+              <h3 className="font-semibold leading-none text-black">
+                {model.logical_name}
+              </h3>
+              <h4 className="text-sm leading-none text-gray-84">
+                #{model.physical_name}
+              </h4>
+            </div>
+            <p className="text-black text-opacity-70">{model.description}</p>
           </div>
-          <p className="text-black text-opacity-70">{model.description}</p>
+          <div className="flex flex-row space-x-4">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                navigate(
+                  routes.editor.models.editModelUri(model.id, model.section_id)
+                );
+              }}
+            >
+              Modifica
+            </Button>
+            <Button variant="primary" onClick={() => setIsOpen(true)}>
+              Aggiungi un campo
+            </Button>
+          </div>
         </div>
-        <div className="flex flex-row space-x-4">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              navigate(
-                routes.editor.models.editModelUri(model.id, model.section_id)
-              );
-            }}
-          >
-            Modifica
-          </Button>
-          <Button
-            variant="primary"
-            onClick={() =>
-              navigate(
-                `?action=${Actions.SELECT_FIELD_TYPE}&model_id=${model.id}`
-              )
-            }
-          >
-            Aggiungi un campo
-          </Button>
+        <div className="w-full h-full px-8 py-6 space-y-2">
+          {model.fields &&
+            model.fields
+              .sort((fieldA, fieldB) => fieldA.id - fieldB.id)
+              .map((field) => (
+                <Field
+                  key={field.id}
+                  id={field.id}
+                  logicalName={field.logical_name}
+                  physicalName={field.physical_name}
+                  description={field.description}
+                  type={field.type}
+                />
+              ))}
         </div>
-      </div>
-      <div className="w-full h-full px-8 py-6 space-y-2">
-        {model.fields &&
-          model.fields
-            .sort((fieldA, fieldB) => fieldA.id - fieldB.id)
-            .map((field) => (
-              <Field
-                key={field.id}
-                id={field.id}
-                logicalName={field.logical_name}
-                physicalName={field.physical_name}
-                description={field.description}
-                type={field.type}
-              />
-            ))}
-      </div>
 
-      {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
+        {/* {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
         <SelectFieldTypeDialog url={url} />
       )}
 
@@ -191,7 +198,60 @@ export default function Model() {
               (searchParams.get("field") as string) === field?.physical_name
           )}
         />
-      )}
-    </div>
+      )} */}
+      </div>
+
+      <DialogContent>
+        <DialogHeading title="Seleziona il tipo del campo" />
+        <DialogBody>
+          <div className="space-y-6">
+            <input
+              type="hidden"
+              name="action"
+              value={Actions.SELECT_FIELD_TYPE}
+            />
+
+            <div className="grid w-full grid-cols-2 gap-4">
+              {getAllFieldTypes({ size: 32 }).map((fieldType) => (
+                <FieldType
+                  key={fieldType.id}
+                  id={fieldType.id}
+                  selected={0}
+                  onClick={(value: any) => console.log(value)}
+                />
+              ))}
+            </div>
+
+            <div className="flex flex-row justify-end space-x-4">
+              <div>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => {
+                    navigate(-1);
+                  }}
+                >
+                  Annulla
+                </Button>
+              </div>
+
+              <div>
+                <Button
+                  type="button"
+                  onClick={(event) => {
+                    // searchParams.delete("action");
+                    // searchParams.append("action", Actions.ADD_FIELD);
+                    // searchParams.append("field_type", selected.toString());
+                    // navigate(`?${searchParams.toString()}`);
+                  }}
+                >
+                  Avanti
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   );
 }
