@@ -65,7 +65,7 @@ export const validateString: ValidateStringType = (value, config) => {
     return config.isEmail.message || "Inserisci un indirizzo email valido.";
   }
 
-  if (config.isSlug?.value && !/^[a-z0-9-]+$/.test(value)) {
+  if (config.isSlug?.value && !/^[a-z0-9-_]+$/.test(value)) {
     return (
       config.isSlug.message ||
       "Inserisci un valore che non contenga caratteri speciali."

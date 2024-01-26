@@ -1,6 +1,6 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import { Form, useLoaderData, useNavigate } from "@remix-run/react";
+import { useLoaderData, useNavigate } from "@remix-run/react";
 import Button from "~/components/core/button";
 import Field from "~/components/models/editor/field";
 import { buildApiLink, routes } from "~/constants";
@@ -19,13 +19,7 @@ import useEditorState from "~/store/editor.store";
 import Dialog from "~/components/core/dialog";
 import FieldType from "~/components/models/editor/dialogs/field/fieldType";
 import { getAllFieldTypes } from "~/data/fields.data";
-import TextArea from "~/components/core/textarea";
-import Input from "~/components/core/input";
-import { HiArrowPath } from "react-icons/hi2";
-import slugify from "slugify";
-import { generateRandomSmallHash } from "~/utils";
-import InputMessage from "~/components/ui/inputMessage";
-import AdvancedOptions from "~/components/models/editor/dialogs/field/advancedOptions";
+import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 
 type LoaderType = {
   url: string;
@@ -70,10 +64,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug as string,
         body,
       });
-
-      if (response.success) {
-        return redirect(redirectTo);
-      }
 
       return response;
     }
@@ -233,7 +223,8 @@ export default function Model() {
                 variant="secondary"
                 type="button"
                 onClick={() => {
-                  navigate(-1);
+                  editorState.selectFieldType.setIsOpen(false);
+                  editorState.selectFieldType.setSelected(0);
                 }}
               >
                 Annulla
@@ -253,173 +244,7 @@ export default function Model() {
           </div>
         </div>
 
-        <Dialog dialogState={editorState.fieldEditor} title="Aggiungi un campo">
-          <Form method="POST" className="space-y-6">
-            {/* <input type="hidden" name="redirect_to" value={url} /> */}
-            {/* <input
-            type="hidden"
-            name="field_type"
-            value={fieldType || field?.type || 0}
-          />
-          <input
-            type="hidden"
-            name="model"
-            value={
-              models.find((model) => model.id === field?.model_id)
-                ?.physical_name || ""
-            }
-          />
-          <input
-            type="hidden"
-            name="model_id"
-            value={searchParams.get("model_id") || 0}
-          />
-          <input
-            type="hidden"
-            name="data_type"
-            value={
-              (searchParams.get("type") as string) === "pages"
-                ? "pages"
-                : "models"
-            }
-          /> */}
-
-            <div className="space-y-4">
-              <div>
-                <div className="flex flex-row space-x-4">
-                  <div className="w-60">
-                    <Input
-                      name="logical_name"
-                      type="text"
-                      label="Nome"
-                      placeholder="Titolo"
-                      value={
-                        editorState.fieldEditor.values.logical_name as string
-                      }
-                      setValue={(value) =>
-                        editorState.fieldEditor.setValues({
-                          ...editorState.fieldEditor.values,
-                          logical_name: value,
-                          physical_name: slugify(
-                            (value as string)?.toLowerCase(),
-                            "_"
-                          ),
-                        })
-                      }
-                    />
-                  </div>
-
-                  <div className="w-60">
-                    <Input
-                      name="_physical_name"
-                      type="text"
-                      label="Identificatore"
-                      placeholder="@titolo"
-                      disabled
-                      value={
-                        editorState.fieldEditor.values.physical_name as string
-                      }
-                      setValue={(value) =>
-                        editorState.fieldEditor.setValues({
-                          ...editorState.fieldEditor.values,
-                          physical_name: value,
-                        })
-                      }
-                      action={
-                        editorState.fieldEditor.action && (
-                          <HiArrowPath
-                            size={14}
-                            className="cursor-pointer"
-                            onClick={() => {
-                              if (
-                                editorState.fieldEditor.values.logical_name ===
-                                ""
-                              )
-                                return;
-                              editorState.fieldEditor.setValues({
-                                ...editorState.fieldEditor.values,
-                                physical_name: slugify(
-                                  `${(
-                                    editorState.fieldEditor.values
-                                      .logical_name as string
-                                  ).toLowerCase()}_${generateRandomSmallHash()}`,
-                                  "_"
-                                ),
-                              });
-                            }}
-                          />
-                        )
-                      }
-                    />
-
-                    {/* <input
-                    type="hidden"
-                    name="physical_name"
-                    value={values.physical_name}
-                  /> */}
-                  </div>
-                </div>
-                <div className="h-1" />
-                <InputMessage
-                  type="error"
-                  error={editorState.fieldEditor.errors.logicalName}
-                />
-              </div>
-              <TextArea
-                name="description"
-                label="Descrizione"
-                placeholder="Descrizione del campo"
-                value={""}
-                setValue={() => {}}
-                error={""}
-              />
-
-              <AdvancedOptions
-                type={editorState.selectFieldType.selected}
-                models={models}
-                field={undefined}
-                errors={editorState.fieldEditor.errors}
-                disabled={false}
-              />
-            </div>
-            <input type="hidden" name="field" value={""} />
-
-            {/* <InputMessage type="error" error={errors.generic} /> */}
-
-            <div className="flex flex-row justify-end space-x-4">
-              {/* {action === Actions.ADD_FIELD ? (
-              <div>
-                <Button
-                  variant="secondary"
-                  type="button"
-                  onClick={() => navigate(-1)}
-                >
-                  Indietro
-                </Button>
-              </div>
-            ) : (
-              <Button
-                variant="error"
-                type="submit"
-                name="action"
-                value={Actions.DELETE_FIELD}
-                loading={false}
-              >
-                Elimina
-              </Button>
-            )} */}
-
-              <Button
-                type="submit"
-                name="action"
-                value={Actions.ADD_FIELD}
-                loading={false}
-              >
-                Salva
-              </Button>
-            </div>
-          </Form>
-        </Dialog>
+        <FieldDialog currentModel={model} models={models} type="models" />
       </Dialog>
     </div>
   );
