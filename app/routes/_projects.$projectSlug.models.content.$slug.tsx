@@ -3,7 +3,7 @@ import {
   type ActionFunction,
   type LoaderFunction,
 } from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
 import ContentSheet from "~/components/content/content.sheet";
@@ -182,11 +182,16 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function ContentEditor() {
-  const [searchParams] = useSearchParams();
   const { url, model, content } = useLoaderData<LoaderDataType>();
-  const navigate = useNavigate();
 
   const [isLoading, setIsLoading] = useState(true);
+  const [contentSheetState, setContentSheetState] = useState<{
+    isOpen: boolean;
+    action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
+  }>({
+    isOpen: false,
+    action: Actions.ADD_CONTENT,
+  });
 
   const columnHelper = createColumnHelper();
   const columns = useMemo(
@@ -237,8 +242,14 @@ export default function ContentEditor() {
         <div className="flex flex-row space-x-4">
           <Button
             variant="primary"
-            onClick={() =>
-              navigate(`?action=${Actions.ADD_CONTENT}&model_id=${model.id}`)
+            onClick={
+              () =>
+                setContentSheetState({
+                  ...contentSheetState,
+                  isOpen: true,
+                  action: Actions.ADD_CONTENT,
+                })
+              // navigate(`?action=${Actions.ADD_CONTENT}&model_id=${model.id}`)
             }
           >
             Aggiungi una riga
@@ -252,7 +263,7 @@ export default function ContentEditor() {
         model={model}
       />
 
-      {searchParams.get("action") === Actions.ADD_CONTENT && (
+      {/* {searchParams.get("action") === Actions.ADD_CONTENT && (
         <ContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
       )}
 
@@ -266,7 +277,17 @@ export default function ContentEditor() {
               Number.parseInt(searchParams.get("id") as string) === row.id
           )}
         />
-      )}
+      )} */}
+
+      <ContentSheet
+        isOpen={contentSheetState.isOpen}
+        setIsOpen={(value) =>
+          setContentSheetState({ ...contentSheetState, isOpen: value })
+        }
+        action={contentSheetState.action}
+        model={model}
+        url={url}
+      />
     </div>
   );
 }

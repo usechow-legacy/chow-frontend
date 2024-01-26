@@ -56,8 +56,6 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      console.log({ field });
-
       if (
         text[searchParams.get("id")!]?.[field.physical_name] === undefined &&
         values[field.physical_name]
