@@ -1,4 +1,4 @@
-import { useFetcher, useNavigate } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiArrowPath, HiOutlinePhoto } from "react-icons/hi2";
 import slugify from "slugify";
@@ -7,16 +7,12 @@ import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
-import Errors from "~/constants/errors.constants";
+import useProjectState from "~/store/project.store";
 import { generateRandomSmallHash } from "~/utils";
 
-type Props = {
-  url: string;
-};
-
-export default function AddProjectDialog({ url }: Props) {
-  const navigate = useNavigate();
+export default function AddProjectDialog() {
   const projects = useFetcher();
+  const projectState = useProjectState((state) => state);
 
   const [errors, setErrors] = useState<{
     name: string | undefined;
@@ -56,10 +52,6 @@ export default function AddProjectDialog({ url }: Props) {
     setErrors((currentState) => ({ ...currentState, logo: undefined }));
   }, [values.logo]);
 
-  function closeModal() {
-    navigate(url);
-  }
-
   const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
 
   useEffect(() => {
@@ -79,24 +71,34 @@ export default function AddProjectDialog({ url }: Props) {
   useEffect(() => {
     const response = projects.data as any;
     if (response?.data) {
-      if (!response.success) {
-        if (response.error === Errors.VALIDATION) {
-          setErrors({
-            name: response.data?.errors?.logicalName,
-            logo: response.data?.errors?.logo,
-          });
-        } else {
-          setErrors({
-            name: undefined,
-            logo: "Si è verificato un errore durante la creazione del progetto. Riprova più tardi.",
-          });
-        }
+      console.log(response.data);
+      if (response.success) {
+        projectState.projectDialogState.setIsOpen(false);
+        setValues({
+          logical_name: "",
+          physical_name: "",
+          logo: {
+            name: "",
+            path: "",
+            file: "",
+            original: undefined,
+          },
+        });
+        setErrors({
+          name: undefined,
+          logo: undefined,
+        });
+      } else {
+        setErrors({ ...errors, ...response.data });
       }
     }
   }, [projects]);
 
   return (
-    <Dialog title="Crea un progetto">
+    <Dialog
+      title="Crea un progetto"
+      dialogState={projectState.projectDialogState}
+    >
       <projects.Form
         method="POST"
         className="space-y-6"
@@ -128,7 +130,6 @@ export default function AddProjectDialog({ url }: Props) {
                   placeholder="@acme-project"
                   disabled
                   value={values.physical_name}
-                  // info="L'identificatore viene generato automaticamente a partire dal nome del progetto. Non può essere modificato in futuro."
                   setValue={(value) =>
                     setValues({ ...values, physical_name: value })
                   }
@@ -181,7 +182,6 @@ export default function AddProjectDialog({ url }: Props) {
                   name="file"
                   id="file"
                   type="file"
-                  // value={uploadedFile}
                   className="absolute inset-0 opacity-0 cursor-pointer"
                   onChange={(e) => {
                     setUploadedFile(e.target.files?.[0]);
@@ -201,7 +201,27 @@ export default function AddProjectDialog({ url }: Props) {
 
         <div className="flex flex-row justify-end space-x-4">
           <div>
-            <Button type="button" variant="secondary" onClick={closeModal}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                projectState.projectDialogState.setIsOpen(false);
+                setValues({
+                  logical_name: "",
+                  physical_name: "",
+                  logo: {
+                    name: "",
+                    path: "",
+                    file: "",
+                    original: undefined,
+                  },
+                });
+                setErrors({
+                  name: undefined,
+                  logo: undefined,
+                });
+              }}
+            >
               Annulla
             </Button>
           </div>
