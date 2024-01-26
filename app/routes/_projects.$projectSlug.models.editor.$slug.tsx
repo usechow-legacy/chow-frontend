@@ -1,9 +1,7 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { Form, useLoaderData, useNavigate } from "@remix-run/react";
 import Button from "~/components/core/button";
-import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
-import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Field from "~/components/models/editor/field";
 import { buildApiLink, routes } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -15,16 +13,19 @@ import {
 } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import useModelsState from "~/store/models.store";
-import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogHeading,
-} from "~/components/core/dialog";
-import { getAllFieldTypes } from "~/data/fields.data";
+import useEditorState from "~/store/editor.store";
+import Dialog from "~/components/core/dialog";
 import FieldType from "~/components/models/editor/dialogs/field/fieldType";
+import { getAllFieldTypes } from "~/data/fields.data";
+import TextArea from "~/components/core/textarea";
+import Input from "~/components/core/input";
+import { HiArrowPath } from "react-icons/hi2";
+import slugify from "slugify";
+import { generateRandomSmallHash } from "~/utils";
+import InputMessage from "~/components/ui/inputMessage";
+import AdvancedOptions from "~/components/models/editor/dialogs/field/advancedOptions";
 
 type LoaderType = {
   url: string;
@@ -113,67 +114,71 @@ export const action: ActionFunction = async ({ request, params }) => {
 
 export default function Model() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { url, model, models } = useLoaderData<LoaderType>();
+  const { model, models } = useLoaderData<LoaderType>();
   const setModels = useModelsState((state) => state.setModels);
-  const [isOpen, setIsOpen] = useState(true);
-
-  useEffect(() => {
-    console.log(isOpen);
-  }, [isOpen]);
+  const editorState = useEditorState((state) => state);
 
   useEffect(() => {
     setModels(models);
   }, [models, setModels]);
 
-  return (
-    <Dialog isOpen={isOpen} setIsOpen={setIsOpen}>
-      <div className="flex flex-col w-full h-full">
-        <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
-          <div className="flex flex-col space-y-3">
-            <div className="flex flex-row items-baseline space-x-2">
-              <h3 className="font-semibold leading-none text-black">
-                {model.logical_name}
-              </h3>
-              <h4 className="text-sm leading-none text-gray-84">
-                #{model.physical_name}
-              </h4>
-            </div>
-            <p className="text-black text-opacity-70">{model.description}</p>
-          </div>
-          <div className="flex flex-row space-x-4">
-            <Button
-              variant="secondary"
-              onClick={() => {
-                navigate(
-                  routes.editor.models.editModelUri(model.id, model.section_id)
-                );
-              }}
-            >
-              Modifica
-            </Button>
-            <Button variant="primary" onClick={() => setIsOpen(true)}>
-              Aggiungi un campo
-            </Button>
-          </div>
-        </div>
-        <div className="w-full h-full px-8 py-6 space-y-2">
-          {model.fields &&
-            model.fields
-              .sort((fieldA, fieldB) => fieldA.id - fieldB.id)
-              .map((field) => (
-                <Field
-                  key={field.id}
-                  id={field.id}
-                  logicalName={field.logical_name}
-                  physicalName={field.physical_name}
-                  description={field.description}
-                  type={field.type}
-                />
-              ))}
-        </div>
+  useEffect(() => {
+    console.log(editorState);
+  }, [editorState]);
 
-        {/* {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
+  return (
+    <div className="flex flex-col w-full h-full">
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
+        <div className="flex flex-col space-y-3">
+          <div className="flex flex-row items-baseline space-x-2">
+            <h3 className="font-semibold leading-none text-black">
+              {model.logical_name}
+            </h3>
+            <h4 className="text-sm leading-none text-gray-84">
+              #{model.physical_name}
+            </h4>
+          </div>
+          <p className="text-black text-opacity-70">{model.description}</p>
+        </div>
+        <div className="flex flex-row space-x-4">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              navigate(
+                routes.editor.models.editModelUri(model.id, model.section_id)
+              );
+            }}
+          >
+            Modifica
+          </Button>
+          <Button
+            variant="primary"
+            onClick={() => {
+              editorState.selectFieldType.setIsOpen(true);
+              editorState.fieldEditor.setAction(Actions.ADD_FIELD);
+            }}
+          >
+            Aggiungi un campo
+          </Button>
+        </div>
+      </div>
+      <div className="w-full h-full px-8 py-6 space-y-2">
+        {model.fields &&
+          model.fields
+            .sort((fieldA, fieldB) => fieldA.id - fieldB.id)
+            .map((field) => (
+              <Field
+                key={field.id}
+                id={field.id}
+                logicalName={field.logical_name}
+                physicalName={field.physical_name}
+                description={field.description}
+                type={field.type}
+              />
+            ))}
+      </div>
+
+      {/* {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
         <SelectFieldTypeDialog url={url} />
       )}
 
@@ -199,59 +204,223 @@ export default function Model() {
           )}
         />
       )} */}
-      </div>
 
-      <DialogContent>
-        <DialogHeading title="Seleziona il tipo del campo" />
-        <DialogBody>
-          <div className="space-y-6">
-            <input
-              type="hidden"
-              name="action"
-              value={Actions.SELECT_FIELD_TYPE}
-            />
+      <Dialog
+        dialogState={editorState.selectFieldType}
+        title="Seleziona il tipo del campo"
+      >
+        <div className="space-y-6">
+          <input
+            type="hidden"
+            name="action"
+            value={Actions.SELECT_FIELD_TYPE}
+          />
 
-            <div className="grid w-full grid-cols-2 gap-4">
-              {getAllFieldTypes({ size: 32 }).map((fieldType) => (
-                <FieldType
-                  key={fieldType.id}
-                  id={fieldType.id}
-                  selected={0}
-                  onClick={(value: any) => console.log(value)}
-                />
-              ))}
+          <div className="grid w-full grid-cols-2 gap-4">
+            {getAllFieldTypes({ size: 32 }).map((fieldType) => (
+              <FieldType
+                key={fieldType.id}
+                id={fieldType.id}
+                selected={editorState.selectFieldType.selected}
+                onClick={editorState.selectFieldType.setSelected}
+              />
+            ))}
+          </div>
+
+          <div className="flex flex-row justify-end space-x-4">
+            <div>
+              <Button
+                variant="secondary"
+                type="button"
+                onClick={() => {
+                  navigate(-1);
+                }}
+              >
+                Annulla
+              </Button>
             </div>
 
+            <div>
+              <Button
+                type="button"
+                onClick={() => {
+                  editorState.fieldEditor.setIsOpen(true);
+                }}
+              >
+                Avanti
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <Dialog dialogState={editorState.fieldEditor} title="Aggiungi un campo">
+          <Form method="POST" className="space-y-6">
+            {/* <input type="hidden" name="redirect_to" value={url} /> */}
+            {/* <input
+            type="hidden"
+            name="field_type"
+            value={fieldType || field?.type || 0}
+          />
+          <input
+            type="hidden"
+            name="model"
+            value={
+              models.find((model) => model.id === field?.model_id)
+                ?.physical_name || ""
+            }
+          />
+          <input
+            type="hidden"
+            name="model_id"
+            value={searchParams.get("model_id") || 0}
+          />
+          <input
+            type="hidden"
+            name="data_type"
+            value={
+              (searchParams.get("type") as string) === "pages"
+                ? "pages"
+                : "models"
+            }
+          /> */}
+
+            <div className="space-y-4">
+              <div>
+                <div className="flex flex-row space-x-4">
+                  <div className="w-60">
+                    <Input
+                      name="logical_name"
+                      type="text"
+                      label="Nome"
+                      placeholder="Titolo"
+                      value={
+                        editorState.fieldEditor.values.logical_name as string
+                      }
+                      setValue={(value) =>
+                        editorState.fieldEditor.setValues({
+                          ...editorState.fieldEditor.values,
+                          logical_name: value,
+                          physical_name: slugify(
+                            (value as string)?.toLowerCase(),
+                            "_"
+                          ),
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div className="w-60">
+                    <Input
+                      name="_physical_name"
+                      type="text"
+                      label="Identificatore"
+                      placeholder="@titolo"
+                      disabled
+                      value={
+                        editorState.fieldEditor.values.physical_name as string
+                      }
+                      setValue={(value) =>
+                        editorState.fieldEditor.setValues({
+                          ...editorState.fieldEditor.values,
+                          physical_name: value,
+                        })
+                      }
+                      action={
+                        editorState.fieldEditor.action && (
+                          <HiArrowPath
+                            size={14}
+                            className="cursor-pointer"
+                            onClick={() => {
+                              if (
+                                editorState.fieldEditor.values.logical_name ===
+                                ""
+                              )
+                                return;
+                              editorState.fieldEditor.setValues({
+                                ...editorState.fieldEditor.values,
+                                physical_name: slugify(
+                                  `${(
+                                    editorState.fieldEditor.values
+                                      .logical_name as string
+                                  ).toLowerCase()}_${generateRandomSmallHash()}`,
+                                  "_"
+                                ),
+                              });
+                            }}
+                          />
+                        )
+                      }
+                    />
+
+                    {/* <input
+                    type="hidden"
+                    name="physical_name"
+                    value={values.physical_name}
+                  /> */}
+                  </div>
+                </div>
+                <div className="h-1" />
+                <InputMessage
+                  type="error"
+                  error={editorState.fieldEditor.errors.logicalName}
+                />
+              </div>
+              <TextArea
+                name="description"
+                label="Descrizione"
+                placeholder="Descrizione del campo"
+                value={""}
+                setValue={() => {}}
+                error={""}
+              />
+
+              <AdvancedOptions
+                type={editorState.selectFieldType.selected}
+                models={models}
+                field={undefined}
+                errors={editorState.fieldEditor.errors}
+                disabled={false}
+              />
+            </div>
+            <input type="hidden" name="field" value={""} />
+
+            {/* <InputMessage type="error" error={errors.generic} /> */}
+
             <div className="flex flex-row justify-end space-x-4">
+              {/* {action === Actions.ADD_FIELD ? (
               <div>
                 <Button
                   variant="secondary"
                   type="button"
-                  onClick={() => {
-                    navigate(-1);
-                  }}
+                  onClick={() => navigate(-1)}
                 >
-                  Annulla
+                  Indietro
                 </Button>
               </div>
+            ) : (
+              <Button
+                variant="error"
+                type="submit"
+                name="action"
+                value={Actions.DELETE_FIELD}
+                loading={false}
+              >
+                Elimina
+              </Button>
+            )} */}
 
-              <div>
-                <Button
-                  type="button"
-                  onClick={(event) => {
-                    // searchParams.delete("action");
-                    // searchParams.append("action", Actions.ADD_FIELD);
-                    // searchParams.append("field_type", selected.toString());
-                    // navigate(`?${searchParams.toString()}`);
-                  }}
-                >
-                  Avanti
-                </Button>
-              </div>
+              <Button
+                type="submit"
+                name="action"
+                value={Actions.ADD_FIELD}
+                loading={false}
+              >
+                Salva
+              </Button>
             </div>
-          </div>
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
+          </Form>
+        </Dialog>
+      </Dialog>
+    </div>
   );
 }

@@ -5,3 +5,8 @@ export type ServiceResponse<T> = {
   data: T;
   error?: Errors;
 };
+
+export type DialogState = {
+  isOpen: boolean;
+  setIsOpen: (isOpen: boolean) => void;
+};
