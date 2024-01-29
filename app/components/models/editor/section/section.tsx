@@ -20,7 +20,9 @@ export default function EditorSection({
   isContent = false,
 }: Props) {
   const location = useLocation();
-  const { sectionDialogState } = useEditorState((state) => state);
+  const { sectionDialogState, deleteSectionDialogState } = useEditorState(
+    (state) => state
+  );
 
   return (
     <div>
@@ -31,7 +33,9 @@ export default function EditorSection({
             <HiOutlineTrash
               size={18}
               className="cursor-pointer"
-              onClick={() => console.log("ciao")}
+              onClick={() =>
+                deleteSectionDialogState.setOpenAndId(true, section)
+              }
             />
 
             <HiPlus

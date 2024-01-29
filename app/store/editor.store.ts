@@ -8,12 +8,18 @@ type SectionDialogStateType = DialogState & {
   setOpenAndType: (isOpen: boolean, type: "models" | "pages" | "") => void;
 };
 
+type DeleteSectionDialogStateType = DialogState & {
+  id: number | undefined;
+  setOpenAndId: (isOpen: boolean, id: number | undefined) => void;
+};
+
 type EditorState = {
   selectFieldType: DialogState & {
     selected: number;
     setSelected: (selected: number) => void;
   };
   sectionDialogState: SectionDialogStateType;
+  deleteSectionDialogState: DeleteSectionDialogStateType;
   fieldEditor: DialogState & {
     values: { [key: string]: unknown };
     setValues: (values: { [key: string]: unknown }) => void;
@@ -49,6 +55,22 @@ const useEditorState = create<EditorState>((set) => ({
     setOpenAndType: (isOpen, type) =>
       set((state) => ({
         sectionDialogState: { ...state.sectionDialogState, isOpen, type },
+      })),
+  },
+  deleteSectionDialogState: {
+    isOpen: false,
+    id: undefined,
+    setIsOpen: (isOpen) =>
+      set((state) => ({
+        deleteSectionDialogState: { ...state.deleteSectionDialogState, isOpen },
+      })),
+    setOpenAndId: (isOpen, id) =>
+      set((state) => ({
+        deleteSectionDialogState: {
+          ...state.deleteSectionDialogState,
+          isOpen,
+          id,
+        },
       })),
   },
   fieldEditor: {

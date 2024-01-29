@@ -3,7 +3,7 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { json, redirect } from "@remix-run/node";
+import { json } from "@remix-run/node";
 import type { ProjectType } from "../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -91,41 +91,19 @@ export const action: ActionFunction = async ({ request, params }) => {
       return "";
     }
 
-    case Actions.ADD_SECTION: {
-      const response = await addSection({
+    case Actions.ADD_SECTION:
+      return addSection({
         token: accessToken,
         project: params.projectSlug!,
         body,
       });
 
-      return response;
-    }
-
-    case Actions.DELETE_SECTION: {
-      const sectionFor = body.get("section_for") as string;
-      const id = Number.parseInt(body.get("id") as string);
-
-      console.log({
+    case Actions.DELETE_SECTION:
+      return deleteSection({
         token: accessToken,
         project: params.projectSlug!,
-        section: id,
-        sectionFor,
+        body,
       });
-
-      const response = await deleteSection({
-        token: accessToken,
-        project: params.projectSlug!,
-        section: id,
-      });
-
-      console.log(`/${params.projectSlug}/${sectionFor}`);
-
-      if (response.success) {
-        return redirect(`/${params.projectSlug}/${sectionFor}`);
-      }
-
-      return response;
-    }
 
     default:
       throw new Error("Invalid action");
@@ -164,13 +142,7 @@ export default function Project() {
 
       <SectionDialog />
 
-      {searchParams.get(Actions.DELETE_SECTION) && (
-        <DeleteSectionDialog
-          url={url}
-          type={searchParams.get(Actions.DELETE_SECTION) as "models" | "pages"}
-          id={Number.parseInt(searchParams.get("id")!)}
-        />
-      )}
+      <DeleteSectionDialog />
     </div>
   );
 }

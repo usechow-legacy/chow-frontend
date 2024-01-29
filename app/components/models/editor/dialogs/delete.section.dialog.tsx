@@ -1,48 +1,37 @@
-import { useFetcher, useNavigate } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
+import type { ServiceResponse } from "~/interfaces/core.type";
+import useEditorState from "~/store/editor.store";
 
-type Props = {
-  url: string;
-  type: "models" | "pages";
-  id?: number;
-};
-
-export default function DeleteSectionDialog({ url, type, id }: Props) {
-  const navigate = useNavigate();
+export default function DeleteSectionDialog() {
   const fetcher = useFetcher();
+  const { deleteSectionDialogState } = useEditorState((state) => state);
 
-  const [error, setError] = useState<string | undefined>(undefined);
+  const [errors, setErrors] = useState<{ [key: string]: string } | undefined>(
+    undefined
+  );
 
   useEffect(() => {
-    if ((fetcher.data as any)?.status === 409) {
-      setError("Questo identificatore è già in uso, provane un altro.");
-    }
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
+      const response = fetcher.data as ServiceResponse<unknown>;
 
-    if ((fetcher.data as any)?.data) {
-      if ((fetcher.data as any)?.data?.status === 404) {
-        setError(
-          "La sezione non è stata trovata, potrebbe essere già stata eliminata."
-        );
+      if (response.success) {
+        deleteSectionDialogState.setOpenAndId(false, undefined);
       } else {
-        setError("Si è verificato un errore, riprova più tardi.");
+        setErrors({ ...response.data! });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
-  function closeModal() {
-    navigate(url);
-  }
-
   return (
-    <Dialog title={"Conferma azione"}>
+    <Dialog title="Conferma azione" dialogState={deleteSectionDialogState}>
       <fetcher.Form method="POST" className="space-y-4 w-96">
-        <div className="flex flex-row space-x-4"></div>
-        <input type="hidden" name="id" value={id} />
-        <input type="hidden" name="section_for" value={type} />
+        <input type="hidden" name="id" value={deleteSectionDialogState.id} />
 
         <div>
           <p>
@@ -51,15 +40,21 @@ export default function DeleteSectionDialog({ url, type, id }: Props) {
           </p>
         </div>
 
-        {error && (
+        {errors && (
           <div>
-            <InputMessage error={error} type="error" />
+            <InputMessage error={errors.generic} type="error" />
           </div>
         )}
 
         <div className="flex flex-row justify-end space-x-4">
           <div>
-            <Button type="button" variant="secondary" onClick={closeModal}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                deleteSectionDialogState.setOpenAndId(false, undefined);
+              }}
+            >
               Annulla
             </Button>
           </div>

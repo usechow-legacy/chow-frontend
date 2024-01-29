@@ -104,22 +104,24 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
 export type DeleteSectionInputType = {
   token: string;
   project: string;
-  section: number;
+  body: FormData;
 };
 
 export type DeleteSectionType = ({
   token,
   project,
-  section,
+  body,
 }: DeleteSectionInputType) => Promise<ServiceResponse<undefined | unknown>>;
 
 export const deleteSection: DeleteSectionType = async ({
   token,
   project,
-  section,
+  body,
 }) => {
+  const id = Number.parseInt(body.get("id") as string);
+
   try {
-    const response = await fetch(buildApiLink(`/sections/${section}`), {
+    const response = await fetch(buildApiLink(`/sections/${id}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -128,17 +130,17 @@ export const deleteSection: DeleteSectionType = async ({
       },
     });
 
-    if (!isEqual(response.status, 200)) {
-      throw {
-        message: "Error while deleting section",
-        status: response.status,
-        body: await response.json(),
-      };
+    if (isEqual(response.status, 200)) {
+      return { success: true, data: undefined };
     }
 
-    return { success: true, data: undefined };
+    throw new Error("Error while deleting section");
   } catch (error) {
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { generic: "Si è verificato un errore, riprova più tardi." },
+    };
   }
 };
 
