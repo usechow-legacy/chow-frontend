@@ -14,16 +14,12 @@ import {
 export type AddSectionType = ({
   token,
   project,
-  logicalName,
-  physicalName,
-  sectionFor,
+  body,
 }: {
   token: string;
   project: string;
-  logicalName: string;
-  physicalName: string;
-  sectionFor: string;
-}) => Promise<{}>;
+  body: FormData;
+}) => Promise<ServiceResponse<unknown>>;
 
 export type AddModelType = ({
   token,
@@ -37,46 +33,72 @@ export type AddModelType = ({
 
 export type getModelsType = (token: string) => Promise<Array<{}>>;
 
-export const addSection: AddSectionType = async ({
-  token,
-  project,
-  logicalName,
-  physicalName,
-  sectionFor,
-}) => {
-  const response = await fetch(buildApiLink("/sections"), {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      project,
-    },
-    body: JSON.stringify({
-      logical_name: logicalName,
-      physical_name: physicalName,
-      section_for: sectionFor,
-    }),
-  });
+export const addSection: AddSectionType = async ({ token, project, body }) => {
+  const sectionFor = body.get("section_for") as "models" | "pages";
+  const logicalName = body.get("logical_name") as string;
+  const physicalName = body.get("physical_name") as string;
 
-  if (isEqual(response.status, 409)) {
-    throw new GenericError({
-      name: Errors.VALIDATION,
-      data: {
-        logicalName:
-          "Esiste già una sezione con questo nome, scegline un altro.",
+  const fieldErrors = {
+    logicalName: validateString(logicalName, {
+      required: {
+        value: true,
+        message: "Inserisci un nome per la sezione.",
       },
-    });
-  }
+      minLength: {
+        value: 3,
+        message: "Il nome della sezione deve essere di almeno 3 caratteri.",
+      },
+      maxLength: {
+        value: 64,
+        message: "Il nome della sezione deve essere di massimo 50 caratteri.",
+      },
+    }),
+  };
 
-  if (!isEqual(response.status, 201)) {
-    throw {
-      message: "Error while creating section",
-      status: response.status,
-      body: await response.json(),
+  try {
+    executeValidation(fieldErrors);
+
+    const response = await fetch(buildApiLink("/sections"), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+      body: JSON.stringify({
+        logical_name: logicalName,
+        physical_name: physicalName,
+        section_for: sectionFor.slice(0, -1),
+      }),
+    });
+
+    if (isEqual(response.status, 201)) {
+      return { success: true, data: undefined };
+    }
+
+    if (isEqual(response.status, 409)) {
+      return {
+        success: false,
+        error: Errors.VALIDATION,
+        data: {
+          logicalName:
+            "Esiste già una sezione con questo nome, scegline un altro.",
+        },
+      };
+    }
+
+    throw new Error("Error while creating section");
+  } catch (error) {
+    if (error instanceof GenericError) {
+      return { success: false, error: error.name, data: error.data };
+    }
+
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { logicalName: "Si è verificato un errore, riprova più tardi." },
     };
   }
-
-  return response.json();
 };
 
 export type DeleteSectionInputType = {

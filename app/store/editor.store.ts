@@ -3,11 +3,17 @@ import Actions from "~/constants/actions.constants";
 import type { DialogState } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/fields/field.type";
 
+type SectionDialogStateType = DialogState & {
+  type: "models" | "pages" | "";
+  setOpenAndType: (isOpen: boolean, type: "models" | "pages" | "") => void;
+};
+
 type EditorState = {
   selectFieldType: DialogState & {
     selected: number;
     setSelected: (selected: number) => void;
   };
+  sectionDialogState: SectionDialogStateType;
   fieldEditor: DialogState & {
     values: { [key: string]: unknown };
     setValues: (values: { [key: string]: unknown }) => void;
@@ -33,7 +39,18 @@ const useEditorState = create<EditorState>((set) => ({
         selectFieldType: { ...state.selectFieldType, selected },
       })),
   },
-
+  sectionDialogState: {
+    isOpen: false,
+    type: "",
+    setIsOpen: (isOpen) =>
+      set((state) => ({
+        sectionDialogState: { ...state.sectionDialogState, isOpen },
+      })),
+    setOpenAndType: (isOpen, type) =>
+      set((state) => ({
+        sectionDialogState: { ...state.sectionDialogState, isOpen, type },
+      })),
+  },
   fieldEditor: {
     isOpen: false,
     setIsOpen: (isOpen) =>

@@ -1,4 +1,4 @@
-import { useFetcher, useNavigate } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
@@ -7,20 +7,15 @@ import Dialog from "~/components/core/dialog";
 import Input from "~/components/core/input";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
-import Errors from "~/constants/errors.constants";
+import { ServiceResponse } from "~/interfaces/core.type";
+import useEditorState from "~/store/editor.store";
 import { generateRandomSmallHash } from "~/utils";
 
-type Props = {
-  url: string;
-  action: Actions;
-  type: "models" | "pages";
-};
-
-export default function SectionDialog({ url, action, type }: Props) {
-  const navigate = useNavigate();
+export default function SectionDialog() {
   const fetcher = useFetcher();
+  const { sectionDialogState } = useEditorState((state) => state);
 
-  const [error, setError] = useState<string | undefined>(undefined);
+  const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
 
   const [values, setValues] = useState({
     logical_name: "",
@@ -32,27 +27,24 @@ export default function SectionDialog({ url, action, type }: Props) {
       ...values,
       physical_name: slugify(values.logical_name.toLowerCase(), "_"),
     });
+    setErrors(undefined);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [values.logical_name]);
 
-  function closeModal() {
-    navigate(url);
-  }
-
   useEffect(() => {
-    const response = fetcher?.data as any;
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
+      const response = fetcher.data as ServiceResponse<unknown>;
 
-    if (response?.data && !response?.data?.success) {
-      if (response?.error === Errors.VALIDATION) {
-        setError(response?.data?.errors?.logicalName);
+      if (response.success) {
+        sectionDialogState.setOpenAndType(false, "");
       } else {
-        setError("Si è verificato un errore, riprova più tardi.");
+        setErrors({ ...response.data! });
       }
     }
   }, [fetcher]);
 
   return (
-    <Dialog title={"Aggiungi una nuova sezione"}>
+    <Dialog title="Aggiungi una nuova sezione" dialogState={sectionDialogState}>
       <fetcher.Form method="POST" className="space-y-6">
         <div className="flex flex-col space-y-2 mt-4">
           <div className="flex flex-row space-x-4">
@@ -85,6 +77,7 @@ export default function SectionDialog({ url, action, type }: Props) {
                     className="cursor-pointer text-black"
                     onClick={() => {
                       if (values.logical_name === "") return;
+                      if (errors) setErrors(undefined);
                       setValues({
                         ...values,
                         physical_name: slugify(
@@ -97,7 +90,11 @@ export default function SectionDialog({ url, action, type }: Props) {
                 }
               />
 
-              <input type="hidden" name="section_for" value={type} />
+              <input
+                type="hidden"
+                name="section_for"
+                value={sectionDialogState.type}
+              />
 
               <input
                 type="hidden"
@@ -107,16 +104,20 @@ export default function SectionDialog({ url, action, type }: Props) {
             </div>
           </div>
 
-          {error && (
+          {errors?.logicalName && (
             <div>
-              <InputMessage error={error} type="error" />
+              <InputMessage error={errors?.logicalName} type="error" />
             </div>
           )}
         </div>
 
         <div className="flex flex-row justify-end space-x-4">
           <div>
-            <Button type="button" variant="secondary" onClick={closeModal}>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => sectionDialogState.setOpenAndType(false, "")}
+            >
               Annulla
             </Button>
           </div>

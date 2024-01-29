@@ -8,7 +8,6 @@ import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
-import type { FieldType } from "~/interfaces/fields/field.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import { HiArrowPath } from "react-icons/hi2";
@@ -19,15 +18,9 @@ type Props = {
   currentModel: ModelType;
   models: Array<ModelType>;
   type: "pages" | "models";
-  field?: FieldType;
 };
 
-export default function FieldDialog({
-  currentModel,
-  models,
-  type,
-  field,
-}: Props) {
+export default function FieldDialog({ currentModel, models, type }: Props) {
   const { fieldEditor, selectFieldType } = useEditorState((state) => state);
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
 
