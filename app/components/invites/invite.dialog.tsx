@@ -38,7 +38,7 @@ export default function InviteDialog() {
 
   return (
     <Dialog title="Invita nuovi membri" dialogState={{ ...inviteDialogState }}>
-      <invites.Form method="POST" className="space-y-6">
+      <invites.Form method="POST" className="space-y-6" action="/invites">
         <input
           type="hidden"
           name="project"
