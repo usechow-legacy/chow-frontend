@@ -6,32 +6,15 @@ import Button from "../core/button";
 import { useFetcher } from "@remix-run/react";
 import Actions from "~/constants/actions.constants";
 import useProjectState from "~/store/project.store";
-import type { Admin } from "~/interfaces/users.type";
 
-type Props = {
-  url: string;
-  project: string;
-};
-
-export default function InviteDialog({ url, project }: Props) {
+export default function InviteDialog() {
   const invites = useFetcher();
   const [loading, setLoading] = useState(false);
   const [value, setValue] = useState<string | undefined>();
   const [info, setInfo] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
-  const projects = useProjectState((state) => state.projects);
-  const [admins, setAdmins] = useState<Admin[]>([]);
 
-  useEffect(() => {
-    if (projects.length > 0) {
-      const activeProject = projects.find(
-        (currentProject) => currentProject.physicalName === project
-      );
-      if (activeProject) {
-        setAdmins(activeProject.admins);
-      }
-    }
-  }, [project, projects]);
+  const { inviteDialogState } = useProjectState((state) => state);
 
   useEffect(() => {
     const result = invites.data as any;
@@ -54,9 +37,13 @@ export default function InviteDialog({ url, project }: Props) {
   }, [invites]);
 
   return (
-    <Dialog title="Invita nuovi membri">
-      <invites.Form method="POST" action="/invites" className="space-y-6">
-        <input type="hidden" name="project" value={project} />
+    <Dialog title="Invita nuovi membri" dialogState={{ ...inviteDialogState }}>
+      <invites.Form method="POST" className="space-y-6">
+        <input
+          type="hidden"
+          name="project"
+          value={inviteDialogState.project?.physicalName}
+        />
         <div className="w-528">
           <Label>
             <div className="flex flex-row justify-center">Indirizzo email</div>
@@ -97,7 +84,7 @@ export default function InviteDialog({ url, project }: Props) {
           <h4 className="text-sm font-medium">Il tuo team</h4>
 
           <div className="space-y-4">
-            {admins.map((admin) => (
+            {inviteDialogState.project?.admins.map((admin) => (
               <div
                 className="flex flex-row items-center space-x-4"
                 key={admin.id}
