@@ -1,40 +1,34 @@
 import { Form } from "@remix-run/react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
 import Actions from "~/constants/actions.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import { SideSheet } from "../core/side-sheet";
+import useContentStore from "~/store/content.store";
 
 type Props = {
   url: string;
   model: ModelType;
   action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
   row?: { [key: string]: unknown };
-  isOpen: boolean;
-  setIsOpen: (value: boolean) => void;
 };
 
-export default function AddContentSheet({
-  url,
-  model,
-  action,
-  row,
-  isOpen,
-  setIsOpen,
-}: Props) {
+export default function AddContentSheet({ url, model, action, row }: Props) {
+  const { contentSheetState } = useContentStore((state) => state);
   const [values, setValues] = useState(getValues(action, model.fields, row));
 
-  useEffect(() => {
-    console.log({ url, model, action, isOpen, setIsOpen });
-  }, []);
-
   return (
-    <SideSheet isOpen={isOpen} setIsOpen={setIsOpen}>
-      <Form method="POST" className="flex flex-col justify-between flex-1">
+    <SideSheet sheetState={contentSheetState} title="Aggiungi un elemento">
+      <Form
+        method="POST"
+        className="flex flex-col justify-between flex-1 h-full"
+      >
         <input type="hidden" name="action" value={action} />
+
         {row && <input type="hidden" name="id" value={row.id as string} />}
+
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
           {model?.fields?.map((field) => (
             <FieldSwitch

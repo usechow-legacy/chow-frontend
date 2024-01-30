@@ -3,18 +3,12 @@ import {
   type ActionFunction,
   type LoaderFunction,
 } from "@remix-run/node";
-import { Form, useLoaderData } from "@remix-run/react";
+import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
-import FieldSwitch from "~/components/content/fieldSwitch";
+import AddContentSheet from "~/components/content/content.sheet";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
-import {
-  SideSheet,
-  SideSheetBody,
-  SideSheetContent,
-  SideSheetHeading,
-} from "~/components/core/side-sheet";
 import Spinner from "~/components/core/spinner";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
@@ -27,6 +21,7 @@ import {
 } from "~/services/content.service";
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
+import useContentStore from "~/store/content.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -190,16 +185,9 @@ export const action: ActionFunction = async ({ request, params }) => {
 export default function ContentEditor() {
   const { url, model, content } = useLoaderData<LoaderDataType>();
 
+  const { contentSheetState } = useContentStore((state) => state);
+
   const [isLoading, setIsLoading] = useState(true);
-  const [contentSheetState, setContentSheetState] = useState<{
-    isOpen: boolean;
-    action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
-    values: { [key: string]: unknown };
-  }>({
-    isOpen: false,
-    action: Actions.ADD_CONTENT,
-    values: {},
-  });
 
   const columnHelper = createColumnHelper();
   const columns = useMemo(
@@ -225,10 +213,6 @@ export default function ContentEditor() {
     setIsLoading(false);
   }, []);
 
-  useEffect(() => {
-    console.log(contentSheetState.values);
-  }, [contentSheetState.values]);
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center w-full">
@@ -239,95 +223,39 @@ export default function ContentEditor() {
 
   return (
     <div className="flex flex-col w-full h-full">
-      <SideSheet
-        isOpen={contentSheetState.isOpen}
-        setIsOpen={(value) =>
-          setContentSheetState({ ...contentSheetState, isOpen: value })
-        }
-      >
-        <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
-          <div className="flex flex-col space-y-3">
-            <div className="flex flex-row items-baseline space-x-2">
-              <h3 className="font-semibold leading-none text-black">
-                {model.logical_name}
-              </h3>
-              <h4 className="text-sm leading-none text-gray-84">
-                #{model.physical_name}
-              </h4>
-            </div>
-            <p className="text-black text-opacity-70">{model.description}</p>
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
+        <div className="flex flex-col space-y-3">
+          <div className="flex flex-row items-baseline space-x-2">
+            <h3 className="font-semibold leading-none text-black">
+              {model.logical_name}
+            </h3>
+            <h4 className="text-sm leading-none text-gray-84">
+              #{model.physical_name}
+            </h4>
           </div>
-          <div className="flex flex-row space-x-4">
-            <Button
-              variant="primary"
-              onClick={() =>
-                setContentSheetState({
-                  ...contentSheetState,
-                  isOpen: true,
-                  action: Actions.ADD_CONTENT,
-                })
-              }
-            >
-              Aggiungi una riga
-            </Button>
-          </div>
+          <p className="text-black text-opacity-70">{model.description}</p>
         </div>
+        <div className="flex flex-row space-x-4">
+          <Button
+            variant="primary"
+            onClick={() =>
+              contentSheetState.setIsOpenAndAction(true, Actions.ADD_CONTENT)
+            }
+          >
+            Aggiungi una riga
+          </Button>
+        </div>
+      </div>
 
-        <Table
-          columns={columns}
-          data={content.map((row) => row) || []}
-          model={model}
-        />
+      <Table
+        columns={columns}
+        data={content.map((row) => row) || []}
+        model={model}
+      />
 
-        <SideSheetContent>
-          <SideSheetHeading />
-          <SideSheetBody>
-            <Form
-              method="POST"
-              className="flex flex-col justify-between flex-1"
-            >
-              <input
-                type="hidden"
-                name="action"
-                value={contentSheetState.action}
-              />
-              {/* {row && ( // TODO: reimplement this
-                <input type="hidden" name="id" value={row.id as string} />
-              )} */}
-              <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
-                {model?.fields?.map((field) => (
-                  <FieldSwitch
-                    key={field.id}
-                    field={field}
-                    values={contentSheetState.values}
-                    setValues={(values) =>
-                      setContentSheetState({
-                        ...contentSheetState,
-                        values: { ...values },
-                      })
-                    }
-                    url={url}
-                    relation={field.relation}
-                  />
-                ))}
-              </div>
+      <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
 
-              <div className="flex flex-row space-x-4">
-                <Button className="w-full" variant="secondary">
-                  Annulla
-                </Button>
-                <Button className="w-full" type="submit">
-                  Salva
-                </Button>
-              </div>
-            </Form>
-          </SideSheetBody>
-        </SideSheetContent>
-
-        {/* {searchParams.get("action") === Actions.ADD_CONTENT && (
-        <ContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
-      )}
-
+      {/*
       {searchParams.get("action") === Actions.EDIT_CONTENT && (
         <ContentSheet
           action={Actions.EDIT_CONTENT}
@@ -339,7 +267,6 @@ export default function ContentEditor() {
           )}
         />
       )} */}
-      </SideSheet>
     </div>
   );
 }

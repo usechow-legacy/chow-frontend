@@ -1,48 +1,18 @@
 import { Dialog, Transition } from "@headlessui/react";
-import { Fragment, createContext, useContext } from "react";
+import { Fragment } from "react";
 import { HiXMark } from "react-icons/hi2";
+import type { DialogState } from "~/interfaces/core.type";
 
-type SideSheetContextType = {
-  isOpen: boolean;
-  setIsOpen: (value: boolean) => void;
+type Props = {
+  sheetState: DialogState;
+  title: string;
+  children: React.ReactNode;
 };
 
-const SideSheetContext = createContext<SideSheetContextType>({
-  isOpen: false,
-  setIsOpen: (value) => {},
-});
-
-export function SideSheet({
-  isOpen,
-  setIsOpen,
-  children,
-}: {
-  isOpen: boolean;
-  setIsOpen: (value: boolean) => void;
-  children: React.ReactNode;
-}) {
+export function SideSheet({ sheetState, title, children }: Props) {
   return (
-    <SideSheetContext.Provider
-      value={{
-        isOpen,
-        setIsOpen,
-      }}
-    >
-      {children}
-    </SideSheetContext.Provider>
-  );
-}
-
-export function SideSheetContent({ children }: { children: React.ReactNode }) {
-  const sideSheetContext = useContext(SideSheetContext);
-
-  return (
-    <Transition.Root show={sideSheetContext.isOpen} as={Fragment}>
-      <Dialog
-        as="div"
-        className="relative z-10"
-        onClose={sideSheetContext.setIsOpen}
-      >
+    <Transition.Root show={sheetState.isOpen} as={Fragment}>
+      <Dialog as="div" className="relative z-10" onClose={sheetState.setIsOpen}>
         <Transition.Child
           as={Fragment}
           enter="ease-in-out duration-500"
@@ -57,7 +27,7 @@ export function SideSheetContent({ children }: { children: React.ReactNode }) {
 
         <div className="fixed inset-0 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full ">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full">
               <Transition.Child
                 as={Fragment}
                 enter="transform transition ease-in-out duration-500 sm:duration-700"
@@ -69,7 +39,25 @@ export function SideSheetContent({ children }: { children: React.ReactNode }) {
               >
                 <Dialog.Panel className="pointer-events-auto relative flex">
                   <div className="flex h-full flex-col overflow-y-scroll bg-white py-6">
-                    {children}
+                    <div className="px-4 sm:px-6 flex flex-row justify-between items-center">
+                      <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
+                        {title}
+                      </Dialog.Title>
+
+                      <button
+                        type="button"
+                        className="outline-none"
+                        onClick={() => sheetState.setIsOpen(false)}
+                      >
+                        <span />
+                        <span className="sr-only">Close panel</span>
+                        <HiXMark className="stroke-1" aria-hidden="true" />
+                      </button>
+                    </div>
+
+                    <div className="relative mt-6 flex-1 px-4 sm:px-6">
+                      {children}
+                    </div>
                   </div>
                 </Dialog.Panel>
               </Transition.Child>
@@ -79,30 +67,4 @@ export function SideSheetContent({ children }: { children: React.ReactNode }) {
       </Dialog>
     </Transition.Root>
   );
-}
-
-export function SideSheetHeading() {
-  const sideSheetContext = useContext(SideSheetContext);
-
-  return (
-    <div className="px-4 sm:px-6 flex flex-row justify-between items-center">
-      <Dialog.Title className="text-lg font-medium leading-6 text-gray-900">
-        Panel title
-      </Dialog.Title>
-
-      <button
-        type="button"
-        className="outline-none"
-        onClick={() => sideSheetContext.setIsOpen(false)}
-      >
-        <span />
-        <span className="sr-only">Close panel</span>
-        <HiXMark className="stroke-1" aria-hidden="true" />
-      </button>
-    </div>
-  );
-}
-
-export function SideSheetBody({ children }: { children: React.ReactNode }) {
-  return <div className="relative mt-6 flex-1 px-4 sm:px-6">{children}</div>;
 }
