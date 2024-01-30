@@ -161,33 +161,6 @@ export default function Model() {
             ))}
       </div>
 
-      {/* {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
-        <SelectFieldTypeDialog url={url} />
-      )}
-
-      {searchParams.get("action") === Actions.ADD_FIELD && (
-        <FieldDialog
-          url={url}
-          title="Aggiungi un nuovo campo"
-          action={Actions.ADD_FIELD}
-          models={models}
-          fieldType={parseInt(searchParams.get("field_type") as string)}
-        />
-      )}
-
-      {searchParams.get("action") === Actions.EDIT_FIELD && (
-        <FieldDialog
-          url={url}
-          title="Modifica un campo"
-          action={Actions.EDIT_FIELD}
-          models={models}
-          field={model.fields?.find(
-            (field) =>
-              (searchParams.get("field") as string) === field?.physical_name
-          )}
-        />
-      )} */}
-
       <Dialog
         dialogState={editorState.selectFieldType}
         title="Seleziona il tipo del campo"

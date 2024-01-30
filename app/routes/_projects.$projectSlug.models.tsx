@@ -5,7 +5,6 @@ import {
   useLoaderData,
   useLocation,
   useNavigate,
-  useSearchParams,
 } from "@remix-run/react";
 import { useEffect } from "react";
 import ModelPageDialog from "~/components/projects/dialogs/model-page.dialog";
@@ -50,14 +49,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug!,
         body,
       });
-
-      if (response.success) {
-        return redirect(
-          `/${params.projectSlug}/models/editor/${
-            (response.data as ModelType)?.physical_name
-          }`
-        );
-      }
 
       return response;
     }
@@ -104,7 +95,6 @@ export const action: ActionFunction = async ({ request, params }) => {
 
 export default function Models() {
   const { sections } = useLoaderData<LoaderType>();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -126,7 +116,9 @@ export default function Models() {
       />
       <Outlet />
 
-      {searchParams.get(Actions.ADD_MODEL) &&
+      <ModelPageDialog sections={sections} />
+
+      {/* {searchParams.get(Actions.ADD_MODEL) &&
         searchParams.get(Actions.ADD_MODEL) !== undefined && (
           <ModelPageDialog
             action={Actions.ADD_MODEL}
@@ -141,9 +133,9 @@ export default function Models() {
               )!.logical_name,
             }}
           />
-        )}
+        )} */}
 
-      {searchParams.get(Actions.EDIT_MODEL) &&
+      {/* {searchParams.get(Actions.EDIT_MODEL) &&
         searchParams.get(Actions.EDIT_MODEL) !== undefined && (
           <ModelPageDialog
             action={Actions.EDIT_MODEL}
@@ -159,7 +151,7 @@ export default function Models() {
             }}
             modelId={parseInt(searchParams.get(Actions.EDIT_MODEL)!)}
           />
-        )}
+        )} */}
     </div>
   );
 }

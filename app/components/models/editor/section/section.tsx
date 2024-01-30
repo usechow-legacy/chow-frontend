@@ -3,6 +3,7 @@ import type { ModelType } from "~/interfaces/models/model.type";
 import SectionModel from "./model";
 import { HiOutlineTrash, HiPlus } from "react-icons/hi2";
 import useEditorState from "~/store/editor.store";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   label: string;
@@ -20,7 +21,7 @@ export default function EditorSection({
   isContent = false,
 }: Props) {
   const location = useLocation();
-  const { sectionDialogState, deleteSectionDialogState } = useEditorState(
+  const { deleteSectionDialogState, modelDialogState } = useEditorState(
     (state) => state
   );
 
@@ -41,7 +42,13 @@ export default function EditorSection({
             <HiPlus
               size={18}
               className="cursor-pointer"
-              onClick={() => sectionDialogState.setOpenAndType(true, type)}
+              onClick={() =>
+                modelDialogState.setIsOpenAndSection(
+                  true,
+                  section,
+                  Actions.ADD_MODEL
+                )
+              }
             />
           </div>
         )}

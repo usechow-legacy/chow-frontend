@@ -20,6 +20,34 @@ type EditorState = {
   };
   sectionDialogState: SectionDialogStateType;
   deleteSectionDialogState: DeleteSectionDialogStateType;
+  modelDialogState: DialogState & {
+    action:
+      | Actions.ADD_MODEL
+      | Actions.EDIT_MODEL
+      | Actions.ADD_PAGE
+      | Actions.EDIT_PAGE
+      | undefined;
+    setAction: (
+      action:
+        | Actions.ADD_MODEL
+        | Actions.EDIT_MODEL
+        | Actions.ADD_PAGE
+        | Actions.EDIT_PAGE
+        | undefined
+    ) => void;
+    section: number | undefined;
+    setSection: (section: number | undefined) => void;
+    setIsOpenAndSection: (
+      isOpen: boolean,
+      section: number | undefined,
+      action:
+        | Actions.ADD_MODEL
+        | Actions.EDIT_MODEL
+        | Actions.ADD_PAGE
+        | Actions.EDIT_PAGE
+        | undefined
+    ) => void;
+  };
   fieldEditor: DialogState & {
     values: { [key: string]: unknown };
     setValues: (values: { [key: string]: unknown }) => void;
@@ -70,6 +98,32 @@ const useEditorState = create<EditorState>((set) => ({
           ...state.deleteSectionDialogState,
           isOpen,
           id,
+        },
+      })),
+  },
+  modelDialogState: {
+    isOpen: false,
+    setIsOpen: (isOpen) =>
+      set((state) => ({
+        modelDialogState: { ...state.modelDialogState, isOpen },
+      })),
+    action: undefined,
+    setAction: (action) =>
+      set((state) => ({
+        modelDialogState: { ...state.modelDialogState, action },
+      })),
+    section: undefined,
+    setSection: (section) =>
+      set((state) => ({
+        modelDialogState: { ...state.modelDialogState, section },
+      })),
+    setIsOpenAndSection: (isOpen, section, action) =>
+      set((state) => ({
+        modelDialogState: {
+          ...state.modelDialogState,
+          isOpen,
+          section,
+          action,
         },
       })),
   },

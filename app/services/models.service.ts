@@ -204,7 +204,7 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
     if (isEqual(response.status, 201)) {
       return {
         success: true,
-        data: await response.json(),
+        data: undefined,
       };
     }
 
@@ -225,7 +225,11 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
       return { success: false, error: error.name, data: error.data };
     }
 
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { generic: "Si è verificato un errore, riprova più tardi." },
+    };
   }
 };
 
