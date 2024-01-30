@@ -18,6 +18,7 @@ type Props = {
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
   relation?: { id: number; physical_name: string };
   source?: "models" | "pages";
+  error?: string;
 };
 
 export default function FieldSwitch({
@@ -27,6 +28,7 @@ export default function FieldSwitch({
   setValues,
   relation,
   source = "models",
+  error = undefined,
 }: Props) {
   const params = useParams();
   const navigate = useNavigate();
@@ -51,6 +53,7 @@ export default function FieldSwitch({
               });
             }}
             required={field.required}
+            error={error}
           />
         </div>
       );
@@ -109,6 +112,7 @@ export default function FieldSwitch({
               });
             }}
             required={field.required}
+            error={error}
           />
         </div>
       );
@@ -129,6 +133,7 @@ export default function FieldSwitch({
               });
             }}
             required={field.required}
+            error={error}
           />
         </div>
       );
@@ -149,6 +154,7 @@ export default function FieldSwitch({
               });
             }}
             required={field.required}
+            error={error}
           />
         </div>
       );
@@ -171,6 +177,7 @@ export default function FieldSwitch({
               });
             }}
             required={field.required}
+            error={error}
           />
         </div>
       );
@@ -227,6 +234,7 @@ export default function FieldSwitch({
               });
             }}
             required={field.required}
+            error={error}
           />
         </div>
       );

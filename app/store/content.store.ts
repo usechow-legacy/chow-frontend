@@ -4,10 +4,10 @@ import type { DialogState } from "~/interfaces/core.type";
 
 type ContentState = {
   contentSheetState: DialogState & {
-    action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
+    action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined;
     setIsOpenAndAction: (
       isOpen: boolean,
-      action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT
+      action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined
     ) => void;
   };
 };
@@ -15,7 +15,7 @@ type ContentState = {
 const useContentStore = create<ContentState>((set) => ({
   contentSheetState: {
     isOpen: false,
-    action: Actions.ADD_CONTENT,
+    action: undefined,
     setIsOpen: (isOpen: boolean) =>
       set((state) => ({
         contentSheetState: {

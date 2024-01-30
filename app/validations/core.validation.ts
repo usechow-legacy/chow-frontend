@@ -18,12 +18,12 @@ export type ExecuteValidationType = (
 /**
  * This functions gets an object with the fields validated and returns an object with only the fields with errors.
  *
- * @param fiels An object with the fields validated.
+ * @param fields An object with the fields validated.
  * @returns void.
  */
-export const executeValidation: ExecuteValidationType = (fiels) => {
+export const executeValidation: ExecuteValidationType = (fields) => {
   const errors: { [key: string]: string } = {};
-  for (const [key, value] of Object.entries(fiels)) {
+  for (const [key, value] of Object.entries(fields)) {
     if (value) {
       errors[key] = value;
     } else {

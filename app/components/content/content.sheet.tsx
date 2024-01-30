@@ -1,5 +1,5 @@
-import { Form } from "@remix-run/react";
-import { useState } from "react";
+import { useFetcher } from "@remix-run/react";
+import { useEffect, useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
 import Actions from "~/constants/actions.constants";
@@ -7,6 +7,8 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import { SideSheet } from "../core/side-sheet";
 import useContentStore from "~/store/content.store";
+import { ServiceResponse } from "~/interfaces/core.type";
+import InputMessage from "../ui/inputMessage";
 
 type Props = {
   url: string;
@@ -17,11 +19,33 @@ type Props = {
 
 export default function AddContentSheet({ url, model, action, row }: Props) {
   const { contentSheetState } = useContentStore((state) => state);
+  const fetcher = useFetcher();
+
   const [values, setValues] = useState(getValues(action, model.fields, row));
+  const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
+
+  useEffect(() => {
+    if (fetcher.state === "idle") {
+      const response = fetcher.data! as ServiceResponse<
+        | {
+            [key: string]: string;
+          }
+        | undefined
+      >;
+
+      if (response && response.data) {
+        if (response.success) {
+          contentSheetState.setIsOpenAndAction(false, undefined);
+        } else {
+          setErrors(response.data);
+        }
+      }
+    }
+  }, [fetcher]);
 
   return (
     <SideSheet sheetState={contentSheetState} title="Aggiungi un elemento">
-      <Form
+      <fetcher.Form
         method="POST"
         className="flex flex-col justify-between flex-1 h-full"
       >
@@ -38,8 +62,13 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
               setValues={setValues}
               url={url}
               relation={field.relation}
+              error={errors?.[field.physical_name]}
             />
           ))}
+
+          <div className="col-span-2">
+            <InputMessage type="error" error={errors?.generic} />
+          </div>
         </div>
 
         <div className="flex flex-row space-x-4">
@@ -50,7 +79,7 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
             Salva
           </Button>
         </div>
-      </Form>
+      </fetcher.Form>
     </SideSheet>
   );
 }

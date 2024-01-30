@@ -1,8 +1,4 @@
-import {
-  redirect,
-  type ActionFunction,
-  type LoaderFunction,
-} from "@remix-run/node";
+import { type ActionFunction, type LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
@@ -12,7 +8,6 @@ import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
-import { FieldTypes } from "~/data/fields.data";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addContent,
@@ -87,76 +82,21 @@ export const action: ActionFunction = async ({ request, params }) => {
       if (!modelResponse.success) {
         throw new Error("Error during model fetching");
       }
-      const fields = modelResponse.data.fields?.map((field) => field) || [];
-
-      let data: { [key: string]: unknown } = {};
-      fields.forEach((field) => {
-        switch (field.type) {
-          case FieldTypes.TEXT:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-
-          case FieldTypes.FORMATTED_TEXT:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-
-          case FieldTypes.EMAIL:
-          case FieldTypes.HIDDEN_TEXT:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-
-          case FieldTypes.NUMBER:
-            data[field.physical_name] = Number.parseInt(
-              body.get(field.physical_name) as string
-            );
-            break;
-
-          case FieldTypes.DATE:
-            data[field.physical_name] = body.get(field.physical_name) as string;
-            break;
-
-          case FieldTypes.MEDIA:
-            data[field.physical_name] = [
-              Number.parseInt(body.get(field.physical_name) as string),
-            ];
-            break;
-
-          case FieldTypes.RELATION:
-            data[field.physical_name] = Number.parseInt(
-              body.get(field.physical_name) as string
-            );
-            break;
-
-          case FieldTypes.DECIMAL_NUMBER:
-            data[field.physical_name] = Number.parseFloat(
-              body.get(field.physical_name) as string
-            );
-            break;
-
-          case FieldTypes.BOOLEAN:
-            data[field.physical_name] = Boolean(
-              body.get(field.physical_name) as string
-            );
-            break;
-        }
-      });
 
       if (action === Actions.ADD_CONTENT) {
-        addContent({
+        return addContent({
           apiKey: project.apiKey!,
-          model: modelResponse.data.id,
-          data,
+          model: modelResponse.data,
+          body,
         });
       } else {
-        updateContent({
+        return updateContent({
           apiKey: project.apiKey!,
           model: modelResponse.data.id,
           id: Number.parseInt(body.get("id") as string),
-          data,
+          data: {},
         });
       }
-
-      return redirect(new URL(request.url).pathname);
     }
 
     case Actions.DELETE_CONTENT: {
