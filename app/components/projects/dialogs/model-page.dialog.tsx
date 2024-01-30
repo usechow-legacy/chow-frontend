@@ -35,6 +35,16 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     undefined
   );
 
+  useEffect(() => {
+    setValues({
+      logical_name: modelDialogState.model?.logical_name || "",
+      physical_name: modelDialogState.model?.physical_name || "",
+      description: modelDialogState.model?.description || "",
+      section_id: modelDialogState.section,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modelDialogState.model]);
+
   const [errors, setErrors] = useState({
     logicalName: "",
     description: "",
@@ -88,8 +98,6 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
   }, [currentModel]);
 
   useEffect(() => {
-    console.log(fetcher.formData?.get("action"));
-
     setErrors({
       logicalName: "",
       description: "",
@@ -119,9 +127,15 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
 
     if (fetcher.data && fetcher.state === "idle") {
       const data = fetcher.data as ServiceResponse<undefined | unknown>;
+      console.log(data);
 
       if (data.success) {
-        modelDialogState.setIsOpenAndSection(false, undefined, undefined);
+        modelDialogState.setIsOpenAndSectionAndModel(
+          false,
+          undefined,
+          undefined,
+          undefined
+        );
         setValues({
           logical_name: "",
           physical_name: "",
@@ -140,6 +154,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
         });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   return (
@@ -270,7 +285,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
               <input
                 type="hidden"
                 name="model"
-                value={currentModel?.physical_name}
+                value={modelDialogState.model?.physical_name}
               />
               <Button
                 type="submit"

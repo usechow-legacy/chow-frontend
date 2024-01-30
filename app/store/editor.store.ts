@@ -2,6 +2,7 @@ import { create } from "zustand";
 import Actions from "~/constants/actions.constants";
 import type { DialogState } from "~/interfaces/core.type";
 import type { FieldType } from "~/interfaces/fields/field.type";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 type SectionDialogStateType = DialogState & {
   type: "models" | "pages" | "";
@@ -46,6 +47,18 @@ type EditorState = {
         | Actions.ADD_PAGE
         | Actions.EDIT_PAGE
         | undefined
+    ) => void;
+    model: ModelType | undefined;
+    setIsOpenAndSectionAndModel: (
+      isOpen: boolean,
+      section: number | undefined,
+      action:
+        | Actions.ADD_MODEL
+        | Actions.EDIT_MODEL
+        | Actions.ADD_PAGE
+        | Actions.EDIT_PAGE
+        | undefined,
+      model: ModelType | undefined
     ) => void;
   };
   fieldEditor: DialogState & {
@@ -124,6 +137,17 @@ const useEditorState = create<EditorState>((set) => ({
           isOpen,
           section,
           action,
+        },
+      })),
+    model: undefined,
+    setIsOpenAndSectionAndModel: (isOpen, section, action, model) =>
+      set((state) => ({
+        modelDialogState: {
+          ...state.modelDialogState,
+          isOpen,
+          section,
+          action,
+          model,
         },
       })),
   },

@@ -1,5 +1,5 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { redirect, json } from "@remix-run/node";
+import { json } from "@remix-run/node";
 import {
   Outlet,
   useLoaderData,
@@ -14,7 +14,6 @@ import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import { addModel, deleteModel, editModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import type { ModelType } from "~/interfaces/models/model.type";
 
 type LoaderType = {
   sections: Array<SectionType>;
@@ -60,30 +59,17 @@ export const action: ActionFunction = async ({ request, params }) => {
         body,
       });
 
-      if (response.success) {
-        return redirect(
-          `/${params.projectSlug}/models/editor/${
-            (response.data as ModelType)?.physical_name
-          }`
-        );
-      }
-
       return response;
     }
 
     case Actions.DELETE_MODEL: {
       const model = body.get("model") as string;
-      console.log({ model });
 
       const response = await deleteModel({
         token: accessToken,
         project: params.projectSlug!,
         model,
       });
-
-      if (response.success) {
-        return redirect(`/${params.projectSlug}/models/editor`);
-      }
 
       return response;
     }

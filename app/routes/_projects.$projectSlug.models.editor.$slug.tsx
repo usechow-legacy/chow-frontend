@@ -1,9 +1,9 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { json, redirect } from "@remix-run/node";
-import { useLoaderData, useNavigate } from "@remix-run/react";
+import { json } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 import Button from "~/components/core/button";
 import Field from "~/components/models/editor/field";
-import { buildApiLink, routes } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addField,
@@ -55,7 +55,6 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  const redirectTo = body.get("redirect_to") as string;
 
   switch (action) {
     case Actions.ADD_FIELD: {
@@ -74,10 +73,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug as string,
         body,
       });
-
-      if (response.success) {
-        return redirect(redirectTo);
-      }
 
       return response;
     }
@@ -99,10 +94,9 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function Model() {
-  const navigate = useNavigate();
   const { model, models } = useLoaderData<LoaderType>();
   const setModels = useModelsState((state) => state.setModels);
-  const editorState = useEditorState((state) => state);
+  const { modelDialogState, ...editorState } = useEditorState((state) => state);
 
   useEffect(() => {
     setModels(models);
@@ -126,8 +120,11 @@ export default function Model() {
           <Button
             variant="secondary"
             onClick={() => {
-              navigate(
-                routes.editor.models.editModelUri(model.id, model.section_id)
+              modelDialogState.setIsOpenAndSectionAndModel(
+                true,
+                model.section_id,
+                Actions.EDIT_MODEL,
+                model
               );
             }}
           >
