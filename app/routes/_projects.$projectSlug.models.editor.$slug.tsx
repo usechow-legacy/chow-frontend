@@ -108,10 +108,6 @@ export default function Model() {
     setModels(models);
   }, [models, setModels]);
 
-  useEffect(() => {
-    console.log(editorState);
-  }, [editorState]);
-
   return (
     <div className="flex flex-col w-full h-full">
       <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">

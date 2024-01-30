@@ -90,7 +90,14 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
   }, [fieldEditor.values]);
 
   return (
-    <Dialog dialogState={fieldEditor} title="Aggiungi un campo">
+    <Dialog
+      dialogState={fieldEditor}
+      title="Aggiungi un campo"
+      onClose={() => {
+        fieldEditor.setErrors({});
+        fieldEditor.setValues({});
+      }}
+    >
       <fetcher.Form method="POST" className="space-y-6">
         <input
           type="hidden"

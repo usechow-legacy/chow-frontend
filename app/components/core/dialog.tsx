@@ -1,24 +1,34 @@
 import { Fragment, useRef } from "react";
 import { Dialog as HeadlessDialog, Transition } from "@headlessui/react";
-// import { HiXMark } from "react-icons/hi2";
 import type { DialogState } from "~/interfaces/core.type";
 import { HiXMark } from "react-icons/hi2";
 
 type Props = {
-  dialogState: DialogState;
   title: string;
+  dialogState: DialogState;
+  onClose?: () => void;
   children: React.ReactNode;
 };
 
-export default function Dialog({ dialogState, title, children }: Props) {
+export default function Dialog({
+  title,
+  dialogState,
+  onClose,
+  children,
+}: Props) {
   const ref = useRef(null);
+
+  const onCloseDialog = (isOpen: boolean) => {
+    dialogState.setIsOpen(isOpen);
+    onClose && onClose();
+  };
 
   return (
     <Transition.Root show={dialogState.isOpen} as={Fragment}>
       <HeadlessDialog
         as="div"
         className="relative z-10"
-        onClose={dialogState.setIsOpen}
+        onClose={onCloseDialog}
         initialFocus={ref}
       >
         <Transition.Child
@@ -57,7 +67,7 @@ export default function Dialog({ dialogState, title, children }: Props) {
                   </HeadlessDialog.Title>
                   <HiXMark
                     className="cursor-pointer stroke-1"
-                    onClick={() => dialogState.setIsOpen(false)}
+                    onClick={() => onCloseDialog(false)}
                   />
                 </div>
                 {children}
