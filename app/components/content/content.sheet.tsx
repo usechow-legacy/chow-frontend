@@ -15,9 +15,16 @@ type Props = {
   model: ModelType;
   action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
   row?: { [key: string]: unknown };
+  children?: React.ReactNode;
 };
 
-export default function AddContentSheet({ url, model, action, row }: Props) {
+export default function AddContentSheet({
+  url,
+  model,
+  action,
+  row,
+  children,
+}: Props) {
   const { contentSheetState } = useContentStore((state) => state);
   const fetcher = useFetcher();
 
@@ -121,6 +128,8 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
           </Button>
         </div>
       </fetcher.Form>
+
+      {children}
     </SideSheet>
   );
 }

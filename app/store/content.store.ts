@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import Actions from "~/constants/actions.constants";
+import type Actions from "~/constants/actions.constants";
 import type { DialogState } from "~/interfaces/core.type";
 
 type ContentState = {
@@ -10,6 +10,7 @@ type ContentState = {
       action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined
     ) => void;
   };
+  richTextEditorDialogState: DialogState;
 };
 
 const useContentStore = create<ContentState>((set) => ({
@@ -26,6 +27,16 @@ const useContentStore = create<ContentState>((set) => ({
     setIsOpenAndAction: (isOpen, action) =>
       set((state) => ({
         contentSheetState: { ...state.contentSheetState, isOpen, action },
+      })),
+  },
+  richTextEditorDialogState: {
+    isOpen: false,
+    setIsOpen: (isOpen: boolean) =>
+      set((state) => ({
+        richTextEditorDialogState: {
+          ...state.richTextEditorDialogState,
+          isOpen,
+        },
       })),
   },
 }));

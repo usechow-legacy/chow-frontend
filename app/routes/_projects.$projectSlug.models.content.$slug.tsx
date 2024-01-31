@@ -3,6 +3,7 @@ import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
 import AddContentSheet from "~/components/content/content.sheet";
+import RichTextDialog from "~/components/content/richText/richTextDialog";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
@@ -193,7 +194,9 @@ export default function ContentEditor() {
         model={model}
       />
 
-      <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
+      <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url}>
+        <RichTextDialog />
+      </AddContentSheet>
 
       {/*
       {searchParams.get("action") === Actions.EDIT_CONTENT && (

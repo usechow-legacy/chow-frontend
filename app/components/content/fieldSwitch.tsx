@@ -4,12 +4,12 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
 import SelectWithFetcher from "./selectWithFetcher";
-import { useNavigate, useParams, useSearchParams } from "@remix-run/react";
+import { useParams, useSearchParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
-import Actions from "~/constants/actions.constants";
 import useWysiwygState from "~/store/wyiwyg.store";
 import { Label } from "../core/label";
+import useContentStore from "~/store/content.store";
 
 type Props = {
   url: string;
@@ -31,10 +31,11 @@ export default function FieldSwitch({
   error = undefined,
 }: Props) {
   const params = useParams();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const text = useWysiwygState((state) => state.text);
   const setText = useWysiwygState((state) => state.setText);
+
+  const { richTextEditorDialogState } = useContentStore((state) => state);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -84,11 +85,12 @@ export default function FieldSwitch({
             type="button"
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
-              searchParams.append(
-                Actions.OPEN_RICH_TEXT_EDITOR,
-                field.physical_name
-              );
-              navigate(`?${searchParams.toString()}`);
+              richTextEditorDialogState.setIsOpen(true);
+              // searchParams.append(
+              //   Actions.OPEN_RICH_TEXT_EDITOR,
+              //   field.physical_name
+              // );
+              // navigate(`?${searchParams.toString()}`);
             }}
           >
             Apri editor
