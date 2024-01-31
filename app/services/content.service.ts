@@ -53,7 +53,6 @@ export type AddContent = (
 
 export const addContent: AddContent = async ({ apiKey, model, body }) => {
   try {
-    throw new Error("SERVER_ERROR");
     const fields = model.fields?.map((field) => field) || [];
     const data = validateContentData({ data: body, fields });
 

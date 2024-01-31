@@ -7,7 +7,7 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import { SideSheet } from "../core/side-sheet";
 import useContentStore from "~/store/content.store";
-import { ServiceResponse } from "~/interfaces/core.type";
+import { type ServiceResponse } from "~/interfaces/core.type";
 import InputMessage from "../ui/inputMessage";
 
 type Props = {
@@ -23,6 +23,11 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
 
   const [values, setValues] = useState(getValues(action, model.fields, row));
   const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
+  const [formState, setFormState] = useState<{
+    [key: string]: {
+      isLoading: boolean;
+    };
+  }>({});
 
   useEffect(() => {
     if (fetcher.state === "idle") {
@@ -33,18 +38,50 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
         | undefined
       >;
 
-      if (response && response.data) {
+      if (response) {
         if (response.success) {
           contentSheetState.setIsOpenAndAction(false, undefined);
+          handleClose();
         } else {
           setErrors(response.data);
         }
       }
     }
+
+    if (fetcher.state === "submitting" || fetcher.state === "loading") {
+      setFormState((currentState) => ({
+        ...currentState,
+        [fetcher.formData?.get("action") as string]: {
+          isLoading: true,
+        },
+      }));
+    } else {
+      setFormState({
+        [Actions.ADD_CONTENT]: {
+          isLoading: false,
+        },
+        [Actions.EDIT_CONTENT]: {
+          isLoading: false,
+        },
+        [Actions.DELETE_CONTENT]: {
+          isLoading: false,
+        },
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
+  const handleClose = () => {
+    setValues({});
+    setErrors(undefined);
+  };
+
   return (
-    <SideSheet sheetState={contentSheetState} title="Aggiungi un elemento">
+    <SideSheet
+      sheetState={contentSheetState}
+      title="Aggiungi un elemento"
+      onClose={handleClose}
+    >
       <fetcher.Form
         method="POST"
         className="flex flex-col justify-between flex-1 h-full"
@@ -75,7 +112,11 @@ export default function AddContentSheet({ url, model, action, row }: Props) {
           <Button className="w-full" variant="secondary">
             Annulla
           </Button>
-          <Button className="w-full" type="submit">
+          <Button
+            className="w-full"
+            type="submit"
+            loading={formState[action]?.isLoading}
+          >
             Salva
           </Button>
         </div>

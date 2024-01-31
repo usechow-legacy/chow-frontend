@@ -6,13 +6,19 @@ import type { DialogState } from "~/interfaces/core.type";
 type Props = {
   sheetState: DialogState;
   title: string;
+  onClose?: () => void;
   children: React.ReactNode;
 };
 
-export function SideSheet({ sheetState, title, children }: Props) {
+export function SideSheet({ sheetState, title, onClose, children }: Props) {
+  const onCloseDialog = (isOpen: boolean) => {
+    sheetState.setIsOpen(isOpen);
+    onClose && onClose();
+  };
+
   return (
     <Transition.Root show={sheetState.isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-10" onClose={sheetState.setIsOpen}>
+      <Dialog as="div" className="relative z-10" onClose={onCloseDialog}>
         <Transition.Child
           as={Fragment}
           enter="ease-in-out duration-500"
@@ -47,7 +53,7 @@ export function SideSheet({ sheetState, title, children }: Props) {
                       <button
                         type="button"
                         className="outline-none"
-                        onClick={() => sheetState.setIsOpen(false)}
+                        onClick={() => onCloseDialog(false)}
                       >
                         <span />
                         <span className="sr-only">Close panel</span>
