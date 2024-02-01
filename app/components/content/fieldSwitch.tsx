@@ -2,7 +2,6 @@ import { type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
-import FileInput from "../core/fileinput";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useParams, useSearchParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
@@ -10,6 +9,9 @@ import { isObject } from "lodash";
 import useWysiwygState from "~/store/wyiwyg.store";
 import { Label } from "../core/label";
 import useContentStore from "~/store/content.store";
+import useMediaStore from "~/store/media.store";
+import { filesize } from "filesize";
+import { HiXMark } from "react-icons/hi2";
 
 type Props = {
   url: string;
@@ -36,6 +38,7 @@ export default function FieldSwitch({
   const setText = useWysiwygState((state) => state.setText);
 
   const { richTextEditorDialogState } = useContentStore((state) => state);
+  const { selectMediaDialogState } = useMediaStore((state) => state);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -86,11 +89,6 @@ export default function FieldSwitch({
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
               richTextEditorDialogState.setIsOpen(true);
-              // searchParams.append(
-              //   Actions.OPEN_RICH_TEXT_EDITOR,
-              //   field.physical_name
-              // );
-              // navigate(`?${searchParams.toString()}`);
             }}
           >
             Apri editor
@@ -219,12 +217,60 @@ export default function FieldSwitch({
 
       return (
         <div className={source === "models" ? "col-span-2" : "col-span-1"}>
+          <Label>
+            <div className="flex flex-row justify-center">
+              {field.logical_name}
+              {field.required && <span className="text-error ml-0.5">*</span>}
+            </div>
+          </Label>
+
           <input
             type="hidden"
             name={field.physical_name}
             value={!value ? "" : value[0].id}
           />
-          <FileInput
+          {selectMediaDialogState.medias.map((file) => (
+            <div
+              key={file.name}
+              className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 mb-4"
+            >
+              <div className="flex flex-row space-x-2 justify-between w-full">
+                <div>
+                  <p className="text-black text-opacity-70 text-sm font-medium">
+                    {file.name}
+                  </p>
+
+                  <p className="text-xs text-black text-opacity-70">
+                    {filesize(1294830)}
+                  </p>
+                </div>
+
+                <HiXMark
+                  size={16}
+                  className="cursor-pointer stroke-1"
+                  onClick={() => {
+                    selectMediaDialogState.setMedias(
+                      selectMediaDialogState.medias?.filter(
+                        (f) => f.id !== file.id
+                      )
+                    );
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
+            onClick={() => {
+              selectMediaDialogState.setIsOpen(true);
+            }}
+          >
+            Seleziona un file
+          </button>
+
+          {/* <FileInput
             label={field.logical_name}
             name={field.physical_name}
             url={url}
@@ -237,7 +283,7 @@ export default function FieldSwitch({
             }}
             required={field.required}
             error={error}
-          />
+          /> */}
         </div>
       );
 

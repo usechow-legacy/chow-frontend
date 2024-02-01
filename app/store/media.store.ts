@@ -13,6 +13,10 @@ type MediaState = {
     setMedia: (media: MediaType) => void;
     setIsOpenAndMedia: (isOpen: boolean, media: MediaType | undefined) => void;
   };
+  selectMediaDialogState: DialogState & {
+    medias: Array<MediaType>;
+    setMedias: (medias: Array<MediaType>) => void;
+  };
 };
 
 const useMediaStore = create<MediaState>((set) => ({
@@ -59,6 +63,24 @@ const useMediaStore = create<MediaState>((set) => ({
           ...state.editMediaDialogState,
           isOpen,
           media,
+        },
+      })),
+  },
+  selectMediaDialogState: {
+    isOpen: false,
+    setIsOpen: (isOpen: boolean) =>
+      set((state) => ({
+        selectMediaDialogState: {
+          ...state.selectMediaDialogState,
+          isOpen,
+        },
+      })),
+    medias: [],
+    setMedias: (medias: Array<MediaType>) =>
+      set((state) => ({
+        selectMediaDialogState: {
+          ...state.selectMediaDialogState,
+          medias,
         },
       })),
   },

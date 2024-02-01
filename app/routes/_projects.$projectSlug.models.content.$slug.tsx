@@ -7,6 +7,7 @@ import RichTextDialog from "~/components/content/richText/richTextDialog";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
+import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -18,6 +19,7 @@ import {
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import useContentStore from "~/store/content.store";
+import useMediaStore from "~/store/media.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -127,6 +129,7 @@ export default function ContentEditor() {
   const { url, model, content } = useLoaderData<LoaderDataType>();
 
   const { contentSheetState } = useContentStore((state) => state);
+  const { files } = useMediaStore((state) => state);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -196,6 +199,7 @@ export default function ContentEditor() {
 
       <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url}>
         <RichTextDialog />
+        <SelectMediaDialog files={files} />
       </AddContentSheet>
 
       {/*
