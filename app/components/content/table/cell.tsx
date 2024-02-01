@@ -78,7 +78,11 @@ const _getCellValue = (
   switch (field?.type) {
     case FieldTypes.TEXT:
       return (
-        <p className="whitespace-nowrap overflow-ellipsis">{value as string}</p>
+        <div>
+          <p className="whitespace-nowrap overflow-ellipsis">
+            {value as string}
+          </p>
+        </div>
       );
 
     case FieldTypes.FORMATTED_TEXT:
@@ -101,22 +105,22 @@ const _getCellValue = (
       );
 
     case FieldTypes.EMAIL: {
-      return value;
+      return <p>{value as string}</p>;
     }
 
     case FieldTypes.HIDDEN_TEXT:
       return "Testo nascosto";
 
     case FieldTypes.NUMBER: {
-      return value;
+      return <p>{value as number}</p>;
     }
 
     case FieldTypes.DECIMAL_NUMBER: {
-      return Number.parseFloat(value as string).toFixed(2);
+      return <p>Number.parseFloat(value as string).toFixed(2)</p>;
     }
 
     case FieldTypes.DATE: {
-      return dayjs(value as string).format("DD/MM/YYYY");
+      return <p>{dayjs(value as string).format("DD/MM/YYYY")}</p>;
     }
 
     case FieldTypes.MEDIA: {

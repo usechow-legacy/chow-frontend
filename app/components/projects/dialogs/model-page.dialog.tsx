@@ -1,4 +1,4 @@
-import { useFetcher, useNavigate } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
@@ -8,41 +8,42 @@ import Input from "~/components/core/input";
 import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
-import Errors from "~/constants/errors.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
+import type { SectionType } from "~/interfaces/models/section.type";
+import useEditorState from "~/store/editor.store";
 import useModelsState from "~/store/models.store";
 import { generateRandomSmallHash } from "~/utils";
 
-type AcceptedActions =
-  | Actions.ADD_MODEL
-  | Actions.EDIT_MODEL
-  | Actions.ADD_PAGE
-  | Actions.EDIT_PAGE;
-
 type Props = {
-  action: AcceptedActions;
-  section: {
-    id: number;
-    label: string;
-  };
+  sections: Array<SectionType>;
   modelId?: number;
 };
 
-export default function ModelPageDialog({ action, section, modelId }: Props) {
-  const navigate = useNavigate();
+export default function ModelPageDialog({ sections, modelId }: Props) {
   const fetcher = useFetcher();
   const models = useModelsState((state) => state.models);
+  const { modelDialogState } = useEditorState((state) => state);
 
   const [values, setValues] = useState({
     logical_name: "",
     physical_name: "",
     description: "",
-    section_id: section.id,
+    section_id: modelDialogState.section,
   });
   const [currentModel, setCurrentModel] = useState<ModelType | undefined>(
     undefined
   );
+
+  useEffect(() => {
+    setValues({
+      logical_name: modelDialogState.model?.logical_name || "",
+      physical_name: modelDialogState.model?.physical_name || "",
+      description: modelDialogState.model?.description || "",
+      section_id: modelDialogState.section,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modelDialogState.model]);
 
   const [errors, setErrors] = useState({
     logicalName: "",
@@ -63,7 +64,7 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
   });
 
   useEffect(() => {
-    if (action === Actions.ADD_MODEL) {
+    if (modelDialogState.action === Actions.ADD_MODEL) {
       setValues({
         ...values,
         physical_name: slugify(values.logical_name.toLowerCase(), "_"),
@@ -97,15 +98,13 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
   }, [currentModel]);
 
   useEffect(() => {
-    console.log(fetcher.formData?.get("action"));
-
     setErrors({
       logicalName: "",
       description: "",
       generic: "",
     });
 
-    if (fetcher.state === "submitting") {
+    if (fetcher.state === "submitting" || fetcher.state === "loading") {
       setFormState((currentState) => ({
         ...currentState,
         [fetcher.formData?.get("action") as string]: {
@@ -113,7 +112,7 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
         },
       }));
     } else {
-      setFormState((currentState) => ({
+      setFormState(() => ({
         [Actions.ADD_MODEL]: {
           isLoading: false,
         },
@@ -128,42 +127,55 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
 
     if (fetcher.data && fetcher.state === "idle") {
       const data = fetcher.data as ServiceResponse<undefined | unknown>;
+      console.log(data);
 
-      if (!data.success) {
-        if (data.error === Errors.NOT_FOUND) {
-          setErrors((currentErrors) => ({
-            ...currentErrors,
-            generic: "Modello non trovato.",
-          }));
-        }
-
-        if (data.error === Errors.VALIDATION) {
-          const errors = data.data as any;
-          console.log(errors);
-
-          setErrors((currentErrors) => ({
-            ...currentErrors,
-            logicalName: errors?.logicalName,
-            description: errors?.description,
-          }));
-        }
-
-        if (data.error === Errors.SERVER_ERROR) {
-          setErrors((currentErrors) => ({
-            ...currentErrors,
-            generic: "Si è verificato un errore, riprova più tardi.",
-          }));
-        }
+      if (data.success) {
+        modelDialogState.setIsOpenAndSectionAndModel(
+          false,
+          undefined,
+          undefined,
+          undefined
+        );
+        setValues({
+          logical_name: "",
+          physical_name: "",
+          description: "",
+          section_id: modelDialogState.section,
+        });
+        setErrors({
+          logicalName: "",
+          description: "",
+          generic: "",
+        });
+      } else {
+        setErrors({
+          ...errors,
+          ...(data as any).data,
+        });
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
-  function closeModal() {
-    navigate(-1);
-  }
-
   return (
-    <Dialog title={_getTitle(action)}>
+    <Dialog
+      title={_getTitle(modelDialogState.action)}
+      dialogState={modelDialogState}
+      onClose={() => {
+        modelDialogState.setIsOpenAndSection(false, undefined, undefined);
+        setValues({
+          logical_name: "",
+          physical_name: "",
+          description: "",
+          section_id: modelDialogState.section,
+        });
+        setErrors({
+          logicalName: "",
+          description: "",
+          generic: "",
+        });
+      }}
+    >
       <fetcher.Form method="POST" className="mt-6">
         <div className="space-y-4">
           <div className="flex flex-col space-y-2">
@@ -193,7 +205,7 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
                     setValues({ ...values, physical_name: value })
                   }
                   action={
-                    action === Actions.ADD_MODEL ? (
+                    modelDialogState.action === Actions.ADD_MODEL ? (
                       <HiArrowPath
                         size={14}
                         className="cursor-pointer"
@@ -247,10 +259,18 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
             name="_section"
             type="text"
             label="Sezione"
-            value={section.label}
+            value={
+              sections.find(
+                (current) => current.id === modelDialogState.section
+              )?.logical_name || ""
+            }
             setValue={() => {}}
           />
-          <input type="hidden" name="section" value={values.section_id} />
+          <input
+            type="hidden"
+            name="section"
+            value={modelDialogState.section}
+          />
         </div>
 
         {errors.generic && (
@@ -260,12 +280,12 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
         )}
 
         <div className="flex flex-row justify-end w-full mt-6 space-x-4">
-          {action === Actions.EDIT_MODEL && (
+          {modelDialogState.action === Actions.EDIT_MODEL && (
             <>
               <input
                 type="hidden"
                 name="model"
-                value={currentModel?.physical_name}
+                value={modelDialogState.model?.physical_name}
               />
               <Button
                 type="submit"
@@ -279,7 +299,13 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
             </>
           )}
 
-          <Button type="button" variant="secondary" onClick={closeModal}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() =>
+              modelDialogState.setIsOpenAndSection(false, undefined, undefined)
+            }
+          >
             Annulla
           </Button>
 
@@ -289,9 +315,10 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
               formState.add_model.isLoading || formState.edit_model.isLoading
             }
             name="action"
-            value={action}
+            value={modelDialogState.action}
           >
-            {action === Actions.ADD_MODEL || action === Actions.ADD_PAGE
+            {modelDialogState.action === Actions.ADD_MODEL ||
+            modelDialogState.action === Actions.ADD_PAGE
               ? "Aggiungi"
               : "Salva"}
           </Button>
@@ -301,7 +328,14 @@ export default function ModelPageDialog({ action, section, modelId }: Props) {
   );
 }
 
-const _getTitle = (action: AcceptedActions) => {
+const _getTitle = (
+  action:
+    | Actions.ADD_MODEL
+    | Actions.EDIT_MODEL
+    | Actions.ADD_PAGE
+    | Actions.EDIT_PAGE
+    | undefined
+) => {
   switch (action) {
     case Actions.ADD_MODEL:
       return "Aggiungi un nuovo modello";
@@ -316,6 +350,6 @@ const _getTitle = (action: AcceptedActions) => {
       return "Modifica una pagina";
 
     default:
-      throw `${action} is not a valid action`;
+      return "Azione non riconosciuta";
   }
 };

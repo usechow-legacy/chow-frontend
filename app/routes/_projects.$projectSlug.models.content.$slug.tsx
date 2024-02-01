@@ -1,18 +1,14 @@
-import {
-  redirect,
-  type ActionFunction,
-  type LoaderFunction,
-} from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { type ActionFunction, type LoaderFunction } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useEffect, useMemo, useState } from "react";
-import ContentSheet from "~/components/content/content.sheet";
+import AddContentSheet from "~/components/content/content.sheet";
+import RichTextDialog from "~/components/content/richText/richTextDialog";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
-import { FieldTypes } from "~/data/fields.data";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addContent,
@@ -21,6 +17,7 @@ import {
 } from "~/services/content.service";
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
+import useContentStore from "~/store/content.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -86,76 +83,21 @@ export const action: ActionFunction = async ({ request, params }) => {
       if (!modelResponse.success) {
         throw new Error("Error during model fetching");
       }
-      const fields = modelResponse.data.fields?.map((field) => field) || [];
-
-      let data: { [key: string]: unknown } = {};
-      fields.forEach((field) => {
-        switch (field.type) {
-          case FieldTypes.TEXT:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-
-          case FieldTypes.FORMATTED_TEXT:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-
-          case FieldTypes.EMAIL:
-          case FieldTypes.HIDDEN_TEXT:
-            data[field.physical_name] = body.get(field.physical_name);
-            break;
-
-          case FieldTypes.NUMBER:
-            data[field.physical_name] = Number.parseInt(
-              body.get(field.physical_name) as string
-            );
-            break;
-
-          case FieldTypes.DATE:
-            data[field.physical_name] = body.get(field.physical_name) as string;
-            break;
-
-          case FieldTypes.MEDIA:
-            data[field.physical_name] = [
-              Number.parseInt(body.get(field.physical_name) as string),
-            ];
-            break;
-
-          case FieldTypes.RELATION:
-            data[field.physical_name] = Number.parseInt(
-              body.get(field.physical_name) as string
-            );
-            break;
-
-          case FieldTypes.DECIMAL_NUMBER:
-            data[field.physical_name] = Number.parseFloat(
-              body.get(field.physical_name) as string
-            );
-            break;
-
-          case FieldTypes.BOOLEAN:
-            data[field.physical_name] = Boolean(
-              body.get(field.physical_name) as string
-            );
-            break;
-        }
-      });
 
       if (action === Actions.ADD_CONTENT) {
-        addContent({
+        return addContent({
           apiKey: project.apiKey!,
-          model: modelResponse.data.id,
-          data,
+          model: modelResponse.data,
+          body,
         });
       } else {
-        updateContent({
+        return updateContent({
           apiKey: project.apiKey!,
           model: modelResponse.data.id,
           id: Number.parseInt(body.get("id") as string),
-          data,
+          data: {},
         });
       }
-
-      return redirect(new URL(request.url).pathname);
     }
 
     case Actions.DELETE_CONTENT: {
@@ -182,9 +124,9 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function ContentEditor() {
-  const [searchParams] = useSearchParams();
   const { url, model, content } = useLoaderData<LoaderDataType>();
-  const navigate = useNavigate();
+
+  const { contentSheetState } = useContentStore((state) => state);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -238,7 +180,7 @@ export default function ContentEditor() {
           <Button
             variant="primary"
             onClick={() =>
-              navigate(`?action=${Actions.ADD_CONTENT}&model_id=${model.id}`)
+              contentSheetState.setIsOpenAndAction(true, Actions.ADD_CONTENT)
             }
           >
             Aggiungi una riga
@@ -252,10 +194,11 @@ export default function ContentEditor() {
         model={model}
       />
 
-      {searchParams.get("action") === Actions.ADD_CONTENT && (
-        <ContentSheet action={Actions.ADD_CONTENT} model={model} url={url} />
-      )}
+      <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url}>
+        <RichTextDialog />
+      </AddContentSheet>
 
+      {/*
       {searchParams.get("action") === Actions.EDIT_CONTENT && (
         <ContentSheet
           action={Actions.EDIT_CONTENT}
@@ -266,7 +209,7 @@ export default function ContentEditor() {
               Number.parseInt(searchParams.get("id") as string) === row.id
           )}
         />
-      )}
+      )} */}
     </div>
   );
 }

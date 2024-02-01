@@ -94,7 +94,7 @@ export const addProject: AddProjectType = async (token, body) => {
 
   try {
     const fieldErrors = {
-      logicalName: validateString(logical_name, {
+      name: validateString(logical_name, {
         required: { value: true, message: "Inserisci il nome del progetto." },
         minLength: {
           value: 3,
@@ -142,23 +142,31 @@ export const addProject: AddProjectType = async (token, body) => {
         Authorization: `Bearer ${token}`,
       },
     });
-    await response.json();
 
-    return {
-      success: true,
-      data: { logicalName: logical_name, physicalName: physical_name, logo },
-    };
+    if (response.status === 201) {
+      return {
+        success: true,
+        data: { logicalName: logical_name, physicalName: physical_name, logo },
+      };
+    }
+
+    if (response.status === 409) {
+      return {
+        success: false,
+        error: Errors.CONFLICT,
+        data: {
+          name: "Un progetto con questo identificatore esiste già, prova a generarne un altro.",
+        },
+      };
+    }
+
+    throw new Error("Si è verificato un errore, riprova più tardi.");
   } catch (error) {
     if (error instanceof GenericError) {
       return {
         success: false,
         error: error.name,
-        data: {
-          logicalName: logical_name,
-          physicalName: physical_name,
-          logo,
-          errors: error.data,
-        },
+        data: error.data,
       };
     }
 
@@ -167,9 +175,7 @@ export const addProject: AddProjectType = async (token, body) => {
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        logicalName: logical_name,
-        physicalName: physical_name,
-        logo,
+        generic: "Si è verificato un errore, riprova più tardi.",
       },
     };
   }

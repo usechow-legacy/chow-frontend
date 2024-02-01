@@ -9,6 +9,7 @@ type Props = {
   value: number;
   setValue: (value: number) => void;
   disabled?: boolean;
+  required?: boolean;
 };
 
 export default function Radio({
@@ -19,6 +20,7 @@ export default function Radio({
   value,
   setValue,
   disabled = false,
+  required = false,
 }: Props) {
   return (
     <div>
@@ -26,6 +28,7 @@ export default function Radio({
         <Label>
           <div className="flex flex-row justify-center">
             {label}
+            {required && <span className="text-error ml-0.5">*</span>}
             <Help text={info} />
           </div>
         </Label>

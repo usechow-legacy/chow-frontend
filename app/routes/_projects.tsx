@@ -1,15 +1,9 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import { Outlet, useLoaderData } from "@remix-run/react";
 import InviteDialog from "~/components/invites/invite.dialog";
 import Statusbar from "~/components/layout/statusbar";
-import Actions from "~/constants/actions.constants";
 import type { UserType } from "~/interfaces/common";
-import { sendInvite } from "~/services/projects.service";
 import { getUser } from "~/services/user";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -34,20 +28,8 @@ export const loader: LoaderFunction = async ({ request }) => {
   });
 };
 
-export const action: ActionFunction = async ({ request, params }) => {
-  const { accessToken } = await getAccessTokenAndPayload(request);
-  const body = await request.formData();
-  const action = body.get("action");
-
-  switch (action) {
-    default:
-      throw new Error(`Invalid action: ${action}`);
-  }
-};
-
 export default function Index() {
-  const [searchParams] = useSearchParams();
-  const { user, url } = useLoaderData<LoaderDataType>();
+  const { user } = useLoaderData<LoaderDataType>();
 
   return (
     <div className="flex flex-col w-screen h-full overflow-x-hidden">
@@ -58,12 +40,7 @@ export default function Index() {
         <Outlet />
       </div>
 
-      {searchParams.get(Actions.READ_INVITES) && (
-        <InviteDialog
-          url={url}
-          project={searchParams.get(Actions.READ_INVITES)!}
-        />
-      )}
+      <InviteDialog />
     </div>
   );
 }

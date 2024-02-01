@@ -15,6 +15,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   error?: string;
   value?: MediaType;
   setValue?: (value: MediaType | undefined) => void;
+  required?: boolean;
 }
 
 export default function FileInput({
@@ -25,6 +26,7 @@ export default function FileInput({
   error,
   value,
   setValue,
+  required = false,
   ...props
 }: Props) {
   const navigate = useNavigate();
@@ -55,7 +57,12 @@ export default function FileInput({
 
   return (
     <div>
-      {label && <Label>{label}</Label>}
+      {label && (
+        <Label>
+          {label}
+          {required && <span className="text-error ml-0.5">*</span>}
+        </Label>
+      )}
       <div>
         <div
           onClick={() => {

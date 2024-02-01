@@ -1,8 +1,7 @@
-import { Link } from "@remix-run/react";
 import type { SectionType } from "~/interfaces/models/section.type";
 import EditorChip from "./editor/chip/chip";
 import EditorSection from "./editor/section/section";
-import { routes } from "~/constants";
+import useEditorState from "~/store/editor.store";
 
 type Props = {
   title: string;
@@ -17,6 +16,8 @@ export default function ModelsSidebar({
   type,
   isContent = false,
 }: Props) {
+  const { sectionDialogState } = useEditorState((state) => state);
+
   return (
     <div className="h-full px-4 border-r pt-7 border-r-gray-94 w-96">
       <h3 className="font-semibold leading-none text-black">{title}</h3>
@@ -39,12 +40,12 @@ export default function ModelsSidebar({
             </div>
           ))}
         {!isContent && (
-          <Link
-            to={routes.editor.sections.buildAddSectionUri(type)}
+          <button
+            onClick={() => sectionDialogState.setOpenAndType(true, type)}
             className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
           >
             Crea sezione
-          </Link>
+          </button>
         )}
       </div>
     </div>

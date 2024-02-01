@@ -1,15 +1,14 @@
-import { Link, useNavigate, useSearchParams } from "@remix-run/react";
+import { Link } from "@remix-run/react";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { HiPlus } from "react-icons/hi2";
-import Actions from "~/constants/actions.constants";
+import useProjectState from "~/store/project.store";
 
 type Props = {
   project: ProjectType;
 };
 
 export default function ProjectCard({ project }: Props) {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const { inviteDialogState } = useProjectState((state) => state);
 
   return (
     <Link to={`${project.physicalName}/models/content`}>
@@ -39,11 +38,8 @@ export default function ProjectCard({ project }: Props) {
                 className="p-2 border border-black rounded-lg hover:bg-black hover:bg-opacity-5 border-opacity-5"
                 onClick={(event) => {
                   event.preventDefault();
-                  searchParams.append(
-                    Actions.READ_INVITES,
-                    project.physicalName
-                  );
-                  navigate(`?${searchParams.toString()}`);
+                  inviteDialogState.setProject(project);
+                  inviteDialogState.setIsOpen(true);
                 }}
               >
                 <HiPlus />

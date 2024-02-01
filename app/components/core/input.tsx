@@ -16,6 +16,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   value: string;
   info?: string | undefined;
   setValue: (value: string) => void;
+  required?: boolean;
 }
 
 export default function Input({
@@ -32,6 +33,7 @@ export default function Input({
   value,
   setValue,
   info,
+  required = false,
   ...props
 }: Props) {
   return (
@@ -40,6 +42,7 @@ export default function Input({
         <Label>
           <div className="flex flex-row justify-center">
             {label}
+            {required && <span className="text-error ml-0.5">*</span>}
             <Help text={info} />
           </div>
         </Label>

@@ -4,12 +4,12 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import FileInput from "../core/fileinput";
 import SelectWithFetcher from "./selectWithFetcher";
-import { useNavigate, useParams, useSearchParams } from "@remix-run/react";
+import { useParams, useSearchParams } from "@remix-run/react";
 import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
-import Actions from "~/constants/actions.constants";
 import useWysiwygState from "~/store/wyiwyg.store";
 import { Label } from "../core/label";
+import useContentStore from "~/store/content.store";
 
 type Props = {
   url: string;
@@ -18,6 +18,7 @@ type Props = {
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
   relation?: { id: number; physical_name: string };
   source?: "models" | "pages";
+  error?: string;
 };
 
 export default function FieldSwitch({
@@ -27,12 +28,14 @@ export default function FieldSwitch({
   setValues,
   relation,
   source = "models",
+  error = undefined,
 }: Props) {
   const params = useParams();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const text = useWysiwygState((state) => state.text);
   const setText = useWysiwygState((state) => state.setText);
+
+  const { richTextEditorDialogState } = useContentStore((state) => state);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -50,6 +53,8 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
+            error={error}
           />
         </div>
       );
@@ -72,16 +77,20 @@ export default function FieldSwitch({
             name={field.physical_name}
             value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
           />
-          <Label>{field.logical_name}</Label>
+          <Label>
+            {field.logical_name}
+            {field.required && <span className="text-error ml-0.5">*</span>}
+          </Label>
           <button
             type="button"
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
-              searchParams.append(
-                Actions.OPEN_RICH_TEXT_EDITOR,
-                field.physical_name
-              );
-              navigate(`?${searchParams.toString()}`);
+              richTextEditorDialogState.setIsOpen(true);
+              // searchParams.append(
+              //   Actions.OPEN_RICH_TEXT_EDITOR,
+              //   field.physical_name
+              // );
+              // navigate(`?${searchParams.toString()}`);
             }}
           >
             Apri editor
@@ -104,6 +113,8 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
+            error={error}
           />
         </div>
       );
@@ -123,6 +134,8 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
+            error={error}
           />
         </div>
       );
@@ -142,6 +155,8 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
+            error={error}
           />
         </div>
       );
@@ -163,6 +178,8 @@ export default function FieldSwitch({
                 [field.physical_name]: value,
               });
             }}
+            required={field.required}
+            error={error}
           />
         </div>
       );
@@ -179,6 +196,7 @@ export default function FieldSwitch({
             <Label>
               <div className="flex flex-row justify-center">
                 {field.logical_name}
+                {field.required && <span className="text-error ml-0.5">*</span>}
               </div>
             </Label>
           )}
@@ -217,6 +235,8 @@ export default function FieldSwitch({
                 [field.physical_name]: value ? [value] : undefined,
               });
             }}
+            required={field.required}
+            error={error}
           />
         </div>
       );
@@ -241,6 +261,7 @@ export default function FieldSwitch({
             setSelected={(value) => {
               setValues({ ...values, [field.physical_name]: value });
             }}
+            required={field.required}
           />
         </div>
       );

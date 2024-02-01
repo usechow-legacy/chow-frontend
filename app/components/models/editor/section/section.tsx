@@ -1,8 +1,8 @@
-import { Link, useLocation } from "@remix-run/react";
-import { routes } from "~/constants";
+import { useLocation } from "@remix-run/react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import SectionModel from "./model";
 import { HiOutlineTrash, HiPlus } from "react-icons/hi2";
+import useEditorState from "~/store/editor.store";
 import Actions from "~/constants/actions.constants";
 
 type Props = {
@@ -21,6 +21,9 @@ export default function EditorSection({
   isContent = false,
 }: Props) {
   const location = useLocation();
+  const { deleteSectionDialogState, modelDialogState } = useEditorState(
+    (state) => state
+  );
 
   return (
     <div>
@@ -28,18 +31,25 @@ export default function EditorSection({
         <h4 className="font-medium">{label}</h4>
         {!isContent && (
           <div className="flex flex-row items-center space-x-2">
-            <Link to={`?${Actions.DELETE_SECTION}=${type}&id=${section}`}>
-              <HiOutlineTrash size={18} className="cursor-pointer" />
-            </Link>
-            <Link
-              to={
-                type === "models"
-                  ? routes.editor.models.buildAddModelUri(section)
-                  : routes.editor.pages.buildAddPageUri(section)
+            <HiOutlineTrash
+              size={18}
+              className="cursor-pointer"
+              onClick={() =>
+                deleteSectionDialogState.setOpenAndId(true, section)
               }
-            >
-              <HiPlus size={18} className="cursor-pointer" />
-            </Link>
+            />
+
+            <HiPlus
+              size={18}
+              className="cursor-pointer"
+              onClick={() =>
+                modelDialogState.setIsOpenAndSection(
+                  true,
+                  section,
+                  Actions.ADD_MODEL
+                )
+              }
+            />
           </div>
         )}
       </div>

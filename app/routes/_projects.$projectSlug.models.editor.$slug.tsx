@@ -1,11 +1,9 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
-import { json, redirect } from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { json } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 import Button from "~/components/core/button";
-import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
-import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Field from "~/components/models/editor/field";
-import { buildApiLink, routes } from "~/constants";
+import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import {
   addField,
@@ -17,6 +15,11 @@ import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
 import { useEffect } from "react";
 import useModelsState from "~/store/models.store";
+import useEditorState from "~/store/editor.store";
+import Dialog from "~/components/core/dialog";
+import FieldType from "~/components/models/editor/dialogs/field/fieldType";
+import { getAllFieldTypes } from "~/data/fields.data";
+import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
 
 type LoaderType = {
   url: string;
@@ -52,7 +55,6 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action") as Actions;
-  const redirectTo = body.get("redirect_to") as string;
 
   switch (action) {
     case Actions.ADD_FIELD: {
@@ -61,10 +63,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug as string,
         body,
       });
-
-      if (response.success) {
-        return redirect(redirectTo);
-      }
 
       return response;
     }
@@ -75,10 +73,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         project: params.projectSlug as string,
         body,
       });
-
-      if (response.success) {
-        return redirect(redirectTo);
-      }
 
       return response;
     }
@@ -91,10 +85,6 @@ export const action: ActionFunction = async ({ request, params }) => {
         field: body.get("field") as string,
       });
 
-      if (response.success) {
-        return redirect(redirectTo);
-      }
-
       return response;
     }
 
@@ -104,10 +94,9 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function Model() {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const { url, model, models } = useLoaderData<LoaderType>();
+  const { model, models } = useLoaderData<LoaderType>();
   const setModels = useModelsState((state) => state.setModels);
+  const { modelDialogState, ...editorState } = useEditorState((state) => state);
 
   useEffect(() => {
     setModels(models);
@@ -131,8 +120,11 @@ export default function Model() {
           <Button
             variant="secondary"
             onClick={() => {
-              navigate(
-                routes.editor.models.editModelUri(model.id, model.section_id)
+              modelDialogState.setIsOpenAndSectionAndModel(
+                true,
+                model.section_id,
+                Actions.EDIT_MODEL,
+                model
               );
             }}
           >
@@ -140,11 +132,10 @@ export default function Model() {
           </Button>
           <Button
             variant="primary"
-            onClick={() =>
-              navigate(
-                `?action=${Actions.SELECT_FIELD_TYPE}&model_id=${model.id}`
-              )
-            }
+            onClick={() => {
+              editorState.selectFieldType.setIsOpen(true);
+              editorState.fieldEditor.setAction(Actions.ADD_FIELD);
+            }}
           >
             Aggiungi un campo
           </Button>
@@ -162,35 +153,67 @@ export default function Model() {
                 physicalName={field.physical_name}
                 description={field.description}
                 type={field.type}
+                field={field}
               />
             ))}
       </div>
 
-      {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
-        <SelectFieldTypeDialog url={url} />
-      )}
+      <Dialog
+        dialogState={editorState.selectFieldType}
+        title="Seleziona il tipo del campo"
+      >
+        <div className="space-y-6">
+          <input
+            type="hidden"
+            name="action"
+            value={Actions.SELECT_FIELD_TYPE}
+          />
 
-      {searchParams.get("action") === Actions.ADD_FIELD && (
-        <FieldDialog
-          url={url}
-          title="Aggiungi un nuovo campo"
-          action={Actions.ADD_FIELD}
-          models={models}
-          fieldType={parseInt(searchParams.get("field_type") as string)}
-        />
-      )}
+          <div className="grid w-full grid-cols-2 gap-4">
+            {getAllFieldTypes({ size: 32 }).map((fieldType) => (
+              <FieldType
+                key={fieldType.id}
+                id={fieldType.id}
+                selected={editorState.selectFieldType.selected}
+                onClick={editorState.selectFieldType.setSelected}
+              />
+            ))}
+          </div>
 
-      {searchParams.get("action") === Actions.EDIT_FIELD && (
-        <FieldDialog
-          url={url}
-          title="Modifica un campo"
-          action={Actions.EDIT_FIELD}
-          models={models}
-          field={model.fields?.find(
-            (field) =>
-              (searchParams.get("field") as string) === field?.physical_name
-          )}
-        />
+          <div className="flex flex-row justify-end space-x-4">
+            <div>
+              <Button
+                variant="secondary"
+                type="button"
+                onClick={() => {
+                  editorState.selectFieldType.setIsOpen(false);
+                  editorState.selectFieldType.setSelected(0);
+                }}
+              >
+                Annulla
+              </Button>
+            </div>
+
+            <div>
+              <Button
+                type="button"
+                onClick={() => {
+                  editorState.fieldEditor.setIsOpen(true);
+                }}
+              >
+                Avanti
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {editorState.selectFieldType.isOpen && (
+          <FieldDialog currentModel={model} models={models} type="models" />
+        )}
+      </Dialog>
+
+      {!editorState.selectFieldType.isOpen && (
+        <FieldDialog currentModel={model} models={models} type="models" />
       )}
     </div>
   );

@@ -18,12 +18,12 @@ export type ExecuteValidationType = (
 /**
  * This functions gets an object with the fields validated and returns an object with only the fields with errors.
  *
- * @param fiels An object with the fields validated.
+ * @param fields An object with the fields validated.
  * @returns void.
  */
-export const executeValidation: ExecuteValidationType = (fiels) => {
+export const executeValidation: ExecuteValidationType = (fields) => {
   const errors: { [key: string]: string } = {};
-  for (const [key, value] of Object.entries(fiels)) {
+  for (const [key, value] of Object.entries(fields)) {
     if (value) {
       errors[key] = value;
     } else {
@@ -65,7 +65,7 @@ export const validateString: ValidateStringType = (value, config) => {
     return config.isEmail.message || "Inserisci un indirizzo email valido.";
   }
 
-  if (config.isSlug?.value && !/^[a-z0-9-]+$/.test(value)) {
+  if (config.isSlug?.value && !/^[a-z0-9-_]+$/.test(value)) {
     return (
       config.isSlug.message ||
       "Inserisci un valore che non contenga caratteri speciali."
