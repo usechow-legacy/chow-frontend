@@ -1,41 +1,26 @@
-import { useFetcher, useNavigate, useSubmit } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
+import { filesize } from "filesize";
 import { useEffect, useState } from "react";
-import { HiOutlinePhoto } from "react-icons/hi2";
+import { HiXMark } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import Dialog from "~/components/core/dialog";
-import Input from "~/components/core/input";
-import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
+import useMediaStore from "~/store/media.store";
 
 type Props = {
-  url: string;
   action: Actions;
 };
 
-export default function AddMediaDialog({ url, action }: Props) {
-  const submit = useSubmit();
+export default function AddMediaDialog({ action }: Props) {
+  const { mediaDialogState } = useMediaStore((state) => state);
+
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
-  const navigate = useNavigate();
-  const [hasSubmitted, setHasSubmitted] = useState<boolean>(false);
-  const [uploadedFile, setUploadedFile] = useState<File | undefined>(undefined);
-  const [values, setValues] = useState<{
-    file: string;
-    name: string;
-    path: string;
-    description: string;
-  }>({
-    file: "",
-    name: "",
-    path: "",
-    description: "",
-  });
+  const [files, setFiles] = useState<Array<File>>();
 
   const [errors, setErrors] = useState({
-    file: "",
-    name: "",
-    description: "",
+    generic: "",
   });
 
   const [formState, setFormState] = useState({
@@ -48,20 +33,10 @@ export default function AddMediaDialog({ url, action }: Props) {
   });
 
   useEffect(() => {
-    if (uploadedFile) {
-      setValues((currentState) => ({
-        ...currentState,
-        name: uploadedFile.name,
-        path: uploadedFile.name,
-        file: URL.createObjectURL(uploadedFile),
-      }));
-    }
-  }, [uploadedFile]);
-
-  useEffect(() => {
     if (fetcher.data) {
       if (fetcher.data.success) {
-        navigate(url);
+        mediaDialogState.setIsOpen(false);
+        setFiles([]);
       } else {
         setErrors((currentState) => ({
           ...currentState,
@@ -88,91 +63,107 @@ export default function AddMediaDialog({ url, action }: Props) {
         },
       }));
     }
-  }, [fetcher, navigate, url]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fetcher]);
 
   return (
-    <Dialog title="I tuoi files">
+    <Dialog
+      title="I tuoi files"
+      dialogState={mediaDialogState}
+      onClose={() => {
+        mediaDialogState.setIsOpen(false);
+        setFiles([]);
+      }}
+    >
       <fetcher.Form
         method="post"
         encType="multipart/form-data"
         className="space-y-6"
       >
         <input type="hidden" name="action" value={action} />
+        <input type="hidden" name="name" value={files ? files[0]?.name : ""} />
 
         <div>
-          <div className="relative flex flex-col items-center justify-center w-full mt-4 border rounded-lg aspect-video border-gray-84">
-            <img
-              src={values.file}
-              alt="Uploaded file"
-              className={
-                values.file
-                  ? "w-528 visible aspect-video object-contain"
-                  : "hidden"
-              }
-            />
-            <div className={values.file && "hidden"}>
+          <div className="relative flex flex-col items-center justify-center mt-4 border rounded-lg border-black border-dashed h-48 w-512">
+            <div className="flex flex-col items-center justify-center space-y-2">
               <input
                 name="file"
                 id="file"
                 type="file"
                 className="absolute inset-0 opacity-0 cursor-pointer"
                 onChange={(e) => {
-                  setUploadedFile(e.target.files?.[0]);
+                  setFiles(e.target.files ? Array.from(e.target.files) : []);
                 }}
               />
-              <HiOutlinePhoto className="text-gray-40" size={32} />
+
+              <div className="flex flex-col items-center justify-center space-y-1">
+                <p className="text-black text-opacity-70">
+                  <span className="text-black underline">
+                    Clicca qui per caricare un file
+                  </span>{" "}
+                  oppure trascinane uno
+                </p>
+
+                <p className="text-black text-opacity-70 text-sm">
+                  Massima dimensione del file 50 MB
+                </p>
+              </div>
             </div>
           </div>
-          <InputMessage error={errors.file} type="error" />
         </div>
 
-        <div className="flex flex-row space-x-4">
-          <div className="w-64">
-            <Input
-              name="name"
-              type="text"
-              label="Nome"
-              placeholder="Nome"
-              value={values.name}
-              setValue={(value) => setValues({ ...values, name: value })}
-              error={errors.name}
-            />
-          </div>
+        {files && (
+          <div className="space-y-4">
+            {Array.from(files).map((file) => (
+              <div
+                key={file.name}
+                className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4"
+              >
+                <div className="flex flex-row space-x-2 justify-between w-full">
+                  <div>
+                    <p className="text-black text-opacity-70 text-sm font-medium">
+                      {file.name}
+                    </p>
 
-          <div className="w-64">
-            <Input
-              name="path"
-              type="text"
-              label="Identificatore"
-              placeholder="@titolo"
-              disabled
-              value={values.path}
-              setValue={(value) => setValues({ ...values, path: value })}
-            />
-          </div>
-        </div>
+                    <p className="text-xs text-black text-opacity-70">
+                      {filesize(file.size)}
+                    </p>
+                  </div>
 
-        <TextArea
-          name="description"
-          label="Descrizione"
-          placeholder="Descrizione del file"
-          value={values.description}
-          setValue={(value) => setValues({ ...values, description: value })}
-          error={errors.description}
-        />
+                  <HiXMark
+                    size={16}
+                    className="cursor-pointer stroke-1"
+                    onClick={() => {
+                      setFiles((currentState) =>
+                        currentState?.filter((f) => f.name !== file.name)
+                      );
+                    }}
+                  />
+                </div>
+
+                {/* <div className="h-1.5 rounded-lg w-full bg-black"></div> */}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <InputMessage error={errors.generic} type="error" />
 
         <div className="flex flex-row justify-end space-x-4">
-          <Button variant="secondary" type="button">
-            Elimina
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              mediaDialogState.setIsOpen(false);
+              setFiles([]);
+            }}
+          >
+            Annulla
           </Button>
 
           <Button
             type="submit"
             loading={formState[Actions.ADD_MEDIA].isLoading}
-            onClick={(event) => {
-              submit(event.currentTarget);
-              navigate(-1);
-            }}
           >
             Carica file
           </Button>

@@ -3,11 +3,7 @@ import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { MediaType } from "~/interfaces/media.type";
-import {
-  executeValidation,
-  validateFile,
-  validateString,
-} from "~/validations/core.validation";
+import { executeValidation, validateFile } from "~/validations/core.validation";
 
 export type GetAllMediaInput = {
   token: string;
@@ -66,24 +62,6 @@ export const uploadFile: UploadFileType = async ({
           message: "Carica un file.",
         },
       }),
-      name: validateString(name || "", {
-        required: {
-          value: true,
-          message: "Inserisci il nome del file.",
-        },
-        minLength: {
-          value: 3,
-        },
-        maxLength: {
-          value: 255,
-        },
-      }),
-      description: validateString(description || "", {
-        required: {
-          value: true,
-          message: "Inserisci una descrizione valida per questo campo.",
-        },
-      }),
     };
     executeValidation(fieldErrors);
 
@@ -107,7 +85,6 @@ export const uploadFile: UploadFileType = async ({
     }
 
     const data = await response.json();
-    console.log({ data });
 
     // put object to s3 with presigned url
     const fileResponse = await fetch(data.url, {
@@ -127,6 +104,9 @@ export const uploadFile: UploadFileType = async ({
       throw new GenericError({
         name: Errors.SERVER_ERROR,
         message: "Error uploading file to S3",
+        data: {
+          generic: "Errore durante l'upload del file, riprova più tardi.",
+        },
       });
     }
 
@@ -137,6 +117,10 @@ export const uploadFile: UploadFileType = async ({
     }
 
     console.log({ message: `addMedia: ${apiKey}`, error });
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { generic: "Errore durante l'upload del file, riproa più tardi." },
+    };
   }
 };

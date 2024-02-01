@@ -12,9 +12,8 @@ import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import Actions from "~/constants/actions.constants";
-import AddMediaDialog from "~/components/media/dialogs/media";
 import { getProjectByPhysicalName } from "~/services/projects.service";
-import { getAllMedia, uploadFile } from "~/services/media.service";
+import { getAllMedia } from "~/services/media.service";
 import type { MediaType } from "~/interfaces/media.type";
 import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
@@ -67,30 +66,11 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug!
-  );
 
   const body = await request.formData();
   const action = body.get("action");
 
   switch (action) {
-    case Actions.ADD_MEDIA: {
-      const file = body.get("file");
-      const name = body.get("name");
-      const description = body.get("description");
-
-      await uploadFile({
-        apiKey: project.apiKey!,
-        file: file as File,
-        name: name as string,
-        description: description as string,
-      });
-
-      return "";
-    }
-
     case Actions.ADD_SECTION:
       return addSection({
         token: accessToken,
@@ -134,10 +114,6 @@ export default function Project() {
 
       {searchParams.get(Actions.SELECT_MEDIA) && (
         <SelectMediaDialog url={url} files={files as any} />
-      )}
-
-      {searchParams.get(Actions.ADD_MEDIA) && (
-        <AddMediaDialog url={url} action={Actions.ADD_MEDIA} />
       )}
 
       <SectionDialog />
