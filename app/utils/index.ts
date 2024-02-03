@@ -147,6 +147,7 @@ export const validateContentData: ValidateContentDataType = ({
         result[field.physical_name] = Number.parseInt(
           data.get(field.physical_name) as string
         );
+
         break;
       }
 

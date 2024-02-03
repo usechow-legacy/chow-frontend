@@ -29,7 +29,7 @@ export default function SelectWithFetcher({
   useEffect(() => {
     if (fetcher.data) {
       setData(
-        fetcher.data?.data?.map((value: any) => ({
+        (fetcher.data as any)?.data?.map((value: any) => ({
           id: value.id,
           label: value[labelFieldName],
         }))
