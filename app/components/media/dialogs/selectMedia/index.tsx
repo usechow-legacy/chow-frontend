@@ -1,21 +1,35 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "~/components/core/button";
 import Media from "./media";
 import type { MediaType } from "~/interfaces/media.type";
 import { HiPlus, HiXMark } from "react-icons/hi2";
 import Dialog from "~/components/core/dialog";
-import useMediaStore from "~/store/media.store";
+import useContentStore from "~/store/content.store";
 
 type Props = {
   files: Array<MediaType>;
 };
 
 export default function SelectMediaDialog({ files }: Props) {
-  const [selectedFile, setSelectedFile] = useState<number>();
-  const { selectMediaDialogState } = useMediaStore((state) => state);
+  const [selectedFiles, setSelectedFiles] = useState<Array<MediaType>>([]);
+  const { selectMediaDialogState } = useContentStore((state) => state);
+
+  useEffect(() => {
+    setSelectedFiles([]);
+  }, [selectMediaDialogState.isOpen]);
 
   return (
-    <Dialog title="I tuoi files" dialogState={selectMediaDialogState}>
+    <Dialog
+      title="I tuoi files"
+      dialogState={selectMediaDialogState}
+      onClose={() =>
+        selectMediaDialogState.setIsOpenAndFieldAndMultiple(
+          false,
+          undefined,
+          false
+        )
+      }
+    >
       <div className="flex flex-col space-y-6 w-528">
         <div className="flex flex-row space-x-4">
           <button
@@ -48,8 +62,20 @@ export default function SelectMediaDialog({ files }: Props) {
               name={file.name}
               createdAt={file.created_at}
               url={file.url}
-              selected={selectedFile}
-              setSelected={setSelectedFile}
+              isSelected={selectedFiles.includes(file)}
+              setSelected={(id) => {
+                setSelectedFiles((prev) => {
+                  if (selectMediaDialogState.multiple) {
+                    if (prev.includes(file)) {
+                      return prev.filter((f) => f.id !== id);
+                    }
+
+                    return [...prev, file];
+                  } else {
+                    return [file];
+                  }
+                });
+              }}
             />
           ))}
         </div>
@@ -63,12 +89,17 @@ export default function SelectMediaDialog({ files }: Props) {
         <Button
           type="button"
           onClick={() => {
-            selectMediaDialogState.setMedias(
-              selectedFile
-                ? [files.find((file) => file.id === selectedFile) as any]
-                : []
-            );
-            selectMediaDialogState.setIsOpen(false);
+            if (selectMediaDialogState.field) {
+              selectMediaDialogState.setMedias(
+                selectMediaDialogState.field,
+                selectedFiles
+              );
+              selectMediaDialogState.setIsOpenAndFieldAndMultiple(
+                false,
+                undefined,
+                false
+              );
+            }
           }}
         >
           Seleziona

@@ -2,6 +2,7 @@ import { FieldTypes } from "~/data/fields.data";
 import { type FieldType } from "~/interfaces/fields/field.type";
 import {
   executeValidation,
+  validateArray,
   validateNumber,
   validateString,
 } from "~/validations/core.validation";
@@ -23,8 +24,6 @@ export const validateContentData: ValidateContentDataType = ({
   data,
   fields,
 }) => {
-  // validare data e ritornare un oggetto con i dati validati
-
   const result: { [key: string]: unknown } = {};
   const fieldErrors: { [key: string]: string | false } = {};
 
@@ -115,17 +114,24 @@ export const validateContentData: ValidateContentDataType = ({
       }
 
       case FieldTypes.MEDIA: {
-        fieldErrors[field.physical_name] = validateNumber(
-          Number.parseInt(data.get(field.physical_name) as string),
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
-        result[field.physical_name] = Number.parseInt(
-          data.get(field.physical_name) as string
-        );
+        const mediaArray = (data.get(field.physical_name) as string)
+          .split(",")
+          .map((media) => Number.parseInt(media))
+          .filter((media) => !isNaN(media));
+
+        fieldErrors[field.physical_name] = validateArray(mediaArray, {
+          required: {
+            value: field.required,
+          },
+          maxLength: !field.multiple_values
+            ? {
+                value: 1,
+                message: "Questo campo può contenere solo un file.",
+              }
+            : undefined,
+        });
+
+        result[field.physical_name] = mediaArray;
         break;
       }
 

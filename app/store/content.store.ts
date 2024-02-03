@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type Actions from "~/constants/actions.constants";
 import type { DialogState } from "~/interfaces/core.type";
+import { type MediaType } from "~/interfaces/media.type";
 
 type ContentState = {
   contentSheetState: DialogState & {
@@ -11,6 +12,18 @@ type ContentState = {
     ) => void;
   };
   richTextEditorDialogState: DialogState;
+
+  selectMediaDialogState: DialogState & {
+    field: string | undefined;
+    multiple: boolean;
+    setIsOpenAndFieldAndMultiple: (
+      isOpen: boolean,
+      field: string | undefined,
+      multiple: boolean
+    ) => void;
+    medias: { [key: string]: Array<MediaType> };
+    setMedias: (field: string, medias: Array<MediaType>) => void;
+  };
 };
 
 const useContentStore = create<ContentState>((set) => ({
@@ -36,6 +49,38 @@ const useContentStore = create<ContentState>((set) => ({
         richTextEditorDialogState: {
           ...state.richTextEditorDialogState,
           isOpen,
+        },
+      })),
+  },
+  selectMediaDialogState: {
+    isOpen: false,
+    setIsOpen: (isOpen: boolean) =>
+      set((state) => ({
+        selectMediaDialogState: {
+          ...state.selectMediaDialogState,
+          isOpen,
+        },
+      })),
+    field: undefined,
+    multiple: false,
+    setIsOpenAndFieldAndMultiple: (isOpen, field, multiple) =>
+      set((state) => ({
+        selectMediaDialogState: {
+          ...state.selectMediaDialogState,
+          isOpen,
+          field,
+          multiple,
+        },
+      })),
+    medias: {},
+    setMedias: (field: string, medias: Array<MediaType>) =>
+      set((state) => ({
+        selectMediaDialogState: {
+          ...state.selectMediaDialogState,
+          medias: {
+            ...state.selectMediaDialogState.medias,
+            [field]: medias,
+          },
         },
       })),
   },

@@ -6,16 +6,12 @@ type MediaState = {
   files: Array<MediaType>;
   addFiles: (files: Array<MediaType>) => void;
   mediaDialogState: DialogState;
-  selectedFiles: { [key: number]: boolean };
-  setSelectedFiles: (selectedId: number, value: boolean) => void;
+  // selectedFiles: { [key: number]: boolean };
+  // setSelectedFiles: (selectedId: number, value: boolean) => void;
   editMediaDialogState: DialogState & {
     media: MediaType | undefined;
     setMedia: (media: MediaType) => void;
     setIsOpenAndMedia: (isOpen: boolean, media: MediaType | undefined) => void;
-  };
-  selectMediaDialogState: DialogState & {
-    medias: Array<MediaType>;
-    setMedias: (medias: Array<MediaType>) => void;
   };
 };
 
@@ -32,14 +28,14 @@ const useMediaStore = create<MediaState>((set) => ({
         },
       })),
   },
-  selectedFiles: {},
-  setSelectedFiles: (selectedId: number, value: boolean) =>
-    set((state) => ({
-      selectedFiles: {
-        ...state.selectedFiles,
-        [selectedId]: value,
-      },
-    })),
+  // selectedFiles: {},
+  // setSelectedFiles: (selectedId: number, value: boolean) =>
+  //   set((state) => ({
+  //     selectedFiles: {
+  //       ...state.selectedFiles,
+  //       [selectedId]: value,
+  //     },
+  //   })),
   editMediaDialogState: {
     isOpen: false,
     setIsOpen: (isOpen: boolean) =>
@@ -63,24 +59,6 @@ const useMediaStore = create<MediaState>((set) => ({
           ...state.editMediaDialogState,
           isOpen,
           media,
-        },
-      })),
-  },
-  selectMediaDialogState: {
-    isOpen: false,
-    setIsOpen: (isOpen: boolean) =>
-      set((state) => ({
-        selectMediaDialogState: {
-          ...state.selectMediaDialogState,
-          isOpen,
-        },
-      })),
-    medias: [],
-    setMedias: (medias: Array<MediaType>) =>
-      set((state) => ({
-        selectMediaDialogState: {
-          ...state.selectMediaDialogState,
-          medias,
         },
       })),
   },

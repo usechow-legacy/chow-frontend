@@ -11,7 +11,6 @@ import { type ServiceResponse } from "~/interfaces/core.type";
 import InputMessage from "../ui/inputMessage";
 
 type Props = {
-  url: string;
   model: ModelType;
   action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
   row?: { [key: string]: unknown };
@@ -19,7 +18,6 @@ type Props = {
 };
 
 export default function AddContentSheet({
-  url,
   model,
   action,
   row,
@@ -104,7 +102,6 @@ export default function AddContentSheet({
               field={field}
               values={values}
               setValues={setValues}
-              url={url}
               relation={field.relation}
               error={errors?.[field.physical_name]}
             />

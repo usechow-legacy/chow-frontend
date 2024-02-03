@@ -1,20 +1,17 @@
-import { type Dispatch, type SetStateAction } from "react";
+import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useParams, useSearchParams } from "@remix-run/react";
-import type { MediaType } from "~/interfaces/media.type";
 import { isObject } from "lodash";
 import useWysiwygState from "~/store/wyiwyg.store";
 import { Label } from "../core/label";
 import useContentStore from "~/store/content.store";
-import useMediaStore from "~/store/media.store";
-import { filesize } from "filesize";
-import { HiXMark } from "react-icons/hi2";
+import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
+import InputMessage from "../ui/inputMessage";
 
 type Props = {
-  url: string;
   field: FieldType;
   values: { [key: string]: unknown };
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
@@ -24,7 +21,6 @@ type Props = {
 };
 
 export default function FieldSwitch({
-  url,
   field,
   values,
   setValues,
@@ -37,8 +33,16 @@ export default function FieldSwitch({
   const text = useWysiwygState((state) => state.text);
   const setText = useWysiwygState((state) => state.setText);
 
-  const { richTextEditorDialogState } = useContentStore((state) => state);
-  const { selectMediaDialogState } = useMediaStore((state) => state);
+  const {
+    contentSheetState,
+    richTextEditorDialogState,
+    selectMediaDialogState,
+  } = useContentStore((state) => state);
+
+  useEffect(() => {
+    selectMediaDialogState.setMedias(field.physical_name, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [contentSheetState.isOpen]);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -213,8 +217,6 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.MEDIA:
-      const value = values[field.physical_name] as Array<MediaType>;
-
       return (
         <div className={source === "models" ? "col-span-2" : "col-span-1"}>
           <Label>
@@ -227,63 +229,70 @@ export default function FieldSwitch({
           <input
             type="hidden"
             name={field.physical_name}
-            value={!value ? "" : value[0].id}
+            value={
+              !selectMediaDialogState.medias[field.physical_name]
+                ? []
+                : selectMediaDialogState.medias[field.physical_name]
+                    .map((f) => f.id)
+                    .join(",")
+            }
           />
-          {selectMediaDialogState.medias.map((file) => (
-            <div
-              key={file.name}
-              className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 mb-4"
-            >
-              <div className="flex flex-row space-x-2 justify-between w-full">
-                <div>
-                  <p className="text-black text-opacity-70 text-sm font-medium">
-                    {file.name}
-                  </p>
 
-                  <p className="text-xs text-black text-opacity-70">
-                    {filesize(1294830)}
-                  </p>
-                </div>
+          <input type="hidden" name={field.physical_name} value={[]} />
 
-                <HiXMark
-                  size={16}
-                  className="cursor-pointer stroke-1"
-                  onClick={() => {
-                    selectMediaDialogState.setMedias(
-                      selectMediaDialogState.medias?.filter(
-                        (f) => f.id !== file.id
-                      )
-                    );
-                  }}
-                />
-              </div>
+          {selectMediaDialogState.medias[field.physical_name] &&
+          selectMediaDialogState.medias[field.physical_name].length > 0 ? (
+            <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg">
+              {selectMediaDialogState.medias[field.physical_name]?.map(
+                (file) => (
+                  <div
+                    key={file.name}
+                    className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
+                  >
+                    <div className="flex flex-row space-x-2 justify-between items-center w-full">
+                      <div className="flex flex-row space-x-2 justify-center items-center">
+                        <HiOutlinePhoto />
+
+                        <p className="text-black text-opacity-70 text-sm font-medium">
+                          {file.name}
+                        </p>
+                      </div>
+
+                      <HiXMark
+                        size={16}
+                        className="cursor-pointer stroke-1"
+                        onClick={() => {
+                          selectMediaDialogState.setMedias(
+                            field.physical_name,
+                            selectMediaDialogState.medias[
+                              field.physical_name
+                            ]?.filter((f) => f.id !== file.id)
+                          );
+                        }}
+                      />
+                    </div>
+                  </div>
+                )
+              )}
             </div>
-          ))}
+          ) : (
+            <button
+              className="flex flex-col bg-white border border-gray-84 rounded-lg w-full h-32 items-center justify-center"
+              type="button"
+              onClick={() => {
+                selectMediaDialogState.setIsOpenAndFieldAndMultiple(
+                  true,
+                  field.physical_name,
+                  field.multiple_values ?? false
+                );
+              }}
+            >
+              <HiPlus className="text-gray-40 stroke-1" size={24} />
+              <p className="font-semibold text-gray-40">Carica un file</p>
+            </button>
+          )}
 
-          <button
-            type="button"
-            className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
-            onClick={() => {
-              selectMediaDialogState.setIsOpen(true);
-            }}
-          >
-            Seleziona un file
-          </button>
-
-          {/* <FileInput
-            label={field.logical_name}
-            name={field.physical_name}
-            url={url}
-            value={!value ? undefined : value[0]}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value ? [value] : undefined,
-              });
-            }}
-            required={field.required}
-            error={error}
-          /> */}
+          <InputMessage type="error" error={error} />
         </div>
       );
 

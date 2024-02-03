@@ -28,7 +28,6 @@ type ParamsType = {
 };
 
 type LoaderDataType = {
-  url: string;
   content: Array<any>;
   model: ModelType;
   params: ParamsType;
@@ -60,7 +59,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const content = await contentResponse.json();
 
-  return { url: new URL(request.url).pathname, model, content, params };
+  return { model, content, params };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
@@ -126,7 +125,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function ContentEditor() {
-  const { url, model, content } = useLoaderData<LoaderDataType>();
+  const { model, content } = useLoaderData<LoaderDataType>();
 
   const { contentSheetState } = useContentStore((state) => state);
   const { files } = useMediaStore((state) => state);
@@ -197,23 +196,10 @@ export default function ContentEditor() {
         model={model}
       />
 
-      <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url}>
+      <AddContentSheet action={Actions.ADD_CONTENT} model={model}>
         <RichTextDialog />
         <SelectMediaDialog files={files} />
       </AddContentSheet>
-
-      {/*
-      {searchParams.get("action") === Actions.EDIT_CONTENT && (
-        <ContentSheet
-          action={Actions.EDIT_CONTENT}
-          model={model}
-          url={url}
-          row={content.find(
-            (row) =>
-              Number.parseInt(searchParams.get("id") as string) === row.id
-          )}
-        />
-      )} */}
     </div>
   );
 }
