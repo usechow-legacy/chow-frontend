@@ -4,18 +4,17 @@ import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useParams, useSearchParams } from "@remix-run/react";
-import { isArray, isObject } from "lodash";
 import useWysiwygState from "~/store/wyiwyg.store";
 import { Label } from "../core/label";
 import useContentStore from "~/store/content.store";
-import {
-  HiArrowsRightLeft,
-  HiOutlinePhoto,
-  HiPlus,
-  HiXMark,
-} from "react-icons/hi2";
+import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
 import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
+
+type ListElementType = {
+  id: number;
+  label: string;
+};
 
 type Props = {
   field: FieldType;
@@ -49,10 +48,6 @@ export default function FieldSwitch({
     selectMediaDialogState.setMedias(field.physical_name, []);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentSheetState.isOpen]);
-
-  useEffect(() => {
-    console.log(values);
-  }, [values]);
 
   switch (field.type) {
     case FieldTypes.TEXT:
@@ -312,89 +307,21 @@ export default function FieldSwitch({
 
       return (
         <div>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={
-              _getSelectChoosenValue(values[field.physical_name] as any) || ""
-            }
-          />
+          <input type="hidden" name={field.physical_name} value={""} />
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={_getSelectChoosenValue(
-              values[field.physical_name] as any
-            )}
-            setSelected={(value) => {
-              if (isManyToMany) {
-                if (isArray(values[field.physical_name])) {
-                  if (
-                    !(values[field.physical_name] as Array<number>).includes(
-                      value
-                    )
-                  ) {
-                    setValues({
-                      ...values,
-                      [field.physical_name]: [
-                        ...(values[field.physical_name] as Array<number>),
-                        value,
-                      ],
-                    });
-                  }
-                } else {
-                  setValues({
-                    ...values,
-                    [field.physical_name]: [value],
-                  });
-                }
-              } else {
-                setValues({
-                  ...values,
-                  [field.physical_name]: value,
-                });
-              }
+            selected={
+              (values[field.physical_name] as Array<ListElementType>) ?? []
+            }
+            setSelected={(valuesToAdd) => {
+              console.log({ ...values, [field.physical_name]: valuesToAdd });
+              setValues({ ...values, [field.physical_name]: valuesToAdd });
             }}
             required={field.required}
+            multiple={isManyToMany}
           />
-
-          {isManyToMany &&
-            isArray(values[field.physical_name]) &&
-            (values[field.physical_name] as Array<number>).length > 0 && (
-              <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg mt-2">
-                {(values[field.physical_name] as Array<number>).map(
-                  (relationSelectedValue) => (
-                    <div
-                      key={relationSelectedValue}
-                      className="w-full border border-gray-84 p-2 rounded-lg flex flex-col space-y-4 bg-white"
-                    >
-                      <div className="flex flex-row space-x-2 justify-between items-center w-full">
-                        <div className="flex flex-row space-x-2 justify-center items-center">
-                          <HiArrowsRightLeft />
-
-                          <p className="text-black text-opacity-70 text-sm font-medium">
-                            {relationSelectedValue}
-                          </p>
-                        </div>
-
-                        <HiXMark
-                          size={16}
-                          className="cursor-pointer stroke-1"
-                          onClick={() => {
-                            setValues({
-                              ...values,
-                              [field.physical_name]: (
-                                values[field.physical_name] as Array<number>
-                              ).filter((f) => f !== relationSelectedValue),
-                            });
-                          }}
-                        />
-                      </div>
-                    </div>
-                  )
-                )}
-              </div>
-            )}
         </div>
       );
     }
@@ -403,11 +330,3 @@ export default function FieldSwitch({
       return <div>Non supportato</div>;
   }
 }
-
-const _getSelectChoosenValue = (value: unknown) => {
-  if (value === undefined || value === null) {
-    return 0;
-  }
-
-  return isObject(value) ? (value as { id: number }).id : (value as number);
-};

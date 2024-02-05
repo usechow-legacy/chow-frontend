@@ -1,15 +1,22 @@
 import { Fragment } from "react";
 import { Listbox, Transition } from "@headlessui/react";
 import { Label } from "./label";
-import { HiChevronDown } from "react-icons/hi2";
+import { HiArrowsRightLeft, HiChevronDown, HiXMark } from "react-icons/hi2";
+import { isArray } from "lodash";
+
+type ListElementType = {
+  id: number;
+  label: string;
+};
 
 type Props = {
   label?: string;
-  values: Array<{ id: number; label: string }>;
-  selected: number;
-  setSelected: (id: number) => void;
+  values: Array<ListElementType>;
+  selected: Array<ListElementType>;
+  setSelected: (values: Array<ListElementType>) => void;
   disabled?: boolean;
   required?: boolean;
+  multiple?: boolean;
 };
 
 export default function Select({
@@ -19,9 +26,10 @@ export default function Select({
   setSelected,
   disabled = false,
   required = false,
+  multiple = false,
 }: Props) {
   const _getValueById = (id: number) => {
-    return values?.find((value) => (value as any).id === id);
+    return values?.find((value) => value.id === id);
   };
 
   return (
@@ -37,8 +45,20 @@ export default function Select({
         <Listbox
           disabled={disabled}
           value={selected}
-          onChange={(value) => {
-            setSelected(_getValueById(value)?.id ?? values[0].id);
+          onChange={(value: unknown) => {
+            if (multiple) {
+              if (
+                selected.find((selectedValue) => selectedValue.id === value)
+              ) {
+                setSelected(
+                  selected.filter((selectedValue) => selectedValue.id !== value)
+                );
+              } else {
+                setSelected([...selected, _getValueById(value as number)!]);
+              }
+            } else {
+              setSelected([_getValueById(value as number)!]);
+            }
           }}
         >
           <div className="w-full">
@@ -47,8 +67,8 @@ export default function Select({
                 disabled ? "bg-gray-94" : "bg-white"
               }`}
             >
-              {selected ? (
-                _getValueById(selected)?.label
+              {!multiple && selected[0] ? (
+                <span>{selected[0].label}</span>
               ) : (
                 <span className="text-black text-opacity-50">Seleziona...</span>
               )}
@@ -69,13 +89,46 @@ export default function Select({
           </div>
         </Listbox>
       </div>
+
+      {multiple && selected && isArray(selected) && selected.length > 0 && (
+        <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg mt-2">
+          {selected.map((value) => (
+            <div
+              key={value.id}
+              className="w-full border border-gray-84 p-2 rounded-lg flex flex-col space-y-4 bg-white"
+            >
+              <div className="flex flex-row space-x-2 justify-between items-center w-full">
+                <div className="flex flex-row space-x-2 justify-center items-center">
+                  <HiArrowsRightLeft />
+
+                  <p className="text-black text-opacity-70 text-sm font-medium">
+                    {value.label}
+                  </p>
+                </div>
+
+                <HiXMark
+                  size={16}
+                  className="cursor-pointer stroke-1"
+                  onClick={() => {
+                    setSelected(
+                      selected.filter(
+                        (selectedValue) => selectedValue.id !== value.id
+                      )
+                    );
+                  }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 const _buildList = (
-  values: Array<{ id: number; label: string }>,
-  selected: number
+  values: Array<ListElementType>,
+  selectedValues: Array<ListElementType>
 ) => {
   return values.map((value) => (
     <Listbox.Option
@@ -83,7 +136,11 @@ const _buildList = (
       className={({ active }) =>
         `relative cursor-default select-none py-2 px-4 hover:bg-black hover:bg-opacity-5 m-2 rounded ${
           active ? "bg-amber-100 text-amber-900" : "text-gray-900"
-        } ${selected === value.id && "bg-primary bg-opacity-20"}`
+        } ${
+          selectedValues?.find(
+            (selectedElement) => selectedElement.id === value.id
+          ) && "bg-primary bg-opacity-20"
+        }`
       }
       value={value.id}
     >
