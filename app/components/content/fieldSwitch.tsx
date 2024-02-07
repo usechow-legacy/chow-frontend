@@ -10,6 +10,7 @@ import useContentStore from "~/store/content.store";
 import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
 import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
+import { isArray } from "lodash";
 
 type ListElementType = {
   id: number;
@@ -307,7 +308,18 @@ export default function FieldSwitch({
 
       return (
         <div>
-          <input type="hidden" name={field.physical_name} value={""} />
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={
+              values[field.physical_name] &&
+              isArray(values[field.physical_name])
+                ? (values[field.physical_name] as Array<ListElementType>)
+                    .map((element) => element.id)
+                    .join(",")
+                : ""
+            }
+          />
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
@@ -316,12 +328,13 @@ export default function FieldSwitch({
               (values[field.physical_name] as Array<ListElementType>) ?? []
             }
             setSelected={(valuesToAdd) => {
-              console.log({ ...values, [field.physical_name]: valuesToAdd });
               setValues({ ...values, [field.physical_name]: valuesToAdd });
             }}
             required={field.required}
             multiple={isManyToMany}
           />
+
+          <InputMessage type="error" error={error} />
         </div>
       );
     }

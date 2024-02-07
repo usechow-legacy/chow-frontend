@@ -1,3 +1,4 @@
+import { RelationTypes } from "~/constants/relationTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
 import { type FieldType } from "~/interfaces/fields/field.type";
 import {
@@ -144,9 +145,18 @@ export const validateContentData: ValidateContentDataType = ({
             },
           }
         );
-        result[field.physical_name] = Number.parseInt(
-          data.get(field.physical_name) as string
-        );
+
+        if (field.relation.relation_type === RelationTypes.MANY_TO_MANY) {
+          result[field.physical_name] = (
+            data.get(field.physical_name) as string
+          ).split(",");
+        } else {
+          result[field.physical_name] = [
+            (result[field.physical_name] = Number.parseInt(
+              data.get(field.physical_name) as string
+            )),
+          ];
+        }
 
         break;
       }
