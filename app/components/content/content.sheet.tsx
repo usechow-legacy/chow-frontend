@@ -13,20 +13,23 @@ import InputMessage from "../ui/inputMessage";
 type Props = {
   model: ModelType;
   action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
-  row?: { [key: string]: unknown };
   children?: React.ReactNode;
 };
 
-export default function AddContentSheet({
-  model,
-  action,
-  row,
-  children,
-}: Props) {
+export default function AddContentSheet({ model, action, children }: Props) {
   const { contentSheetState } = useContentStore((state) => state);
   const fetcher = useFetcher();
 
-  const [values, setValues] = useState(getValues(action, model.fields, row));
+  const [values, setValues] = useState(
+    getValues(action, model.fields, contentSheetState.row)
+  );
+
+  useEffect(() => {
+    if (contentSheetState.action === Actions.EDIT_CONTENT) {
+      setValues(contentSheetState.row as { [key: string]: unknown });
+    }
+  }, [contentSheetState.action, contentSheetState.row]);
+
   const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
   const [formState, setFormState] = useState<{
     [key: string]: {
@@ -93,7 +96,13 @@ export default function AddContentSheet({
       >
         <input type="hidden" name="action" value={action} />
 
-        {row && <input type="hidden" name="id" value={row.id as string} />}
+        {contentSheetState.row && (
+          <input
+            type="hidden"
+            name="id"
+            value={contentSheetState.row.id as string}
+          />
+        )}
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
           {model?.fields?.map((field) => (

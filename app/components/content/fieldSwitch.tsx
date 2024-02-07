@@ -11,10 +11,16 @@ import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
 import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import { isArray } from "lodash";
+import { MediaType } from "~/interfaces/media.type";
 
 type ListElementType = {
   id: number;
   label: string;
+};
+
+type RelationDataType = {
+  label: string;
+  values: Array<{ [key: string]: unknown }>;
 };
 
 type Props = {
@@ -46,7 +52,14 @@ export default function FieldSwitch({
   } = useContentStore((state) => state);
 
   useEffect(() => {
-    selectMediaDialogState.setMedias(field.physical_name, []);
+    if (contentSheetState.isOpen) {
+      selectMediaDialogState.setMedias(
+        field.physical_name,
+        values[field.physical_name] as Array<MediaType>
+      );
+    } else {
+      selectMediaDialogState.setMedias(field.physical_name, []);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentSheetState.isOpen]);
 
@@ -312,9 +325,9 @@ export default function FieldSwitch({
             type="hidden"
             name={field.physical_name}
             value={
-              values[field.physical_name] &&
-              isArray(values[field.physical_name])
-                ? (values[field.physical_name] as Array<ListElementType>)
+              (values[field.physical_name] as RelationDataType)?.values &&
+              isArray((values[field.physical_name] as RelationDataType)?.values)
+                ? (values[field.physical_name] as RelationDataType)?.values
                     .map((element) => element.id)
                     .join(",")
                 : ""
@@ -324,11 +337,18 @@ export default function FieldSwitch({
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={
-              (values[field.physical_name] as Array<ListElementType>) ?? []
-            }
+            selected={_getSelectedValues(
+              values[field.physical_name],
+              field.relation.physical_name
+            )}
             setSelected={(valuesToAdd) => {
-              setValues({ ...values, [field.physical_name]: valuesToAdd });
+              setValues({
+                ...values,
+                [field.physical_name]: {
+                  label: field.relation.physical_name,
+                  values: [...valuesToAdd],
+                },
+              });
             }}
             required={field.required}
             multiple={isManyToMany}
@@ -343,3 +363,22 @@ export default function FieldSwitch({
       return <div>Non supportato</div>;
   }
 }
+
+type GetSelectedValueType = (
+  relationData: unknown,
+  label: string
+) => Array<ListElementType>;
+
+const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
+  if (!relationData && !(relationData as RelationDataType)?.values) return [];
+  const values = (relationData as RelationDataType).values;
+
+  if (!values) return [];
+
+  const result = values.map((value) => ({
+    id: value.id as number,
+    label: (value.label as string) ?? (value[label] as string),
+  }));
+
+  return result;
+};

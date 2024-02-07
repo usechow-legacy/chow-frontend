@@ -46,18 +46,26 @@ export default function Select({
           disabled={disabled}
           value={selected}
           onChange={(value: unknown) => {
+            const currentSelectedElement = _getValueById(value as number);
+
             if (multiple) {
               if (
-                selected.find((selectedValue) => selectedValue.id === value)
+                selected.find(
+                  (selectedValue) =>
+                    selectedValue.id === currentSelectedElement?.id
+                )
               ) {
                 setSelected(
-                  selected.filter((selectedValue) => selectedValue.id !== value)
+                  selected.filter(
+                    (selectedValue) =>
+                      selectedValue.id !== currentSelectedElement?.id
+                  )
                 );
               } else {
-                setSelected([...selected, _getValueById(value as number)!]);
+                setSelected([...selected, currentSelectedElement!]);
               }
             } else {
-              setSelected([_getValueById(value as number)!]);
+              setSelected([currentSelectedElement!]);
             }
           }}
         >

@@ -6,9 +6,15 @@ import { type MediaType } from "~/interfaces/media.type";
 type ContentState = {
   contentSheetState: DialogState & {
     action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined;
+    row: { [key: string]: unknown } | undefined;
     setIsOpenAndAction: (
       isOpen: boolean,
       action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined
+    ) => void;
+    setIsOpenAndActionAndRowId: (
+      isOpen: boolean,
+      action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
+      row: { [key: string]: unknown }
     ) => void;
   };
   richTextEditorDialogState: DialogState;
@@ -40,6 +46,16 @@ const useContentStore = create<ContentState>((set) => ({
     setIsOpenAndAction: (isOpen, action) =>
       set((state) => ({
         contentSheetState: { ...state.contentSheetState, isOpen, action },
+      })),
+    row: undefined,
+    setIsOpenAndActionAndRowId: (isOpen, action, row) =>
+      set((state) => ({
+        contentSheetState: {
+          ...state.contentSheetState,
+          isOpen,
+          action,
+          row,
+        },
       })),
   },
   richTextEditorDialogState: {

@@ -137,6 +137,8 @@ export const validateContentData: ValidateContentDataType = ({
       }
 
       case FieldTypes.RELATION: {
+        console.log({ relation: data.get(field.physical_name) as string });
+
         fieldErrors[field.physical_name] = validateNumber(
           Number.parseInt(data.get(field.physical_name) as string),
           {

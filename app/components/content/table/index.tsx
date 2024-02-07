@@ -1,4 +1,3 @@
-import { useNavigate } from "@remix-run/react";
 import type { ColumnDef } from "@tanstack/react-table";
 import {
   flexRender,
@@ -8,6 +7,7 @@ import {
 import Actions from "~/constants/actions.constants";
 import CellComponent from "./cell";
 import type { ModelType } from "~/interfaces/models/model.type";
+import useContentStore from "~/store/content.store";
 
 type Props = {
   columns: ColumnDef<any>[];
@@ -16,7 +16,7 @@ type Props = {
 };
 
 export default function Table({ columns, data, model }: Props) {
-  const navigate = useNavigate();
+  const { contentSheetState } = useContentStore((state) => state);
 
   const table = useReactTable({
     columns,
@@ -49,21 +49,27 @@ export default function Table({ columns, data, model }: Props) {
         ))}
       </thead>
       <tbody className="">
-        {table.getRowModel().rows.map((row) => (
-          <tr
-            key={row.id}
-            className="cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
-            onClick={() =>
-              navigate(`?action=${Actions.EDIT_CONTENT}&id=${row.original.id}`)
-            }
-          >
-            {row.getVisibleCells().map((cell) => (
-              <td key={cell.id} className="px-8 py-4 w-fit">
-                <CellComponent cell={cell} model={model} />
-              </td>
-            ))}
-          </tr>
-        ))}
+        {table.getRowModel().rows.map((row) => {
+          return (
+            <tr
+              key={row.id}
+              className="cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
+              onClick={() => {
+                contentSheetState.setIsOpenAndActionAndRowId(
+                  true,
+                  Actions.EDIT_CONTENT,
+                  row.original
+                );
+              }}
+            >
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id} className="px-8 py-4 w-fit">
+                  <CellComponent cell={cell} model={model} />
+                </td>
+              ))}
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

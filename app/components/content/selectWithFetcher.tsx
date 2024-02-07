@@ -9,6 +9,7 @@ type ListElementType = {
 
 type Props = {
   label?: string;
+  defaultSelected?: Array<ListElementType>;
   selected: Array<ListElementType>;
   labelFieldName: string;
   url: string;
@@ -19,6 +20,7 @@ type Props = {
 
 export default function SelectWithFetcher({
   label,
+  defaultSelected = [],
   selected = [],
   labelFieldName,
   url,
@@ -26,7 +28,9 @@ export default function SelectWithFetcher({
   required = false,
   multiple = false,
 }: Props) {
-  const [data, setData] = useState<Array<{ id: number; label: string }>>([]);
+  const [data, setData] = useState<Array<{ id: number; label: string }>>([
+    ...selected,
+  ]);
   const fetcher = useFetcher();
 
   useEffect(() => {
