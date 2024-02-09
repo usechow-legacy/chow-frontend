@@ -12,16 +12,15 @@ import InputMessage from "../ui/inputMessage";
 
 type Props = {
   model: ModelType;
-  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
   children?: React.ReactNode;
 };
 
-export default function AddContentSheet({ model, action, children }: Props) {
+export default function AddContentSheet({ model, children }: Props) {
   const { contentSheetState } = useContentStore((state) => state);
   const fetcher = useFetcher();
 
   const [values, setValues] = useState(
-    getValues(action, model.fields, contentSheetState.row)
+    getValues(contentSheetState.action, model.fields, contentSheetState.row)
   );
 
   useEffect(() => {
@@ -94,7 +93,7 @@ export default function AddContentSheet({ model, action, children }: Props) {
         method="POST"
         className="flex flex-col justify-between flex-1 h-full"
       >
-        <input type="hidden" name="action" value={action} />
+        <input type="hidden" name="action" value={contentSheetState.action} />
 
         {contentSheetState.row && (
           <input
@@ -128,7 +127,10 @@ export default function AddContentSheet({ model, action, children }: Props) {
           <Button
             className="w-full"
             type="submit"
-            loading={formState[action]?.isLoading}
+            loading={
+              contentSheetState.action &&
+              formState[contentSheetState.action]?.isLoading
+            }
           >
             Salva
           </Button>
@@ -141,10 +143,11 @@ export default function AddContentSheet({ model, action, children }: Props) {
 }
 
 const getValues = (
-  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT,
+  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
   fields: Array<FieldType> | undefined,
   row: { [key: string]: unknown } | undefined
 ) => {
+  if (action !== Actions.EDIT_CONTENT) return {};
   if (!fields || !row) return {};
 
   let values: { [key: string]: unknown } = {};

@@ -1,6 +1,7 @@
 import { type ActionFunction, type LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
+import { isArray } from "lodash";
 import { useEffect, useMemo, useState } from "react";
 import AddContentSheet from "~/components/content/content.sheet";
 import RichTextDialog from "~/components/content/richText/richTextDialog";
@@ -94,9 +95,9 @@ export const action: ActionFunction = async ({ request, params }) => {
       } else {
         return updateContent({
           apiKey: project.apiKey!,
-          model: modelResponse.data.id,
+          model: modelResponse.data,
           id: Number.parseInt(body.get("id") as string),
-          data: {},
+          body,
         });
       }
     }
@@ -192,11 +193,11 @@ export default function ContentEditor() {
 
       <Table
         columns={columns}
-        data={content.map((row) => row) || []}
+        data={content && isArray(content) ? content?.map((row) => row) : []}
         model={model}
       />
 
-      <AddContentSheet action={Actions.ADD_CONTENT} model={model}>
+      <AddContentSheet model={model}>
         <RichTextDialog />
         <SelectMediaDialog files={files} />
       </AddContentSheet>
