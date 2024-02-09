@@ -141,16 +141,40 @@ const _getCellValue = (
     }
 
     case FieldTypes.RELATION: {
-      const relation = value as { [key: string]: unknown };
+      const relation = value as {
+        label: string;
+        values: Array<{ [key: string]: unknown }>;
+      };
       if (!relation) {
         return "Relazione non presente";
       }
 
-      return relation[field.relation.physical_name];
+      return _getRelationValue(relation.label, relation.values);
     }
 
     default: {
       return "Campo non supportato";
     }
   }
+};
+
+const _getRelationValue = (
+  label: string,
+  values: Array<{ [key: string]: unknown }>
+) => {
+  if (!values) {
+    return "Relazione non presente";
+  }
+
+  if (values.length === 1) {
+    return values[0][label];
+  }
+
+  return (
+    <div className="flex items-center w-full">
+      <div className="p-2 bg-gray-40 bg-opacity-25 rounded-md w-full flex items-center justify-center">
+        <span className="text-black text-sm">{values.length} elementi</span>
+      </div>
+    </div>
+  );
 };

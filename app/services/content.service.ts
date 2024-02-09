@@ -87,9 +87,9 @@ export const addContent: AddContent = async ({ apiKey, model, body }) => {
 
 export type UpdateContentInput = {
   apiKey: string;
-  model: number;
+  model: ModelType;
   id: number;
-  data: { [key: string]: unknown };
+  body: FormData;
 };
 export type UpdateContent = (
   input: UpdateContentInput
@@ -99,25 +99,28 @@ export const updateContent: UpdateContent = async ({
   apiKey,
   model,
   id,
-  data,
+  body,
 }) => {
   try {
+    const fields = model.fields?.map((field) => field) || [];
+    const data = validateContentData({ data: body, fields });
+
     const response = await fetch(buildApiLink(`/content/${id}`), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         "x-api-key": apiKey,
-        model: model.toString(),
+        model: model.id.toString(),
       },
       body: JSON.stringify(data),
     });
 
-    if (response.status !== 200) {
-      console.log({ status: response.status, error: await response.json() });
-      throw new Error("SERVER_ERROR");
+    if (response.status === 200) {
+      return { success: true, data: {} };
     }
 
-    return { success: true, data: {} };
+    console.log({ status: response.status, error: await response.json() });
+    throw new Error(Errors.SERVER_ERROR);
   } catch (error) {
     logger.error({
       message: `updateContent: ${apiKey}`,
@@ -127,7 +130,11 @@ export const updateContent: UpdateContent = async ({
       return { success: false, error: error.name, data: error.data };
     }
 
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { generic: "Si è verificato un errore, riprova più tardi." },
+    };
   }
 };
 

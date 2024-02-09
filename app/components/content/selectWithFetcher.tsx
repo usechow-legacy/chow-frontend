@@ -2,24 +2,35 @@ import { useEffect, useState } from "react";
 import { useFetcher } from "@remix-run/react";
 import Select from "../core/select";
 
+type ListElementType = {
+  id: number;
+  label: string;
+};
+
 type Props = {
   label?: string;
-  selected: number;
+  defaultSelected?: Array<ListElementType>;
+  selected: Array<ListElementType>;
   labelFieldName: string;
   url: string;
-  setSelected: (id: number) => void;
+  setSelected: (values: Array<ListElementType>) => void;
   required?: boolean;
+  multiple?: boolean;
 };
 
 export default function SelectWithFetcher({
   label,
-  selected = 0,
+  defaultSelected = [],
+  selected = [],
   labelFieldName,
   url,
   setSelected,
   required = false,
+  multiple = false,
 }: Props) {
-  const [data, setData] = useState<Array<{ id: number; label: string }>>([]);
+  const [data, setData] = useState<Array<{ id: number; label: string }>>([
+    ...selected,
+  ]);
   const fetcher = useFetcher();
 
   useEffect(() => {
@@ -29,7 +40,7 @@ export default function SelectWithFetcher({
   useEffect(() => {
     if (fetcher.data) {
       setData(
-        fetcher.data?.data?.map((value: any) => ({
+        (fetcher.data as any)?.data?.map((value: any) => ({
           id: value.id,
           label: value[labelFieldName],
         }))
@@ -44,6 +55,7 @@ export default function SelectWithFetcher({
       selected={selected}
       setSelected={setSelected}
       required={required}
+      multiple={multiple}
     />
   );
 }

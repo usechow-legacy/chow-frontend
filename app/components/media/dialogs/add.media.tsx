@@ -140,8 +140,6 @@ export default function AddMediaDialog({ action }: Props) {
                     }}
                   />
                 </div>
-
-                {/* <div className="h-1.5 rounded-lg w-full bg-black"></div> */}
               </div>
             ))}
           </div>

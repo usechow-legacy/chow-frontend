@@ -35,26 +35,46 @@ export default function AdvancedOptions({
   const [numberType, setNumberType] = useState<number>(
     field?.type || FieldTypes.NUMBER
   );
-  const [relationModel, setRelationModel] = useState<number>(
-    field?.relation?.relation_model_id || models[0]?.id || 0
+  const [relationModel, setRelationModel] = useState<
+    Array<{
+      id: number;
+      label: string;
+    }>
+  >(
+    field?.relation?.relation_model_id
+      ? [
+          {
+            id:
+              models.find(
+                (model) => model.id === field.relation.relation_model_id
+              )?.id ?? 0,
+            label:
+              models.find(
+                (model) => model.id === field.relation.relation_model_id
+              )?.logical_name ?? "",
+          },
+        ]
+      : [{ id: models[0]?.id || 0, label: models[0]?.physical_name }]
   );
+
   const [relationType, setRelationType] = useState<number>(
     relationTypesConstants.find(
       (currentRelationType) =>
         currentRelationType.value === field?.relation?.relation_type
     )?.id || 0
   );
-  const [relationLabel, setRelationLabel] = useState<number>(
-    field?.relation?.relation_label_field_id || 0
-  );
+
   const [selectedModelFields, setSelectedModelFields] = useState<
     Array<FieldType>
   >([]);
 
+  const [relationLabel, setRelationLabel] = useState<
+    Array<{ id: number; label: string }>
+  >([{ id: 0, label: "" }]);
+
   useEffect(() => {
     if (type === FieldTypes.RELATION) {
-      const model = models.find((model) => model.id === relationModel);
-
+      const model = models.find((model) => model.id === relationModel[0].id);
       if (model) {
         fetch(`/api/${params.projectSlug}/models/${model.physical_name}`).then(
           (response) => {
@@ -67,6 +87,17 @@ export default function AdvancedOptions({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relationModel]);
+
+  useEffect(() => {
+    if (selectedModelFields || selectedModelFields[0]) {
+      setRelationLabel([
+        {
+          id: selectedModelFields[0]?.id || 0,
+          label: selectedModelFields[0]?.logical_name || "",
+        },
+      ]);
+    }
+  }, [selectedModelFields]);
 
   switch (type) {
     case FieldTypes.TEXT:
@@ -144,11 +175,15 @@ export default function AdvancedOptions({
     case FieldTypes.RELATION:
       return (
         <div className="space-y-4">
-          <input type="hidden" name="relation_model_id" value={relationModel} />
+          <input
+            type="hidden"
+            name="relation_model_id"
+            value={relationModel[0].id}
+          />
           <input
             type="hidden"
             name="relation_label_field_id"
-            value={relationLabel}
+            value={relationLabel[0].id}
           />
           <input
             type="hidden"

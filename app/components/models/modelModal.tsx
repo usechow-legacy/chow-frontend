@@ -96,15 +96,6 @@ export default function ModelModal({
                         selectedElement={selectedFieldType}
                         setSelectedElement={setSelectedFieldType}
                       />
-                      {/* <Input
-                        type={"text"}
-                        name={"type"}
-                        label="Tipo"
-                        placeholder="Tipo"
-                        defaultValue={
-                          field?.type ? fieldTypes[field.type].logicalName : ""
-                        }
-                      /> */}
                     </div>
                   </div>
 
