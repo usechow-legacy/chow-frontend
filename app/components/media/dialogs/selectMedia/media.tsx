@@ -6,7 +6,7 @@ type Props = {
   name: string;
   createdAt: Date;
   url: string;
-  selected: number | undefined;
+  isSelected: boolean;
   setSelected: React.Dispatch<SetStateAction<number | undefined>>;
 };
 
@@ -15,13 +15,13 @@ export default function Media({
   name,
   createdAt,
   url,
-  selected,
+  isSelected,
   setSelected,
 }: Props) {
   return (
     <div
       className={`w-64 flex flex-col space-y-2 rounded-lg border ${
-        selected === id
+        isSelected
           ? "bg-primary bg-opacity-25 border-primary h-min"
           : "border-white"
       }`}

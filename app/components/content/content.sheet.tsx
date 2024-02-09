@@ -11,24 +11,24 @@ import { type ServiceResponse } from "~/interfaces/core.type";
 import InputMessage from "../ui/inputMessage";
 
 type Props = {
-  url: string;
   model: ModelType;
-  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT;
-  row?: { [key: string]: unknown };
   children?: React.ReactNode;
 };
 
-export default function AddContentSheet({
-  url,
-  model,
-  action,
-  row,
-  children,
-}: Props) {
+export default function AddContentSheet({ model, children }: Props) {
   const { contentSheetState } = useContentStore((state) => state);
   const fetcher = useFetcher();
 
-  const [values, setValues] = useState(getValues(action, model.fields, row));
+  const [values, setValues] = useState(
+    getValues(contentSheetState.action, model.fields, contentSheetState.row)
+  );
+
+  useEffect(() => {
+    if (contentSheetState.action === Actions.EDIT_CONTENT) {
+      setValues(contentSheetState.row as { [key: string]: unknown });
+    }
+  }, [contentSheetState.action, contentSheetState.row]);
+
   const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
   const [formState, setFormState] = useState<{
     [key: string]: {
@@ -93,9 +93,15 @@ export default function AddContentSheet({
         method="POST"
         className="flex flex-col justify-between flex-1 h-full"
       >
-        <input type="hidden" name="action" value={action} />
+        <input type="hidden" name="action" value={contentSheetState.action} />
 
-        {row && <input type="hidden" name="id" value={row.id as string} />}
+        {contentSheetState.row && (
+          <input
+            type="hidden"
+            name="id"
+            value={contentSheetState.row.id as string}
+          />
+        )}
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
           {model?.fields?.map((field) => (
@@ -104,7 +110,6 @@ export default function AddContentSheet({
               field={field}
               values={values}
               setValues={setValues}
-              url={url}
               relation={field.relation}
               error={errors?.[field.physical_name]}
             />
@@ -122,7 +127,10 @@ export default function AddContentSheet({
           <Button
             className="w-full"
             type="submit"
-            loading={formState[action]?.isLoading}
+            loading={
+              contentSheetState.action &&
+              formState[contentSheetState.action]?.isLoading
+            }
           >
             Salva
           </Button>
@@ -135,10 +143,11 @@ export default function AddContentSheet({
 }
 
 const getValues = (
-  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT,
+  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
   fields: Array<FieldType> | undefined,
   row: { [key: string]: unknown } | undefined
 ) => {
+  if (action !== Actions.EDIT_CONTENT) return {};
   if (!fields || !row) return {};
 
   let values: { [key: string]: unknown } = {};

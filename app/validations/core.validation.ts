@@ -123,3 +123,36 @@ export const validateFile: ValidateFileType = (value, config) => {
 
   return false;
 };
+
+export type ValidateArrayInputType = {
+  required?: ValidationParamType;
+  minLength?: ValidationParamType<number>;
+  maxLength?: ValidationParamType<number>;
+};
+
+export type ValidateArrayType<T> = (
+  value: Array<T>,
+  config: ValidateArrayInputType
+) => string | false;
+
+export const validateArray: ValidateArrayType<unknown> = (value, config) => {
+  if (config.required?.value && !value.length) {
+    return config.required.message || "Seleziona almeno un elemento.";
+  }
+
+  if (config.minLength?.value && config.minLength.value > value.length) {
+    return (
+      config.minLength.message ||
+      `Seleziona almeno ${config.minLength.value} elementi.`
+    );
+  }
+
+  if (config.maxLength?.value && config.maxLength.value < value.length) {
+    return (
+      config.maxLength.message ||
+      `Seleziona al massimo ${config.maxLength.value} elementi.`
+    );
+  }
+
+  return false;
+};

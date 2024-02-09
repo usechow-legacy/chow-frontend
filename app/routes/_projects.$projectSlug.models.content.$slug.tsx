@@ -1,12 +1,14 @@
 import { type ActionFunction, type LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { createColumnHelper } from "@tanstack/react-table";
+import { isArray } from "lodash";
 import { useEffect, useMemo, useState } from "react";
 import AddContentSheet from "~/components/content/content.sheet";
 import RichTextDialog from "~/components/content/richText/richTextDialog";
 import Table from "~/components/content/table";
 import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
+import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -18,6 +20,7 @@ import {
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import useContentStore from "~/store/content.store";
+import useMediaStore from "~/store/media.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ParamsType = {
@@ -26,7 +29,6 @@ type ParamsType = {
 };
 
 type LoaderDataType = {
-  url: string;
   content: Array<any>;
   model: ModelType;
   params: ParamsType;
@@ -58,7 +60,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const content = await contentResponse.json();
 
-  return { url: new URL(request.url).pathname, model, content, params };
+  return { model, content, params };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
@@ -93,9 +95,9 @@ export const action: ActionFunction = async ({ request, params }) => {
       } else {
         return updateContent({
           apiKey: project.apiKey!,
-          model: modelResponse.data.id,
+          model: modelResponse.data,
           id: Number.parseInt(body.get("id") as string),
-          data: {},
+          body,
         });
       }
     }
@@ -124,9 +126,10 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function ContentEditor() {
-  const { url, model, content } = useLoaderData<LoaderDataType>();
+  const { model, content } = useLoaderData<LoaderDataType>();
 
   const { contentSheetState } = useContentStore((state) => state);
+  const { files } = useMediaStore((state) => state);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -190,26 +193,14 @@ export default function ContentEditor() {
 
       <Table
         columns={columns}
-        data={content.map((row) => row) || []}
+        data={content && isArray(content) ? content?.map((row) => row) : []}
         model={model}
       />
 
-      <AddContentSheet action={Actions.ADD_CONTENT} model={model} url={url}>
+      <AddContentSheet model={model}>
         <RichTextDialog />
+        <SelectMediaDialog files={files} />
       </AddContentSheet>
-
-      {/*
-      {searchParams.get("action") === Actions.EDIT_CONTENT && (
-        <ContentSheet
-          action={Actions.EDIT_CONTENT}
-          model={model}
-          url={url}
-          row={content.find(
-            (row) =>
-              Number.parseInt(searchParams.get("id") as string) === row.id
-          )}
-        />
-      )} */}
     </div>
   );
 }

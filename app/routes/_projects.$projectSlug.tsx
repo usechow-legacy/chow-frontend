@@ -7,10 +7,9 @@ import { json } from "@remix-run/node";
 import type { ProjectType } from "../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import { Outlet, useLoaderData, useSearchParams } from "@remix-run/react";
+import { Outlet, useLoaderData } from "@remix-run/react";
 import { Sidebar } from "~/components/layout";
 import type { UserType } from "~/interfaces/common";
-import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import Actions from "~/constants/actions.constants";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAllMedia } from "~/services/media.service";
@@ -91,8 +90,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function Project() {
-  const [searchParams] = useSearchParams();
-  const { url, project, files } = useLoaderData<LoaderData>();
+  const { project, files } = useLoaderData<LoaderData>();
   const addFilesToMediaState = useMediaState((state) => state.addFiles);
   const setActiveProject = useProjectState((state) => state.setActiveProject);
 
@@ -111,10 +109,6 @@ export default function Project() {
     <div className="flex flex-row w-full h-full">
       <Sidebar project={project} />
       <Outlet />
-
-      {searchParams.get(Actions.SELECT_MEDIA) && (
-        <SelectMediaDialog url={url} files={files as any} />
-      )}
 
       <SectionDialog />
 
