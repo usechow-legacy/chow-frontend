@@ -9,6 +9,7 @@ type Props = {
   selected: number;
   setSelected: (id: number) => void;
   disabled?: boolean;
+  required?: boolean;
 };
 
 export default function Select({
@@ -17,6 +18,7 @@ export default function Select({
   selected,
   setSelected,
   disabled = false,
+  required = false,
 }: Props) {
   const _getValueById = (id: number) => {
     return values?.find((value) => (value as any).id === id);
@@ -24,7 +26,12 @@ export default function Select({
 
   return (
     <div className="relative">
-      {label && <Label>{label}</Label>}
+      {label && (
+        <Label>
+          {label}
+          {required && <span className="text-error ml-0.5">*</span>}
+        </Label>
+      )}
 
       <div className="flex flex-row items-center border rounded-lg border-gray-84">
         <Listbox

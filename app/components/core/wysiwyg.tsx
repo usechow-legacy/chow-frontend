@@ -28,6 +28,7 @@ export interface Props {
   info?: string | undefined;
   value: string | undefined;
   setValue: React.Dispatch<React.SetStateAction<string | undefined>>;
+  required?: boolean;
 }
 
 const theme = {
@@ -292,7 +293,13 @@ function FloatingMenuPlugin() {
   );
 }
 
-export default function Wysiwyg({ label, info, value, setValue }: Props) {
+export default function Wysiwyg({
+  label,
+  info,
+  value,
+  setValue,
+  required,
+}: Props) {
   const initialConfig = {
     namespace: "Editor",
     theme,
@@ -319,6 +326,7 @@ export default function Wysiwyg({ label, info, value, setValue }: Props) {
         <Label>
           <div className="flex flex-row justify-center">
             {label}
+            {required && <span className="text-error ml-0.5">*</span>}
             <Help text={info} />
           </div>
         </Label>

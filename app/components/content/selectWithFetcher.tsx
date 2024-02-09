@@ -8,6 +8,7 @@ type Props = {
   labelFieldName: string;
   url: string;
   setSelected: (id: number) => void;
+  required?: boolean;
 };
 
 export default function SelectWithFetcher({
@@ -16,6 +17,7 @@ export default function SelectWithFetcher({
   labelFieldName,
   url,
   setSelected,
+  required = false,
 }: Props) {
   const [data, setData] = useState<Array<{ id: number; label: string }>>([]);
   const fetcher = useFetcher();
@@ -41,6 +43,7 @@ export default function SelectWithFetcher({
       values={data}
       selected={selected}
       setSelected={setSelected}
+      required={required}
     />
   );
 }

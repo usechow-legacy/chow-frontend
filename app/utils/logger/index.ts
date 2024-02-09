@@ -1,4 +1,4 @@
-import pino from "pino";
+import pino, { Logger } from "pino";
 
 const token = process.env.LOGTAIL_TOKEN;
 
@@ -7,7 +7,7 @@ const transport = pino.transport({
   options: { sourceToken: token },
 });
 
-let logger;
+let logger: Logger;
 
 if (process.env.NODE_ENV !== "development") {
   logger = pino(transport);

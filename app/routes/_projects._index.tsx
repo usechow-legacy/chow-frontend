@@ -3,8 +3,8 @@ import type {
   LoaderFunction,
   MetaFunction,
 } from "@remix-run/node";
-import { json, redirect } from "@remix-run/node";
-import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
+import { json } from "@remix-run/node";
+import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
 import Button from "~/components/core/button";
 import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
@@ -41,10 +41,7 @@ export const action: ActionFunction = async ({ request }) => {
   switch (action) {
     case Actions.ADD_PROJECT: {
       const response = await addProject(accessToken, body);
-
-      if (response.success) {
-        return redirect("/");
-      }
+      console.log({ response });
 
       return response;
     }
@@ -55,10 +52,8 @@ export const action: ActionFunction = async ({ request }) => {
 };
 
 export default function Index() {
-  const [searchParams] = useSearchParams();
-  const { url, projects } = useLoaderData<LoaderDataType>();
-  const navigate = useNavigate();
-  const setProjects = useProjectState((state) => state.setProjects);
+  const { projects } = useLoaderData<LoaderDataType>();
+  const { setProjects, projectDialogState } = useProjectState((state) => state);
 
   useEffect(() => {
     if (setProjects) {
@@ -70,7 +65,11 @@ export default function Index() {
     <div className="flex flex-col h-full px-4 py-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
-        <Button onClick={() => navigate("?action=add_project")}>
+        <Button
+          onClick={() => {
+            projectDialogState.setIsOpen(true);
+          }}
+        >
           Crea un progetto
         </Button>
       </div>
@@ -87,9 +86,7 @@ export default function Index() {
         </div>
       )}
 
-      {searchParams.get("action") === "add_project" && (
-        <AddProjectDialog url={url} />
-      )}
+      <AddProjectDialog />
     </div>
   );
 }

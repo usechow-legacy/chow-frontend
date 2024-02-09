@@ -2,6 +2,8 @@ import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
+import { type ModelType } from "~/interfaces/models/model.type";
+import { validateContentData } from "~/utils";
 import logger from "~/utils/logger";
 
 export type GetRelationDataInput = {
@@ -42,38 +44,44 @@ export const getRelationData: GetRelationData = async ({ apiKey, id }) => {
 
 export type AddContentInput = {
   apiKey: string;
-  model: number;
-  data: { [key: string]: unknown };
+  model: ModelType;
+  body: FormData;
 };
 export type AddContent = (
   input: AddContentInput
-) => Promise<ServiceResponse<{ [key: string]: unknown }>>;
+) => Promise<ServiceResponse<{ [key: string]: unknown } | undefined>>;
 
-export const addContent: AddContent = async ({ apiKey, model, data }) => {
+export const addContent: AddContent = async ({ apiKey, model, body }) => {
   try {
+    const fields = model.fields?.map((field) => field) || [];
+    const data = validateContentData({ data: body, fields });
+
     const response = await fetch(buildApiLink(`/content`), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-api-key": apiKey,
-        model: model.toString(),
+        model: model.id.toString(),
       },
       body: JSON.stringify(data),
     });
 
-    if (response.status !== 200) {
-      console.log({ status: response.status, error: await response.json() });
-      throw new Error("SERVER_ERROR");
+    if (response.status === 201) {
+      return { success: true, data: undefined };
     }
 
-    return { success: true, data: {} };
+    throw new Error(Errors.SERVER_ERROR);
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
     console.log({ message: `addContent: ${apiKey}`, error });
-    return { success: false, error: Errors.SERVER_ERROR, data: error };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { generic: "Si è verificato un errore, riprova più tardi." },
+    };
   }
 };
 
