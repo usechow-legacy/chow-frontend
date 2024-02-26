@@ -11,7 +11,7 @@ import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
 import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import { isArray } from "lodash";
-import { MediaType } from "~/interfaces/media.type";
+import { type MediaType } from "~/interfaces/media.type";
 
 type ListElementType = {
   id: number;
@@ -222,7 +222,7 @@ export default function FieldSwitch({
             </Label>
           )}
           <input
-            className="w-64 flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg text-sm"
+            className="flex flex-row items-center w-64 px-4 py-3 text-sm border rounded-lg border-gray-84"
             type="date"
             name={`${field.physical_name}_date`}
             onChange={(e) => {
@@ -261,18 +261,18 @@ export default function FieldSwitch({
 
           {selectMediaDialogState.medias[field.physical_name] &&
           selectMediaDialogState.medias[field.physical_name].length > 0 ? (
-            <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg">
+            <div className="flex flex-col p-2 space-y-2 rounded-lg bg-gray-94">
               {selectMediaDialogState.medias[field.physical_name]?.map(
                 (file) => (
                   <div
                     key={file.name}
-                    className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
+                    className="flex flex-col w-full p-4 space-y-4 bg-white border rounded-lg border-gray-84"
                   >
-                    <div className="flex flex-row space-x-2 justify-between items-center w-full">
-                      <div className="flex flex-row space-x-2 justify-center items-center">
+                    <div className="flex flex-row items-center justify-between w-full space-x-2">
+                      <div className="flex flex-row items-center justify-center space-x-2">
                         <HiOutlinePhoto />
 
-                        <p className="text-black text-opacity-70 text-sm font-medium">
+                        <p className="text-sm font-medium text-black text-opacity-70">
                           {file.name}
                         </p>
                       </div>
@@ -296,7 +296,7 @@ export default function FieldSwitch({
             </div>
           ) : (
             <button
-              className="flex flex-col bg-white border border-gray-84 rounded-lg w-full h-32 items-center justify-center"
+              className="flex flex-col items-center justify-center w-full h-32 bg-white border rounded-lg border-gray-84"
               type="button"
               onClick={() => {
                 selectMediaDialogState.setIsOpenAndFieldAndMultiple(
@@ -306,7 +306,7 @@ export default function FieldSwitch({
                 );
               }}
             >
-              <HiPlus className="text-gray-40 stroke-1" size={24} />
+              <HiPlus className="stroke-1 text-gray-40" size={24} />
               <p className="font-semibold text-gray-40">Carica un file</p>
             </button>
           )}
