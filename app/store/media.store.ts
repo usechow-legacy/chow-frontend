@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import { type DialogState } from '~/interfaces/core.type';
-import type { MediaType } from '~/interfaces/media.type';
+import { create } from "zustand";
+import { type DialogState } from "~/interfaces/core.type";
+import type { MediaType } from "~/interfaces/media.type";
 
 type MediaState = {
   files: Array<MediaType>;

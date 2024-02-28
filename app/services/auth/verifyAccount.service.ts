@@ -1,5 +1,5 @@
-import { isEqual } from 'lodash';
-import { buildApiLink } from '~/constants';
+import _ from "lodash";
+import { buildApiLink } from "~/constants";
 
 type VerifyAccountInput = {
   code: string;
@@ -14,10 +14,10 @@ type VerifyAccountOutput = {
 };
 
 const verifyAccount = async ({ code, email }: VerifyAccountInput): Promise<VerifyAccountOutput> => {
-  const res = await fetch(buildApiLink('/auth/verify-email'), {
-    method: 'POST',
+  const res = await fetch(buildApiLink("/auth/verify-email"), {
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify({
       code,
@@ -25,17 +25,17 @@ const verifyAccount = async ({ code, email }: VerifyAccountInput): Promise<Verif
     }),
   });
 
-  if (isEqual(res.status, 400)) {
+  if (_.isEqual(res.status, 400)) {
     return {
       success: false,
-      formError: 'Il codice inserito è scaduto o non valido.',
+      formError: "Il codice inserito è scaduto o non valido.",
     };
   }
 
-  if (!isEqual(res.status, 200)) {
+  if (!_.isEqual(res.status, 200)) {
     return {
       success: false,
-      formError: 'Si è verificato un errore, riprova più tardi.',
+      formError: "Si è verificato un errore, riprova più tardi.",
     };
   }
 

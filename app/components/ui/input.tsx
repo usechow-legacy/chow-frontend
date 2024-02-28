@@ -1,7 +1,7 @@
 import type { FC, HTMLAttributes } from "react";
 import { useState } from "react";
 import type { IconType } from "react-icons";
-import { isNull } from "lodash";
+import _ from "lodash";
 import InputMessage from "./inputMessage";
 
 export interface Props extends HTMLAttributes<HTMLInputElement> {
@@ -11,17 +11,10 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   name?: string;
   error?: string;
   icon?: IconType;
+  placeholder?: string;
 }
 
-export const Input: FC<Props> = ({
-  type,
-  defaultValue = "",
-  label,
-  name,
-  error,
-  icon,
-  ...props
-}) => {
+export const Input: FC<Props> = ({ type, defaultValue = "", label, name, error, icon, placeholder = "", ...props }) => {
   const [value, setValue] = useState(defaultValue);
   return (
     <div className={"flex flex-col space-y-2"}>
@@ -30,13 +23,12 @@ export const Input: FC<Props> = ({
         {buildIcon(icon)}
         <input
           {...props}
+          placeholder={placeholder}
           value={value ?? ""}
           onChange={(e) => setValue(e.target.value)}
           type={type}
           name={name}
-          className={`w-full outline-none bg-transparent placeholder:text-gray-40 ${
-            isNull(icon) && "px-4"
-          }`}
+          className={`w-full outline-none bg-transparent placeholder:text-gray-40 ${_.isNull(icon) && "px-4"}`}
         />
       </div>
       <InputMessage error={error} type="error" />

@@ -1,12 +1,12 @@
-import { create } from 'zustand';
-import Actions from '~/constants/actions.constants';
-import type { DialogState } from '~/interfaces/core.type';
-import type { FieldType } from '~/interfaces/fields/field.type';
-import type { ModelType } from '~/interfaces/models/model.type';
+import { create } from "zustand";
+import Actions from "~/constants/actions.constants";
+import type { DialogState } from "~/interfaces/core.type";
+import type { FieldType } from "~/interfaces/fields/field.type";
+import type { ModelType } from "~/interfaces/models/model.type";
 
 type SectionDialogStateType = DialogState & {
-  type: 'models' | 'pages' | '';
-  setOpenAndType: (isOpen: boolean, type: 'models' | 'pages' | '') => void;
+  type: "models" | "pages" | "";
+  setOpenAndType: (isOpen: boolean, type: "models" | "pages" | "") => void;
 };
 
 type DeleteSectionDialogStateType = DialogState & {
@@ -68,7 +68,7 @@ const useEditorState = create<EditorState>((set) => ({
   },
   sectionDialogState: {
     isOpen: false,
-    type: '',
+    type: "",
     setIsOpen: (isOpen) =>
       set((state) => ({
         sectionDialogState: { ...state.sectionDialogState, isOpen },

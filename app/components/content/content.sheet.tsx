@@ -19,9 +19,7 @@ export default function AddContentSheet({ model, children }: Props) {
   const { contentSheetState } = useContentStore((state) => state);
   const fetcher = useFetcher();
 
-  const [values, setValues] = useState(
-    getValues(contentSheetState.action, model.fields, contentSheetState.row)
-  );
+  const [values, setValues] = useState(getValues(contentSheetState.action, model.fields, contentSheetState.row));
 
   useEffect(() => {
     if (contentSheetState.action === Actions.EDIT_CONTENT) {
@@ -75,7 +73,6 @@ export default function AddContentSheet({ model, children }: Props) {
         },
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   const handleClose = () => {
@@ -84,24 +81,11 @@ export default function AddContentSheet({ model, children }: Props) {
   };
 
   return (
-    <SideSheet
-      sheetState={contentSheetState}
-      title="Aggiungi un elemento"
-      onClose={handleClose}
-    >
-      <fetcher.Form
-        method="POST"
-        className="flex flex-col justify-between flex-1 h-full"
-      >
+    <SideSheet sheetState={contentSheetState} title="Aggiungi un elemento" onClose={handleClose}>
+      <fetcher.Form method="POST" className="flex flex-col justify-between flex-1 h-full">
         <input type="hidden" name="action" value={contentSheetState.action} />
 
-        {contentSheetState.row && (
-          <input
-            type="hidden"
-            name="id"
-            value={contentSheetState.row.id as string}
-          />
-        )}
+        {contentSheetState.row && <input type="hidden" name="id" value={contentSheetState.row.id as string} />}
 
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 w-528">
           {model?.fields?.map((field) => (
@@ -127,10 +111,7 @@ export default function AddContentSheet({ model, children }: Props) {
           <Button
             className="w-full"
             type="submit"
-            loading={
-              contentSheetState.action &&
-              formState[contentSheetState.action]?.isLoading
-            }
+            loading={contentSheetState.action && formState[contentSheetState.action]?.isLoading}
           >
             Salva
           </Button>
@@ -145,18 +126,14 @@ export default function AddContentSheet({ model, children }: Props) {
 const getValues = (
   action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
   fields: Array<FieldType> | undefined,
-  row: { [key: string]: unknown } | undefined
+  row: { [key: string]: unknown } | undefined,
 ) => {
   if (action !== Actions.EDIT_CONTENT) return {};
   if (!fields || !row) return {};
 
-  let values: { [key: string]: unknown } = {};
+  const values: { [key: string]: unknown } = {};
   fields.forEach(
-    (field) =>
-      (values[field.physical_name] =
-        action === Actions.EDIT_CONTENT && !!row
-          ? row[field.physical_name]
-          : "")
+    (field) => (values[field.physical_name] = action === Actions.EDIT_CONTENT && !!row ? row[field.physical_name] : ""),
   );
 
   return values;

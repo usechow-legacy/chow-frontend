@@ -1,16 +1,7 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "@remix-run/react";
-import { isEmpty } from "lodash";
+import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
+import _ from "lodash";
 import { HiArrowLeft } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import InputMessage from "~/components/ui/inputMessage";
@@ -50,9 +41,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   });
 };
 
-export const action: ActionFunction = async ({
-  request,
-}): Promise<Response | ActionDataType> => {
+export const action: ActionFunction = async ({ request }): Promise<Response | ActionDataType> => {
   const body = await request.formData();
   const code = _getOtpCode(body);
   const email = body.get("email") as string;
@@ -73,11 +62,7 @@ export const action: ActionFunction = async ({
     return { formError: "Errore durante la verifica dell'account." };
   }
 
-  return createUserSession(
-    response.accessToken,
-    response.refreshToken,
-    isEmpty(redirectTo) ? "/" : redirectTo
-  );
+  return createUserSession(response.accessToken, response.refreshToken, _.isEmpty(redirectTo) ? "/" : redirectTo);
 };
 
 export default function VerifyAccount() {
@@ -94,22 +79,15 @@ export default function VerifyAccount() {
           <Logo size="xl" />
         </div>
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-center">
-            Verifica il tuo account
-          </h1>
+          <h1 className="text-3xl font-bold text-center">Verifica il tuo account</h1>
           <p className="text-sm text-center text-gray-40">
-            Abbiamo inviato una email all’indirizzo{" "}
-            <span className="font-semibold text-black">{loaderData.email}</span>
+            Abbiamo inviato una email all’indirizzo <span className="font-semibold text-black">{loaderData.email}</span>
             , segui le istruzioni e verifica il tuo account!
           </p>
         </div>
         <Form method="POST" className="flex flex-col">
           <input type="hidden" name="email" value={loaderData.email} />
-          <input
-            type="hidden"
-            name="redirectTo"
-            value={loaderData.redirectTo}
-          />
+          <input type="hidden" name="redirectTo" value={loaderData.redirectTo} />
           <fieldset disabled={loading} className="space-y-2">
             <OTPInput />
             <div className="flex justify-center w-full">

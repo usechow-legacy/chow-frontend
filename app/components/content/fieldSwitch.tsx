@@ -1,17 +1,17 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
-import { FieldTypes } from "~/data/fields.data";
-import type { FieldType } from "~/interfaces/fields/field.type";
-import Input from "../core/input";
-import SelectWithFetcher from "./selectWithFetcher";
-import { useParams, useSearchParams } from "@remix-run/react";
-import useWysiwygState from "~/store/wyiwyg.store";
-import { Label } from "../core/label";
-import useContentStore from "~/store/content.store";
-import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
-import InputMessage from "../ui/inputMessage";
-import { RelationTypes } from "~/constants/relationTypes.constants";
-import { isArray } from "lodash";
-import { MediaType } from "~/interfaces/media.type";
+import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import { FieldTypes } from '~/data/fields.data';
+import type { FieldType } from '~/interfaces/fields/field.type';
+import Input from '../core/input';
+import SelectWithFetcher from './selectWithFetcher';
+import { useParams, useSearchParams } from '@remix-run/react';
+import useWysiwygState from '~/store/wyiwyg.store';
+import { Label } from '../core/label';
+import useContentStore from '~/store/content.store';
+import { HiOutlinePhoto, HiPlus, HiXMark } from 'react-icons/hi2';
+import InputMessage from '../ui/inputMessage';
+import { RelationTypes } from '~/constants/relationTypes.constants';
+import _ from 'lodash';
+import { MediaType } from '~/interfaces/media.type';
 
 type ListElementType = {
   id: number;
@@ -28,7 +28,7 @@ type Props = {
   values: { [key: string]: unknown };
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
   relation?: { id: number; physical_name: string };
-  source?: "models" | "pages";
+  source?: 'models' | 'pages';
   error?: string;
 };
 
@@ -37,7 +37,7 @@ export default function FieldSwitch({
   values,
   setValues,
   relation,
-  source = "models",
+  source = 'models',
   error = undefined,
 }: Props) {
   const params = useParams();
@@ -45,28 +45,20 @@ export default function FieldSwitch({
   const text = useWysiwygState((state) => state.text);
   const setText = useWysiwygState((state) => state.setText);
 
-  const {
-    contentSheetState,
-    richTextEditorDialogState,
-    selectMediaDialogState,
-  } = useContentStore((state) => state);
+  const { contentSheetState, richTextEditorDialogState, selectMediaDialogState } = useContentStore((state) => state);
 
   useEffect(() => {
     if (contentSheetState.isOpen) {
-      selectMediaDialogState.setMedias(
-        field.physical_name,
-        values[field.physical_name] as Array<MediaType>
-      );
+      selectMediaDialogState.setMedias(field.physical_name, values[field.physical_name] as Array<MediaType>);
     } else {
       selectMediaDialogState.setMedias(field.physical_name, []);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentSheetState.isOpen]);
 
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
+        <div className={source === 'models' ? 'w-64' : 'w-full'}>
           <Input
             label={field.logical_name}
             type="text"
@@ -86,22 +78,19 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      if (
-        text[searchParams.get("id")!]?.[field.physical_name] === undefined &&
-        values[field.physical_name]
-      ) {
+      if (text[searchParams.get('id')!]?.[field.physical_name] === undefined && values[field.physical_name]) {
         setText(
-          searchParams.get("id")!,
+          searchParams.get('id')!,
           field.physical_name,
-          JSON.stringify(values[field.physical_name]) as string | undefined
+          JSON.stringify(values[field.physical_name]) as string | undefined,
         );
       }
       return (
-        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
+        <div className={source === 'models' ? 'col-span-2' : 'col-span-1'}>
           <input
             type="hidden"
             name={field.physical_name}
-            value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
+            value={text[searchParams.get('id')!]?.[field.physical_name] ?? ''}
           />
           <Label>
             {field.logical_name}
@@ -121,7 +110,7 @@ export default function FieldSwitch({
 
     case FieldTypes.EMAIL:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
+        <div className={source === 'models' ? 'w-64' : 'w-full'}>
           <Input
             label={field.logical_name}
             type="email"
@@ -142,7 +131,7 @@ export default function FieldSwitch({
 
     case FieldTypes.HIDDEN_TEXT:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
+        <div className={source === 'models' ? 'w-64' : 'w-full'}>
           <Input
             label={field.logical_name}
             type="password"
@@ -163,7 +152,7 @@ export default function FieldSwitch({
 
     case FieldTypes.NUMBER:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
+        <div className={source === 'models' ? 'w-64' : 'w-full'}>
           <Input
             label={field.logical_name}
             type="number"
@@ -184,7 +173,7 @@ export default function FieldSwitch({
 
     case FieldTypes.DECIMAL_NUMBER:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
+        <div className={source === 'models' ? 'w-64' : 'w-full'}>
           <Input
             label={field.logical_name}
             type="number"
@@ -208,11 +197,7 @@ export default function FieldSwitch({
     case FieldTypes.DATE:
       return (
         <div>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={values[field.physical_name] as string}
-          />
+          <input type="hidden" name={field.physical_name} value={values[field.physical_name] as string} />
           {field.logical_name && (
             <Label>
               <div className="flex flex-row justify-center">
@@ -237,7 +222,7 @@ export default function FieldSwitch({
 
     case FieldTypes.MEDIA:
       return (
-        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
+        <div className={source === 'models' ? 'col-span-2' : 'col-span-1'}>
           <Label>
             <div className="flex flex-row justify-center">
               {field.logical_name}
@@ -251,9 +236,7 @@ export default function FieldSwitch({
             value={
               !selectMediaDialogState.medias[field.physical_name]
                 ? []
-                : selectMediaDialogState.medias[field.physical_name]
-                    .map((f) => f.id)
-                    .join(",")
+                : selectMediaDialogState.medias[field.physical_name].map((f) => f.id).join(',')
             }
           />
 
@@ -262,37 +245,31 @@ export default function FieldSwitch({
           {selectMediaDialogState.medias[field.physical_name] &&
           selectMediaDialogState.medias[field.physical_name].length > 0 ? (
             <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg">
-              {selectMediaDialogState.medias[field.physical_name]?.map(
-                (file) => (
-                  <div
-                    key={file.name}
-                    className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
-                  >
-                    <div className="flex flex-row space-x-2 justify-between items-center w-full">
-                      <div className="flex flex-row space-x-2 justify-center items-center">
-                        <HiOutlinePhoto />
+              {selectMediaDialogState.medias[field.physical_name]?.map((file) => (
+                <div
+                  key={file.name}
+                  className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
+                >
+                  <div className="flex flex-row space-x-2 justify-between items-center w-full">
+                    <div className="flex flex-row space-x-2 justify-center items-center">
+                      <HiOutlinePhoto />
 
-                        <p className="text-black text-opacity-70 text-sm font-medium">
-                          {file.name}
-                        </p>
-                      </div>
-
-                      <HiXMark
-                        size={16}
-                        className="cursor-pointer stroke-1"
-                        onClick={() => {
-                          selectMediaDialogState.setMedias(
-                            field.physical_name,
-                            selectMediaDialogState.medias[
-                              field.physical_name
-                            ]?.filter((f) => f.id !== file.id)
-                          );
-                        }}
-                      />
+                      <p className="text-black text-opacity-70 text-sm font-medium">{file.name}</p>
                     </div>
+
+                    <HiXMark
+                      size={16}
+                      className="cursor-pointer stroke-1"
+                      onClick={() => {
+                        selectMediaDialogState.setMedias(
+                          field.physical_name,
+                          selectMediaDialogState.medias[field.physical_name]?.filter((f) => f.id !== file.id),
+                        );
+                      }}
+                    />
                   </div>
-                )
-              )}
+                </div>
+              ))}
             </div>
           ) : (
             <button
@@ -302,7 +279,7 @@ export default function FieldSwitch({
                 selectMediaDialogState.setIsOpenAndFieldAndMultiple(
                   true,
                   field.physical_name,
-                  field.multiple_values ?? false
+                  field.multiple_values ?? false,
                 );
               }}
             >
@@ -316,8 +293,7 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.RELATION: {
-      const isManyToMany =
-        field.relation.relation_type === RelationTypes.MANY_TO_MANY;
+      const isManyToMany = field.relation.relation_type === RelationTypes.MANY_TO_MANY;
 
       return (
         <div>
@@ -326,21 +302,16 @@ export default function FieldSwitch({
             name={field.physical_name}
             value={
               (values[field.physical_name] as RelationDataType)?.values &&
-              isArray((values[field.physical_name] as RelationDataType)?.values)
-                ? (values[field.physical_name] as RelationDataType)?.values
-                    .map((element) => element.id)
-                    .join(",")
-                : ""
+              _.isArray((values[field.physical_name] as RelationDataType)?.values)
+                ? (values[field.physical_name] as RelationDataType)?.values.map((element) => element.id).join(',')
+                : ''
             }
           />
           <SelectWithFetcher
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
-            labelFieldName={relation?.physical_name ?? "id"}
-            selected={_getSelectedValues(
-              values[field.physical_name],
-              field.relation.physical_name
-            )}
+            labelFieldName={relation?.physical_name ?? 'id'}
+            selected={_getSelectedValues(values[field.physical_name], field.relation.physical_name)}
             setSelected={(valuesToAdd) => {
               setValues({
                 ...values,
@@ -364,10 +335,7 @@ export default function FieldSwitch({
   }
 }
 
-type GetSelectedValueType = (
-  relationData: unknown,
-  label: string
-) => Array<ListElementType>;
+type GetSelectedValueType = (relationData: unknown, label: string) => Array<ListElementType>;
 
 const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
   if (!relationData && !(relationData as RelationDataType)?.values) return [];

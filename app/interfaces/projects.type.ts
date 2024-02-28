@@ -1,4 +1,4 @@
-import type { Admin } from './users.type';
+import type { Admin } from "./users.type";
 
 export interface ProjectRawType {
   id: number;

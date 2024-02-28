@@ -1,4 +1,4 @@
-import type { FieldType } from '../fields/field.type';
+import type { FieldType } from "../fields/field.type";
 
 export type ModelType = {
   id: number;

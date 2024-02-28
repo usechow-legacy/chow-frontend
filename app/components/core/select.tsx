@@ -1,8 +1,8 @@
-import { Fragment } from "react";
-import { Listbox, Transition } from "@headlessui/react";
-import { Label } from "./label";
-import { HiArrowsRightLeft, HiChevronDown, HiXMark } from "react-icons/hi2";
-import { isArray } from "lodash";
+import { Fragment } from 'react';
+import { Listbox, Transition } from '@headlessui/react';
+import { Label } from './label';
+import { HiArrowsRightLeft, HiChevronDown, HiXMark } from 'react-icons/hi2';
+import _ from 'lodash';
 
 type ListElementType = {
   id: number;
@@ -49,18 +49,8 @@ export default function Select({
             const currentSelectedElement = _getValueById(value as number);
 
             if (multiple) {
-              if (
-                selected.find(
-                  (selectedValue) =>
-                    selectedValue.id === currentSelectedElement?.id
-                )
-              ) {
-                setSelected(
-                  selected.filter(
-                    (selectedValue) =>
-                      selectedValue.id !== currentSelectedElement?.id
-                  )
-                );
+              if (selected.find((selectedValue) => selectedValue.id === currentSelectedElement?.id)) {
+                setSelected(selected.filter((selectedValue) => selectedValue.id !== currentSelectedElement?.id));
               } else {
                 setSelected([...selected, currentSelectedElement!]);
               }
@@ -72,7 +62,7 @@ export default function Select({
           <div className="w-full">
             <Listbox.Button
               className={`relative w-full px-4 py-3 text-sm text-left rounded-lg cursor-default ${
-                disabled ? "bg-gray-94" : "bg-white"
+                disabled ? 'bg-gray-94' : 'bg-white'
               }`}
             >
               {!multiple && selected[0] ? (
@@ -98,7 +88,7 @@ export default function Select({
         </Listbox>
       </div>
 
-      {multiple && selected && isArray(selected) && selected.length > 0 && (
+      {multiple && selected && _.isArray(selected) && selected.length > 0 && (
         <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg mt-2">
           {selected.map((value) => (
             <div
@@ -109,20 +99,14 @@ export default function Select({
                 <div className="flex flex-row space-x-2 justify-center items-center">
                   <HiArrowsRightLeft />
 
-                  <p className="text-black text-opacity-70 text-sm font-medium">
-                    {value.label}
-                  </p>
+                  <p className="text-black text-opacity-70 text-sm font-medium">{value.label}</p>
                 </div>
 
                 <HiXMark
                   size={16}
                   className="cursor-pointer stroke-1"
                   onClick={() => {
-                    setSelected(
-                      selected.filter(
-                        (selectedValue) => selectedValue.id !== value.id
-                      )
-                    );
+                    setSelected(selected.filter((selectedValue) => selectedValue.id !== value.id));
                   }}
                 />
               </div>
@@ -134,25 +118,18 @@ export default function Select({
   );
 }
 
-const _buildList = (
-  values: Array<ListElementType>,
-  selectedValues: Array<ListElementType>
-) => {
+const _buildList = (values: Array<ListElementType>, selectedValues: Array<ListElementType>) => {
   return values.map((value) => (
     <Listbox.Option
       key={value.id}
       className={({ active }) =>
         `relative cursor-default select-none py-2 px-4 hover:bg-black hover:bg-opacity-5 m-2 rounded ${
-          active ? "bg-amber-100 text-amber-900" : "text-gray-900"
-        } ${
-          selectedValues?.find(
-            (selectedElement) => selectedElement.id === value.id
-          ) && "bg-primary bg-opacity-20"
-        }`
+          active ? 'bg-amber-100 text-amber-900' : 'text-gray-900'
+        } ${selectedValues?.find((selectedElement) => selectedElement.id === value.id) && 'bg-primary bg-opacity-20'}`
       }
       value={value.id}
     >
-      <span className={"block truncate"}>{value.label}</span>
+      <span className={'block truncate'}>{value.label}</span>
     </Listbox.Option>
   ));
 };

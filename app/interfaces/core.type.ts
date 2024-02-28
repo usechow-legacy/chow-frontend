@@ -1,4 +1,4 @@
-import type Errors from '~/constants/errors.constants';
+import type Errors from "~/constants/errors.constants";
 
 export type ServiceResponse<T> = {
   success: boolean;

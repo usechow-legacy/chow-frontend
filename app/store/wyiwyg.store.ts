@@ -1,4 +1,4 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 
 type WysiwygStore = {
   text: { [id: string]: { [field: string]: string | undefined } };
