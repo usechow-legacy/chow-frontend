@@ -1,6 +1,6 @@
-import validator from "validator";
-import { isNaN } from "lodash";
-import { validations } from "~/constants";
+import validator from 'validator';
+import { isNaN } from 'lodash';
+import { validations } from '~/constants';
 
 export type ValidateFieldType<T> = (value: T) => string | undefined;
 
@@ -22,7 +22,7 @@ export const validateFirstname = (firstname: string) => {
   }
 
   if (!validator.isAlpha(firstname)) {
-    return "Il nome può contenere solo lettere.";
+    return 'Il nome può contenere solo lettere.';
   }
 };
 
@@ -44,7 +44,7 @@ export const validateLastname = (lastname: string) => {
   }
 
   if (!validator.isAlpha(lastname)) {
-    return "Il cognome può contenere solo lettere.";
+    return 'Il cognome può contenere solo lettere.';
   }
 };
 
@@ -60,7 +60,7 @@ export const validateName = (firstname: string, lastname: string) => {
 
 export const validateEmail = (email: string) => {
   if (!validator.isEmail(email)) {
-    return "Inserisci un indirizzo email valido.";
+    return 'Inserisci un indirizzo email valido.';
   }
 };
 
@@ -82,57 +82,50 @@ export const validatePassword = (password: string) => {
   }
 };
 
-export const validatePasswordConfirmation = (
-  password: string,
-  passwordConfirmation: string
-) => {
+export const validatePasswordConfirmation = (password: string, passwordConfirmation: string) => {
   if (password !== passwordConfirmation) {
-    return "Le password non corrispondono.";
+    return 'Le password non corrispondono.';
   }
 };
 
-export const validateLogicalName: ValidateFieldType<string | undefined> = (
-  logicalName
-) => {
+export const validateLogicalName: ValidateFieldType<string | undefined> = (logicalName) => {
   if (!logicalName) {
-    return "Compila questo campo.";
+    return 'Compila questo campo.';
   }
 
   if (logicalName.length < 3) {
-    return "Questo campo deve contenere almeno 3 caratteri.";
+    return 'Questo campo deve contenere almeno 3 caratteri.';
   }
 
   if (logicalName.length > 255) {
-    return "Questo campo può contenere massimo 50 caratteri.";
+    return 'Questo campo può contenere massimo 50 caratteri.';
   }
 };
 
-export const validatePhysicalName: ValidateFieldType<string> = (
-  logicalName
-) => {
+export const validatePhysicalName: ValidateFieldType<string> = (logicalName) => {
   if (!logicalName) {
-    return "Compila questo campo.";
+    return 'Compila questo campo.';
   }
 
   if (logicalName.length < 3) {
-    return "Questo campo deve contenere almeno 3 caratteri.";
+    return 'Questo campo deve contenere almeno 3 caratteri.';
   }
 
   if (logicalName.length > 255) {
-    return "Questo campo può contenere massimo 50 caratteri.";
+    return 'Questo campo può contenere massimo 50 caratteri.';
   }
 };
 
 export const validateVerificationCode = (verificationCode: string) => {
   if (!verificationCode) {
-    return "Inserisci il codice di verifica.";
+    return 'Inserisci il codice di verifica.';
   }
 
   if (isNaN(verificationCode)) {
-    return "Il codice di verifica può contenere solo numeri.";
+    return 'Il codice di verifica può contenere solo numeri.';
   }
 
   if (verificationCode.length < 6) {
-    return "Il codice di verifica deve contenere almeno 6 caratteri.";
+    return 'Il codice di verifica deve contenere almeno 6 caratteri.';
   }
 };

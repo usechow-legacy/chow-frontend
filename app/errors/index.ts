@@ -1,4 +1,4 @@
-import type Errors from "~/constants/errors.constants";
+import type Errors from '~/constants/errors.constants';
 
 type GenericErrorInputType<T> = {
   name: Errors;
@@ -13,7 +13,7 @@ export default class GenericError<T> extends Error {
 
   constructor(values: GenericErrorInputType<T>) {
     super(values.message);
-    this.message = values.message || "Generic error";
+    this.message = values.message || 'Generic error';
     this.name = values.name;
     this.data = values.data;
   }

@@ -1,5 +1,5 @@
-import { buildApiLink } from "~/constants";
-import type { UserType } from "~/interfaces/common";
+import { buildApiLink } from '~/constants';
+import type { UserType } from '~/interfaces/common';
 
 export type GetUserType = (id: number, token: string) => Promise<UserType>;
 
@@ -14,7 +14,7 @@ export type GetUserType = (id: number, token: string) => Promise<UserType>;
 export const getUser: GetUserType = async (id, token) => {
   try {
     const userResponse = await fetch(buildApiLink(`/admins/${id}`), {
-      method: "GET",
+      method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
       },

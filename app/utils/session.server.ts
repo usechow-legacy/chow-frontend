@@ -1,10 +1,10 @@
-import type { Session } from "@remix-run/node";
-import { createCookieSessionStorage, redirect } from "@remix-run/node";
-import jwt_decode from "jwt-decode";
-import { isEqual } from "lodash";
-import { buildApiLink, routes } from "~/constants";
-import type { SignupResponse } from "~/interfaces/auth/signupResponse";
-import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
+import type { Session } from '@remix-run/node';
+import { createCookieSessionStorage, redirect } from '@remix-run/node';
+import jwt_decode from 'jwt-decode';
+import { isEqual } from 'lodash';
+import { buildApiLink, routes } from '~/constants';
+import type { SignupResponse } from '~/interfaces/auth/signupResponse';
+import type CustomJwtPayload from '~/interfaces/common/jwtPayload';
 
 type LoginType = {
   email: string;
@@ -40,20 +40,17 @@ export type TokenAndPayloadType = {
   payload: CustomJwtPayload;
 };
 
-export const login = async ({
-  email,
-  password,
-}: LoginType): Promise<LoginResponseType> => {
-  const res = await fetch(buildApiLink("/auth/login"), {
-    method: "POST",
+export const login = async ({ email, password }: LoginType): Promise<LoginResponseType> => {
+  const res = await fetch(buildApiLink('/auth/login'), {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({ email, password }),
   });
 
   if (!isEqual(res.status, 200) && !isEqual(res.status, 401)) {
-    return { success: false, error: "SERVER_ERROR" };
+    return { success: false, error: 'SERVER_ERROR' };
   }
 
   const body = await res.json();
@@ -64,21 +61,16 @@ export const login = async ({
 
   return {
     success: true,
-    accessToken: body["access_token"],
-    refreshToken: body["refresh_token"],
+    accessToken: body['access_token'],
+    refreshToken: body['refresh_token'],
   };
 };
 
-export const signup = async ({
-  firstname,
-  lastname,
-  email,
-  password,
-}: SignupType): Promise<SignupResponse> => {
-  const res = await fetch(buildApiLink("/auth/signup"), {
-    method: "POST",
+export const signup = async ({ firstname, lastname, email, password }: SignupType): Promise<SignupResponse> => {
+  const res = await fetch(buildApiLink('/auth/signup'), {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({
       firstname,
@@ -95,11 +87,11 @@ export const signup = async ({
     return {
       success: false,
       fieldErrors: {
-        email: conflictFields.includes("email")
-          ? "Questo indirizzo email è già in uso, scegliere un altro!"
+        email: conflictFields.includes('email')
+          ? 'Questo indirizzo email è già in uso, scegliere un altro!'
           : undefined,
-        username: conflictFields.includes("username")
-          ? "Questo nome utente è già in uso, scegline un altro!"
+        username: conflictFields.includes('username')
+          ? 'Questo nome utente è già in uso, scegline un altro!'
           : undefined,
       },
     };
@@ -108,20 +100,18 @@ export const signup = async ({
   if (!isEqual(res.status, 204)) {
     return {
       success: false,
-      formError: "Si è verificato un errore, riprova più tardi.",
+      formError: 'Si è verificato un errore, riprova più tardi.',
     };
   }
 
   return { success: true };
 };
 
-export const forgotPassword: ({
-  email,
-}: ForgotPasswordType) => Promise<boolean> = async ({ email }) => {
-  const response = await fetch(buildApiLink("/auth/forgot-password"), {
-    method: "POST",
+export const forgotPassword: ({ email }: ForgotPasswordType) => Promise<boolean> = async ({ email }) => {
+  const response = await fetch(buildApiLink('/auth/forgot-password'), {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({
       email,
@@ -131,19 +121,15 @@ export const forgotPassword: ({
   return isEqual(response.status, 204);
 };
 
-export const resetPassword: ({
-  password,
-  passwordConfirmation,
-  code,
-}: ResetPasswordType) => Promise<boolean> = async ({
+export const resetPassword: ({ password, passwordConfirmation, code }: ResetPasswordType) => Promise<boolean> = async ({
   password,
   passwordConfirmation,
   code,
 }) => {
-  const response = await fetch(buildApiLink("/auth/reset-password"), {
-    method: "POST",
+  const response = await fetch(buildApiLink('/auth/reset-password'), {
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
     },
     body: JSON.stringify({
       password,
@@ -157,38 +143,34 @@ export const resetPassword: ({
 
 const sessionSecret = process.env.SESSION_SECRET;
 if (!sessionSecret) {
-  throw new Error("SESSION_SECRET is not set");
+  throw new Error('SESSION_SECRET is not set');
 }
 
 // Creates cookie session storage
 const storage = createCookieSessionStorage({
   cookie: {
-    name: "_session",
-    secure: process.env.NODE_ENV === "production",
+    name: '_session',
+    secure: process.env.NODE_ENV === 'production',
     secrets: [sessionSecret],
-    sameSite: "lax",
-    path: "/",
+    sameSite: 'lax',
+    path: '/',
     maxAge: 60 * 60 * 24 * 30, // 1 day
     httpOnly: true,
   },
 });
 
 // Saves jwt token in session storage
-export const createUserSession = async (
-  accessToken: string,
-  refreshToken: string,
-  redirectTo: string
-) => {
+export const createUserSession = async (accessToken: string, refreshToken: string, redirectTo: string) => {
   const session = await storage.getSession();
   _setTokens(session, [accessToken, refreshToken]);
 
   return redirect(redirectTo, {
-    headers: { "Set-Cookie": await storage.commitSession(session) },
+    headers: { 'Set-Cookie': await storage.commitSession(session) },
   });
 };
 
 const getUserSession = (request: Request) => {
-  return storage.getSession(request.headers.get("Cookie"));
+  return storage.getSession(request.headers.get('Cookie'));
 };
 
 /**
@@ -197,12 +179,10 @@ const getUserSession = (request: Request) => {
  * @param request Request object
  * @returns Access and refresh tokens
  */
-export const getSessionTokens: (
-  Request: Request
-) => Promise<[string, string] | null> = async (request) => {
+export const getSessionTokens: (Request: Request) => Promise<[string, string] | null> = async (request) => {
   const session = await getUserSession(request);
-  const accessToken = session.get("access_token");
-  const refreshToken = session.get("refresh_token");
+  const accessToken = session.get('access_token');
+  const refreshToken = session.get('refresh_token');
 
   if (!accessToken || !refreshToken) {
     return null;
@@ -232,7 +212,7 @@ export const redirectIfLogged = async (request: Request) => {
  */
 export const getAccessTokenAndPayload = async (
   request: Request,
-  redirectTo: string = new URL(request.url).pathname
+  redirectTo: string = new URL(request.url).pathname,
 ) => {
   const tokens = await getSessionTokens(request);
   if (!tokens) {
@@ -255,16 +235,16 @@ export const getAccessTokenAndPayload = async (
  * @param session Session object
  */
 const refreshTokens = async (request: Request, session: Session) => {
-  const refreshToken = session.get("refresh_token");
+  const refreshToken = session.get('refresh_token');
   const refreshTokenPayload = _decodeToken(refreshToken);
   if (_isExpired(refreshTokenPayload.exp ?? 0)) {
     await _unsetTokens(request.url, session);
   }
 
   const response = await fetch(buildApiLink(`/auth/refresh`), {
-    method: "POST",
+    method: 'POST',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       Authorization: `Bearer ${refreshToken}`,
     },
   });
@@ -277,7 +257,7 @@ const refreshTokens = async (request: Request, session: Session) => {
   _setTokens(session, Object.values(tokens));
 
   throw redirect(request.url, {
-    headers: { "Set-Cookie": await storage.commitSession(session) },
+    headers: { 'Set-Cookie': await storage.commitSession(session) },
   });
 };
 
@@ -288,8 +268,8 @@ const refreshTokens = async (request: Request, session: Session) => {
  * @param tokens Access and refresh tokens
  */
 const _setTokens = (session: Session, tokens: Array<string>) => {
-  session.set("access_token", tokens[0]);
-  session.set("refresh_token", tokens[1]);
+  session.set('access_token', tokens[0]);
+  session.set('refresh_token', tokens[1]);
 };
 
 /**
@@ -298,7 +278,7 @@ const _setTokens = (session: Session, tokens: Array<string>) => {
  * @param redirectTo Redirect url after login
  */
 const _redirectToLogin = (redirectTo: string) => {
-  const params = new URLSearchParams([["redirectTo", redirectTo]]);
+  const params = new URLSearchParams([['redirectTo', redirectTo]]);
   throw redirect(`${routes.auth.login}?${params}`);
 };
 
@@ -329,11 +309,11 @@ const _isExpired = (expirationDate: number) => {
  * @param session Session object
  */
 const _unsetTokens = async (url: string, session: Session) => {
-  session.unset("access_token");
-  session.unset("refresh_token");
+  session.unset('access_token');
+  session.unset('refresh_token');
 
   throw redirect(url, {
-    headers: { "Set-Cookie": await storage.commitSession(session) },
+    headers: { 'Set-Cookie': await storage.commitSession(session) },
   });
 };
 
@@ -345,10 +325,10 @@ const _unsetTokens = async (url: string, session: Session) => {
 export const logout = async (request: Request) => {
   const session = await getUserSession(request);
 
-  session.unset("access_token");
-  session.unset("refresh_token");
+  session.unset('access_token');
+  session.unset('refresh_token');
 
   throw redirect(routes.home, {
-    headers: { "Set-Cookie": await storage.commitSession(session) },
+    headers: { 'Set-Cookie': await storage.commitSession(session) },
   });
 };

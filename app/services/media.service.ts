@@ -1,22 +1,15 @@
-import { buildApiLink } from "~/constants";
-import Errors from "~/constants/errors.constants";
-import GenericError from "~/errors";
-import type { ServiceResponse } from "~/interfaces/core.type";
-import type { MediaType } from "~/interfaces/media.type";
-import {
-  executeValidation,
-  validateFile,
-  validateString,
-} from "~/validations/core.validation";
+import { buildApiLink } from '~/constants';
+import Errors from '~/constants/errors.constants';
+import GenericError from '~/errors';
+import type { ServiceResponse } from '~/interfaces/core.type';
+import type { MediaType } from '~/interfaces/media.type';
+import { executeValidation, validateFile, validateString } from '~/validations/core.validation';
 
 export type GetAllMediaInput = {
   token: string;
   apiKey: string;
 };
-export type GetAllMedia = ({
-  token,
-  apiKey,
-}: GetAllMediaInput) => Promise<Array<MediaType>>;
+export type GetAllMedia = ({ token, apiKey }: GetAllMediaInput) => Promise<Array<MediaType>>;
 
 export type UploadFileInputType = {
   apiKey: string;
@@ -32,12 +25,12 @@ export type UploadFileType = ({
 }: UploadFileInputType) => Promise<ServiceResponse<unknown>>;
 
 export const getAllMedia: GetAllMedia = async ({ token, apiKey }) => {
-  const response = await fetch(buildApiLink("/media"), {
-    method: "GET",
+  const response = await fetch(buildApiLink('/media'), {
+    method: 'GET',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
-      "x-api-key": apiKey,
+      'x-api-key': apiKey,
     },
   });
 
@@ -52,33 +45,28 @@ export const getAllMedia: GetAllMedia = async ({ token, apiKey }) => {
   return data;
 };
 
-export const uploadFile: UploadFileType = async ({
-  apiKey,
-  file,
-  name,
-  description,
-}) => {
+export const uploadFile: UploadFileType = async ({ apiKey, file, name, description }) => {
   try {
     const fieldErrors = {
       file: validateFile(file || undefined, {
         required: {
           value: true,
-          message: "Carica un file.",
+          message: 'Carica un file.',
         },
       }),
     };
     executeValidation(fieldErrors);
 
-    const response = await fetch(buildApiLink("/media"), {
-      method: "POST",
+    const response = await fetch(buildApiLink('/media'), {
+      method: 'POST',
       body: JSON.stringify({
         name: name!,
         description: description!,
         filename: file?.name,
       }),
       headers: {
-        "Content-Type": "application/json",
-        "x-api-key": apiKey,
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
       },
     });
 
@@ -92,22 +80,22 @@ export const uploadFile: UploadFileType = async ({
 
     // put object to s3 with presigned url
     const fileResponse = await fetch(data.url, {
-      method: "PUT",
+      method: 'PUT',
       body: file,
     });
 
     if (fileResponse.status !== 200) {
-      console.error({ message: "Error uploading file to S3", fileResponse });
+      console.error({ message: 'Error uploading file to S3', fileResponse });
       await fetch(buildApiLink(`/media/${data.id}`), {
-        method: "DELETE",
+        method: 'DELETE',
         headers: {
-          "x-api-key": apiKey,
+          'x-api-key': apiKey,
         },
       });
 
       throw new GenericError({
         name: Errors.SERVER_ERROR,
-        message: "Error uploading file to S3",
+        message: 'Error uploading file to S3',
         data: {
           generic: "Errore durante l'upload del file, riprova più tardi.",
         },
@@ -135,36 +123,32 @@ type UpdateMediaInputType = {
   body: FormData;
 };
 
-type UpdateMediaType = ({
-  apiKey,
-  id,
-  body,
-}: UpdateMediaInputType) => Promise<ServiceResponse<unknown>>;
+type UpdateMediaType = ({ apiKey, id, body }: UpdateMediaInputType) => Promise<ServiceResponse<unknown>>;
 
 export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
   try {
-    const name = body.get("name") as string;
-    const description = body.get("description") as string;
+    const name = body.get('name') as string;
+    const description = body.get('description') as string;
 
     const fieldErrors = {
       name: validateString(name, {
         required: {
           value: true,
-          message: "Inserisci un nome.",
+          message: 'Inserisci un nome.',
         },
         minLength: {
           value: 3,
-          message: "Il nome deve essere di almeno 3 caratteri.",
+          message: 'Il nome deve essere di almeno 3 caratteri.',
         },
         maxLength: {
           value: 50,
-          message: "Il nome deve essere di massimo 50 caratteri.",
+          message: 'Il nome deve essere di massimo 50 caratteri.',
         },
       }),
       description: validateString(description, {
         required: {
           value: true,
-          message: "Inserisci una descrizione.",
+          message: 'Inserisci una descrizione.',
         },
       }),
     };
@@ -172,10 +156,10 @@ export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
     executeValidation(fieldErrors);
 
     const response = await fetch(buildApiLink(`/media/${id}`), {
-      method: "PATCH",
+      method: 'PATCH',
       headers: {
-        "x-api-key": apiKey,
-        "Content-Type": "application/json",
+        'x-api-key': apiKey,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
         name,
@@ -188,11 +172,11 @@ export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
     }
 
     console.log({
-      message: "Error updating file",
+      message: 'Error updating file',
       response,
       data: await response.json(),
     });
-    throw new Error("Error updating file");
+    throw new Error('Error updating file');
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
@@ -211,17 +195,14 @@ type DeleteMediaInputType = {
   id: string;
 };
 
-export type DeleteMedia = ({
-  apiKey,
-  id,
-}: DeleteMediaInputType) => Promise<ServiceResponse<unknown>>;
+export type DeleteMedia = ({ apiKey, id }: DeleteMediaInputType) => Promise<ServiceResponse<unknown>>;
 
 export const deleteMedia: DeleteMedia = async ({ apiKey, id }) => {
   try {
     const response = await fetch(buildApiLink(`/media/${id}`), {
-      method: "DELETE",
+      method: 'DELETE',
       headers: {
-        "x-api-key": apiKey,
+        'x-api-key': apiKey,
       },
     });
 
@@ -230,11 +211,11 @@ export const deleteMedia: DeleteMedia = async ({ apiKey, id }) => {
     }
 
     console.log({
-      message: "Error deleting file",
+      message: 'Error deleting file',
       response,
       data: await response.json(),
     });
-    throw new Error("Error deleting file");
+    throw new Error('Error deleting file');
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };

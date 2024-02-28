@@ -1,4 +1,4 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
 type WysiwygStore = {
   text: { [id: string]: { [field: string]: string | undefined } };
@@ -12,7 +12,7 @@ const useWysiwygState = create<WysiwygStore>(
       set((state: WysiwygStore) => ({
         text: { ...state.text, [id]: { [field]: value } },
       })),
-  })
+  }),
 );
 
 export default useWysiwygState;

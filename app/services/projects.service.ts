@@ -1,13 +1,9 @@
-import { buildApiLink } from "~/constants";
-import Errors from "~/constants/errors.constants";
-import GenericError from "~/errors";
-import type { ServiceResponse } from "~/interfaces/core.type";
-import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
-import {
-  executeValidation,
-  validateFile,
-  validateString,
-} from "~/validations/core.validation";
+import { buildApiLink } from '~/constants';
+import Errors from '~/constants/errors.constants';
+import GenericError from '~/errors';
+import type { ServiceResponse } from '~/interfaces/core.type';
+import type { ProjectRawType, ProjectType } from '~/interfaces/projects.type';
+import { executeValidation, validateFile, validateString } from '~/validations/core.validation';
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
 
@@ -20,8 +16,8 @@ export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
  */
 export const getProjects: GetProjectsType = async (token) => {
   try {
-    const response = await fetch(buildApiLink("/projects"), {
-      method: "GET",
+    const response = await fetch(buildApiLink('/projects'), {
+      method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -42,18 +38,12 @@ export const getProjects: GetProjectsType = async (token) => {
   }
 };
 
-export type GetProjectType = (
-  token: string,
-  physicalName: string
-) => Promise<ProjectType>;
+export type GetProjectType = (token: string, physicalName: string) => Promise<ProjectType>;
 
-export const getProjectByPhysicalName: GetProjectType = async (
-  token,
-  physicalName
-) => {
+export const getProjectByPhysicalName: GetProjectType = async (token, physicalName) => {
   try {
     const response = await fetch(buildApiLink(`/projects/${physicalName}`), {
-      method: "GET",
+      method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -77,7 +67,7 @@ export const getProjectByPhysicalName: GetProjectType = async (
 
 export type AddProjectType = (
   token: string,
-  body: FormData
+  body: FormData,
 ) => Promise<
   ServiceResponse<{
     logicalName: string;
@@ -88,55 +78,52 @@ export type AddProjectType = (
 >;
 
 export const addProject: AddProjectType = async (token, body) => {
-  const logical_name = body.get("logical_name") as string;
-  const physical_name = body.get("physical_name") as string;
-  const logo = body.get("file") as File;
+  const logical_name = body.get('logical_name') as string;
+  const physical_name = body.get('physical_name') as string;
+  const logo = body.get('file') as File;
 
   try {
     const fieldErrors = {
       name: validateString(logical_name, {
-        required: { value: true, message: "Inserisci il nome del progetto." },
+        required: { value: true, message: 'Inserisci il nome del progetto.' },
         minLength: {
           value: 3,
-          message: "Il nome del progetto deve contenere almeno 3 caratteri.",
+          message: 'Il nome del progetto deve contenere almeno 3 caratteri.',
         },
         maxLength: {
           value: 50,
-          message:
-            "Il nome del progetto può contenere al massimo 50 caratteri.",
+          message: 'Il nome del progetto può contenere al massimo 50 caratteri.',
         },
       }),
       physicalName: validateString(physical_name, {
-        required: { value: true, message: "Inserisci il nome del progetto." },
+        required: { value: true, message: 'Inserisci il nome del progetto.' },
         minLength: {
           value: 3,
-          message: "Il nome del progetto deve contenere almeno 3 caratteri.",
+          message: 'Il nome del progetto deve contenere almeno 3 caratteri.',
         },
         maxLength: {
           value: 50,
-          message:
-            "Il nome del progetto può contenere al massimo 50 caratteri.",
+          message: 'Il nome del progetto può contenere al massimo 50 caratteri.',
         },
         isSlug: {
           value: true,
-          message:
-            "Il nome del progetto può contenere solo caratteri alfanumerici.",
+          message: 'Il nome del progetto può contenere solo caratteri alfanumerici.',
         },
       }),
       logo: validateFile(logo, {
-        required: { value: true, message: "Carica un logo." },
+        required: { value: true, message: 'Carica un logo.' },
       }),
     };
 
     executeValidation(fieldErrors);
 
     const data = new FormData();
-    data.append("physical_name", physical_name);
-    data.append("logical_name", logical_name);
-    data.append("logo", logo);
+    data.append('physical_name', physical_name);
+    data.append('logical_name', logical_name);
+    data.append('logo', logo);
 
-    const response = await fetch(buildApiLink("/projects"), {
-      method: "POST",
+    const response = await fetch(buildApiLink('/projects'), {
+      method: 'POST',
       body: data,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -155,12 +142,12 @@ export const addProject: AddProjectType = async (token, body) => {
         success: false,
         error: Errors.CONFLICT,
         data: {
-          name: "Un progetto con questo identificatore esiste già, prova a generarne un altro.",
+          name: 'Un progetto con questo identificatore esiste già, prova a generarne un altro.',
         },
       };
     }
 
-    throw new Error("Si è verificato un errore, riprova più tardi.");
+    throw new Error('Si è verificato un errore, riprova più tardi.');
   } catch (error) {
     if (error instanceof GenericError) {
       return {
@@ -175,27 +162,23 @@ export const addProject: AddProjectType = async (token, body) => {
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        generic: "Si è verificato un errore, riprova più tardi.",
+        generic: 'Si è verificato un errore, riprova più tardi.',
       },
     };
   }
 };
 
 export type SendInviteInput = { token: string; project: string; email: string };
-export type SendInvite = ({
-  token,
-  project,
-  email,
-}: SendInviteInput) => Promise<ServiceResponse<{ email: string }>>;
+export type SendInvite = ({ token, project, email }: SendInviteInput) => Promise<ServiceResponse<{ email: string }>>;
 
 export const sendInvite: SendInvite = async ({ token, project, email }) => {
   try {
     const response = await fetch(buildApiLink(`/projects/${project}/invite`), {
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify({ receiver_email: email }),
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
 
@@ -214,7 +197,7 @@ export const sendInvite: SendInvite = async ({ token, project, email }) => {
     return {
       success: false,
       data: { email },
-      error: "Si è verificato un errore, riprova più tardi.",
+      error: 'Si è verificato un errore, riprova più tardi.',
     };
   } catch (error: any) {
     console.log({ message: `sendInvite: ${token}`, error });
@@ -230,19 +213,16 @@ export type AcceptInviteInput = {
   token: string;
   code: string;
 };
-export type AcceptInvite = ({
-  token,
-  code,
-}: AcceptInviteInput) => Promise<ServiceResponse<null>>;
+export type AcceptInvite = ({ token, code }: AcceptInviteInput) => Promise<ServiceResponse<null>>;
 
 export const acceptInvite: AcceptInvite = async ({ token, code }) => {
   try {
-    await fetch(buildApiLink("/projects/accept-invite"), {
-      method: "POST",
+    await fetch(buildApiLink('/projects/accept-invite'), {
+      method: 'POST',
       body: JSON.stringify({ token: code }),
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
       },
     });
 

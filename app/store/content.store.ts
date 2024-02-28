@@ -1,20 +1,17 @@
-import { create } from "zustand";
-import type Actions from "~/constants/actions.constants";
-import type { DialogState } from "~/interfaces/core.type";
-import { type MediaType } from "~/interfaces/media.type";
+import { create } from 'zustand';
+import type Actions from '~/constants/actions.constants';
+import type { DialogState } from '~/interfaces/core.type';
+import { type MediaType } from '~/interfaces/media.type';
 
 type ContentState = {
   contentSheetState: DialogState & {
     action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined;
     row: { [key: string]: unknown } | undefined;
-    setIsOpenAndAction: (
-      isOpen: boolean,
-      action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined
-    ) => void;
+    setIsOpenAndAction: (isOpen: boolean, action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined) => void;
     setIsOpenAndActionAndRowId: (
       isOpen: boolean,
       action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
-      row: { [key: string]: unknown }
+      row: { [key: string]: unknown },
     ) => void;
   };
   richTextEditorDialogState: DialogState;
@@ -22,11 +19,7 @@ type ContentState = {
   selectMediaDialogState: DialogState & {
     field: string | undefined;
     multiple: boolean;
-    setIsOpenAndFieldAndMultiple: (
-      isOpen: boolean,
-      field: string | undefined,
-      multiple: boolean
-    ) => void;
+    setIsOpenAndFieldAndMultiple: (isOpen: boolean, field: string | undefined, multiple: boolean) => void;
     medias: { [key: string]: Array<MediaType> };
     setMedias: (field: string, medias: Array<MediaType>) => void;
   };

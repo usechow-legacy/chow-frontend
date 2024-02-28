@@ -1,9 +1,9 @@
-import { isEqual } from "lodash";
-import { buildApiLink } from "~/constants";
-import Errors from "~/constants/errors.constants";
-import GenericError from "~/errors";
-import { ServiceResponse } from "~/interfaces/core.type";
-import type { Page } from "~/interfaces/pages";
+import { isEqual } from 'lodash';
+import { buildApiLink } from '~/constants';
+import Errors from '~/constants/errors.constants';
+import GenericError from '~/errors';
+import { ServiceResponse } from '~/interfaces/core.type';
+import type { Page } from '~/interfaces/pages';
 
 type AddPageInput = {
   token: string;
@@ -14,17 +14,17 @@ type AddPageInput = {
 type AddPage = (input: AddPageInput) => Promise<Page>;
 
 export const addPage: AddPage = async ({ token, project, body }) => {
-  const logicalName = body.get("logical_name") as string;
-  const physicalName = body.get("physical_name") as string;
-  const description = body.get("description") as string;
-  const sectionId = Number.parseInt(body.get("section") as string);
+  const logicalName = body.get('logical_name') as string;
+  const physicalName = body.get('physical_name') as string;
+  const description = body.get('description') as string;
+  const sectionId = Number.parseInt(body.get('section') as string);
 
   try {
-    const response = await fetch(buildApiLink("/pages"), {
-      method: "POST",
+    const response = await fetch(buildApiLink('/pages'), {
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         project,
       },
       body: JSON.stringify({
@@ -37,7 +37,7 @@ export const addPage: AddPage = async ({ token, project, body }) => {
 
     if (!isEqual(response.status, 201)) {
       console.log({ status: response.status, body: await response.json() });
-      throw new Error("Error while creating page");
+      throw new Error('Error while creating page');
     }
 
     return response.json();
@@ -53,28 +53,22 @@ type GetPageByPhysicalNameInput = {
   pagePhysicalName: string;
 };
 
-type GetPageByPhysicalName = (
-  input: GetPageByPhysicalNameInput
-) => Promise<Page>;
+type GetPageByPhysicalName = (input: GetPageByPhysicalNameInput) => Promise<Page>;
 
-export const getPageByPhysicalName: GetPageByPhysicalName = async ({
-  token,
-  project,
-  pagePhysicalName,
-}) => {
+export const getPageByPhysicalName: GetPageByPhysicalName = async ({ token, project, pagePhysicalName }) => {
   try {
     const response = await fetch(buildApiLink(`/pages/${pagePhysicalName}`), {
-      method: "GET",
+      method: 'GET',
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         project,
       },
     });
 
     if (!isEqual(response.status, 200)) {
       console.log({ status: response.status, body: await response.json() });
-      throw new Error("Error while fetching page");
+      throw new Error('Error while fetching page');
     }
 
     return response.json();
@@ -100,9 +94,7 @@ export type AddFieldToPageInput = {
   placeholder?: string;
 };
 
-type AddFieldToPage = (
-  input: AddFieldToPageInput
-) => Promise<ServiceResponse<unknown>>;
+type AddFieldToPage = (input: AddFieldToPageInput) => Promise<ServiceResponse<unknown>>;
 
 export const addFieldToPage: AddFieldToPage = async ({
   token,
@@ -120,11 +112,11 @@ export const addFieldToPage: AddFieldToPage = async ({
   placeholder,
 }) => {
   try {
-    const response = await fetch(buildApiLink("/pages/fields"), {
-      method: "POST",
+    const response = await fetch(buildApiLink('/pages/fields'), {
+      method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
+        'Content-Type': 'application/json',
         project,
       },
       body: JSON.stringify({

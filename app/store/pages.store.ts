@@ -1,5 +1,5 @@
-import { create } from "zustand";
-import type { Page } from "~/interfaces/pages";
+import { create } from 'zustand';
+import type { Page } from '~/interfaces/pages';
 
 type PagesStore = {
   currentPage: Page | undefined;

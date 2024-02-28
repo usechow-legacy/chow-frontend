@@ -1,12 +1,12 @@
-import { create } from "zustand";
-import Actions from "~/constants/actions.constants";
-import type { DialogState } from "~/interfaces/core.type";
-import type { FieldType } from "~/interfaces/fields/field.type";
-import type { ModelType } from "~/interfaces/models/model.type";
+import { create } from 'zustand';
+import Actions from '~/constants/actions.constants';
+import type { DialogState } from '~/interfaces/core.type';
+import type { FieldType } from '~/interfaces/fields/field.type';
+import type { ModelType } from '~/interfaces/models/model.type';
 
 type SectionDialogStateType = DialogState & {
-  type: "models" | "pages" | "";
-  setOpenAndType: (isOpen: boolean, type: "models" | "pages" | "") => void;
+  type: 'models' | 'pages' | '';
+  setOpenAndType: (isOpen: boolean, type: 'models' | 'pages' | '') => void;
 };
 
 type DeleteSectionDialogStateType = DialogState & {
@@ -22,43 +22,23 @@ type EditorState = {
   sectionDialogState: SectionDialogStateType;
   deleteSectionDialogState: DeleteSectionDialogStateType;
   modelDialogState: DialogState & {
-    action:
-      | Actions.ADD_MODEL
-      | Actions.EDIT_MODEL
-      | Actions.ADD_PAGE
-      | Actions.EDIT_PAGE
-      | undefined;
+    action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined;
     setAction: (
-      action:
-        | Actions.ADD_MODEL
-        | Actions.EDIT_MODEL
-        | Actions.ADD_PAGE
-        | Actions.EDIT_PAGE
-        | undefined
+      action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
     ) => void;
     section: number | undefined;
     setSection: (section: number | undefined) => void;
     setIsOpenAndSection: (
       isOpen: boolean,
       section: number | undefined,
-      action:
-        | Actions.ADD_MODEL
-        | Actions.EDIT_MODEL
-        | Actions.ADD_PAGE
-        | Actions.EDIT_PAGE
-        | undefined
+      action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
     ) => void;
     model: ModelType | undefined;
     setIsOpenAndSectionAndModel: (
       isOpen: boolean,
       section: number | undefined,
-      action:
-        | Actions.ADD_MODEL
-        | Actions.EDIT_MODEL
-        | Actions.ADD_PAGE
-        | Actions.EDIT_PAGE
-        | undefined,
-      model: ModelType | undefined
+      action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
+      model: ModelType | undefined,
     ) => void;
   };
   fieldEditor: DialogState & {
@@ -88,7 +68,7 @@ const useEditorState = create<EditorState>((set) => ({
   },
   sectionDialogState: {
     isOpen: false,
-    type: "",
+    type: '',
     setIsOpen: (isOpen) =>
       set((state) => ({
         sectionDialogState: { ...state.sectionDialogState, isOpen },

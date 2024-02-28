@@ -1,5 +1,5 @@
-import type { User } from "../common";
-import type { FieldErrors } from "./fieldErrors";
+import type { User } from '../common';
+import type { FieldErrors } from './fieldErrors';
 
 export type SignupResponse = {
   success: boolean;
