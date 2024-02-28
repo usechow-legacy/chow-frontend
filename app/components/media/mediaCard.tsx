@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { filesize } from "filesize";
-import { useEffect } from "react";
-import { HiCheck } from "react-icons/hi2";
+// import { useEffect, useState } from "react";
+// import { HiCheck } from "react-icons/hi2";
 import type { MediaType } from "~/interfaces/media.type";
 import useMediaStore from "~/store/media.store";
 
@@ -10,15 +10,14 @@ type Props = {
 };
 
 export default function MediaCard({ media }: Props) {
-  const { selectedFiles, setSelectedFiles, editMediaDialogState } =
-    useMediaStore((state) => state);
+  const { editMediaDialogState } = useMediaStore((state) => state);
 
-  useEffect(() => {
-    if (selectedFiles[media.id] === undefined) {
-      setSelectedFiles(media.id, false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // useEffect(() => {
+  //   if (selectedFiles[media.id] === undefined) {
+  //     setSelectedFiles(media.id, false);
+  //   }
+  //   // eslint-disable-next-line react-hooks/exhaustive-deps
+  // }, []);
 
   return (
     <div
@@ -47,29 +46,23 @@ export default function MediaCard({ media }: Props) {
         </div>
       </div>
 
-      <div
-        className={`absolute top-2 left-2 ${
-          selectedFiles[media.id] ? "flex" : "hidden group-hover:flex"
-        }`}
-      >
+      <div className={`absolute top-2 left-2 ${"hidden group-hover:flex"}`}>
         <div
-          className={`flex flex-row items-center justify-center h-5 w-5 border border-black rounded-md transition-all duration-200 ${
-            selectedFiles[media.id] ? "bg-black" : "bg-white"
-          }`}
+          className={`flex flex-row items-center justify-center h-5 w-5 border border-black rounded-md transition-all duration-200 ${"bg-white"}`}
           onClick={(event) => {
             event.stopPropagation();
 
-            setSelectedFiles(
-              media.id,
-              selectedFiles[media.id] === undefined
-                ? false
-                : !selectedFiles[media.id]
-            );
+            // setSelectedFiles(
+            //   media.id,
+            //   selectedFiles[media.id] === undefined
+            //     ? false
+            //     : !selectedFiles[media.id]
+            // );
           }}
         >
-          {selectedFiles[media.id] && (
+          {/* {selectedFiles[media.id] && (
             <HiCheck className="text-white stroke-1" size={12} />
-          )}
+          )} */}
         </div>
       </div>
     </div>

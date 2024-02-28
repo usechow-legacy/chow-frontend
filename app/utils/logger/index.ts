@@ -1,4 +1,5 @@
-import pino, { Logger } from "pino";
+import pino, { type Logger } from "pino";
+import "@logtail/pino";
 
 const token = process.env.LOGTAIL_TOKEN;
 
