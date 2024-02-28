@@ -1,14 +1,7 @@
 import type { MetaFunction } from "@remix-run/node";
-import {
-  Links,
-  LiveReload,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-} from "@remix-run/react";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "@remix-run/react";
 
-import stylesheet from "~/tailwind.css";
+import "./tailwind.css";
 
 export function links() {
   return [
@@ -17,7 +10,6 @@ export function links() {
       href: "/favicon.ico",
       type: "image/png",
     },
-    { rel: "stylesheet", href: stylesheet },
   ];
 }
 
@@ -58,7 +50,6 @@ export default function App() {
         <Outlet />
         <ScrollRestoration />
         <Scripts />
-        <LiveReload />
       </body>
     </html>
   );

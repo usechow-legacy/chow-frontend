@@ -3,11 +3,7 @@ import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
-import {
-  executeValidation,
-  validateFile,
-  validateString,
-} from "~/validations/core.validation";
+import { executeValidation, validateFile, validateString } from "~/validations/core.validation";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
 
@@ -42,15 +38,9 @@ export const getProjects: GetProjectsType = async (token) => {
   }
 };
 
-export type GetProjectType = (
-  token: string,
-  physicalName: string
-) => Promise<ProjectType>;
+export type GetProjectType = (token: string, physicalName: string) => Promise<ProjectType>;
 
-export const getProjectByPhysicalName: GetProjectType = async (
-  token,
-  physicalName
-) => {
+export const getProjectByPhysicalName: GetProjectType = async (token, physicalName) => {
   try {
     const response = await fetch(buildApiLink(`/projects/${physicalName}`), {
       method: "GET",
@@ -77,7 +67,7 @@ export const getProjectByPhysicalName: GetProjectType = async (
 
 export type AddProjectType = (
   token: string,
-  body: FormData
+  body: FormData,
 ) => Promise<
   ServiceResponse<{
     logicalName: string;
@@ -102,8 +92,7 @@ export const addProject: AddProjectType = async (token, body) => {
         },
         maxLength: {
           value: 50,
-          message:
-            "Il nome del progetto può contenere al massimo 50 caratteri.",
+          message: "Il nome del progetto può contenere al massimo 50 caratteri.",
         },
       }),
       physicalName: validateString(physical_name, {
@@ -114,13 +103,11 @@ export const addProject: AddProjectType = async (token, body) => {
         },
         maxLength: {
           value: 50,
-          message:
-            "Il nome del progetto può contenere al massimo 50 caratteri.",
+          message: "Il nome del progetto può contenere al massimo 50 caratteri.",
         },
         isSlug: {
           value: true,
-          message:
-            "Il nome del progetto può contenere solo caratteri alfanumerici.",
+          message: "Il nome del progetto può contenere solo caratteri alfanumerici.",
         },
       }),
       logo: validateFile(logo, {
@@ -182,11 +169,7 @@ export const addProject: AddProjectType = async (token, body) => {
 };
 
 export type SendInviteInput = { token: string; project: string; email: string };
-export type SendInvite = ({
-  token,
-  project,
-  email,
-}: SendInviteInput) => Promise<ServiceResponse<{ email: string }>>;
+export type SendInvite = ({ token, project, email }: SendInviteInput) => Promise<ServiceResponse<{ email: string }>>;
 
 export const sendInvite: SendInvite = async ({ token, project, email }) => {
   try {
@@ -216,12 +199,12 @@ export const sendInvite: SendInvite = async ({ token, project, email }) => {
       data: { email },
       error: "Si è verificato un errore, riprova più tardi.",
     };
-  } catch (error: any) {
+  } catch (error) {
     console.log({ message: `sendInvite: ${token}`, error });
     return {
       success: false,
-      error: error.message,
-      data: { ...error },
+      error: error,
+      data: error,
     };
   }
 };
@@ -230,10 +213,7 @@ export type AcceptInviteInput = {
   token: string;
   code: string;
 };
-export type AcceptInvite = ({
-  token,
-  code,
-}: AcceptInviteInput) => Promise<ServiceResponse<null>>;
+export type AcceptInvite = ({ token, code }: AcceptInviteInput) => Promise<ServiceResponse<null>>;
 
 export const acceptInvite: AcceptInvite = async ({ token, code }) => {
   try {

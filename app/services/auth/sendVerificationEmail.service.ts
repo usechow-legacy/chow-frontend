@@ -1,4 +1,4 @@
-import { isEqual } from "lodash";
+import _ from "lodash";
 import { buildApiLink } from "~/constants";
 
 type SendVerificationEmailInput = {
@@ -10,9 +10,7 @@ type SendVerificationEmailOutput = {
   formError?: string;
 };
 
-const sendVerificationEmail = async ({
-  email,
-}: SendVerificationEmailInput): Promise<SendVerificationEmailOutput> => {
+const sendVerificationEmail = async ({ email }: SendVerificationEmailInput): Promise<SendVerificationEmailOutput> => {
   const res = await fetch(buildApiLink("/auth/send-verify-email"), {
     method: "POST",
     headers: {
@@ -23,14 +21,14 @@ const sendVerificationEmail = async ({
     }),
   });
 
-  if (isEqual(res.status, 400)) {
+  if (_.isEqual(res.status, 400)) {
     return {
       success: false,
       formError: "Inserisci un indirizzo email valido.",
     };
   }
 
-  if (!isEqual(res.status, 200)) {
+  if (!_.isEqual(res.status, 200)) {
     return {
       success: false,
       formError: "Si è verificato un errore, riprova più tardi.",

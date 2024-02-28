@@ -1,12 +1,7 @@
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
 import { type FieldType } from "~/interfaces/fields/field.type";
-import {
-  executeValidation,
-  validateArray,
-  validateNumber,
-  validateString,
-} from "~/validations/core.validation";
+import { executeValidation, validateArray, validateNumber, validateString } from "~/validations/core.validation";
 
 export const generateRandomSmallHash = () => {
   return (Math.random() + 1).toString(36).substring(7);
@@ -21,95 +16,72 @@ type ValidateContentDataType = (input: ValidateContentDataInputType) => {
   [key: string]: unknown;
 };
 
-export const validateContentData: ValidateContentDataType = ({
-  data,
-  fields,
-}) => {
+export const validateContentData: ValidateContentDataType = ({ data, fields }) => {
   const result: { [key: string]: unknown } = {};
   const fieldErrors: { [key: string]: string | false } = {};
 
   fields.forEach((field) => {
     switch (field.type) {
       case FieldTypes.TEXT: {
-        fieldErrors[field.physical_name] = validateString(
-          data.get(field.physical_name) as string,
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
+        fieldErrors[field.physical_name] = validateString(data.get(field.physical_name) as string, {
+          required: {
+            value: field.required,
+          },
+        });
         result[field.physical_name] = data.get(field.physical_name) as string;
         break;
       }
 
       case FieldTypes.FORMATTED_TEXT: {
-        fieldErrors[field.physical_name] = validateString(
-          data.get(field.physical_name) as string,
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
+        fieldErrors[field.physical_name] = validateString(data.get(field.physical_name) as string, {
+          required: {
+            value: field.required,
+          },
+        });
         result[field.physical_name] = data.get(field.physical_name) as string;
         break;
       }
 
       case FieldTypes.EMAIL: {
-        fieldErrors[field.physical_name] = validateString(
-          data.get(field.physical_name) as string,
-          {
-            required: {
-              value: field.required,
-            },
-            isEmail: {
-              value: true,
-            },
-          }
-        );
+        fieldErrors[field.physical_name] = validateString(data.get(field.physical_name) as string, {
+          required: {
+            value: field.required,
+          },
+          isEmail: {
+            value: true,
+          },
+        });
         result[field.physical_name] = data.get(field.physical_name) as string;
         break;
       }
 
       case FieldTypes.HIDDEN_TEXT: {
-        fieldErrors[field.physical_name] = validateString(
-          data.get(field.physical_name) as string,
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
+        fieldErrors[field.physical_name] = validateString(data.get(field.physical_name) as string, {
+          required: {
+            value: field.required,
+          },
+        });
         result[field.physical_name] = data.get(field.physical_name) as string;
         break;
       }
 
       case FieldTypes.NUMBER:
       case FieldTypes.DECIMAL_NUMBER: {
-        fieldErrors[field.physical_name] = validateNumber(
-          Number.parseFloat(data.get(field.physical_name) as string),
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
-        result[field.physical_name] = Number.parseFloat(
-          data.get(field.physical_name) as string
-        );
+        fieldErrors[field.physical_name] = validateNumber(Number.parseFloat(data.get(field.physical_name) as string), {
+          required: {
+            value: field.required,
+          },
+        });
+        result[field.physical_name] = Number.parseFloat(data.get(field.physical_name) as string);
         break;
       }
 
       case FieldTypes.DATE: {
-        fieldErrors[field.physical_name] = validateString(
-          data.get(field.physical_name) as string,
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
+        fieldErrors[field.physical_name] = validateString(data.get(field.physical_name) as string, {
+          required: {
+            value: field.required,
+          },
+        });
         result[field.physical_name] = data.get(field.physical_name) as string;
         break;
       }
@@ -139,24 +111,17 @@ export const validateContentData: ValidateContentDataType = ({
       case FieldTypes.RELATION: {
         console.log({ relation: data.get(field.physical_name) as string });
 
-        fieldErrors[field.physical_name] = validateNumber(
-          Number.parseInt(data.get(field.physical_name) as string),
-          {
-            required: {
-              value: field.required,
-            },
-          }
-        );
+        fieldErrors[field.physical_name] = validateNumber(Number.parseInt(data.get(field.physical_name) as string), {
+          required: {
+            value: field.required,
+          },
+        });
 
         if (field.relation.relation_type === RelationTypes.MANY_TO_MANY) {
-          result[field.physical_name] = (
-            data.get(field.physical_name) as string
-          ).split(",");
+          result[field.physical_name] = (data.get(field.physical_name) as string).split(",");
         } else {
           result[field.physical_name] = [
-            (result[field.physical_name] = Number.parseInt(
-              data.get(field.physical_name) as string
-            )),
+            (result[field.physical_name] = Number.parseInt(data.get(field.physical_name) as string)),
           ];
         }
 

@@ -3,20 +3,13 @@ import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { MediaType } from "~/interfaces/media.type";
-import {
-  executeValidation,
-  validateFile,
-  validateString,
-} from "~/validations/core.validation";
+import { executeValidation, validateFile, validateString } from "~/validations/core.validation";
 
 export type GetAllMediaInput = {
   token: string;
   apiKey: string;
 };
-export type GetAllMedia = ({
-  token,
-  apiKey,
-}: GetAllMediaInput) => Promise<Array<MediaType>>;
+export type GetAllMedia = ({ token, apiKey }: GetAllMediaInput) => Promise<Array<MediaType>>;
 
 export type UploadFileInputType = {
   apiKey: string;
@@ -52,12 +45,7 @@ export const getAllMedia: GetAllMedia = async ({ token, apiKey }) => {
   return data;
 };
 
-export const uploadFile: UploadFileType = async ({
-  apiKey,
-  file,
-  name,
-  description,
-}) => {
+export const uploadFile: UploadFileType = async ({ apiKey, file, name, description }) => {
   try {
     const fieldErrors = {
       file: validateFile(file || undefined, {
@@ -135,11 +123,7 @@ type UpdateMediaInputType = {
   body: FormData;
 };
 
-type UpdateMediaType = ({
-  apiKey,
-  id,
-  body,
-}: UpdateMediaInputType) => Promise<ServiceResponse<unknown>>;
+type UpdateMediaType = ({ apiKey, id, body }: UpdateMediaInputType) => Promise<ServiceResponse<unknown>>;
 
 export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
   try {
@@ -211,10 +195,7 @@ type DeleteMediaInputType = {
   id: string;
 };
 
-export type DeleteMedia = ({
-  apiKey,
-  id,
-}: DeleteMediaInputType) => Promise<ServiceResponse<unknown>>;
+export type DeleteMedia = ({ apiKey, id }: DeleteMediaInputType) => Promise<ServiceResponse<unknown>>;
 
 export const deleteMedia: DeleteMedia = async ({ apiKey, id }) => {
   try {

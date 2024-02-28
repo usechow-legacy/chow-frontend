@@ -12,7 +12,7 @@ const useWysiwygState = create<WysiwygStore>(
       set((state: WysiwygStore) => ({
         text: { ...state.text, [id]: { [field]: value } },
       })),
-  })
+  }),
 );
 
 export default useWysiwygState;

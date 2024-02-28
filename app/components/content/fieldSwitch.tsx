@@ -10,8 +10,8 @@ import useContentStore from "~/store/content.store";
 import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
 import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
-import { isArray } from "lodash";
-import { type MediaType } from "~/interfaces/media.type";
+import _ from "lodash";
+import { MediaType } from "~/interfaces/media.type";
 
 type ListElementType = {
   id: number;
@@ -45,22 +45,14 @@ export default function FieldSwitch({
   const text = useWysiwygState((state) => state.text);
   const setText = useWysiwygState((state) => state.setText);
 
-  const {
-    contentSheetState,
-    richTextEditorDialogState,
-    selectMediaDialogState,
-  } = useContentStore((state) => state);
+  const { contentSheetState, richTextEditorDialogState, selectMediaDialogState } = useContentStore((state) => state);
 
   useEffect(() => {
     if (contentSheetState.isOpen) {
-      selectMediaDialogState.setMedias(
-        field.physical_name,
-        values[field.physical_name] as Array<MediaType>
-      );
+      selectMediaDialogState.setMedias(field.physical_name, values[field.physical_name] as Array<MediaType>);
     } else {
       selectMediaDialogState.setMedias(field.physical_name, []);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentSheetState.isOpen]);
 
   switch (field.type) {
@@ -86,14 +78,11 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      if (
-        text[searchParams.get("id")!]?.[field.physical_name] === undefined &&
-        values[field.physical_name]
-      ) {
+      if (text[searchParams.get("id")!]?.[field.physical_name] === undefined && values[field.physical_name]) {
         setText(
           searchParams.get("id")!,
           field.physical_name,
-          JSON.stringify(values[field.physical_name]) as string | undefined
+          JSON.stringify(values[field.physical_name]) as string | undefined,
         );
       }
       return (
@@ -208,11 +197,7 @@ export default function FieldSwitch({
     case FieldTypes.DATE:
       return (
         <div>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={values[field.physical_name] as string}
-          />
+          <input type="hidden" name={field.physical_name} value={values[field.physical_name] as string} />
           {field.logical_name && (
             <Label>
               <div className="flex flex-row justify-center">
@@ -251,9 +236,7 @@ export default function FieldSwitch({
             value={
               !selectMediaDialogState.medias[field.physical_name]
                 ? []
-                : selectMediaDialogState.medias[field.physical_name]
-                    .map((f) => f.id)
-                    .join(",")
+                : selectMediaDialogState.medias[field.physical_name].map((f) => f.id).join(",")
             }
           />
 
@@ -261,38 +244,32 @@ export default function FieldSwitch({
 
           {selectMediaDialogState.medias[field.physical_name] &&
           selectMediaDialogState.medias[field.physical_name].length > 0 ? (
-            <div className="flex flex-col p-2 space-y-2 rounded-lg bg-gray-94">
-              {selectMediaDialogState.medias[field.physical_name]?.map(
-                (file) => (
-                  <div
-                    key={file.name}
-                    className="flex flex-col w-full p-4 space-y-4 bg-white border rounded-lg border-gray-84"
-                  >
-                    <div className="flex flex-row items-center justify-between w-full space-x-2">
-                      <div className="flex flex-row items-center justify-center space-x-2">
-                        <HiOutlinePhoto />
+            <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg">
+              {selectMediaDialogState.medias[field.physical_name]?.map((file) => (
+                <div
+                  key={file.name}
+                  className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
+                >
+                  <div className="flex flex-row space-x-2 justify-between items-center w-full">
+                    <div className="flex flex-row space-x-2 justify-center items-center">
+                      <HiOutlinePhoto />
 
-                        <p className="text-sm font-medium text-black text-opacity-70">
-                          {file.name}
-                        </p>
-                      </div>
-
-                      <HiXMark
-                        size={16}
-                        className="cursor-pointer stroke-1"
-                        onClick={() => {
-                          selectMediaDialogState.setMedias(
-                            field.physical_name,
-                            selectMediaDialogState.medias[
-                              field.physical_name
-                            ]?.filter((f) => f.id !== file.id)
-                          );
-                        }}
-                      />
+                      <p className="text-black text-opacity-70 text-sm font-medium">{file.name}</p>
                     </div>
+
+                    <HiXMark
+                      size={16}
+                      className="cursor-pointer stroke-1"
+                      onClick={() => {
+                        selectMediaDialogState.setMedias(
+                          field.physical_name,
+                          selectMediaDialogState.medias[field.physical_name]?.filter((f) => f.id !== file.id),
+                        );
+                      }}
+                    />
                   </div>
-                )
-              )}
+                </div>
+              ))}
             </div>
           ) : (
             <button
@@ -302,7 +279,7 @@ export default function FieldSwitch({
                 selectMediaDialogState.setIsOpenAndFieldAndMultiple(
                   true,
                   field.physical_name,
-                  field.multiple_values ?? false
+                  field.multiple_values ?? false,
                 );
               }}
             >
@@ -316,8 +293,7 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.RELATION: {
-      const isManyToMany =
-        field.relation.relation_type === RelationTypes.MANY_TO_MANY;
+      const isManyToMany = field.relation.relation_type === RelationTypes.MANY_TO_MANY;
 
       return (
         <div>
@@ -326,10 +302,8 @@ export default function FieldSwitch({
             name={field.physical_name}
             value={
               (values[field.physical_name] as RelationDataType)?.values &&
-              isArray((values[field.physical_name] as RelationDataType)?.values)
-                ? (values[field.physical_name] as RelationDataType)?.values
-                    .map((element) => element.id)
-                    .join(",")
+              _.isArray((values[field.physical_name] as RelationDataType)?.values)
+                ? (values[field.physical_name] as RelationDataType)?.values.map((element) => element.id).join(",")
                 : ""
             }
           />
@@ -337,10 +311,7 @@ export default function FieldSwitch({
             label={field.logical_name}
             url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={_getSelectedValues(
-              values[field.physical_name],
-              field.relation.physical_name
-            )}
+            selected={_getSelectedValues(values[field.physical_name], field.relation.physical_name)}
             setSelected={(valuesToAdd) => {
               setValues({
                 ...values,
@@ -364,10 +335,7 @@ export default function FieldSwitch({
   }
 }
 
-type GetSelectedValueType = (
-  relationData: unknown,
-  label: string
-) => Array<ListElementType>;
+type GetSelectedValueType = (relationData: unknown, label: string) => Array<ListElementType>;
 
 const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
   if (!relationData && !(relationData as RelationDataType)?.values) return [];

@@ -1,7 +1,7 @@
 import type { Session } from "@remix-run/node";
 import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import jwt_decode from "jwt-decode";
-import { isEqual } from "lodash";
+import _ from "lodash";
 import { buildApiLink, routes } from "~/constants";
 import type { SignupResponse } from "~/interfaces/auth/signupResponse";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
@@ -40,10 +40,7 @@ export type TokenAndPayloadType = {
   payload: CustomJwtPayload;
 };
 
-export const login = async ({
-  email,
-  password,
-}: LoginType): Promise<LoginResponseType> => {
+export const login = async ({ email, password }: LoginType): Promise<LoginResponseType> => {
   const res = await fetch(buildApiLink("/auth/login"), {
     method: "POST",
     headers: {
@@ -52,13 +49,13 @@ export const login = async ({
     body: JSON.stringify({ email, password }),
   });
 
-  if (!isEqual(res.status, 200) && !isEqual(res.status, 401)) {
+  if (!_.isEqual(res.status, 200) && !_.isEqual(res.status, 401)) {
     return { success: false, error: "SERVER_ERROR" };
   }
 
   const body = await res.json();
 
-  if (isEqual(res.status, 401)) {
+  if (_.isEqual(res.status, 401)) {
     return { success: false, error: body.message };
   }
 
@@ -69,12 +66,7 @@ export const login = async ({
   };
 };
 
-export const signup = async ({
-  firstname,
-  lastname,
-  email,
-  password,
-}: SignupType): Promise<SignupResponse> => {
+export const signup = async ({ firstname, lastname, email, password }: SignupType): Promise<SignupResponse> => {
   const res = await fetch(buildApiLink("/auth/signup"), {
     method: "POST",
     headers: {
@@ -89,7 +81,7 @@ export const signup = async ({
     }),
   });
 
-  if (isEqual(res.status, 409)) {
+  if (_.isEqual(res.status, 409)) {
     const data = await res.json();
     const conflictFields: string[] = data.fields;
     return {
@@ -105,7 +97,7 @@ export const signup = async ({
     };
   }
 
-  if (!isEqual(res.status, 204)) {
+  if (!_.isEqual(res.status, 204)) {
     return {
       success: false,
       formError: "Si è verificato un errore, riprova più tardi.",
@@ -115,9 +107,7 @@ export const signup = async ({
   return { success: true };
 };
 
-export const forgotPassword: ({
-  email,
-}: ForgotPasswordType) => Promise<boolean> = async ({ email }) => {
+export const forgotPassword: ({ email }: ForgotPasswordType) => Promise<boolean> = async ({ email }) => {
   const response = await fetch(buildApiLink("/auth/forgot-password"), {
     method: "POST",
     headers: {
@@ -128,14 +118,10 @@ export const forgotPassword: ({
     }),
   });
 
-  return isEqual(response.status, 204);
+  return _.isEqual(response.status, 204);
 };
 
-export const resetPassword: ({
-  password,
-  passwordConfirmation,
-  code,
-}: ResetPasswordType) => Promise<boolean> = async ({
+export const resetPassword: ({ password, passwordConfirmation, code }: ResetPasswordType) => Promise<boolean> = async ({
   password,
   passwordConfirmation,
   code,
@@ -152,7 +138,7 @@ export const resetPassword: ({
     }),
   });
 
-  return isEqual(response.status, 204);
+  return _.isEqual(response.status, 204);
 };
 
 const sessionSecret = process.env.SESSION_SECRET;
@@ -174,11 +160,7 @@ const storage = createCookieSessionStorage({
 });
 
 // Saves jwt token in session storage
-export const createUserSession = async (
-  accessToken: string,
-  refreshToken: string,
-  redirectTo: string
-) => {
+export const createUserSession = async (accessToken: string, refreshToken: string, redirectTo: string) => {
   const session = await storage.getSession();
   _setTokens(session, [accessToken, refreshToken]);
 
@@ -197,9 +179,7 @@ const getUserSession = (request: Request) => {
  * @param request Request object
  * @returns Access and refresh tokens
  */
-export const getSessionTokens: (
-  Request: Request
-) => Promise<[string, string] | null> = async (request) => {
+export const getSessionTokens: (Request: Request) => Promise<[string, string] | null> = async (request) => {
   const session = await getUserSession(request);
   const accessToken = session.get("access_token");
   const refreshToken = session.get("refresh_token");
@@ -232,7 +212,7 @@ export const redirectIfLogged = async (request: Request) => {
  */
 export const getAccessTokenAndPayload = async (
   request: Request,
-  redirectTo: string = new URL(request.url).pathname
+  redirectTo: string = new URL(request.url).pathname,
 ) => {
   const tokens = await getSessionTokens(request);
   if (!tokens) {
@@ -261,7 +241,7 @@ const refreshTokens = async (request: Request, session: Session) => {
     await _unsetTokens(request.url, session);
   }
 
-  const response = await fetch(buildApiLink(`/auth/refresh`), {
+  const response = await fetch(buildApiLink("/auth/refresh"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -269,7 +249,7 @@ const refreshTokens = async (request: Request, session: Session) => {
     },
   });
 
-  if (!isEqual(response.status, 200)) {
+  if (!_.isEqual(response.status, 200)) {
     return null;
   }
 

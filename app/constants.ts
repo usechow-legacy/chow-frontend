@@ -1,9 +1,7 @@
 import Actions from "./constants/actions.constants";
 
 export const API_LINK =
-  process.env.NODE_ENV === "production"
-    ? "http://api.usechow.com/v1"
-    : "http://127.0.0.1:8080/v1";
+  process.env.NODE_ENV === "production" ? "http://api.usechow.com/v1" : "http://127.0.0.1:8080/v1";
 
 export const buildApiLink = (endpoint: string) => `${API_LINK}${endpoint}`;
 
@@ -33,12 +31,10 @@ export const routes = {
     },
     models: {
       buildAddModelUri: (section: number) => `?${Actions.ADD_MODEL}=${section}`,
-      editModelUri: (model: number, section: number) =>
-        `?${Actions.EDIT_MODEL}=${model}&section=${section}`,
+      editModelUri: (model: number, section: number) => `?${Actions.EDIT_MODEL}=${model}&section=${section}`,
     },
     pages: {
-      buildAddPageUri: (section: number) =>
-        `?action=add_page&section=${section}`,
+      buildAddPageUri: (section: number) => `?action=add_page&section=${section}`,
     },
   },
 };

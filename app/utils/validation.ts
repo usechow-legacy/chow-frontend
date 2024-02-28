@@ -1,5 +1,5 @@
 import validator from "validator";
-import { isNaN } from "lodash";
+import _ from "lodash";
 import { validations } from "~/constants";
 
 export type ValidateFieldType<T> = (value: T) => string | undefined;
@@ -82,18 +82,13 @@ export const validatePassword = (password: string) => {
   }
 };
 
-export const validatePasswordConfirmation = (
-  password: string,
-  passwordConfirmation: string
-) => {
+export const validatePasswordConfirmation = (password: string, passwordConfirmation: string) => {
   if (password !== passwordConfirmation) {
     return "Le password non corrispondono.";
   }
 };
 
-export const validateLogicalName: ValidateFieldType<string | undefined> = (
-  logicalName
-) => {
+export const validateLogicalName: ValidateFieldType<string | undefined> = (logicalName) => {
   if (!logicalName) {
     return "Compila questo campo.";
   }
@@ -107,9 +102,7 @@ export const validateLogicalName: ValidateFieldType<string | undefined> = (
   }
 };
 
-export const validatePhysicalName: ValidateFieldType<string> = (
-  logicalName
-) => {
+export const validatePhysicalName: ValidateFieldType<string> = (logicalName) => {
   if (!logicalName) {
     return "Compila questo campo.";
   }
@@ -128,7 +121,7 @@ export const validateVerificationCode = (verificationCode: string) => {
     return "Inserisci il codice di verifica.";
   }
 
-  if (isNaN(verificationCode)) {
+  if (_.isNaN(verificationCode)) {
     return "Il codice di verifica può contenere solo numeri.";
   }
 

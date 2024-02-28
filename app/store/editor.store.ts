@@ -22,43 +22,23 @@ type EditorState = {
   sectionDialogState: SectionDialogStateType;
   deleteSectionDialogState: DeleteSectionDialogStateType;
   modelDialogState: DialogState & {
-    action:
-      | Actions.ADD_MODEL
-      | Actions.EDIT_MODEL
-      | Actions.ADD_PAGE
-      | Actions.EDIT_PAGE
-      | undefined;
+    action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined;
     setAction: (
-      action:
-        | Actions.ADD_MODEL
-        | Actions.EDIT_MODEL
-        | Actions.ADD_PAGE
-        | Actions.EDIT_PAGE
-        | undefined
+      action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
     ) => void;
     section: number | undefined;
     setSection: (section: number | undefined) => void;
     setIsOpenAndSection: (
       isOpen: boolean,
       section: number | undefined,
-      action:
-        | Actions.ADD_MODEL
-        | Actions.EDIT_MODEL
-        | Actions.ADD_PAGE
-        | Actions.EDIT_PAGE
-        | undefined
+      action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
     ) => void;
     model: ModelType | undefined;
     setIsOpenAndSectionAndModel: (
       isOpen: boolean,
       section: number | undefined,
-      action:
-        | Actions.ADD_MODEL
-        | Actions.EDIT_MODEL
-        | Actions.ADD_PAGE
-        | Actions.EDIT_PAGE
-        | undefined,
-      model: ModelType | undefined
+      action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
+      model: ModelType | undefined,
     ) => void;
   };
   fieldEditor: DialogState & {

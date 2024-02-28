@@ -1,27 +1,23 @@
-import { type ActionFunction, type LoaderFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
-import { createColumnHelper } from "@tanstack/react-table";
-import { isArray } from "lodash";
-import { useEffect, useMemo, useState } from "react";
-import AddContentSheet from "~/components/content/content.sheet";
-import RichTextDialog from "~/components/content/richText/richTextDialog";
-import Table from "~/components/content/table";
-import Button from "~/components/core/button";
-import Spinner from "~/components/core/spinner";
-import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
-import { buildApiLink } from "~/constants";
-import Actions from "~/constants/actions.constants";
-import type { ModelType } from "~/interfaces/models/model.type";
-import {
-  addContent,
-  deleteContent,
-  updateContent,
-} from "~/services/content.service";
-import { getModel } from "~/services/models.service";
-import { getProjectByPhysicalName } from "~/services/projects.service";
-import useContentStore from "~/store/content.store";
-import useMediaStore from "~/store/media.store";
-import { getAccessTokenAndPayload } from "~/utils/session.server";
+import { type ActionFunction, type LoaderFunction } from '@remix-run/node';
+import { useLoaderData } from '@remix-run/react';
+import { createColumnHelper } from '@tanstack/react-table';
+import _ from 'lodash';
+import { useEffect, useMemo, useState } from 'react';
+import AddContentSheet from '../components/content/content.sheet';
+import RichTextDialog from '~/components/content/richText/richTextDialog';
+import Table from '~/components/content/table';
+import Button from '~/components/core/button';
+import Spinner from '~/components/core/spinner';
+import SelectMediaDialog from '~/components/media/dialogs/selectMedia';
+import { buildApiLink } from '~/constants';
+import Actions from '~/constants/actions.constants';
+import type { ModelType } from '~/interfaces/models/model.type';
+import { addContent, deleteContent, updateContent } from '~/services/content.service';
+import { getModel } from '~/services/models.service';
+import { getProjectByPhysicalName } from '~/services/projects.service';
+import useContentStore from '~/store/content.store';
+import useMediaStore from '~/store/media.store';
+import { getAccessTokenAndPayload } from '~/utils/session.server';
 
 type ParamsType = {
   projectSlug: string;
@@ -36,13 +32,10 @@ type LoaderDataType = {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug as string
-  );
+  const project = await getProjectByPhysicalName(accessToken, params.projectSlug as string);
 
   const modelResponse = await fetch(buildApiLink(`/models/${params.slug}`), {
-    method: "GET",
+    method: 'GET',
     headers: {
       Authorization: `Bearer ${accessToken}`,
       project: params.projectSlug as string,
@@ -50,11 +43,11 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const model = await modelResponse.json();
 
-  const contentResponse = await fetch(buildApiLink(`/content`), {
-    method: "GET",
+  const contentResponse = await fetch(buildApiLink('/content'), {
+    method: 'GET',
     headers: {
       Authorization: `Bearer ${accessToken}`,
-      "x-api-key": project.apiKey!,
+      'x-api-key': project.apiKey!,
       model: model.id as string,
     },
   });
@@ -65,13 +58,10 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug as string
-  );
+  const project = await getProjectByPhysicalName(accessToken, params.projectSlug as string);
 
   const body = await request.formData();
-  const action = body.get("action") as Actions;
+  const action = body.get('action') as Actions;
 
   switch (action) {
     case Actions.ADD_CONTENT:
@@ -83,7 +73,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       if (!modelResponse.success) {
-        throw new Error("Error during model fetching");
+        throw new Error('Error during model fetching');
       }
 
       if (action === Actions.ADD_CONTENT) {
@@ -96,7 +86,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         return updateContent({
           apiKey: project.apiKey!,
           model: modelResponse.data,
-          id: Number.parseInt(body.get("id") as string),
+          id: Number.parseInt(body.get('id') as string),
           body,
         });
       }
@@ -110,10 +100,10 @@ export const action: ActionFunction = async ({ request, params }) => {
       });
 
       if (!modelResponse.success) {
-        throw new Error("Error during model fetching");
+        throw new Error('Error during model fetching');
       }
       const modelId = modelResponse.data.id;
-      const rowId = Number.parseInt(body.get("id") as string);
+      const rowId = Number.parseInt(body.get('id') as string);
       await deleteContent({
         apiKey: project.apiKey!,
         model: modelId,
@@ -136,7 +126,7 @@ export default function ContentEditor() {
   const columnHelper = createColumnHelper();
   const columns = useMemo(
     () => [
-      columnHelper.accessor("checkbox" as any, {
+      columnHelper.accessor('checkbox' as any, {
         header: () => null,
         cell: (value) => <>{value}</>,
       }),
@@ -144,13 +134,12 @@ export default function ContentEditor() {
         accessorKey: field.physical_name,
         header: () => field.logical_name,
       })) || []),
-      columnHelper.accessor("actions" as any, {
+      columnHelper.accessor('actions' as any, {
         header: () => null,
         cell: (value) => <>{value}</>,
       }),
     ],
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [model.fields]
+    [model.fields],
   );
 
   useEffect(() => {
@@ -170,32 +159,19 @@ export default function ContentEditor() {
       <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
         <div className="flex flex-col space-y-3">
           <div className="flex flex-row items-baseline space-x-2">
-            <h3 className="font-semibold leading-none text-black">
-              {model.logical_name}
-            </h3>
-            <h4 className="text-sm leading-none text-gray-84">
-              #{model.physical_name}
-            </h4>
+            <h3 className="font-semibold leading-none text-black">{model.logical_name}</h3>
+            <h4 className="text-sm leading-none text-gray-84">#{model.physical_name}</h4>
           </div>
           <p className="text-black text-opacity-70">{model.description}</p>
         </div>
         <div className="flex flex-row space-x-4">
-          <Button
-            variant="primary"
-            onClick={() =>
-              contentSheetState.setIsOpenAndAction(true, Actions.ADD_CONTENT)
-            }
-          >
+          <Button variant="primary" onClick={() => contentSheetState.setIsOpenAndAction(true, Actions.ADD_CONTENT)}>
             Aggiungi una riga
           </Button>
         </div>
       </div>
 
-      <Table
-        columns={columns}
-        data={content && isArray(content) ? content?.map((row) => row) : []}
-        model={model}
-      />
+      <Table columns={columns} data={content && _.isArray(content) ? content?.map((row) => row) : []} model={model} />
 
       <AddContentSheet model={model}>
         <RichTextDialog />

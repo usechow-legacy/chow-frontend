@@ -1,15 +1,11 @@
-import { isEqual } from "lodash";
+import _ from "lodash";
 import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
 import { FieldTypes } from "~/data/fields.data";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
-import {
-  executeValidation,
-  validateNumber,
-  validateString,
-} from "~/validations/core.validation";
+import { executeValidation, validateNumber, validateString } from "~/validations/core.validation";
 
 export type AddSectionType = ({
   token,
@@ -30,8 +26,6 @@ export type AddModelType = ({
   project: string;
   body: FormData;
 }) => Promise<ServiceResponse<undefined | unknown | ModelType>>;
-
-export type getModelsType = (token: string) => Promise<Array<{}>>;
 
 export const addSection: AddSectionType = async ({ token, project, body }) => {
   const sectionFor = body.get("section_for") as "models" | "pages";
@@ -72,17 +66,16 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
       }),
     });
 
-    if (isEqual(response.status, 201)) {
+    if (_.isEqual(response.status, 201)) {
       return { success: true, data: undefined };
     }
 
-    if (isEqual(response.status, 409)) {
+    if (_.isEqual(response.status, 409)) {
       return {
         success: false,
         error: Errors.VALIDATION,
         data: {
-          logicalName:
-            "Esiste già una sezione con questo nome, scegline un altro.",
+          logicalName: "Esiste già una sezione con questo nome, scegline un altro.",
         },
       };
     }
@@ -113,11 +106,7 @@ export type DeleteSectionType = ({
   body,
 }: DeleteSectionInputType) => Promise<ServiceResponse<undefined | unknown>>;
 
-export const deleteSection: DeleteSectionType = async ({
-  token,
-  project,
-  body,
-}) => {
+export const deleteSection: DeleteSectionType = async ({ token, project, body }) => {
   const id = Number.parseInt(body.get("id") as string);
 
   try {
@@ -130,7 +119,7 @@ export const deleteSection: DeleteSectionType = async ({
       },
     });
 
-    if (isEqual(response.status, 200)) {
+    if (_.isEqual(response.status, 200)) {
       return { success: true, data: undefined };
     }
 
@@ -173,13 +162,11 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
         },
         minLength: {
           value: 3,
-          message:
-            "la descrizione del modello deve contenere almeno 3 caratteri.",
+          message: "la descrizione del modello deve contenere almeno 3 caratteri.",
         },
         maxLength: {
           value: 256,
-          message:
-            "la decrizione del modello può contenere massimo 256 caratteri.",
+          message: "la decrizione del modello può contenere massimo 256 caratteri.",
         },
       }),
     };
@@ -201,20 +188,19 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
       }),
     });
 
-    if (isEqual(response.status, 201)) {
+    if (_.isEqual(response.status, 201)) {
       return {
         success: true,
         data: undefined,
       };
     }
 
-    if (isEqual(response.status, 409)) {
+    if (_.isEqual(response.status, 409)) {
       return {
         success: false,
         error: Errors.VALIDATION,
         data: {
-          logicalName:
-            "Esiste già un modello con questo physical name, scegline un altro.",
+          logicalName: "Esiste già un modello con questo physical name, scegline un altro.",
         },
       };
     }
@@ -239,9 +225,7 @@ export type EditModelInputType = {
   body: FormData;
 };
 
-export type EditModelType = (
-  input: EditModelInputType
-) => Promise<ServiceResponse<undefined | unknown | ModelType>>;
+export type EditModelType = (input: EditModelInputType) => Promise<ServiceResponse<undefined | unknown | ModelType>>;
 
 export const editModel: EditModelType = async ({ token, project, body }) => {
   try {
@@ -271,13 +255,11 @@ export const editModel: EditModelType = async ({ token, project, body }) => {
         },
         minLength: {
           value: 3,
-          message:
-            "la descrizione del modello deve contenere almeno 3 caratteri.",
+          message: "la descrizione del modello deve contenere almeno 3 caratteri.",
         },
         maxLength: {
           value: 256,
-          message:
-            "la decrizione del modello può contenere massimo 256 caratteri.",
+          message: "la decrizione del modello può contenere massimo 256 caratteri.",
         },
       }),
     };
@@ -297,11 +279,11 @@ export const editModel: EditModelType = async ({ token, project, body }) => {
       }),
     });
 
-    if (isEqual(response.status, 200)) {
+    if (_.isEqual(response.status, 200)) {
       return { success: true, data: await response.json() };
     }
 
-    if (isEqual(response.status, 404)) {
+    if (_.isEqual(response.status, 404)) {
       return { success: false, data: undefined, error: Errors.NOT_FOUND };
     }
 
@@ -321,15 +303,9 @@ export type DeleteModelInputType = {
   model: string;
 };
 
-export type DeleteModelType = (
-  input: DeleteModelInputType
-) => Promise<ServiceResponse<undefined | unknown>>;
+export type DeleteModelType = (input: DeleteModelInputType) => Promise<ServiceResponse<undefined | unknown>>;
 
-export const deleteModel: DeleteModelType = async ({
-  token,
-  project,
-  model,
-}) => {
+export const deleteModel: DeleteModelType = async ({ token, project, model }) => {
   try {
     const response = await fetch(buildApiLink(`/models/${model}`), {
       method: "DELETE",
@@ -340,7 +316,7 @@ export const deleteModel: DeleteModelType = async ({
       },
     });
 
-    if (isEqual(response.status, 200)) {
+    if (_.isEqual(response.status, 200)) {
       return { success: true, data: undefined };
     }
     console.log({ STATUS: response.status });
@@ -357,11 +333,7 @@ export type AddFieldInputType = {
   body: FormData;
 };
 
-export type AddFieldType = ({
-  token,
-  project,
-  body,
-}: AddFieldInputType) => Promise<ServiceResponse<unknown>>;
+export type AddFieldType = ({ token, project, body }: AddFieldInputType) => Promise<ServiceResponse<unknown>>;
 
 export const addField: AddFieldType = async ({ token, project, body }) => {
   const modelId = Number.parseInt(body.get("model_id") as string);
@@ -371,13 +343,9 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
   const fieldType = Number.parseInt(body.get("field_type") as string);
   // const required = Number.parseInt(body.get("required") as string);
   const multipleValues = Number.parseInt(body.get("multiple_values") as string);
-  const relationModelId = Number.parseInt(
-    body.get("relation_model_id") as string
-  );
+  const relationModelId = Number.parseInt(body.get("relation_model_id") as string);
   const relationType = body.get("relation_type") as string;
-  const relationLabelFieldId = Number.parseInt(
-    body.get("relation_label_field_id") as string
-  );
+  const relationLabelFieldId = Number.parseInt(body.get("relation_label_field_id") as string);
   const placeholder = body.get("placeholder") as string;
   const numberType = (body.get("number_type") as string)
     ? Number.parseInt(body.get("number_type") as string)
@@ -474,17 +442,16 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
       }),
     });
 
-    if (isEqual(response.status, 201)) {
+    if (_.isEqual(response.status, 201)) {
       return { success: true, data: await response.json() };
     }
 
-    if (isEqual(response.status, 409)) {
+    if (_.isEqual(response.status, 409)) {
       return {
         success: false,
         error: Errors.VALIDATION,
         data: {
-          logicalName:
-            "Esiste già un campo con questo identificatore, scegline un altro.",
+          logicalName: "Esiste già un campo con questo identificatore, scegline un altro.",
         },
       };
     }
@@ -503,8 +470,7 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        generic:
-          "Si è verificato un errore durante la creazione del campo, riprova più tardi.",
+        generic: "Si è verificato un errore durante la creazione del campo, riprova più tardi.",
       },
     };
   }
@@ -516,17 +482,9 @@ export type UpdateFieldInputType = {
   body: FormData;
 };
 
-export type UpdateFieldType = ({
-  token,
-  project,
-  body,
-}: UpdateFieldInputType) => Promise<ServiceResponse<unknown>>;
+export type UpdateFieldType = ({ token, project, body }: UpdateFieldInputType) => Promise<ServiceResponse<unknown>>;
 
-export const updateField: UpdateFieldType = async ({
-  token,
-  project,
-  body,
-}) => {
+export const updateField: UpdateFieldType = async ({ token, project, body }) => {
   // Devo poter modificare:
   // - logical_name
   // - description
@@ -538,9 +496,7 @@ export const updateField: UpdateFieldType = async ({
   const description = body.get("description") as string;
   const placeholder = body.get("placeholder") as string;
   const fieldType = Number.parseInt(body.get("field_type") as string);
-  const relationLabelFieldId = Number.parseInt(
-    body.get("relation_label_field_id") as string
-  );
+  const relationLabelFieldId = Number.parseInt(body.get("relation_label_field_id") as string);
 
   console.log({ fieldType });
 
@@ -564,8 +520,7 @@ export const updateField: UpdateFieldType = async ({
       },
       maxLength: {
         value: 255,
-        message:
-          "La descrizione del campo può contenere massimo 255 caratteri.",
+        message: "La descrizione del campo può contenere massimo 255 caratteri.",
       },
     }),
     placeholder:
@@ -598,23 +553,20 @@ export const updateField: UpdateFieldType = async ({
   try {
     executeValidation(fieldErrors);
 
-    const response = await fetch(
-      buildApiLink(`/models/${model}/fields/${field}`),
-      {
-        method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          project,
-        },
-        body: JSON.stringify({
-          logical_name: logicalName,
-          description: description,
-          placeholder,
-          field_id: relationLabelFieldId,
-        }),
-      }
-    );
+    const response = await fetch(buildApiLink(`/models/${model}/fields/${field}`), {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+      body: JSON.stringify({
+        logical_name: logicalName,
+        description: description,
+        placeholder,
+        field_id: relationLabelFieldId,
+      }),
+    });
 
     if (response.status === 200) {
       return { success: true, data: undefined };
@@ -631,8 +583,7 @@ export const updateField: UpdateFieldType = async ({
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        generic:
-          "Si è verificato un errore durante l'aggiornamento del campo, riprova più tardi.",
+        generic: "Si è verificato un errore durante l'aggiornamento del campo, riprova più tardi.",
       },
     };
   }
@@ -652,26 +603,18 @@ export type DeleteFieldType = ({
   field,
 }: DeleteFieldInputType) => Promise<ServiceResponse<unknown>>;
 
-export const deleteField: DeleteFieldType = async ({
-  token,
-  project,
-  model,
-  field,
-}) => {
+export const deleteField: DeleteFieldType = async ({ token, project, model, field }) => {
   try {
     console.log({ token, project, model, field });
 
-    const response = await fetch(
-      buildApiLink(`/models/${model}/fields/${field}`),
-      {
-        method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-          project,
-        },
-      }
-    );
+    const response = await fetch(buildApiLink(`/models/${model}/fields/${field}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        project,
+      },
+    });
 
     if (response.status === 200) {
       return { success: true, data: undefined };
@@ -690,20 +633,13 @@ export const deleteField: DeleteFieldType = async ({
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        generic:
-          "Si è verificato un errore durante l'eliminazione del campo, riprova più tardi.",
+        generic: "Si è verificato un errore durante l'eliminazione del campo, riprova più tardi.",
       },
     };
   }
 };
 
-export type GetModelsType = ({
-  token,
-  project,
-}: {
-  token: string;
-  project: string;
-}) => Promise<Array<ModelType>>;
+export type GetModelsType = ({ token, project }: { token: string; project: string }) => Promise<Array<ModelType>>;
 
 export const getModels: GetModelsType = async ({ token, project }) => {
   try {
@@ -727,9 +663,7 @@ export type GetModelInput = {
   project: string;
   model: string;
 };
-export type GetModel = (
-  input: GetModelInput
-) => Promise<ServiceResponse<ModelType>>;
+export type GetModel = (input: GetModelInput) => Promise<ServiceResponse<ModelType>>;
 
 export const getModel: GetModel = async ({ token, project, model }) => {
   try {

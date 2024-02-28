@@ -1,4 +1,4 @@
-import { isEqual } from "lodash";
+import _ from "lodash";
 import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
@@ -35,7 +35,7 @@ export const addPage: AddPage = async ({ token, project, body }) => {
       }),
     });
 
-    if (!isEqual(response.status, 201)) {
+    if (!_.isEqual(response.status, 201)) {
       console.log({ status: response.status, body: await response.json() });
       throw new Error("Error while creating page");
     }
@@ -53,15 +53,9 @@ type GetPageByPhysicalNameInput = {
   pagePhysicalName: string;
 };
 
-type GetPageByPhysicalName = (
-  input: GetPageByPhysicalNameInput
-) => Promise<Page>;
+type GetPageByPhysicalName = (input: GetPageByPhysicalNameInput) => Promise<Page>;
 
-export const getPageByPhysicalName: GetPageByPhysicalName = async ({
-  token,
-  project,
-  pagePhysicalName,
-}) => {
+export const getPageByPhysicalName: GetPageByPhysicalName = async ({ token, project, pagePhysicalName }) => {
   try {
     const response = await fetch(buildApiLink(`/pages/${pagePhysicalName}`), {
       method: "GET",
@@ -72,7 +66,7 @@ export const getPageByPhysicalName: GetPageByPhysicalName = async ({
       },
     });
 
-    if (!isEqual(response.status, 200)) {
+    if (!_.isEqual(response.status, 200)) {
       console.log({ status: response.status, body: await response.json() });
       throw new Error("Error while fetching page");
     }
@@ -100,9 +94,7 @@ export type AddFieldToPageInput = {
   placeholder?: string;
 };
 
-type AddFieldToPage = (
-  input: AddFieldToPageInput
-) => Promise<ServiceResponse<unknown>>;
+type AddFieldToPage = (input: AddFieldToPageInput) => Promise<ServiceResponse<unknown>>;
 
 export const addFieldToPage: AddFieldToPage = async ({
   token,
@@ -142,7 +134,7 @@ export const addFieldToPage: AddFieldToPage = async ({
       }),
     });
 
-    if (!isEqual(response.status, 201)) {
+    if (!_.isEqual(response.status, 201)) {
       throw new GenericError({
         name: Errors.SERVER_ERROR,
         data: await response.json(),

@@ -11,9 +11,7 @@ export type ExecuteValidationInputType = {
   [key: string]: string | false;
 };
 
-export type ExecuteValidationType = (
-  fields: ExecuteValidationInputType
-) => void;
+export type ExecuteValidationType = (fields: ExecuteValidationInputType) => void;
 
 /**
  * This functions gets an object with the fields validated and returns an object with only the fields with errors.
@@ -44,10 +42,7 @@ export type ValidateStringInputType = {
   maxLength?: ValidationParamType<number>;
 };
 
-export type ValidateStringType = (
-  value: string,
-  config: ValidateStringInputType
-) => string | false;
+export type ValidateStringType = (value: string, config: ValidateStringInputType) => string | false;
 
 /**
  * This function validates a string with the given configuration.
@@ -66,24 +61,15 @@ export const validateString: ValidateStringType = (value, config) => {
   }
 
   if (config.isSlug?.value && !/^[a-z0-9-_]+$/.test(value)) {
-    return (
-      config.isSlug.message ||
-      "Inserisci un valore che non contenga caratteri speciali."
-    );
+    return config.isSlug.message || "Inserisci un valore che non contenga caratteri speciali.";
   }
 
   if (config.minLength?.value && config.minLength.value > value.length) {
-    return (
-      config.minLength.message ||
-      `Questo campo deve contenere almeno ${config.minLength.value} caratteri.`
-    );
+    return config.minLength.message || `Questo campo deve contenere almeno ${config.minLength.value} caratteri.`;
   }
 
   if (config.maxLength?.value && config.maxLength.value < value.length) {
-    return (
-      config.maxLength.message ||
-      `Questo campo può contenere massimo ${config.maxLength.value} caratteri.`
-    );
+    return config.maxLength.message || `Questo campo può contenere massimo ${config.maxLength.value} caratteri.`;
   }
 
   return false;
@@ -93,10 +79,7 @@ export type ValidateNumberInputType = {
   required?: ValidationParamType;
 };
 
-export type ValidateNumberType = (
-  value: number,
-  config: ValidateNumberInputType
-) => string | false;
+export type ValidateNumberType = (value: number, config: ValidateNumberInputType) => string | false;
 
 export const validateNumber: ValidateNumberType = (value, config) => {
   if (config.required?.value && !value) {
@@ -109,10 +92,7 @@ export const validateNumber: ValidateNumberType = (value, config) => {
 export type ValidateFileTypeInputType = {
   required?: ValidationParamType;
 };
-export type ValidateFileType = (
-  value: File | undefined,
-  config: ValidateFileTypeInputType
-) => string | false;
+export type ValidateFileType = (value: File | undefined, config: ValidateFileTypeInputType) => string | false;
 
 export const validateFile: ValidateFileType = (value, config) => {
   if (config.required?.value) {
@@ -130,10 +110,7 @@ export type ValidateArrayInputType = {
   maxLength?: ValidationParamType<number>;
 };
 
-export type ValidateArrayType<T> = (
-  value: Array<T>,
-  config: ValidateArrayInputType
-) => string | false;
+export type ValidateArrayType<T> = (value: Array<T>, config: ValidateArrayInputType) => string | false;
 
 export const validateArray: ValidateArrayType<unknown> = (value, config) => {
   if (config.required?.value && !value.length) {
@@ -141,17 +118,11 @@ export const validateArray: ValidateArrayType<unknown> = (value, config) => {
   }
 
   if (config.minLength?.value && config.minLength.value > value.length) {
-    return (
-      config.minLength.message ||
-      `Seleziona almeno ${config.minLength.value} elementi.`
-    );
+    return config.minLength.message || `Seleziona almeno ${config.minLength.value} elementi.`;
   }
 
   if (config.maxLength?.value && config.maxLength.value < value.length) {
-    return (
-      config.maxLength.message ||
-      `Seleziona al massimo ${config.maxLength.value} elementi.`
-    );
+    return config.maxLength.message || `Seleziona al massimo ${config.maxLength.value} elementi.`;
   }
 
   return false;

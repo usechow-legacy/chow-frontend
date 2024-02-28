@@ -1,8 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
-type Props = {};
-
-export default function OTPInput({}: Props) {
+export default function OTPInput() {
   const [otp, setOtp] = useState<Array<string>>(new Array(6).fill(""));
 
   const handleChange = (element: HTMLInputElement, index: number) => {
