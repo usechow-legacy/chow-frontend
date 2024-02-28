@@ -20,9 +20,9 @@
     "@lexical/selection": "^0.12.2",
     "@logtail/pino": "^0.4.17",
     "@popperjs/core": "^2.11.8",
-    "@remix-run/node": "2.0.1",
-    "@remix-run/react": "2.0.1",
-    "@remix-run/serve": "2.0.1",
+    "@remix-run/node": "2.7.2",
+    "@remix-run/react": "2.7.2",
+    "@remix-run/serve": "2.7.2",
     "@tailwindcss/typography": "^0.5.10",
     "@tanstack/react-table": "^8.9.3",
     "@types/multer": "^1.4.10",
@@ -50,7 +50,7 @@
     "zustand": "^4.3.8"
   },
   "devDependencies": {
-    "@remix-run/dev": "2.0.1",
+    "@remix-run/dev": "2.7.2",
     "@remix-run/eslint-config": "^2.7.2",
     "@types/lodash": "^4.14.195",
     "@types/react": "^18.2.14",
