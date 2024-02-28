@@ -1,7 +1,7 @@
-import { create } from 'zustand';
-import type Actions from '~/constants/actions.constants';
-import type { DialogState } from '~/interfaces/core.type';
-import { type MediaType } from '~/interfaces/media.type';
+import { create } from "zustand";
+import type Actions from "~/constants/actions.constants";
+import type { DialogState } from "~/interfaces/core.type";
+import { type MediaType } from "~/interfaces/media.type";
 
 type ContentState = {
   contentSheetState: DialogState & {

@@ -1,22 +1,9 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "@remix-run/react";
-import { isEmpty, isUndefined } from "lodash";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
+import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
+import _ from "lodash";
 import { Input } from "~/components/ui/input";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
-import {
-  createUserSession,
-  login,
-  redirectIfLogged,
-} from "~/utils/session.server";
+import { createUserSession, login, redirectIfLogged } from "~/utils/session.server";
 import { validateEmail, validatePassword } from "~/utils/validation";
 import Logo from "~/components/ui/logo";
 import InputMessage from "~/components/ui/inputMessage";
@@ -48,9 +35,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   return { redirectTo: redirectTo };
 };
 
-export const action: ActionFunction = async ({
-  request,
-}): Promise<Response | ActionData> => {
+export const action: ActionFunction = async ({ request }): Promise<Response | ActionData> => {
   const body = await request.formData();
   const email = body.get("email") as string;
   const password = body.get("password") as string;
@@ -71,11 +56,7 @@ export const action: ActionFunction = async ({
     return { formError: data.error };
   }
 
-  return createUserSession(
-    data.accessToken!,
-    data.refreshToken!,
-    isEmpty(redirectTo) ? "/" : redirectTo
-  );
+  return createUserSession(data.accessToken!, data.refreshToken!, _.isEmpty(redirectTo) ? "/" : redirectTo);
 };
 
 export default function Login() {
@@ -93,11 +74,7 @@ export default function Login() {
         </div>
         <h1 className="text-3xl font-bold text-center">Accedi</h1>
         <Form method="POST" className="flex flex-col">
-          <input
-            type="hidden"
-            name="redirectTo"
-            value={loaderData.redirectTo}
-          />
+          <input type="hidden" name="redirectTo" value={loaderData.redirectTo} />
           <fieldset disabled={loading}>
             <div className="space-y-4">
               <div className="flex flex-col space-y-1">
@@ -124,18 +101,12 @@ export default function Login() {
                 />
 
                 <div className="flex flex-row justify-end">
-                  <a
-                    href={routes.auth.forgotPassword}
-                    className="text-sm text-gray-40"
-                  >
+                  <a href={routes.auth.forgotPassword} className="text-sm text-gray-40">
                     Password dimenticata?
                   </a>
                 </div>
 
-                {_getFormError(
-                  loaderData.redirectTo ?? "/",
-                  actionData?.formError
-                )}
+                {_getFormError(loaderData.redirectTo ?? "/", actionData?.formError)}
               </div>
             </div>
           </fieldset>
@@ -163,7 +134,7 @@ export default function Login() {
 }
 
 const _getFormError = (redirectTo: string, formError?: string) => {
-  if (isUndefined(formError)) {
+  if (_.isUndefined(formError)) {
     return null;
   }
 
@@ -172,10 +143,7 @@ const _getFormError = (redirectTo: string, formError?: string) => {
       <InputMessage type="info">
         <p>
           Prima di poter accedere devi verificare il tuo account,{" "}
-          <a
-            href={getRedirectUrl(routes.auth.sendVerificationEmail, redirectTo)}
-            className="font-semibold underline"
-          >
+          <a href={getRedirectUrl(routes.auth.sendVerificationEmail, redirectTo)} className="font-semibold underline">
             verificalo ora!
           </a>
         </p>
@@ -187,10 +155,5 @@ const _getFormError = (redirectTo: string, formError?: string) => {
     return <InputMessage error={"Credenziali errate."} type="error" />;
   }
 
-  return (
-    <InputMessage
-      error={"Si è verificato un errore, riprova più tardi."}
-      type="error"
-    />
-  );
+  return <InputMessage error={"Si è verificato un errore, riprova più tardi."} type="error" />;
 };

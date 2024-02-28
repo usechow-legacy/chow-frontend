@@ -1,7 +1,7 @@
-import { RelationTypes } from '~/constants/relationTypes.constants';
-import { FieldTypes } from '~/data/fields.data';
-import { type FieldType } from '~/interfaces/fields/field.type';
-import { executeValidation, validateArray, validateNumber, validateString } from '~/validations/core.validation';
+import { RelationTypes } from "~/constants/relationTypes.constants";
+import { FieldTypes } from "~/data/fields.data";
+import { type FieldType } from "~/interfaces/fields/field.type";
+import { executeValidation, validateArray, validateNumber, validateString } from "~/validations/core.validation";
 
 export const generateRandomSmallHash = () => {
   return (Math.random() + 1).toString(36).substring(7);
@@ -88,7 +88,7 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
 
       case FieldTypes.MEDIA: {
         const mediaArray = (data.get(field.physical_name) as string)
-          .split(',')
+          .split(",")
           .map((media) => Number.parseInt(media))
           .filter((media) => !isNaN(media));
 
@@ -99,7 +99,7 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
           maxLength: !field.multiple_values
             ? {
                 value: 1,
-                message: 'Questo campo può contenere solo un file.',
+                message: "Questo campo può contenere solo un file.",
               }
             : undefined,
         });
@@ -118,7 +118,7 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
         });
 
         if (field.relation.relation_type === RelationTypes.MANY_TO_MANY) {
-          result[field.physical_name] = (data.get(field.physical_name) as string).split(',');
+          result[field.physical_name] = (data.get(field.physical_name) as string).split(",");
         } else {
           result[field.physical_name] = [
             (result[field.physical_name] = Number.parseInt(data.get(field.physical_name) as string)),
@@ -130,7 +130,7 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
 
       default: {
         console.log(field);
-        throw new Error('Field type not found');
+        throw new Error("Field type not found");
       }
     }
   });

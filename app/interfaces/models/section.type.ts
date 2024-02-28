@@ -1,4 +1,4 @@
-import type { ModelType } from './model.type';
+import type { ModelType } from "./model.type";
 
 export interface SectionType {
   id: number;
@@ -7,5 +7,5 @@ export interface SectionType {
   created_at: string;
   updated_at: string;
   content: Array<ModelType>;
-  section_for: 'model' | 'page';
+  section_for: "model" | "page";
 }

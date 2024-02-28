@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import { ModelType } from '~/interfaces/models/model.type';
+import { create } from "zustand";
+import { ModelType } from "~/interfaces/models/model.type";
 
 type ModelsStore = {
   models: Array<ModelType>;

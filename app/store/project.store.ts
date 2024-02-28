@@ -1,6 +1,6 @@
-import { create } from 'zustand';
-import type { DialogState } from '~/interfaces/core.type';
-import type { ProjectType } from '~/interfaces/projects.type';
+import { create } from "zustand";
+import type { DialogState } from "~/interfaces/core.type";
+import type { ProjectType } from "~/interfaces/projects.type";
 
 type ProjectState = {
   projects: Array<ProjectType>;

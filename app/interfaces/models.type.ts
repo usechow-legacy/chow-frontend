@@ -1,1 +1,1 @@
-export type ModelRawType = {};
+export type ModelRawType = object;

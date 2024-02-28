@@ -1,31 +1,31 @@
-import Actions from './constants/actions.constants';
+import Actions from "./constants/actions.constants";
 
 export const API_LINK =
-  process.env.NODE_ENV === 'production' ? 'http://api.usechow.com/v1' : 'http://127.0.0.1:8080/v1';
+  process.env.NODE_ENV === "production" ? "http://api.usechow.com/v1" : "http://127.0.0.1:8080/v1";
 
 export const buildApiLink = (endpoint: string) => `${API_LINK}${endpoint}`;
 
 export const routes = {
-  home: '/',
+  home: "/",
   auth: {
-    login: '/auth/login',
-    logout: '/auth/logout',
-    signup: '/auth/signup',
-    forgotPassword: '/auth/forgot-password',
+    login: "/auth/login",
+    logout: "/auth/logout",
+    signup: "/auth/signup",
+    forgotPassword: "/auth/forgot-password",
     checkEmail: (email: string) => `/auth/check-your-email?email=${email}`,
-    sendVerificationEmail: '/auth/send-verification-email',
+    sendVerificationEmail: "/auth/send-verification-email",
     verifyAccount: (email: string) => `/auth/verify-account?email=${email}`,
   },
   projects: {
-    index: '/projects',
+    index: "/projects",
     new: {
-      info: '/projects/new',
-      plans: '/projects/new/plans',
-      checkout: '/projects/new/checkout',
+      info: "/projects/new",
+      plans: "/projects/new/plans",
+      checkout: "/projects/new/checkout",
     },
   },
   editor: {
-    index: '/editor',
+    index: "/editor",
     sections: {
       buildAddSectionUri: (type: string) => `?${Actions.ADD_SECTION}=${type}`,
     },

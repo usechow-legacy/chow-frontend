@@ -1,44 +1,44 @@
 enum Actions {
   // PROJECT ACTIONS
-  ADD_PROJECT = 'add_project',
+  ADD_PROJECT = "add_project",
 
   // INVITES ACTIONS
-  READ_INVITES = 'read_invites',
-  SEND_INVITES = 'add_invite',
+  READ_INVITES = "read_invites",
+  SEND_INVITES = "add_invite",
 
   // MODEL ACTIONS
-  ADD_MODEL = 'add_model',
-  EDIT_MODEL = 'edit_model',
-  DELETE_MODEL = 'delete_model',
+  ADD_MODEL = "add_model",
+  EDIT_MODEL = "edit_model",
+  DELETE_MODEL = "delete_model",
 
   // PAGE ACTIONS
-  ADD_PAGE = 'add_page',
-  EDIT_PAGE = 'edit_page',
+  ADD_PAGE = "add_page",
+  EDIT_PAGE = "edit_page",
 
   // SECTION ACTIONS
-  ADD_SECTION = 'add_section',
-  EDIT_SECTION = 'edit_section',
-  DELETE_SECTION = 'delete_section',
+  ADD_SECTION = "add_section",
+  EDIT_SECTION = "edit_section",
+  DELETE_SECTION = "delete_section",
 
   // FIELD ACTIONS
-  SELECT_FIELD_TYPE = 'select_field_type',
-  ADD_FIELD = 'add_field',
-  EDIT_FIELD = 'edit_field',
-  DELETE_FIELD = 'delete_field',
+  SELECT_FIELD_TYPE = "select_field_type",
+  ADD_FIELD = "add_field",
+  EDIT_FIELD = "edit_field",
+  DELETE_FIELD = "delete_field",
 
   // CONTENT ACTIONS
-  ADD_CONTENT = 'add_content',
-  EDIT_CONTENT = 'edit_content',
-  DELETE_CONTENT = 'delete_content',
+  ADD_CONTENT = "add_content",
+  EDIT_CONTENT = "edit_content",
+  DELETE_CONTENT = "delete_content",
 
   // MEDIA ACTIONS
-  SELECT_MEDIA = 'select_media',
-  ADD_MEDIA = 'add_media',
-  EDIT_MEDIA = 'edit_media',
-  DELETE_MEDIA = 'delete_media',
+  SELECT_MEDIA = "select_media",
+  ADD_MEDIA = "add_media",
+  EDIT_MEDIA = "edit_media",
+  DELETE_MEDIA = "delete_media",
 
   // WYSIWYG ACTIONS
-  OPEN_RICH_TEXT_EDITOR = 'open_rich_text_editor',
+  OPEN_RICH_TEXT_EDITOR = "open_rich_text_editor",
 }
 
 export default Actions;
