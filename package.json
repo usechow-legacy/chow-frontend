@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "dev": "doppler run --command=\"remix vite:dev\"",
-    "build": "doppler run --command=\"remix vite:build\"",
+    "build": "remix vite:build",
     "start": "remix-serve ./build/server/index.js",
     "lint": "eslint \"app/**/*.ts\" --fix",
     "prettier": "prettier --write \"app/**/*.ts\""
