@@ -27,20 +27,14 @@ export default function MediaCard({ media }: Props) {
       }}
     >
       <div className="flex flex-row items-center justify-center w-full bg-gray-94">
-        <img
-          src={media.url}
-          alt={media.description}
-          className="object-contain w-full aspect-video"
-        />
+        <img src={media.url} alt={media.description} className="object-contain w-full aspect-video" />
       </div>
 
       <div className="flex flex-col space-y-1 p-4">
         <h3 className="font-medium">{media.name}</h3>
 
         <div className="flex flex-row justify-between items-center">
-          <p className="text-sm text-black text-opacity-70">
-            {dayjs(media.created_at).format("DD MMM YYYY")}
-          </p>
+          <p className="text-sm text-black text-opacity-70">{dayjs(media.created_at).format("DD MMM YYYY")}</p>
 
           <p className="text-sm">{filesize(1584341)}</p>
         </div>
