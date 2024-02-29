@@ -1,19 +1,5 @@
-import pino, { type Logger } from "pino";
-import "@logtail/pino";
+import pino from "pino";
 
-const token = process.env.LOGTAIL_TOKEN;
-
-const transport = pino.transport({
-  target: "@logtail/pino",
-  options: { sourceToken: token },
-});
-
-let logger: Logger;
-
-if (process.env.NODE_ENV !== "development") {
-  logger = pino(transport);
-} else {
-  logger = pino();
-}
+const logger = pino();
 
 export default logger;

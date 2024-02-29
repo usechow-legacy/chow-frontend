@@ -3,6 +3,7 @@ import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
+import logger from "~/utils/logger";
 import { executeValidation, validateFile, validateString } from "~/validations/core.validation";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
@@ -129,6 +130,7 @@ export const addProject: AddProjectType = async (token, body) => {
         Authorization: `Bearer ${token}`,
       },
     });
+    const responseData = await response.json();
 
     if (response.status === 201) {
       return {
@@ -147,6 +149,7 @@ export const addProject: AddProjectType = async (token, body) => {
       };
     }
 
+    logger.error({ message: `addProject: ${token}`, response, data: responseData });
     throw new Error("Si è verificato un errore, riprova più tardi.");
   } catch (error) {
     if (error instanceof GenericError) {
