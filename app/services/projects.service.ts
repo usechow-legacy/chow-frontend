@@ -118,26 +118,19 @@ export const addProject: AddProjectType = async (token, body) => {
 
     executeValidation(fieldErrors);
 
-    const data = new FormData();
-    data.append("physical_name", physical_name);
-    data.append("logical_name", logical_name);
-    data.append("logo", logo);
-
     const response = await fetch(buildApiLink("/projects"), {
       method: "POST",
-      body: data,
+      body: JSON.stringify({
+        logical_name,
+        physical_name,
+        file_name: logo.name,
+      }),
       headers: {
         Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
     const responseData = await response.json();
-
-    if (response.status === 201) {
-      return {
-        success: true,
-        data: { logicalName: logical_name, physicalName: physical_name, logo },
-      };
-    }
 
     if (response.status === 409) {
       return {
@@ -149,8 +142,39 @@ export const addProject: AddProjectType = async (token, body) => {
       };
     }
 
-    logger.error({ message: `addProject: ${token}`, response, data: responseData });
-    throw new Error("Si è verificato un errore, riprova più tardi.");
+    if (response.status !== 201) {
+      logger.error({ message: `addProject: ${token}`, response, data: responseData });
+      throw new Error("Si è verificato un errore, riprova più tardi.");
+    }
+
+    // put object to s3 with presigned url
+    const fileResponse = await fetch(responseData.url, {
+      method: "PUT",
+      body: logo,
+    });
+
+    if (fileResponse.status !== 200) {
+      console.error({ message: "Error uploading file to S3", fileResponse });
+      await fetch(buildApiLink(`/projects/${responseData.id}`), {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      throw new GenericError({
+        name: Errors.SERVER_ERROR,
+        message: "Error uploading file to S3",
+        data: {
+          generic: "Errore durante l'upload del file, riprova più tardi.",
+        },
+      });
+    }
+
+    return {
+      success: true,
+      data: { logicalName: logical_name, physicalName: physical_name, logo },
+    };
   } catch (error) {
     if (error instanceof GenericError) {
       return {
