@@ -5,6 +5,7 @@
   "license": "UNLICENSED",
   "sideEffects": false,
   "version": "0.1",
+  "type": "module",
   "scripts": {
     "dev": "remix vite:dev",
     "build": "remix vite:build",

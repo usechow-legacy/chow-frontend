@@ -19,6 +19,9 @@ import tsconfigPaths from "vite-tsconfig-paths";
 installGlobals();
 
 export default defineConfig({
+  ssr: {
+    noExternal: ["react-icons"],
+  },
   server: {
     port: 3000,
   },
