@@ -244,7 +244,6 @@ const refreshTokens = async (request: Request, session: Session) => {
   const response = await fetch(buildApiLink("/auth/refresh"), {
     method: "POST",
     headers: {
-      "Content-Type": "application/json",
       Authorization: `Bearer ${refreshToken}`,
     },
   });
