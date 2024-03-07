@@ -1,15 +1,6 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "@remix-run/react";
+import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
 import { HiArrowLeft, HiOutlineLockClosed } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
@@ -18,10 +9,7 @@ import Logo from "~/components/ui/logo";
 import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import { redirectIfLogged, resetPassword } from "~/utils/session.server";
-import {
-  validatePassword,
-  validatePasswordConfirmation,
-} from "~/utils/validation";
+import { validatePassword, validatePasswordConfirmation } from "~/utils/validation";
 
 type LoaderDataType = {
   code: string;
@@ -48,9 +36,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   return json<LoaderDataType>({ code: code ?? "" });
 };
 
-export const action: ActionFunction = async ({
-  request,
-}): Promise<Response | ActionDataType> => {
+export const action: ActionFunction = async ({ request }): Promise<Response | ActionDataType> => {
   const body = await request.formData();
 
   const password = body.get("password") as string;
@@ -59,10 +45,7 @@ export const action: ActionFunction = async ({
 
   const fieldErrors = {
     password: validatePassword(password),
-    passwordConfirmation: validatePasswordConfirmation(
-      password,
-      passwordConfirmation
-    ),
+    passwordConfirmation: validatePasswordConfirmation(password, passwordConfirmation),
   };
 
   if (!code) {
@@ -103,12 +86,8 @@ export default function ResetPassword() {
           <Logo size="xl" />
         </div>
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-center">
-            Crea una nuova password
-          </h1>
-          <p className="text-sm text-center text-gray-40">
-            Inserisci una nuova password da utilizzare per il login.
-          </p>
+          <h1 className="text-3xl font-bold text-center">Crea una nuova password</h1>
+          <p className="text-sm text-center text-gray-40">Inserisci una nuova password da utilizzare per il login.</p>
         </div>
         <Form method="POST" className="flex flex-col">
           <input type="hidden" name="code" value={laoderData.code} />

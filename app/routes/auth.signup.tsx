@@ -1,20 +1,7 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "@remix-run/react";
-import {
-  HiOutlineEnvelopeOpen,
-  HiOutlineLockClosed,
-  HiOutlineUser,
-} from "react-icons/hi2";
+import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
+import { HiOutlineEnvelopeOpen, HiOutlineLockClosed, HiOutlineUser } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
 import InputMessage from "~/components/ui/inputMessage";
@@ -23,11 +10,7 @@ import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
 import { getSessionTokens, signup } from "~/utils/session.server";
-import {
-  validateEmail,
-  validateName,
-  validatePassword,
-} from "~/utils/validation";
+import { validateEmail, validateName, validatePassword } from "~/utils/validation";
 
 type LoaderData = { redirectTo?: string };
 
@@ -108,35 +91,16 @@ export default function Signup() {
         </div>
         <h1 className="text-3xl font-bold text-center">Iscriviti</h1>
         <Form method="POST" className="flex flex-col">
-          <input
-            type="hidden"
-            name="redirectTo"
-            value={loaderData.redirectTo}
-          />
+          <input type="hidden" name="redirectTo" value={loaderData.redirectTo} />
 
           <fieldset disabled={loading}>
             <div className="space-y-4">
               <div className="flex flex-col space-y-1">
                 <div className="grid grid-cols-2 gap-x-4">
-                  <Input
-                    name="firstname"
-                    type="text"
-                    label="Nome"
-                    placeholder="Mario"
-                    icon={HiOutlineUser}
-                  />
-                  <Input
-                    name="lastname"
-                    type="text"
-                    label="Cognome"
-                    placeholder="Rossi"
-                    icon={HiOutlineUser}
-                  />
+                  <Input name="firstname" type="text" label="Nome" placeholder="Mario" icon={HiOutlineUser} />
+                  <Input name="lastname" type="text" label="Cognome" placeholder="Rossi" icon={HiOutlineUser} />
                 </div>
-                <InputMessage
-                  error={actionData?.fieldErrors?.name}
-                  type="error"
-                />
+                <InputMessage error={actionData?.fieldErrors?.name} type="error" />
               </div>
 
               <Input
