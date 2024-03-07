@@ -2,6 +2,7 @@ import { RelationTypes } from "~/constants/relationTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
 import { type FieldType } from "~/interfaces/fields/field.type";
 import { executeValidation, validateArray, validateNumber, validateString } from "~/validations/core.validation";
+import logger from "./logger";
 
 export const generateRandomSmallHash = () => {
   return (Math.random() + 1).toString(36).substring(7);
@@ -39,6 +40,7 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
           },
         });
         result[field.physical_name] = data.get(field.physical_name) as string;
+
         break;
       }
 
@@ -109,8 +111,6 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
       }
 
       case FieldTypes.RELATION: {
-        console.log({ relation: data.get(field.physical_name) as string });
-
         fieldErrors[field.physical_name] = validateNumber(Number.parseInt(data.get(field.physical_name) as string), {
           required: {
             value: field.required,
@@ -129,7 +129,7 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
       }
 
       default: {
-        console.log(field);
+        logger.error(field);
         throw new Error("Field type not found");
       }
     }

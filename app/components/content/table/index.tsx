@@ -1,9 +1,5 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
+import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import Actions from "~/constants/actions.constants";
 import CellComponent from "./cell";
 import type { ModelType } from "~/interfaces/models/model.type";
@@ -30,18 +26,9 @@ export default function Table({ columns, data, model }: Props) {
         {table.getHeaderGroups().map((headerGroup) => (
           <tr key={headerGroup.id}>
             {headerGroup.headers.map((header) => (
-              <th
-                key={header.id}
-                colSpan={header.colSpan}
-                className="text-left"
-              >
+              <th key={header.id} colSpan={header.colSpan} className="text-left">
                 <p className="px-8 py-4 text-sm font-medium w-fit">
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
+                  {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                 </p>
               </th>
             ))}
@@ -55,11 +42,7 @@ export default function Table({ columns, data, model }: Props) {
               key={row.id}
               className="cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
               onClick={() => {
-                contentSheetState.setIsOpenAndActionAndRowId(
-                  true,
-                  Actions.EDIT_CONTENT,
-                  row.original
-                );
+                contentSheetState.setIsOpenAndActionAndRow(true, Actions.EDIT_CONTENT, row.original);
               }}
             >
               {row.getVisibleCells().map((cell) => (

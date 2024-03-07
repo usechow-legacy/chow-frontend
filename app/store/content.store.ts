@@ -8,13 +8,18 @@ type ContentState = {
     action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined;
     row: { [key: string]: unknown } | undefined;
     setIsOpenAndAction: (isOpen: boolean, action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined) => void;
-    setIsOpenAndActionAndRowId: (
+    setIsOpenAndActionAndRow: (
       isOpen: boolean,
       action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
       row: { [key: string]: unknown },
     ) => void;
   };
-  richTextEditorDialogState: DialogState;
+  richTextEditorDialogState: DialogState & {
+    fieldPhysicalName: string | undefined;
+    setIsOpenAndFieldPhysicalName: (isOpen: boolean, fieldPhysicalName: string | undefined) => void;
+    text: { [key: string]: string };
+    setText: (fieldPhysicalName: string, value: string) => void;
+  };
 
   selectMediaDialogState: DialogState & {
     field: string | undefined;
@@ -41,7 +46,7 @@ const useContentStore = create<ContentState>((set) => ({
         contentSheetState: { ...state.contentSheetState, isOpen, action },
       })),
     row: undefined,
-    setIsOpenAndActionAndRowId: (isOpen, action, row) =>
+    setIsOpenAndActionAndRow: (isOpen, action, row) =>
       set((state) => ({
         contentSheetState: {
           ...state.contentSheetState,
@@ -52,12 +57,32 @@ const useContentStore = create<ContentState>((set) => ({
       })),
   },
   richTextEditorDialogState: {
+    fieldPhysicalName: undefined,
+    setIsOpenAndFieldPhysicalName: (isOpen: boolean, fieldPhysicalName: string | undefined) =>
+      set((state) => ({
+        richTextEditorDialogState: {
+          ...state.richTextEditorDialogState,
+          isOpen,
+          fieldPhysicalName,
+        },
+      })),
     isOpen: false,
     setIsOpen: (isOpen: boolean) =>
       set((state) => ({
         richTextEditorDialogState: {
           ...state.richTextEditorDialogState,
           isOpen,
+        },
+      })),
+    text: {},
+    setText: (fieldPhysicalName, value) =>
+      set((state) => ({
+        richTextEditorDialogState: {
+          ...state.richTextEditorDialogState,
+          text: {
+            ...state.richTextEditorDialogState.text,
+            [fieldPhysicalName]: value,
+          },
         },
       })),
   },

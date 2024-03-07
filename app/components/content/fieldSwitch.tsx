@@ -3,8 +3,7 @@ import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import SelectWithFetcher from "./selectWithFetcher";
-import { useParams, useSearchParams } from "@remix-run/react";
-import useWysiwygState from "~/store/wyiwyg.store";
+import { useParams } from "@remix-run/react";
 import { Label } from "../core/label";
 import useContentStore from "~/store/content.store";
 import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
@@ -41,9 +40,6 @@ export default function FieldSwitch({
   error = undefined,
 }: Props) {
   const params = useParams();
-  const [searchParams] = useSearchParams();
-  const text = useWysiwygState((state) => state.text);
-  const setText = useWysiwygState((state) => state.setText);
 
   const { contentSheetState, richTextEditorDialogState, selectMediaDialogState } = useContentStore((state) => state);
 
@@ -78,20 +74,9 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      if (text[searchParams.get("id")!]?.[field.physical_name] === undefined && values[field.physical_name]) {
-        setText(
-          searchParams.get("id")!,
-          field.physical_name,
-          JSON.stringify(values[field.physical_name]) as string | undefined,
-        );
-      }
       return (
         <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
-          />
+          <input type="hidden" name={field.physical_name} value={richTextEditorDialogState.text[field.physical_name]} />
           <Label>
             {field.logical_name}
             {field.required && <span className="text-error ml-0.5">*</span>}
@@ -100,7 +85,7 @@ export default function FieldSwitch({
             type="button"
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
-              richTextEditorDialogState.setIsOpen(true);
+              richTextEditorDialogState.setIsOpenAndFieldPhysicalName(true, field.physical_name);
             }}
           >
             Apri editor

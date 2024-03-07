@@ -1,19 +1,19 @@
-import lexical from 'lexical';
-import LexicalComposer from '@lexical/react/LexicalComposer';
-import RichTextPlugin from '@lexical/react/LexicalRichTextPlugin';
-import ContentEditable from '@lexical/react/LexicalContentEditable';
-import HistoryPlugin from '@lexical/react/LexicalHistoryPlugin';
-import LexicalErrorBoundary from '@lexical/react/LexicalErrorBoundary';
-import LexicalComposerContext from '@lexical/react/LexicalComposerContext';
-import RichText from '@lexical/rich-text';
-import { Label } from './label';
-import Help from './help';
-import Selection from '@lexical/selection';
-import LexicalListPlugin from '@lexical/react/LexicalListPlugin';
-import List from '@lexical/list';
-import { forwardRef, useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { computePosition } from '@floating-ui/dom';
+import lexical from "lexical";
+import LexicalComposer from "@lexical/react/LexicalComposer";
+import RichTextPlugin from "@lexical/react/LexicalRichTextPlugin";
+import ContentEditable from "@lexical/react/LexicalContentEditable";
+import HistoryPlugin from "@lexical/react/LexicalHistoryPlugin";
+import LexicalErrorBoundary from "@lexical/react/LexicalErrorBoundary";
+import LexicalComposerContext from "@lexical/react/LexicalComposerContext";
+import RichText from "@lexical/rich-text";
+import { Label } from "./label";
+import Help from "./help";
+import Selection from "@lexical/selection";
+import LexicalListPlugin from "@lexical/react/LexicalListPlugin";
+import List from "@lexical/list";
+import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { computePosition } from "@floating-ui/dom";
 
 export interface Props {
   defaultValue?: string;
@@ -28,16 +28,16 @@ export interface Props {
 
 const theme = {
   text: {
-    bold: 'text-color-primary',
+    bold: "text-color-primary",
   },
   heading: {
-    h1: 'text-2xl font-bold text-color-primary',
-    h2: 'text-xl font-bold text-color-primary',
-    h3: 'text-lg font-bold text-color-primary',
+    h1: "text-2xl font-bold text-color-primary",
+    h2: "text-xl font-bold text-color-primary",
+    h3: "text-lg font-bold text-color-primary",
   },
   list: {
-    ul: 'list-disc list-inside',
-    ol: 'list-decimal list-inside',
+    ul: "list-disc list-inside",
+    ol: "list-decimal list-inside",
   },
 };
 
@@ -47,8 +47,8 @@ function onError(error: any) {
 
 function HeadingToolbarPlugin() {
   const [editor] = LexicalComposerContext.useLexicalComposerContext();
-  const headingTags = ['h1', 'h2', 'h3'];
-  const onClick = (tag: 'h1' | 'h2' | 'h3') => {
+  const headingTags = ["h1", "h2", "h3"];
+  const onClick = (tag: "h1" | "h2" | "h3") => {
     editor.update(() => {
       const selection = lexical.$getSelection();
       if (lexical.$isRangeSelection(selection)) {
@@ -64,7 +64,7 @@ function HeadingToolbarPlugin() {
           <button
             key={tag}
             type="button"
-            onClick={() => onClick(tag as 'h1' | 'h2' | 'h3')}
+            onClick={() => onClick(tag as "h1" | "h2" | "h3")}
             className="w-8 h-8 text-sm uppercase"
           >
             {tag}
@@ -77,10 +77,10 @@ function HeadingToolbarPlugin() {
 
 function ListToolbarPlugin() {
   const [editor] = LexicalComposerContext.useLexicalComposerContext();
-  const listTags = ['ol', 'ul'];
-  const onClick = (tag: 'ol' | 'ul') => {
+  const listTags = ["ol", "ul"];
+  const onClick = (tag: "ol" | "ul") => {
     editor.update(() => {
-      if (tag === 'ol') {
+      if (tag === "ol") {
         editor.dispatchCommand(List.INSERT_ORDERED_LIST_COMMAND, undefined);
         return;
       }
@@ -96,7 +96,7 @@ function ListToolbarPlugin() {
           <button
             key={tag}
             type="button"
-            onClick={() => onClick(tag as 'ol' | 'ul')}
+            onClick={() => onClick(tag as "ol" | "ul")}
             className="w-8 h-8 text-sm uppercase"
           >
             {tag}
@@ -139,18 +139,18 @@ export function usePointerInteractions() {
     const handlePointerUp = () => {
       setIsPointerDown(false);
       setIsPointerReleased(true);
-      document.removeEventListener('pointerup', handlePointerUp);
+      document.removeEventListener("pointerup", handlePointerUp);
     };
 
     const handlePointerDown = () => {
       setIsPointerDown(true);
       setIsPointerReleased(false);
-      document.addEventListener('pointerup', handlePointerUp);
+      document.addEventListener("pointerup", handlePointerUp);
     };
 
-    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener("pointerdown", handlePointerDown);
     return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
     };
   }, []);
 
@@ -178,11 +178,11 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(functi
         if (!lexical.$isRangeSelection(selection)) return;
 
         setState({
-          isBold: selection.hasFormat('bold'),
-          isCode: selection.hasFormat('code'),
-          isItalic: selection.hasFormat('italic'),
-          isStrikethrough: selection.hasFormat('strikethrough'),
-          isUnderline: selection.hasFormat('underline'),
+          isBold: selection.hasFormat("bold"),
+          isCode: selection.hasFormat("code"),
+          isItalic: selection.hasFormat("italic"),
+          isStrikethrough: selection.hasFormat("strikethrough"),
+          isUnderline: selection.hasFormat("underline"),
         });
       });
     });
@@ -196,10 +196,10 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(functi
       className="z-10 flex items-center justify-between gap-1 p-1 bg-white border rounded-md bg-slate-100 border-gray-84"
       aria-hidden={!shouldShow}
       style={{
-        position: 'absolute',
+        position: "absolute",
         top: coords?.y,
         left: coords?.x,
-        visibility: shouldShow ? 'visible' : 'hidden',
+        visibility: shouldShow ? "visible" : "hidden",
         opacity: shouldShow ? 1 : 0,
       }}
     >
@@ -210,7 +210,7 @@ export const FloatingMenu = forwardRef<HTMLDivElement, FloatingMenuProps>(functi
 });
 
 let DOM_ELEMENT: HTMLElement | undefined;
-if (typeof document !== 'undefined') {
+if (typeof document !== "undefined") {
   DOM_ELEMENT = document?.body;
 }
 
@@ -228,7 +228,7 @@ function FloatingMenuPlugin() {
 
     if (!domRange || !ref.current || isPointerDown) return setCoords(undefined);
 
-    computePosition(domRange, ref.current, { placement: 'top' })
+    computePosition(domRange, ref.current, { placement: "top" })
       .then((pos) => {
         setCoords({ x: pos.x, y: pos.y - 10 });
       })
@@ -275,7 +275,7 @@ function FloatingMenuPlugin() {
 
 export default function Wysiwyg({ label, info, value, setValue, required }: Props) {
   const initialConfig = {
-    namespace: 'Editor',
+    namespace: "Editor",
     theme,
     onError,
     nodes: [RichText.HeadingNode, List.ListNode, List.ListItemNode],
