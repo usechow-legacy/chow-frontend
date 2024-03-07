@@ -1,5 +1,9 @@
 # base node image
-FROM node:18.16.1-alpine3.18 as base
+FROM node:20.11.1-alpine3.18 as base
+
+ENV NODE_ENV=production
+ENV YARN_VERSION=4.1.1
+RUN corepack enable && corepack prepare yarn@${YARN_VERSION}
 
 # Install all node_modules, including dev dependencies
 FROM base as deps
@@ -7,7 +11,9 @@ FROM base as deps
 RUN mkdir /app
 WORKDIR /app
 
-ADD package.json yarn.lock ./
+COPY package.json yarn.lock .yarnrc.yml ./
+COPY .yarn ./.yarn
+
 RUN yarn
 
 # Setup production node_modules
@@ -19,7 +25,9 @@ RUN mkdir /app
 WORKDIR /app
 
 COPY --from=deps /app/node_modules /app/node_modules
-ADD package.json yarn.lock ./
+COPY package.json yarn.lock .yarnrc.yml ./
+COPY .yarn ./.yarn
+
 RUN yarn
 
 # Build the app
