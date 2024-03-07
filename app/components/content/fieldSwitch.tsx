@@ -11,6 +11,7 @@ import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import _ from "lodash";
 import { MediaType } from "~/interfaces/media.type";
+import Actions from "~/constants/actions.constants";
 
 type ListElementType = {
   id: number;
@@ -51,6 +52,20 @@ export default function FieldSwitch({
     }
   }, [contentSheetState.isOpen]);
 
+  useEffect(() => {
+    if (richTextEditorDialogState.isOpen) {
+      if (
+        field.type === FieldTypes.FORMATTED_TEXT &&
+        contentSheetState.action === Actions.EDIT_CONTENT &&
+        values[field.physical_name]
+      ) {
+        richTextEditorDialogState.setText(field.physical_name, values[field.physical_name] as string);
+      }
+    } else {
+      richTextEditorDialogState.setText(field.physical_name, "");
+    }
+  }, [richTextEditorDialogState.isOpen]);
+
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
@@ -60,7 +75,7 @@ export default function FieldSwitch({
             type="text"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -76,7 +91,11 @@ export default function FieldSwitch({
     case FieldTypes.FORMATTED_TEXT:
       return (
         <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-          <input type="hidden" name={field.physical_name} value={richTextEditorDialogState.text[field.physical_name]} />
+          <input
+            type="hidden"
+            name={field.physical_name}
+            value={richTextEditorDialogState.text[field.physical_name] || ""}
+          />
           <Label>
             {field.logical_name}
             {field.required && <span className="text-error ml-0.5">*</span>}
@@ -101,7 +120,7 @@ export default function FieldSwitch({
             type="email"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -122,7 +141,7 @@ export default function FieldSwitch({
             type="password"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -143,7 +162,7 @@ export default function FieldSwitch({
             type="number"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -164,7 +183,7 @@ export default function FieldSwitch({
             type="number"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={Number.parseFloat(values[field.physical_name] as string)
+            value={Number.parseFloat((values[field.physical_name] as string) || "")
               .toFixed(2)
               .toString()}
             setValue={(value) => {
@@ -182,7 +201,7 @@ export default function FieldSwitch({
     case FieldTypes.DATE:
       return (
         <div>
-          <input type="hidden" name={field.physical_name} value={values[field.physical_name] as string} />
+          <input type="hidden" name={field.physical_name} value={(values[field.physical_name] as string) || ""} />
           {field.logical_name && (
             <Label>
               <div className="flex flex-row justify-center">

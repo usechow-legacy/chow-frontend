@@ -1,5 +1,4 @@
-import type { NavigateFunction } from "@remix-run/react";
-import { useFetcher, useNavigate, useSearchParams } from "@remix-run/react";
+import { useFetcher } from "@remix-run/react";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { Cell } from "@tanstack/react-table";
 import Actions from "~/constants/actions.constants";
@@ -11,14 +10,12 @@ import dayjs from "dayjs";
 import { FieldTypes } from "~/data/fields.data";
 
 type Props = {
-  cell: Cell<any, unknown>;
+  cell: Cell<{ [key: string]: unknown }, unknown>;
   model: ModelType;
 };
 
 export default function CellComponent({ cell, model }: Props) {
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
 
   if (cell.column.id === "checkbox") {
     return (
@@ -37,7 +34,7 @@ export default function CellComponent({ cell, model }: Props) {
     return (
       <div className="flex justify-end">
         <fetcher.Form method="POST" className="flex">
-          <input type="hidden" name="id" value={cell.row.original.id} />
+          <input type="hidden" name="id" value={cell.row.original.id as string} />
           <button
             className="p-2"
             name="action"
@@ -57,38 +54,26 @@ export default function CellComponent({ cell, model }: Props) {
     );
   }
 
-  return (
-    <div className="text-sm text-black text-opacity-70">
-      {_getCellValue(cell, model, navigate, searchParams) as any}
-    </div>
-  );
+  return <div className="text-sm text-black text-opacity-70">{_getCellValue(cell, model) as JSX.Element}</div>;
 }
 
-const _getCellValue = (
-  cell: Cell<any, unknown>,
-  model: ModelType,
-  navigate: NavigateFunction,
-  searchParams: URLSearchParams
-) => {
-  const field = model.fields?.find(
-    (field) => field.physical_name === cell.column.id
-  );
+const _getCellValue = (cell: Cell<{ [key: string]: unknown }, unknown>, model: ModelType) => {
+  const field = model.fields?.find((field) => field.physical_name === cell.column.id);
   const value = cell.getValue();
 
   switch (field?.type) {
     case FieldTypes.TEXT:
       return (
         <div>
-          <p className="whitespace-nowrap overflow-ellipsis">
-            {value as string}
-          </p>
+          <p className="whitespace-nowrap overflow-ellipsis">{value as string}</p>
         </div>
       );
 
     case FieldTypes.FORMATTED_TEXT:
       return (
         <div className="col-span-2">
-          <button
+          Tipo di campo non supportato
+          {/* <button
             type="button"
             className="px-8 py-2 text-xs font-medium text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={(event) => {
@@ -100,7 +85,7 @@ const _getCellValue = (
             }}
           >
             Apri editor
-          </button>
+          </button> */}
         </div>
       );
 
@@ -131,11 +116,7 @@ const _getCellValue = (
 
       return (
         <div className="w-24 h-10">
-          <img
-            className="object-contain w-full h-full rounded-md"
-            src={media.url}
-            alt={media.description}
-          />
+          <img className="object-contain w-full h-full rounded-md" src={media.url} alt={media.description} />
         </div>
       );
     }
@@ -158,10 +139,7 @@ const _getCellValue = (
   }
 };
 
-const _getRelationValue = (
-  label: string,
-  values: Array<{ [key: string]: unknown }>
-) => {
+const _getRelationValue = (label: string, values: Array<{ [key: string]: unknown }>) => {
   if (!values) {
     return "Relazione non presente";
   }

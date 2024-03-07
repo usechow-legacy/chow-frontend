@@ -15,8 +15,8 @@ type ContentState = {
     ) => void;
   };
   richTextEditorDialogState: DialogState & {
-    fieldPhysicalName: string | undefined;
-    setIsOpenAndFieldPhysicalName: (isOpen: boolean, fieldPhysicalName: string | undefined) => void;
+    fieldPhysicalName: string;
+    setIsOpenAndFieldPhysicalName: (isOpen: boolean, fieldPhysicalName: string) => void;
     text: { [key: string]: string };
     setText: (fieldPhysicalName: string, value: string) => void;
   };
@@ -57,13 +57,13 @@ const useContentStore = create<ContentState>((set) => ({
       })),
   },
   richTextEditorDialogState: {
-    fieldPhysicalName: undefined,
+    fieldPhysicalName: "",
     setIsOpenAndFieldPhysicalName: (isOpen: boolean, fieldPhysicalName: string | undefined) =>
       set((state) => ({
         richTextEditorDialogState: {
           ...state.richTextEditorDialogState,
           isOpen,
-          fieldPhysicalName,
+          fieldPhysicalName: fieldPhysicalName || "",
         },
       })),
     isOpen: false,
@@ -79,6 +79,7 @@ const useContentStore = create<ContentState>((set) => ({
       set((state) => ({
         richTextEditorDialogState: {
           ...state.richTextEditorDialogState,
+          fieldPhysicalName,
           text: {
             ...state.richTextEditorDialogState.text,
             [fieldPhysicalName]: value,

@@ -6,8 +6,8 @@ import type { ModelType } from "~/interfaces/models/model.type";
 import useContentStore from "~/store/content.store";
 
 type Props = {
-  columns: ColumnDef<any>[];
-  data: Array<any>;
+  columns: ColumnDef<unknown>[];
+  data: Array<unknown>;
   model: ModelType;
 };
 
@@ -42,7 +42,11 @@ export default function Table({ columns, data, model }: Props) {
               key={row.id}
               className="cursor-pointer hover:bg-gray-94 hover:bg-opacity-50"
               onClick={() => {
-                contentSheetState.setIsOpenAndActionAndRow(true, Actions.EDIT_CONTENT, row.original);
+                contentSheetState.setIsOpenAndActionAndRow(
+                  true,
+                  Actions.EDIT_CONTENT,
+                  row.original as { [key: string]: unknown },
+                );
               }}
             >
               {row.getVisibleCells().map((cell) => (
