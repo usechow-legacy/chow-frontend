@@ -3,7 +3,7 @@ import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
 import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
-import ProjectCard from "~/components/projects/projectCard";
+import ProjectCard from "~/components/projects/ProjectCard";
 import { Button } from "~/components/ui/button";
 import Actions from "~/constants/actions.constants";
 import type { ProjectType } from "~/interfaces/projects.type";

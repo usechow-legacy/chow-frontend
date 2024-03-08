@@ -3,6 +3,7 @@ import { json } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";
 import InviteDialog from "~/components/invites/invite.dialog";
 import Statusbar from "~/components/layout/statusbar";
+import TeamDialog from "~/components/projects/Team.dialog";
 import type { UserType } from "~/interfaces/common";
 import { getUser } from "~/services/user";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -40,7 +41,8 @@ export default function Index() {
         <Outlet />
       </div>
 
-      <InviteDialog />
+      {/* <InviteDialog /> */}
+      {<TeamDialog />}
     </div>
   );
 }
