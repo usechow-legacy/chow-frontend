@@ -29,7 +29,7 @@ export default function ProjectCard({ project }: Props) {
             <Muted>#{project.physicalName}</Muted>
           </div>
           <div className="flex flex-row items-center justify-between">
-            <Badge className="shadow-none bg-accent text-zinc-900 hover:bg-accent hover:text-zinc-900">
+            <Badge className="shadow-none bg-chow text-zinc-900 hover:bg-accent hover:text-zinc-900">
               Professional
             </Badge>
             <div className="flex flex-row items-center space-x-1">
