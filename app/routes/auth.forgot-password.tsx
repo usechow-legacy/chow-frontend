@@ -1,8 +1,4 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
 import { Form, useActionData, useNavigation } from "@remix-run/react";
 import { HiArrowLeft, HiOutlineEnvelopeOpen } from "react-icons/hi2";
@@ -30,9 +26,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   return null;
 };
 
-export const action: ActionFunction = async ({
-  request,
-}): Promise<Response | ActionData> => {
+export const action: ActionFunction = async ({ request }): Promise<Response | ActionData> => {
   const body = await request.formData();
   const email = body.get("email") as string;
 
@@ -66,12 +60,10 @@ export default function ForgotPassword() {
           <Logo size="xl" />
         </div>
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-center">
-            Recupera la password
-          </h1>
+          <h1 className="text-3xl font-bold text-center">Recupera la password</h1>
           <p className="text-sm text-center text-gray-40">
-            Hai dimenticato la password? Non preoccuparti! Invieremo le
-            istruzioni per recuperare la password alla tua email.
+            Hai dimenticato la password? Non preoccuparti! Invieremo le istruzioni per recuperare la password alla tua
+            email.
           </p>
         </div>
         <Form method="POST" className="flex flex-col">

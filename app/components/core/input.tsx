@@ -13,6 +13,7 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
   action?: ReactNode;
   disabled?: boolean;
   icon?: IconType;
+  placeholder?: string;
   value: string;
   info?: string | undefined;
   setValue: (value: string) => void;
@@ -21,15 +22,13 @@ export interface Props extends HTMLAttributes<HTMLInputElement> {
 
 export default function Input({
   type,
-  defaultValue = "",
   label,
   name,
   error,
   icon,
   action,
   disabled,
-  placeholder,
-  onChange,
+  placeholder = "",
   value,
   setValue,
   info,
@@ -48,9 +47,7 @@ export default function Input({
         </Label>
       )}
       <div
-        className={`flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg ${
-          disabled && "bg-gray-94"
-        }`}
+        className={`flex flex-row items-center px-4 py-3 border border-gray-84 rounded-lg ${disabled && "bg-gray-94"}`}
       >
         {buildIcon(icon)}
         <input
@@ -62,9 +59,7 @@ export default function Input({
           placeholder={placeholder}
           value={value ?? ""}
           onChange={(e) => setValue(e.target.value)}
-          className={`w-full outline-none bg-transparent placeholder:text-gray-40 text-sm ${
-            disabled && "text-gray"
-          }`}
+          className={`w-full outline-none bg-transparent placeholder:text-gray-40 text-sm ${disabled && "text-gray"}`}
         />
         <div className="text-gray">{action}</div>
       </div>

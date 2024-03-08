@@ -3,8 +3,7 @@ import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
 import Input from "../core/input";
 import SelectWithFetcher from "./selectWithFetcher";
-import { useParams, useSearchParams } from "@remix-run/react";
-import useWysiwygState from "~/store/wyiwyg.store";
+import { useParams } from "@remix-run/react";
 import { Label } from "../core/label";
 import useContentStore from "~/store/content.store";
 import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
@@ -12,6 +11,7 @@ import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import _ from "lodash";
 import { MediaType } from "~/interfaces/media.type";
+import Actions from "~/constants/actions.constants";
 
 type ListElementType = {
   id: number;
@@ -41,9 +41,6 @@ export default function FieldSwitch({
   error = undefined,
 }: Props) {
   const params = useParams();
-  const [searchParams] = useSearchParams();
-  const text = useWysiwygState((state) => state.text);
-  const setText = useWysiwygState((state) => state.setText);
 
   const { contentSheetState, richTextEditorDialogState, selectMediaDialogState } = useContentStore((state) => state);
 
@@ -55,6 +52,20 @@ export default function FieldSwitch({
     }
   }, [contentSheetState.isOpen]);
 
+  useEffect(() => {
+    if (richTextEditorDialogState.isOpen) {
+      if (
+        field.type === FieldTypes.FORMATTED_TEXT &&
+        contentSheetState.action === Actions.EDIT_CONTENT &&
+        values[field.physical_name]
+      ) {
+        richTextEditorDialogState.setText(field.physical_name, values[field.physical_name] as string);
+      }
+    } else {
+      richTextEditorDialogState.setText(field.physical_name, "");
+    }
+  }, [richTextEditorDialogState.isOpen]);
+
   switch (field.type) {
     case FieldTypes.TEXT:
       return (
@@ -64,7 +75,7 @@ export default function FieldSwitch({
             type="text"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -78,19 +89,12 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      if (text[searchParams.get("id")!]?.[field.physical_name] === undefined && values[field.physical_name]) {
-        setText(
-          searchParams.get("id")!,
-          field.physical_name,
-          JSON.stringify(values[field.physical_name]) as string | undefined,
-        );
-      }
       return (
         <div className={source === "models" ? "col-span-2" : "col-span-1"}>
           <input
             type="hidden"
             name={field.physical_name}
-            value={text[searchParams.get("id")!]?.[field.physical_name] ?? ""}
+            value={richTextEditorDialogState.text[field.physical_name] || ""}
           />
           <Label>
             {field.logical_name}
@@ -100,7 +104,7 @@ export default function FieldSwitch({
             type="button"
             className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
             onClick={() => {
-              richTextEditorDialogState.setIsOpen(true);
+              richTextEditorDialogState.setIsOpenAndFieldPhysicalName(true, field.physical_name);
             }}
           >
             Apri editor
@@ -116,7 +120,7 @@ export default function FieldSwitch({
             type="email"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -137,7 +141,7 @@ export default function FieldSwitch({
             type="password"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -158,7 +162,7 @@ export default function FieldSwitch({
             type="number"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={values[field.physical_name] as string}
+            value={(values[field.physical_name] as string) || ""}
             setValue={(value) => {
               setValues({
                 ...values,
@@ -179,7 +183,7 @@ export default function FieldSwitch({
             type="number"
             name={field.physical_name}
             placeholder={field.placeholder || field.logical_name}
-            value={Number.parseFloat(values[field.physical_name] as string)
+            value={Number.parseFloat((values[field.physical_name] as string) || "")
               .toFixed(2)
               .toString()}
             setValue={(value) => {
@@ -197,7 +201,7 @@ export default function FieldSwitch({
     case FieldTypes.DATE:
       return (
         <div>
-          <input type="hidden" name={field.physical_name} value={values[field.physical_name] as string} />
+          <input type="hidden" name={field.physical_name} value={(values[field.physical_name] as string) || ""} />
           {field.logical_name && (
             <Label>
               <div className="flex flex-row justify-center">

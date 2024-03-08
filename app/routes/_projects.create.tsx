@@ -1,11 +1,11 @@
-import type { ActionFunction } from '@remix-run/node';
-import { redirect } from '@remix-run/node';
-import { Form, useActionData, useNavigation } from '@remix-run/react';
-import _ from 'lodash';
-import Button from '~/components/core/button';
-import { Input } from '~/components/ui/input';
-import { buildApiLink } from '~/constants';
-import { getAccessTokenAndPayload } from '~/utils/session.server';
+import type { ActionFunction } from "@remix-run/node";
+import { redirect } from "@remix-run/node";
+import { Form, useActionData, useNavigation } from "@remix-run/react";
+import _ from "lodash";
+import Button from "~/components/core/button";
+import { Input } from "~/components/ui/input";
+import { buildApiLink } from "~/constants";
+import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type ActionData = {
   formError?: string;
@@ -17,13 +17,13 @@ export const action: ActionFunction = async ({ request }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
 
   const body = await request.formData();
-  const logical_name = body.get('logical_name') as string;
-  const physical_name = body.get('physical_name') as string;
+  const logical_name = body.get("logical_name") as string;
+  const physical_name = body.get("physical_name") as string;
 
-  const response = await fetch(buildApiLink('/projects'), {
-    method: 'POST',
+  const response = await fetch(buildApiLink("/projects"), {
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({ logical_name, physical_name }),
@@ -31,7 +31,7 @@ export const action: ActionFunction = async ({ request }) => {
 
   if (_.isEqual(response.status, 409)) {
     return {
-      fieldErrors: { physical_name: 'Un progetto con questo nome già esiste.' },
+      fieldErrors: { physical_name: "Un progetto con questo nome già esiste." },
     };
   }
   const data = await response.json();
@@ -42,7 +42,7 @@ export const action: ActionFunction = async ({ request }) => {
 export default function CreateProject() {
   const actionData = useActionData<ActionData>();
   const navigation = useNavigation();
-  const loading = navigation.state === 'submitting';
+  const loading = navigation.state === "submitting";
 
   return (
     <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
