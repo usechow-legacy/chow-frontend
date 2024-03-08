@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Input } from "@/components/ui/input";
 import CMDK from "./CMDK";
+import { Heading, Muted } from "~/components/typography";
 
 type Props = {
   user: UserType;
@@ -35,8 +36,8 @@ export default function Statusbar({ user }: Props) {
               </PopoverTrigger>
 
               <PopoverContent className="flex flex-col mr-4 w-96">
-                <h4 className="text-xl font-semibold tracking-tight scroll-m-20">Le mie notifiche</h4>
-                <div>Non hai ricevuto nessuna notifica.</div>
+                <Heading>Le mie notifiche</Heading>
+                <Muted>Non hai ricevuto nessuna notifica.</Muted>
               </PopoverContent>
             </Popover>
 

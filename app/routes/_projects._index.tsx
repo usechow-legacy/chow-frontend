@@ -75,7 +75,7 @@ export default function Index() {
           <p>Non hai ancora creato nessun progetto.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 2xl:grid-cols-4">
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}
