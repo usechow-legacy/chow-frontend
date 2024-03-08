@@ -12,6 +12,10 @@ module.exports = {
       },
     },
     extend: {
+      colors: {
+        accent: "hsl(var(--accent))",
+        "warning-foreground": "hsl(var(--accent-foreground))",
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },
