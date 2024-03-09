@@ -44,7 +44,7 @@ export default function ProjectCard({ project }: Props) {
               >
                 <PlusIcon />
               </Button>
-              <div>
+              <div className="flex flex-row -space-x-1.5">
                 {project.admins.map((admin) => (
                   <Avatar key={admin.id}>
                     <AvatarImage src={undefined} />
