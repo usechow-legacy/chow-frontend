@@ -46,8 +46,14 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        chow: "hsl(var(--chow))",
-        "chow-foreground": "hsl(var(--chow-foreground))",
+        chow: {
+          DEFAULT: "hsl(var(--chow))",
+          foreground: "hsl(var(--chow-foreground))",
+        },
+        error: {
+          DEFAULT: "hsl(var(--error))",
+          foreground: "hsl(var(--error-foreground))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",

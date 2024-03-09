@@ -1,7 +1,6 @@
 import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";
-import InviteDialog from "~/components/invites/invite.dialog";
 import Statusbar from "~/components/layout/statusbar";
 import TeamDialog from "~/components/projects/Team.dialog";
 import type { UserType } from "~/interfaces/common";
@@ -41,8 +40,7 @@ export default function Index() {
         <Outlet />
       </div>
 
-      {/* <InviteDialog /> */}
-      {<TeamDialog />}
+      <TeamDialog />
     </div>
   );
 }

@@ -14,30 +14,33 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useToast } from "@/components/ui/use-toast";
 import useProjectState from "~/store/project.store";
 import Spinner from "../core/spinner";
-import { Muted, Small } from "../typography";
+import { Error, Muted, Small } from "../typography";
+import Actions from "~/constants/actions.constants";
 
 export default function TeamDialog() {
   const invites = useFetcher();
   const [loading, setLoading] = useState(false);
-  const [value, setValue] = useState<string | undefined>();
-  const [info, setInfo] = useState<string | undefined>();
+  const [value, setValue] = useState<string>("");
   const [error, setError] = useState<string | undefined>();
 
   const { inviteDialogState } = useProjectState((state) => state);
+  const { toast } = useToast();
 
   useEffect(() => {
-    const result = invites.data as any;
-    setInfo(undefined);
+    const result = invites.data as { success: boolean; error: string; data: { email: string } };
     setError(undefined);
 
     if (result && invites.state === "idle") {
       if (result.success) {
         setError(undefined);
-        setInfo(`L'utente ${result?.data?.email} è stato invitato con successo!`);
+        toast({
+          title: "Utente invitato con successo",
+          description: `L'utente ${result?.data?.email} è stato invitato con successo!`,
+        });
       } else {
-        setInfo(undefined);
         setError(result?.error);
       }
     }
@@ -53,23 +56,32 @@ export default function TeamDialog() {
           <DialogDescription>Invita i membri del tuo team per poter collaborare.</DialogDescription>
         </DialogHeader>
 
-        <div className="flex items-center space-x-2">
-          <div className="grid flex-1 gap-2">
-            <Label htmlFor="email" className="sr-only">
-              E-mail
-            </Label>
-            <Input
-              id="email"
-              placeholder="Indirizzo e-mail"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-            />
+        <invites.Form method="POST" action="/invites">
+          <input type="hidden" name="action" value={Actions.SEND_INVITES} />
+          <input type="hidden" name="project" value={inviteDialogState.project?.physicalName} />
+          <input type="hidden" name="email" value={value} />
+
+          <div>
+            <div className="flex items-center space-x-2">
+              <div className="grid flex-1 gap-2">
+                <Label htmlFor="email" className="sr-only">
+                  E-mail
+                </Label>
+                <Input
+                  id="email"
+                  placeholder="Indirizzo e-mail"
+                  value={value}
+                  onChange={(event) => setValue(event.target.value)}
+                />
+              </div>
+              <Button type="submit" size="icon">
+                <span className="sr-only">Invite</span>
+                {loading ? <Spinner variant="primary" /> : <PaperPlaneIcon />}
+              </Button>
+            </div>
+            <Error>{error}</Error>
           </div>
-          <Button type="submit" size="icon">
-            <span className="sr-only">Invite</span>
-            {loading ? <Spinner variant="primary" /> : <PaperPlaneIcon />}
-          </Button>
-        </div>
+        </invites.Form>
 
         <Separator />
 
