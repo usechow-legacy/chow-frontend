@@ -79,8 +79,8 @@ export default function TeamDialog() {
 
             <div className="space-y-4">
               {inviteDialogState.project?.admins.map((admin) => (
-                <div className="flex flex-row items-center space-x-4" key={admin.id}>
-                  <Avatar key={admin.id}>
+                <div className="flex flex-row items-center space-x-2" key={admin.id}>
+                  <Avatar key={admin.id} className="w-10 h-10">
                     <AvatarImage src={undefined} />
                     <AvatarFallback>
                       {admin.firstname.charAt(0)}
