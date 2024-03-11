@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "doppler run --command=\"remix vite:dev\"",
     "build": "remix vite:build",
+    "start:local": "doppler run --command=\"remix-serve ./build/server/index.js\"",
     "start": "remix-serve ./build/server/index.js",
     "lint": "eslint \"app/**/*.ts\" --fix",
     "prettier": "prettier --write \"app/**/*.ts\""

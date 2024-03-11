@@ -53,7 +53,7 @@ export default function Statusbar({ user }: Props) {
         <div className="flex flex-row items-center space-x-4">
           <div className="flex flex-row space-x-1">
             <Popover>
-              <PopoverTrigger className="cursor-pointer">
+              <PopoverTrigger asChild>
                 <Button size="icon" variant="ghost">
                   <BellIcon />
                 </Button>
@@ -66,7 +66,7 @@ export default function Statusbar({ user }: Props) {
             </Popover>
 
             <DropdownMenu>
-              <DropdownMenuTrigger>
+              <DropdownMenuTrigger asChild>
                 <Button size="icon" variant="ghost">
                   <SunIcon />
                 </Button>
@@ -110,7 +110,7 @@ export default function Statusbar({ user }: Props) {
             <span className="hidden lg:inline-flex">Cerca...</span>
             <span className="inline-flex lg:hidden">Cerca...</span>
             <kbd className="pointer-events-none absolute right-[0.3rem] top-[0.3rem] hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
-              <span className="text-xs">⌘</span>K
+              <span className="text-xs">CMD</span>K
             </kbd>
           </Button>
           <CMDK isOpen={isOpen} setIsOpen={setIsOpen} />
