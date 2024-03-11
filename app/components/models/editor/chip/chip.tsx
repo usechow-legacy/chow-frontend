@@ -17,19 +17,15 @@ export default function EditorChip({ type }: Props) {
   }, [location.pathname]);
 
   return (
-    <div className="grid grid-cols-2 gap-x-1 w-full p-1 rounded bg-gray-94">
+    <div className="grid w-full grid-cols-2 p-1 rounded gap-x-1 bg-zinc-100 text-zinc-900 hover:bg-zinc-100/80 dark:bg-zinc-800 dark:text-zinc-50 dark:hover:bg-zinc-800/80">
       <EditorChipButton
-        to={`/${activeProject?.physicalName}/${type}/content${
-          slug ? `/${slug}` : ""
-        }`}
+        to={`/${activeProject?.physicalName}/${type}/content${slug ? `/${slug}` : ""}`}
         text="Content"
         active={false}
       />
 
       <EditorChipButton
-        to={`/${activeProject?.physicalName}/${type}/editor${
-          slug ? `/${slug}` : ""
-        }`}
+        to={`/${activeProject?.physicalName}/${type}/editor${slug ? `/${slug}` : ""}`}
         text="Editor"
         active={true}
       />
