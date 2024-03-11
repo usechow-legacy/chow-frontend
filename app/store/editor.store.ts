@@ -28,6 +28,7 @@ type EditorState = {
     ) => void;
     section: number | undefined;
     setSection: (section: number | undefined) => void;
+    setIsOpenAndAction: (isOpen: boolean, action: Actions.ADD_MODEL | Actions.EDIT_MODEL | undefined) => void;
     setIsOpenAndSection: (
       isOpen: boolean,
       section: number | undefined,
@@ -104,6 +105,10 @@ const useEditorState = create<EditorState>((set) => ({
     setAction: (action) =>
       set((state) => ({
         modelDialogState: { ...state.modelDialogState, action },
+      })),
+    setIsOpenAndAction: (isOpen, action) =>
+      set((state) => ({
+        modelDialogState: { ...state.modelDialogState, isOpen, action },
       })),
     section: undefined,
     setSection: (section) =>

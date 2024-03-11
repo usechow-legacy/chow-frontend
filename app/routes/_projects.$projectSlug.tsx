@@ -1,8 +1,4 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import type { ProjectType } from "../interfaces/projects.type";
 import { buildApiLink } from "~/constants";
@@ -17,8 +13,7 @@ import type { MediaType } from "~/interfaces/media.type";
 import { useEffect } from "react";
 import useMediaState from "~/store/media.store";
 import useProjectState from "~/store/project.store";
-import SectionDialog from "~/components/models/editor/dialogs/section.dialog";
-import { addSection, deleteSection } from "~/services/models.service";
+import { deleteSection } from "~/services/models.service";
 import DeleteSectionDialog from "~/components/models/editor/dialogs/delete.section.dialog";
 
 type LoaderData = {
@@ -36,10 +31,7 @@ export const meta: MetaFunction<typeof loader> = ({ data }) => [
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken, payload } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug!
-  );
+  const project = await getProjectByPhysicalName(accessToken, params.projectSlug!);
 
   // Fetch user data
   const userResponse = await fetch(buildApiLink(`/admins/${payload.sub}`), {
@@ -70,13 +62,6 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case Actions.ADD_SECTION:
-      return addSection({
-        token: accessToken,
-        project: params.projectSlug!,
-        body,
-      });
-
     case Actions.DELETE_SECTION:
       return deleteSection({
         token: accessToken,
@@ -101,16 +86,13 @@ export default function Project() {
   }, [project, setActiveProject]);
 
   useEffect(() => {
-    addFilesToMediaState(files as any);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    addFilesToMediaState(files as unknown as Array<MediaType>);
   }, [files]);
 
   return (
     <div className="flex flex-row w-full h-full">
       <Sidebar project={project} />
       <Outlet />
-
-      <SectionDialog />
 
       <DeleteSectionDialog />
     </div>

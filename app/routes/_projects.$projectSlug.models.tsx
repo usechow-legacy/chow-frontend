@@ -1,18 +1,13 @@
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import {
-  Outlet,
-  useLoaderData,
-  useLocation,
-  useNavigate,
-} from "@remix-run/react";
+import { Outlet, useLoaderData, useLocation, useNavigate } from "@remix-run/react";
 import { useEffect } from "react";
-import ModelPageDialog from "~/components/projects/dialogs/model-page.dialog";
+import ModelPageDialog from "~/components/projects/dialogs/ModelPage.dialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import { addModel, deleteModel, editModel } from "~/services/models.service";
+import { addModel, addSection, deleteModel, editModel } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
 type LoaderType = {
@@ -22,7 +17,7 @@ type LoaderType = {
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
 
-  const sectionsResponse = await fetch(buildApiLink(`/sections`), {
+  const sectionsResponse = await fetch(buildApiLink("/sections"), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,
@@ -42,6 +37,13 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
+    case Actions.ADD_SECTION:
+      return addSection({
+        token: accessToken,
+        project: params.projectSlug!,
+        body,
+      });
+
     case Actions.ADD_MODEL: {
       const response = await addModel({
         token: accessToken,
@@ -89,7 +91,6 @@ export default function Models() {
       const splittedPathname = location.pathname.split("/");
       navigate(`/${splittedPathname[1]}/${splittedPathname[2]}/content`);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
 
   return (
@@ -103,41 +104,6 @@ export default function Models() {
       <Outlet />
 
       <ModelPageDialog sections={sections} />
-
-      {/* {searchParams.get(Actions.ADD_MODEL) &&
-        searchParams.get(Actions.ADD_MODEL) !== undefined && (
-          <ModelPageDialog
-            action={Actions.ADD_MODEL}
-            section={{
-              id: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get(Actions.ADD_MODEL)!)
-              )!.id,
-              label: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get(Actions.ADD_MODEL)!)
-              )!.logical_name,
-            }}
-          />
-        )} */}
-
-      {/* {searchParams.get(Actions.EDIT_MODEL) &&
-        searchParams.get(Actions.EDIT_MODEL) !== undefined && (
-          <ModelPageDialog
-            action={Actions.EDIT_MODEL}
-            section={{
-              id: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get("section")!)
-              )!.id,
-              label: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get("section")!)
-              )!.logical_name,
-            }}
-            modelId={parseInt(searchParams.get(Actions.EDIT_MODEL)!)}
-          />
-        )} */}
     </div>
   );
 }

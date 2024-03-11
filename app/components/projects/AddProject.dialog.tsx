@@ -116,6 +116,7 @@ export default function AddProjectDialog() {
               <div className="flex flex-row space-x-4">
                 <div className="grid w-full max-w-sm items-center gap-1.5">
                   <Label htmlFor="logical_name">Nome</Label>
+
                   <Input
                     name="logical_name"
                     type="text"

@@ -67,7 +67,7 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
     });
 
     if (_.isEqual(response.status, 201)) {
-      return { success: true, data: undefined };
+      return { success: true, data: await response.json() };
     }
 
     if (_.isEqual(response.status, 409)) {

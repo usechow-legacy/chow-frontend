@@ -5,12 +5,7 @@ import Button from "~/components/core/button";
 import Field from "~/components/models/editor/field";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import {
-  addField,
-  deleteField,
-  getModels,
-  updateField,
-} from "~/services/models.service";
+import { addField, deleteField, getModels, updateField } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
 import { useEffect } from "react";
@@ -55,6 +50,8 @@ export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action") as Actions;
+
+  console.log({ action });
 
   switch (action) {
     case Actions.ADD_FIELD: {
@@ -107,12 +104,8 @@ export default function Model() {
       <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
         <div className="flex flex-col space-y-3">
           <div className="flex flex-row items-baseline space-x-2">
-            <h3 className="font-semibold leading-none text-black">
-              {model.logical_name}
-            </h3>
-            <h4 className="text-sm leading-none text-gray-84">
-              #{model.physical_name}
-            </h4>
+            <h3 className="font-semibold leading-none text-black">{model.logical_name}</h3>
+            <h4 className="text-sm leading-none text-gray-84">#{model.physical_name}</h4>
           </div>
           <p className="text-black text-opacity-70">{model.description}</p>
         </div>
@@ -120,12 +113,7 @@ export default function Model() {
           <Button
             variant="secondary"
             onClick={() => {
-              modelDialogState.setIsOpenAndSectionAndModel(
-                true,
-                model.section_id,
-                Actions.EDIT_MODEL,
-                model
-              );
+              modelDialogState.setIsOpenAndSectionAndModel(true, model.section_id, Actions.EDIT_MODEL, model);
             }}
           >
             Modifica
@@ -158,16 +146,9 @@ export default function Model() {
             ))}
       </div>
 
-      <Dialog
-        dialogState={editorState.selectFieldType}
-        title="Seleziona il tipo del campo"
-      >
+      <Dialog dialogState={editorState.selectFieldType} title="Seleziona il tipo del campo">
         <div className="space-y-6">
-          <input
-            type="hidden"
-            name="action"
-            value={Actions.SELECT_FIELD_TYPE}
-          />
+          <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
 
           <div className="grid w-full grid-cols-2 gap-4">
             {getAllFieldTypes({ size: 32 }).map((fieldType) => (
@@ -207,14 +188,10 @@ export default function Model() {
           </div>
         </div>
 
-        {editorState.selectFieldType.isOpen && (
-          <FieldDialog currentModel={model} models={models} type="models" />
-        )}
+        {editorState.selectFieldType.isOpen && <FieldDialog currentModel={model} models={models} type="models" />}
       </Dialog>
 
-      {!editorState.selectFieldType.isOpen && (
-        <FieldDialog currentModel={model} models={models} type="models" />
-      )}
+      {!editorState.selectFieldType.isOpen && <FieldDialog currentModel={model} models={models} type="models" />}
     </div>
   );
 }
