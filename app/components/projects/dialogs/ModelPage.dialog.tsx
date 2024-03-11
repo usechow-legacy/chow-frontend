@@ -15,7 +15,8 @@ import type { SectionType } from "~/interfaces/models/section.type";
 import useEditorState from "~/store/editor.store";
 import useModelsState from "~/store/models.store";
 import { generateRandomSmallHash } from "~/utils";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import Spinner from "~/components/core/spinner";
 
 type Props = {
   sections: Array<SectionType>;
@@ -31,7 +32,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     logical_name: "",
     physical_name: "",
     description: "",
-    section_id: modelDialogState.section,
+    section: "",
   });
   const [currentModel, setCurrentModel] = useState<ModelType | undefined>(undefined);
 
@@ -40,13 +41,14 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
       logical_name: modelDialogState.model?.logical_name || "",
       physical_name: modelDialogState.model?.physical_name || "",
       description: modelDialogState.model?.description || "",
-      section_id: modelDialogState.section,
+      section: "",
     });
   }, [modelDialogState.model]);
 
   const [errors, setErrors] = useState({
     logicalName: "",
     description: "",
+    section: "",
     generic: "",
   });
 
@@ -75,6 +77,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     setErrors({
       logicalName: "",
       description: "",
+      section: "",
       generic: "",
     });
   }, [values]);
@@ -98,6 +101,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     setErrors({
       logicalName: "",
       description: "",
+      section: "",
       generic: "",
     });
 
@@ -131,11 +135,12 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
           logical_name: "",
           physical_name: "",
           description: "",
-          section_id: modelDialogState.section,
+          section: "",
         });
         setErrors({
           logicalName: "",
           description: "",
+          section: "",
           generic: "",
         });
       } else {
@@ -147,6 +152,10 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     }
   }, [fetcher]);
 
+  useEffect(() => {
+    console.log(values);
+  }, [values]);
+
   return (
     <Dialog
       open={modelDialogState.isOpen}
@@ -156,11 +165,12 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
           logical_name: "",
           physical_name: "",
           description: "",
-          section_id: modelDialogState.section,
+          section: "",
         });
         setErrors({
           logicalName: "",
           description: "",
+          section: "",
           generic: "",
         });
       }}
@@ -170,84 +180,89 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
           <DialogTitle>{_getTitle(modelDialogState.action)}</DialogTitle>
         </DialogHeader>
 
-        <fetcher.Form method="POST" className="mt-6">
+        <fetcher.Form method="POST">
           <input type="hidden" name="physical_name" value={values.physical_name} />
-          <input type="hidden" name="section" value={modelDialogState.section} />
+          <input
+            type="hidden"
+            name="section"
+            value={sections.find((section) => section.physical_name === values.section)?.id}
+          />
 
-          <div className="space-y-4">
-            <div className="flex flex-row space-x-4">
-              <div className="grid w-full max-w-sm items-center gap-1.5">
-                <Label htmlFor="logical_name">Nome</Label>
+          <div className="flex flex-col space-y-4">
+            <div>
+              <div className="flex flex-row space-x-4">
+                <div className="grid w-full max-w-sm items-center gap-1.5">
+                  <Label htmlFor="logical_name">Nome</Label>
 
-                <Input
-                  name="logical_name"
-                  type="text"
-                  placeholder="Articoli"
-                  value={values.logical_name}
-                  onChange={(event) => setValues({ ...values, logical_name: event.target.value })}
+                  <Input
+                    name="logical_name"
+                    type="text"
+                    placeholder="Articoli"
+                    value={values.logical_name}
+                    onChange={(event) => setValues({ ...values, logical_name: event.target.value })}
+                  />
+                </div>
+
+                <div className="grid w-full max-w-sm items-center gap-1.5">
+                  <Label htmlFor="physical_name">Identificatore</Label>
+
+                  <div className="relative w-full">
+                    <Input
+                      className="pr-9"
+                      name="physical_name_generator"
+                      type="text"
+                      placeholder="@articoli"
+                      disabled
+                      value={values.physical_name}
+                      onChange={(event) => setValues({ ...values, physical_name: event.target.value })}
+                    />
+
+                    <ReloadIcon
+                      className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
+                      onClick={() => {
+                        if (values.logical_name === "") return;
+                        setValues({
+                          ...values,
+                          physical_name: slugify(
+                            `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
+                            "_",
+                          ),
+                        });
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {errors.logicalName && <Error>{errors.logicalName}</Error>}
+            </div>
+
+            <div>
+              <div className="flex flex-col space-y-2">
+                <Label htmlFor="description">Descrizione</Label>
+
+                <Textarea
+                  name="description"
+                  placeholder="Descrizione del campo"
+                  value={values.description}
+                  onChange={(event) => setValues({ ...values, description: event.target.value })}
                 />
               </div>
+              {errors.description && <Error>{errors.description}</Error>}
+            </div>
 
-              <div className="grid w-full max-w-sm items-center gap-1.5">
-                <Label htmlFor="physical_name">Identificatore</Label>
+            <div>
+              <div className="flex flex-col space-y-2">
+                <Label htmlFor="section">Sezione</Label>
 
-                <div className="relative w-full">
-                  <Input
-                    className="pr-9"
-                    name="physical_name_generator"
-                    type="text"
-                    placeholder="@articoli"
-                    disabled
-                    value={values.physical_name}
-                    onChange={(event) => setValues({ ...values, physical_name: event.target.value })}
-                  />
-
-                  <ReloadIcon
-                    className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
-                    onClick={() => {
-                      if (values.logical_name === "") return;
-                      setValues({
-                        ...values,
-                        physical_name: slugify(
-                          `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
-                          "_",
-                        ),
-                      });
-                    }}
-                  />
-                </div>
+                <ComboBox
+                  type={modelDialogState.action === Actions.ADD_MODEL || Actions.EDIT_MODEL ? "models" : "pages"}
+                  data={sections.map((section) => ({ value: section.physical_name, label: section.logical_name }))}
+                  value={values.section}
+                  setValue={(value) => setValues({ ...values, section: value })}
+                />
               </div>
-
-              {errors.logicalName && (
-                <div>
-                  <Error>{errors.logicalName}</Error>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col space-y-2">
-              <Label htmlFor="description">Descrizione</Label>
-
-              <Textarea
-                name="description"
-                placeholder="Descrizione del campo"
-                value={values.description}
-                onChange={(event) => setValues({ ...values, description: event.target.value })}
-              />
-              {errors.description && (
-                <div>
-                  <Error>{errors.description}</Error>
-                </div>
-              )}
-            </div>
-
-            <div className="flex flex-col space-y-2">
-              <Label htmlFor="section">Sezione</Label>
-
-              <ComboBox
-                type={modelDialogState.action === Actions.ADD_MODEL || Actions.EDIT_MODEL ? "models" : "pages"}
-                data={sections.map((section) => ({ value: section.physical_name, label: section.logical_name }))}
-              />
+              {errors.section && <Error>{errors.section}</Error>}
             </div>
           </div>
 
@@ -257,30 +272,36 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
             </div>
           )}
 
-          <div className="flex flex-row justify-end w-full mt-6 space-x-4">
-            {modelDialogState.action === Actions.EDIT_MODEL && (
-              <>
-                <input type="hidden" name="model" value={modelDialogState.model?.physical_name} />
-                <Button type="submit" variant="destructive" name="action" value={Actions.DELETE_MODEL}>
-                  Elimina
-                </Button>
-              </>
-            )}
+          <DialogFooter>
+            <div className="flex flex-row justify-end w-full mt-6 space-x-4">
+              {modelDialogState.action === Actions.EDIT_MODEL && (
+                <>
+                  <input type="hidden" name="model" value={modelDialogState.model?.physical_name} />
+                  <Button type="submit" variant="destructive" name="action" value={Actions.DELETE_MODEL}>
+                    {formState[Actions.DELETE_MODEL].isLoading ? <Spinner variant="primary" /> : "Elimina"}
+                  </Button>
+                </>
+              )}
 
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => modelDialogState.setIsOpenAndSection(false, undefined, undefined)}
-            >
-              Annulla
-            </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => modelDialogState.setIsOpenAndSection(false, undefined, undefined)}
+              >
+                Annulla
+              </Button>
 
-            <Button type="submit" name="action" value={modelDialogState.action}>
-              {modelDialogState.action === Actions.ADD_MODEL || modelDialogState.action === Actions.ADD_PAGE
-                ? "Aggiungi"
-                : "Salva"}
-            </Button>
-          </div>
+              <Button type="submit" name="action" value={modelDialogState.action}>
+                {formState[Actions.ADD_MODEL].isLoading || formState[Actions.EDIT_MODEL].isLoading ? (
+                  <Spinner variant="primary" />
+                ) : modelDialogState.action === Actions.ADD_MODEL || Actions.ADD_PAGE ? (
+                  "Aggiungi"
+                ) : (
+                  "Modifica"
+                )}
+              </Button>
+            </div>
+          </DialogFooter>
         </fetcher.Form>
       </DialogContent>
     </Dialog>

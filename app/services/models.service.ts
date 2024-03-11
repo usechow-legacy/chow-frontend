@@ -169,6 +169,12 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
           message: "la decrizione del modello può contenere massimo 256 caratteri.",
         },
       }),
+      section: validateNumber(sectionId, {
+        required: {
+          value: true,
+          message: "Seleziona una sezione per il modello.",
+        },
+      }),
     };
 
     executeValidation(fieldErrors);

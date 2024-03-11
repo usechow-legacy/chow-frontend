@@ -11,14 +11,14 @@ import { CommandList } from "cmdk";
 type Props = {
   type: "models" | "pages";
   data: Array<{ value: string; label: string }>;
+  value: string;
+  setValue: (value: string) => void;
 };
 
-export function ComboBox({ type, data }: Props) {
+export function ComboBox({ type, data, value, setValue }: Props) {
   const { sectionDialogState } = useEditorState((state) => state);
 
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState("");
-
   const [filter, setFilter] = useState("");
 
   return (
