@@ -21,13 +21,13 @@ export default function EditorChip({ type }: Props) {
       <EditorChipButton
         to={`/${activeProject?.physicalName}/${type}/content${slug ? `/${slug}` : ""}`}
         text="Content"
-        active={false}
+        active={true}
       />
 
       <EditorChipButton
         to={`/${activeProject?.physicalName}/${type}/editor${slug ? `/${slug}` : ""}`}
         text="Editor"
-        active={true}
+        active={false}
       />
     </div>
   );
