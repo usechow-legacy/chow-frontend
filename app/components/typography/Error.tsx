@@ -3,5 +3,5 @@ type Props = {
 };
 
 export default function Error({ children }: Props) {
-  return <p className="text-sm text-error-foreground [&:not(:first-child)]:mt-2">{children}</p>;
+  return <p className="mt-1 text-sm text-error-foreground">{children}</p>;
 }

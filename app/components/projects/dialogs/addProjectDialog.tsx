@@ -69,7 +69,7 @@ export default function AddProjectDialog() {
   }, [uploadedFile]);
 
   useEffect(() => {
-    const response = projects.data as any;
+    const response = projects.data as { success: boolean; data: { [key: string]: string } };
     if (response?.data) {
       console.log(response.data);
       if (response.success) {
@@ -92,19 +92,11 @@ export default function AddProjectDialog() {
         setErrors({ ...errors, ...response.data });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projects]);
 
   return (
-    <Dialog
-      title="Crea un progetto"
-      dialogState={projectState.projectDialogState}
-    >
-      <projects.Form
-        method="POST"
-        className="space-y-6"
-        encType="multipart/form-data"
-      >
+    <Dialog title="Crea un progetto" dialogState={projectState.projectDialogState}>
+      <projects.Form method="POST" className="space-y-6" encType="multipart/form-data">
         <input type="hidden" name="action" value={Actions.ADD_PROJECT} />
 
         <div className="space-y-4">
@@ -117,9 +109,7 @@ export default function AddProjectDialog() {
                   label="Nome"
                   placeholder="ACME project"
                   value={values.logical_name}
-                  setValue={(value) =>
-                    setValues({ ...values, logical_name: value })
-                  }
+                  setValue={(value) => setValues({ ...values, logical_name: value })}
                 />
               </div>
 
@@ -131,20 +121,18 @@ export default function AddProjectDialog() {
                   placeholder="@acme-project"
                   disabled
                   value={values.physical_name}
-                  setValue={(value) =>
-                    setValues({ ...values, physical_name: value })
-                  }
+                  setValue={(value) => setValues({ ...values, physical_name: value })}
                   action={
                     <HiArrowPath
                       size={14}
-                      className="cursor-pointer text-black"
+                      className="text-black cursor-pointer"
                       onClick={() => {
                         if (values.logical_name === "") return;
                         setValues({
                           ...values,
                           physical_name: slugify(
                             `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
-                            "_"
+                            "_",
                           ),
                         });
                       }}
@@ -152,11 +140,7 @@ export default function AddProjectDialog() {
                   }
                 />
 
-                <input
-                  type="hidden"
-                  name="physical_name"
-                  value={values.physical_name}
-                />
+                <input type="hidden" name="physical_name" value={values.physical_name} />
               </div>
             </div>
 
@@ -172,11 +156,7 @@ export default function AddProjectDialog() {
               <img
                 src={values.logo.file}
                 alt="Uploaded file"
-                className={
-                  values.logo.file
-                    ? "w-528 visible aspect-video object-contain"
-                    : "hidden"
-                }
+                className={values.logo.file ? "w-528 visible aspect-video object-contain" : "hidden"}
               />
               <div className={values.logo.file && "hidden"}>
                 <input

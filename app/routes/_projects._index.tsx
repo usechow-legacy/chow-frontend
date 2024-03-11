@@ -2,7 +2,7 @@ import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/no
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
-import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
+import AddProjectDialog from "~/components/projects/AddProject.dialog";
 import ProjectCard from "~/components/projects/ProjectCard";
 import { Button } from "~/components/ui/button";
 import Actions from "~/constants/actions.constants";
@@ -37,7 +37,6 @@ export const action: ActionFunction = async ({ request }) => {
   switch (action) {
     case Actions.ADD_PROJECT: {
       const response = await addProject(accessToken, body);
-      console.log({ response });
 
       return response;
     }
@@ -82,6 +81,7 @@ export default function Index() {
         </div>
       )}
 
+      {/* <AddProjectDialog /> */}
       <AddProjectDialog />
     </div>
   );
