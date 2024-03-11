@@ -6,9 +6,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Input } from "@/components/ui/input";
 import CMDK from "./CMDK";
 import { Heading, Muted } from "~/components/typography";
+import { useEffect, useState } from "react";
+import { cn } from "~/lib/utils";
 
 type Props = {
   user: UserType;
@@ -16,6 +17,29 @@ type Props = {
 
 export default function Statusbar({ user }: Props) {
   const navigate = useNavigate();
+
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || e.key === "/") {
+        if (
+          (e.target instanceof HTMLElement && e.target.isContentEditable) ||
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement ||
+          e.target instanceof HTMLSelectElement
+        ) {
+          return;
+        }
+
+        e.preventDefault();
+        setIsOpen((isOpen) => !isOpen);
+      }
+    };
+
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
 
   return (
     <div className="flex flex-row items-center justify-between px-4 py-3 border-b border-gray-94">
@@ -76,8 +100,20 @@ export default function Statusbar({ user }: Props) {
             </DropdownMenu>
           </div>
 
-          <Input placeholder="Cerca... ⌘ K" />
-          <CMDK />
+          <Button
+            variant="outline"
+            className={cn(
+              "relative h-8 w-full justify-start rounded-[0.5rem] bg-background text-sm font-normal text-muted-foreground shadow-none sm:pr-12 md:w-40 lg:w-64",
+            )}
+            onClick={() => setIsOpen(true)}
+          >
+            <span className="hidden lg:inline-flex">Cerca...</span>
+            <span className="inline-flex lg:hidden">Cerca...</span>
+            <kbd className="pointer-events-none absolute right-[0.3rem] top-[0.3rem] hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+              <span className="text-xs">⌘</span>K
+            </kbd>
+          </Button>
+          <CMDK isOpen={isOpen} setIsOpen={setIsOpen} />
 
           <DropdownMenu>
             <DropdownMenuTrigger>
