@@ -2,7 +2,7 @@ import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData, useLocation, useNavigate } from "@remix-run/react";
 import { useEffect } from "react";
-import ModelPageDialog from "~/components/projects/dialogs/ModelPage.dialog";
+import ModelPageDialog from "~/components/projects/dialogs/model-page.dialog";
 import ModelsSidebar from "~/components/models/sidebar";
 import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";

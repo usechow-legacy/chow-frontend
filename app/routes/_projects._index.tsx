@@ -2,8 +2,8 @@ import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/no
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
-import AddProjectDialog from "~/components/projects/AddProject.dialog";
-import ProjectCard from "~/components/projects/ProjectCard";
+import AddProjectDialog from "~/components/projects/add-project.dialog";
+import ProjectCard from "~/components/projects/project-card";
 import { Button } from "~/components/ui/button";
 import Actions from "~/constants/actions.constants";
 import type { ProjectType } from "~/interfaces/projects.type";

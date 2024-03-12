@@ -2,7 +2,7 @@ import type { LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData } from "@remix-run/react";
 import Statusbar from "~/components/layout/statusbar";
-import TeamDialog from "~/components/projects/Team.dialog";
+import TeamDialog from "~/components/projects/team.dialog";
 import type { UserType } from "~/interfaces/common";
 import { getUser } from "~/services/user";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
