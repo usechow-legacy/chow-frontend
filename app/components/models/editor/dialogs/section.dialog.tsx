@@ -13,8 +13,8 @@ import useEditorState from "~/store/editor.store";
 import { generateRandomSmallHash } from "~/utils";
 
 type Props = {
-  value: string;
-  setValue: (value: string) => void;
+  value?: string;
+  setValue?: (value: string) => void;
 };
 
 export default function SectionDialog({ value, setValue }: Props) {
@@ -50,7 +50,9 @@ export default function SectionDialog({ value, setValue }: Props) {
       const response = fetcher.data as ServiceResponse<{ physical_name: string }>;
 
       if (response.success) {
-        setValue(response.data.physical_name);
+        if (setValue) {
+          setValue(response.data.physical_name);
+        }
         sectionDialogState.setOpenAndType(false, "");
       } else {
         setErrors({ ...response.data! });

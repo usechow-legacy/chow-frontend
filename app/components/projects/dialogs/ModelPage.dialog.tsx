@@ -152,10 +152,6 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     }
   }, [fetcher]);
 
-  useEffect(() => {
-    console.log(values);
-  }, [values]);
-
   return (
     <Dialog
       open={modelDialogState.isOpen}

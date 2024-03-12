@@ -81,7 +81,6 @@ export default function Index() {
         </div>
       )}
 
-      {/* <AddProjectDialog /> */}
       <AddProjectDialog />
     </div>
   );

@@ -37,12 +37,13 @@ export const action: ActionFunction = async ({ request, params }) => {
   const action = body.get("action");
 
   switch (action) {
-    case Actions.ADD_SECTION:
+    case Actions.ADD_SECTION: {
       return addSection({
         token: accessToken,
         project: params.projectSlug!,
         body,
       });
+    }
 
     case Actions.ADD_MODEL: {
       const response = await addModel({

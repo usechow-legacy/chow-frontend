@@ -80,6 +80,7 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
       };
     }
 
+    console.log({ STATUS: response.status, response: await response.json() });
     throw new Error("Error while creating section");
   } catch (error) {
     if (error instanceof GenericError) {
