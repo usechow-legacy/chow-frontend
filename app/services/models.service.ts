@@ -120,8 +120,10 @@ export const deleteSection: DeleteSectionType = async ({ token, project, body })
       },
     });
 
+    const data = await response.json();
+
     if (_.isEqual(response.status, 200)) {
-      return { success: true, data: undefined };
+      return { success: true, data: _.isArray(data) ? data[0] : undefined };
     }
 
     throw new Error("Error while deleting section");

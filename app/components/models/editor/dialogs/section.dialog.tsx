@@ -11,6 +11,7 @@ import Actions from "~/constants/actions.constants";
 import { ServiceResponse } from "~/interfaces/core.type";
 import useEditorState from "~/store/editor.store";
 import { generateRandomSmallHash } from "~/utils";
+import Spinner from "~/components/ui/spinner";
 
 type Props = {
   value?: string;
@@ -91,19 +92,19 @@ export default function SectionDialog({ value, setValue }: Props) {
             <div className="grid items-center gap-1.5">
               <Label htmlFor="physical_name">Identificatore</Label>
 
-              <div className="relative w-full">
+              <div className="relative">
                 <Input
                   className="pr-9"
                   name="physical_name_generator"
                   type="text"
-                  placeholder="@blog"
+                  placeholder="blog"
                   disabled
-                  value={values.physical_name}
+                  value={`${values.physical_name}`}
                   onChange={(event) => setValues({ ...values, physical_name: event.target.value })}
                 />
 
                 <ReloadIcon
-                  className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
+                  className="absolute right-0 top-0 m-2.5 h-3 w-3 text-muted-foreground cursor-pointer"
                   onClick={() => {
                     if (values.logical_name === "") return;
                     setValues({
@@ -123,7 +124,7 @@ export default function SectionDialog({ value, setValue }: Props) {
               </Button>
 
               <Button name="action" value={Actions.ADD_SECTION} type="submit">
-                Salva
+                {fetcher.state === "loading" || fetcher.state === "submitting" ? <Spinner /> : "Aggiungi"}
               </Button>
             </div>
           </DialogFooter>
