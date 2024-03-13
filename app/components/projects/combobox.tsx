@@ -4,20 +4,16 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
-import useEditorState from "~/store/editor.store";
 import SectionDialog from "../models/editor/dialogs/section.dialog";
 import { CommandList } from "cmdk";
 
 type Props = {
-  type: "models" | "pages";
   data: Array<{ value: string; label: string }>;
   value: string;
   setValue: (value: string) => void;
 };
 
-export function ComboBox({ type, data, value, setValue }: Props) {
-  const { sectionDialogState } = useEditorState((state) => state);
-
+export function ComboBox({ data, value, setValue }: Props) {
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
 
@@ -40,18 +36,7 @@ export function ComboBox({ type, data, value, setValue }: Props) {
             }}
           />
           <CommandList>
-            <CommandEmpty>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={() => {
-                  sectionDialogState.setOpenAndType(true, type);
-                  setOpen(false);
-                }}
-              >
-                {`Crea sezione '${filter}'`}
-              </Button>
-            </CommandEmpty>
+            <CommandEmpty>Nessuna sezione trovata</CommandEmpty>
 
             <CommandGroup>
               {data.map((item) => (

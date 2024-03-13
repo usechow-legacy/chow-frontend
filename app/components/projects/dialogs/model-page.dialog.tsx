@@ -252,7 +252,6 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
                 <Label htmlFor="section">Sezione</Label>
 
                 <ComboBox
-                  type={modelDialogState.action === Actions.ADD_MODEL || Actions.EDIT_MODEL ? "models" : "pages"}
                   data={sections.map((section) => ({ value: section.physical_name, label: section.logical_name }))}
                   value={values.section}
                   setValue={(value) => setValues({ ...values, section: value })}

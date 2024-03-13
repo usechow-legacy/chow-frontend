@@ -1,18 +1,19 @@
 import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import slugify from "slugify";
-import Button from "~/components/core/button";
-import Dialog from "~/components/core/dialog";
-import Input from "~/components/core/input";
-import TextArea from "~/components/core/textarea";
 import InputMessage from "~/components/ui/inputMessage";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
-import { HiArrowPath } from "react-icons/hi2";
-import { generateRandomSmallHash } from "~/utils";
 import useEditorState from "~/store/editor.store";
+import { Dialog, DialogContent, DialogHeader } from "~/components/ui/dialog";
+import { DialogTitle } from "@radix-ui/react-dialog";
+import { Button } from "~/components/ui/button";
+import Spinner from "~/components/ui/spinner";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { Textarea } from "~/components/ui/textarea";
 
 type Props = {
   currentModel: ModelType;
@@ -44,7 +45,7 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
       description: "",
       placeholder: "",
     });
-    const data = fetcher.data as ServiceResponse<unknown>;
+    const data = fetcher.data as ServiceResponse<{ data: unknown }>;
 
     if (data && fetcher.state === "idle") {
       if (data.success) {
@@ -81,171 +82,156 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
         },
       });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   useEffect(() => {
     fieldEditor.setErrors({});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fieldEditor.values]);
 
   return (
     <Dialog
-      dialogState={fieldEditor}
-      title="Aggiungi un campo"
-      onClose={() => {
+      open={fieldEditor.isOpen}
+      onOpenChange={() => {
+        fieldEditor.setIsOpen(false);
         fieldEditor.setErrors({});
         fieldEditor.setValues({});
       }}
     >
-      <fetcher.Form method="POST" className="space-y-6">
-        <input
-          type="hidden"
-          name="field_type"
-          value={selectFieldType.selected}
-        />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Aggiungi un campo</DialogTitle>
+        </DialogHeader>
 
-        <input type="hidden" name="model" value={currentModel.physical_name} />
-        <input type="hidden" name="model_id" value={currentModel.id} />
-        <input type="hidden" name="data_type" value={type} />
-        <input
-          type="hidden"
-          name="field"
-          value={fieldEditor.currentField?.physical_name}
-        />
+        <fetcher.Form method="POST">
+          <input type="hidden" name="field_type" value={selectFieldType.selected} />
+          <input type="hidden" name="model" value={currentModel.physical_name} />
+          <input type="hidden" name="model_id" value={currentModel.id} />
+          <input type="hidden" name="data_type" value={type} />
+          <input type="hidden" name="field" value={fieldEditor.currentField?.physical_name} />
 
-        <div className="space-y-4">
-          <div>
-            <div className="flex flex-row space-x-4">
-              <div className="w-60">
-                <Input
-                  name="logical_name"
-                  type="text"
-                  label="Nome"
-                  placeholder="Titolo"
-                  value={fieldEditor.values.logical_name as string}
-                  setValue={(value) =>
-                    fieldEditor.setValues({
-                      ...fieldEditor.values,
-                      logical_name: value,
-                      physical_name: slugify(
-                        (value as string)?.toLowerCase(),
-                        "_"
-                      ),
-                    })
-                  }
-                />
-              </div>
-
-              <div className="w-60">
-                <Input
-                  name="_physical_name"
-                  type="text"
-                  label="Identificatore"
-                  placeholder="@titolo"
-                  disabled
-                  value={fieldEditor.values.physical_name as string}
-                  setValue={(value) =>
-                    fieldEditor.setValues({
-                      ...fieldEditor.values,
-                      physical_name: value,
-                    })
-                  }
-                  action={
-                    fieldEditor.action === Actions.ADD_FIELD && (
-                      <HiArrowPath
-                        size={14}
-                        className="cursor-pointer"
-                        onClick={() => {
-                          if (fieldEditor.values.logical_name === "") return;
-                          fieldEditor.setValues({
-                            ...fieldEditor.values,
-                            physical_name: slugify(
-                              `${(
-                                fieldEditor.values.logical_name as string
-                              ).toLowerCase()}_${generateRandomSmallHash()}`,
-                              "_"
-                            ),
-                          });
-                        }}
-                      />
-                    )
-                  }
-                />
-
-                <input
-                  type="hidden"
-                  name="physical_name"
-                  value={fieldEditor.values.physical_name as string}
-                />
-              </div>
-            </div>
-            <div className="h-1" />
-            <InputMessage type="error" error={fieldEditor.errors.logicalName} />
-          </div>
-          <TextArea
-            name="description"
-            label="Descrizione"
-            placeholder="Descrizione del campo"
-            value={fieldEditor.values.description as string}
-            setValue={(value) => {
-              fieldEditor.setValues({
-                ...fieldEditor.values,
-                description: value,
-              });
-            }}
-            error={fieldEditor.errors.description}
-          />
-
-          <AdvancedOptions
-            type={selectFieldType.selected}
-            models={models}
-            field={fieldEditor.currentField}
-            errors={fieldEditor.errors}
-            disabled={fieldEditor.action === Actions.EDIT_FIELD}
-          />
-        </div>
-        <input type="hidden" name="field" value={""} />
-
-        <InputMessage type="error" error={fieldEditor.errors.generic} />
-
-        <div className="flex flex-row justify-end space-x-4">
-          {fieldEditor.action === Actions.ADD_FIELD ? (
+          <div className="w-full">
             <div>
-              <Button
-                variant="secondary"
-                type="button"
-                onClick={() => {
-                  fieldEditor.setIsOpen(false);
-                  fieldEditor.setErrors({});
-                  fieldEditor.setValues({});
-                }}
-              >
-                Indietro
-              </Button>
-            </div>
-          ) : (
-            <Button
-              variant="error"
-              type="submit"
-              name="action"
-              value={Actions.DELETE_FIELD}
-              loading={formState[Actions.DELETE_FIELD].isLoading}
-            >
-              Elimina
-            </Button>
-          )}
+              <div className="flex flex-row w-full space-x-4">
+                <div>
+                  <Label htmlFor="logical_name">Nome</Label>
 
-          <Button
-            type="submit"
-            name="action"
-            value={fieldEditor.action}
-            loading={formState[fieldEditor.action].isLoading}
-          >
-            Salva
-          </Button>
-        </div>
-      </fetcher.Form>
+                  <Input
+                    className="w-full"
+                    name="logical_name"
+                    type="text"
+                    placeholder="Titolo"
+                    value={fieldEditor.values.logical_name as string}
+                    onChange={(event) =>
+                      fieldEditor.setValues({
+                        ...fieldEditor.values,
+                        logical_name: event.target.value,
+                        physical_name: slugify(event.target.value?.toLowerCase(), "_"),
+                      })
+                    }
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="physical_name">Identificatore</Label>
+
+                  <Input
+                    name="_physical_name"
+                    type="text"
+                    placeholder="@titolo"
+                    disabled
+                    value={fieldEditor.values.physical_name as string}
+                    onChange={(event) =>
+                      fieldEditor.setValues({
+                        ...fieldEditor.values,
+                        physical_name: event.target.value,
+                      })
+                    }
+                    // action={
+                    //   fieldEditor.action === Actions.ADD_FIELD && (
+                    //     <HiArrowPath
+                    //       size={14}
+                    //       className="cursor-pointer"
+                    //       onClick={() => {
+                    //         if (fieldEditor.values.logical_name === "") return;
+                    //         fieldEditor.setValues({
+                    //           ...fieldEditor.values,
+                    //           physical_name: slugify(
+                    //             `${(
+                    //               fieldEditor.values.logical_name as string
+                    //             ).toLowerCase()}_${generateRandomSmallHash()}`,
+                    //             "_",
+                    //           ),
+                    //         });
+                    //       }}
+                    //     />
+                    //   )
+                    // }
+                  />
+
+                  <input type="hidden" name="physical_name" value={fieldEditor.values.physical_name as string} />
+                </div>
+              </div>
+              <div className="h-1" />
+
+              <InputMessage type="error" error={fieldEditor.errors.logicalName} />
+            </div>
+
+            <div>
+              <Label htmlFor="description">Descrizione</Label>
+
+              <Textarea
+                name="description"
+                // placeholder="Descrizione del campo"
+                value={fieldEditor.values.description as string}
+                onChange={(event) => {
+                  fieldEditor.setValues({
+                    ...fieldEditor.values,
+                    description: event.target.value,
+                  });
+                }}
+                // error={fieldEditor.errors.description}
+              />
+            </div>
+
+            <AdvancedOptions
+              type={selectFieldType.selected}
+              models={models}
+              field={fieldEditor.currentField}
+              errors={fieldEditor.errors}
+              disabled={fieldEditor.action === Actions.EDIT_FIELD}
+            />
+          </div>
+          <input type="hidden" name="field" value={""} />
+
+          <InputMessage type="error" error={fieldEditor.errors.generic} />
+
+          <div className="flex flex-row justify-end space-x-4">
+            {fieldEditor.action === Actions.ADD_FIELD ? (
+              <div>
+                <Button
+                  variant="secondary"
+                  type="button"
+                  onClick={() => {
+                    fieldEditor.setIsOpen(false);
+                    fieldEditor.setErrors({});
+                    fieldEditor.setValues({});
+                  }}
+                >
+                  Indietro
+                </Button>
+              </div>
+            ) : (
+              <Button variant="destructive" type="submit" name="action" value={Actions.DELETE_FIELD}>
+                {formState[Actions.DELETE_FIELD].isLoading ? <Spinner /> : "Elimina"}
+              </Button>
+            )}
+
+            <Button type="submit" name="action" value={fieldEditor.action}>
+              {formState[Actions.DELETE_FIELD].isLoading ? <Spinner /> : "Salva"}
+            </Button>
+          </div>
+        </fetcher.Form>
+      </DialogContent>
     </Dialog>
   );
 }

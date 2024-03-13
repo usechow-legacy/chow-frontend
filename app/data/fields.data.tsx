@@ -23,13 +23,7 @@ export const enum FieldTypes {
   BOOLEAN = 9,
 }
 
-export const getFieldType = ({
-  type,
-  size = 16,
-}: {
-  type: number;
-  size?: number;
-}) => {
+export const getFieldType = ({ type, size = 16 }: { type: number; size?: number }) => {
   switch (type) {
     case FieldTypes.TEXT:
       return {

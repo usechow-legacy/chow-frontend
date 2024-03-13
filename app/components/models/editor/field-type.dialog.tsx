@@ -1,0 +1,61 @@
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import Actions from "~/constants/actions.constants";
+import { getAllFieldTypes } from "~/data/fields.data";
+import useEditorState from "~/store/editor.store";
+import FieldType from "./dialogs/field/fieldType";
+import { Button } from "~/components/ui/button";
+
+export default function FieldTypeDialog() {
+  const { ...editorState } = useEditorState((state) => state);
+
+  return (
+    <Dialog
+      open={editorState.selectFieldType.isOpen}
+      onOpenChange={() => {
+        editorState.selectFieldType.setIsOpen(false);
+        editorState.selectFieldType.setSelected(0);
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Seleziona il tipo del campo</DialogTitle>
+        </DialogHeader>
+
+        <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
+
+        <div className="grid grid-cols-2 gap-4">
+          {getAllFieldTypes({ size: 32 }).map((fieldType) => (
+            <FieldType
+              key={fieldType.id}
+              id={fieldType.id}
+              selected={editorState.selectFieldType.selected}
+              onClick={editorState.selectFieldType.setSelected}
+            />
+          ))}
+        </div>
+
+        <DialogFooter className="flex flex-row justify-end space-x-4">
+          <Button
+            variant="secondary"
+            type="button"
+            onClick={() => {
+              editorState.selectFieldType.setIsOpen(false);
+              editorState.selectFieldType.setSelected(0);
+            }}
+          >
+            Annulla
+          </Button>
+
+          <Button
+            type="button"
+            onClick={() => {
+              editorState.fieldEditor.setIsOpen(true);
+            }}
+          >
+            Avanti
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
