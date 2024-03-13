@@ -41,7 +41,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
       logical_name: modelDialogState.model?.logical_name || "",
       physical_name: modelDialogState.model?.physical_name || "",
       description: modelDialogState.model?.description || "",
-      section: "",
+      section: sections.find((section) => section.id === modelDialogState.model?.section_id)?.physical_name || "",
     });
   }, [modelDialogState.model]);
 
@@ -63,6 +63,10 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
       isLoading: false,
     },
   });
+
+  useEffect(() => {
+    console.log(modelDialogState.model);
+  }, [modelDialogState]);
 
   useEffect(() => {
     if (modelDialogState.action === Actions.ADD_MODEL) {
