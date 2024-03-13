@@ -1,6 +1,5 @@
 import type { UserType } from "~/interfaces/common";
-import Logo from "~/components/ui/logo";
-import { useNavigate } from "@remix-run/react";
+import { useNavigate, useParams } from "@remix-run/react";
 import { BellIcon, SunIcon } from "@radix-ui/react-icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../../ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "../../ui/avatar";
@@ -10,13 +9,17 @@ import CMDK from "./CMDK";
 import { Heading, Muted } from "~/components/typography";
 import { useEffect, useState } from "react";
 import { cn } from "~/lib/utils";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ProjectType } from "~/interfaces/projects.type";
 
 type Props = {
   user: UserType;
+  projects: Array<ProjectType>;
 };
 
-export default function Statusbar({ user }: Props) {
+export default function Statusbar({ user, projects }: Props) {
   const navigate = useNavigate();
+  const params = useParams();
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -43,11 +46,38 @@ export default function Statusbar({ user }: Props) {
 
   return (
     <div className="flex flex-row items-center justify-between px-4 py-3 border-b border-gray-94">
-      <div className="flex flex-row items-center space-x-2">
+      <div className="flex flex-row items-center space-x-4">
         <div className="cursor-pointer" onClick={() => navigate("/")}>
-          <Logo size="sm" />
+          <Heading>chow</Heading>
         </div>
-        <div className="text-lg font-semibold">Chow</div>
+        {params?.projectSlug && (
+          <div className="px-4">
+            <Select
+              defaultValue={params.projectSlug}
+              onValueChange={(value) => {
+                navigate(`/${value}/models/content`);
+              }}
+            >
+              <SelectTrigger className="w-72">
+                <SelectValue placeholder="Seleziona un progetto" />
+              </SelectTrigger>
+              <SelectContent>
+                {projects.map((project) => (
+                  <SelectItem key={project.id} value={project.physicalName}>
+                    <div className="flex flex-row items-center justify-center space-x-2">
+                      <img
+                        src={project.logo.path}
+                        alt={project.logicalName}
+                        className="object-contain h-4 aspect-video"
+                      />
+                      <span>{project.logicalName}</span>
+                    </div>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
       </div>
       <div className="flex flex-row items-center space-x-8">
         <div className="flex flex-row items-center space-x-4">

@@ -43,48 +43,54 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
       {type === "models" && <EditorChip type={type} />}
       <div className="h-6" />
       <div className="flex flex-col w-full">
-        {sections
-          .filter((section) => section.section_for === type.slice(0, -1))
-          .map(({ id, logical_name, content }) => (
-            <div key={id}>
-              <Accordion type="single" collapsible defaultValue="item-1">
-                <AccordionItem value={`item-${id}`} className="border-none">
-                  <AccordionTrigger className="py-2.5 hover:no-underline">
-                    <div className="flex flex-row items-center w-full">
-                      <span>{logical_name}</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent>
-                    {content ? (
-                      content.map((section) => (
-                        <SectionModel
-                          key={section.id}
-                          label={section.logical_name}
-                          slug={_getSlug(type, location.pathname, section.physical_name)}
-                        />
-                      ))
-                    ) : (
-                      <div className="flex items-center justify-center">
-                        {isContent ? (
-                          <Muted>Nessun modello presente</Muted>
+        {sections && sections.length > 0
+          ? sections
+              .filter((section) => section.section_for === type.slice(0, -1))
+              .map(({ id, logical_name, content }) => (
+                <div key={id}>
+                  <Accordion type="single" collapsible defaultValue="item-1">
+                    <AccordionItem value={`item-${id}`} className="border-none">
+                      <AccordionTrigger className="py-2.5 hover:no-underline">
+                        <div className="flex flex-row items-center w-full">
+                          <span>{logical_name}</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        {content ? (
+                          content.map((section) => (
+                            <SectionModel
+                              key={section.id}
+                              label={section.logical_name}
+                              slug={_getSlug(type, location.pathname, section.physical_name)}
+                            />
+                          ))
                         ) : (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="mt-2 gap-x-1"
-                            onClick={() => deleteSectionDialogState.setOpenAndId(true, id)}
-                          >
-                            <TrashIcon />
-                            <span>Rimuovi sezione</span>
-                          </Button>
+                          <div className="flex items-center justify-center">
+                            {isContent ? (
+                              <Muted>Nessun modello presente</Muted>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="mt-2 gap-x-1"
+                                onClick={() => deleteSectionDialogState.setOpenAndId(true, id)}
+                              >
+                                <TrashIcon />
+                                <span>Rimuovi sezione</span>
+                              </Button>
+                            )}
+                          </div>
                         )}
-                      </div>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </div>
-          ))}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </div>
+              ))
+          : isContent && (
+              <div className="flex items-center justify-center w-full">
+                <Muted>Nessuna sezione presente</Muted>
+              </div>
+            )}
         {!isContent && (
           <Button
             variant="secondary"
