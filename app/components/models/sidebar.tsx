@@ -25,17 +25,19 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
     <div className="h-full px-4 pt-4 border-r border-r-gray-94 w-96">
       <div className="flex flex-row items-center justify-between">
         <Heading>{title}</Heading>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="flex flex-row items-center justify-center gap-1.5"
-          onClick={() => {
-            modelDialogState.setIsOpenAndAction(true, Actions.ADD_MODEL);
-          }}
-        >
-          <PlusIcon />
-          <span>Aggiungi modello</span>
-        </Button>
+        {!isContent && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="flex flex-row items-center justify-center gap-1.5"
+            onClick={() => {
+              modelDialogState.setIsOpenAndAction(true, Actions.ADD_MODEL);
+            }}
+          >
+            <PlusIcon />
+            <span>Aggiungi modello</span>
+          </Button>
+        )}
       </div>
       <div className="h-3" />
       {type === "models" && <EditorChip type={type} />}
