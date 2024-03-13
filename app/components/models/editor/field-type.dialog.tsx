@@ -16,7 +16,7 @@ export default function FieldTypeDialog() {
         editorState.selectFieldType.setSelected(0);
       }}
     >
-      <DialogContent>
+      <DialogContent className="w-full">
         <DialogHeader>
           <DialogTitle>Seleziona il tipo del campo</DialogTitle>
         </DialogHeader>

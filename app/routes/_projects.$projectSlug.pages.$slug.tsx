@@ -1,24 +1,14 @@
-import {
-  json,
-  type ActionFunction,
-  type LoaderFunction,
-  redirect,
-} from "@remix-run/node";
+import { json, type ActionFunction, type LoaderFunction, redirect } from "@remix-run/node";
 import { useLoaderData, useNavigate, useSearchParams } from "@remix-run/react";
 import type { SetStateAction } from "react";
 import { useEffect } from "react";
 import FieldSwitch from "~/components/content/fieldSwitch";
 import Button from "~/components/core/button";
-import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
-import SelectFieldTypeDialog from "~/components/models/editor/dialogs/field/selectFieldType";
 import Actions from "~/constants/actions.constants";
 import type { ModelType } from "~/interfaces/models/model.type";
 import type { Page } from "~/interfaces/pages";
 import { getModels } from "~/services/models.service";
-import {
-  addFieldToPage,
-  getPageByPhysicalName,
-} from "~/services/pages.service";
+import { addFieldToPage, getPageByPhysicalName } from "~/services/pages.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import usePagesState from "~/store/pages.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -37,10 +27,6 @@ type LoaderDataType = {
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug as string
-  );
   const models = await getModels({
     token: accessToken,
     project: params.projectSlug!,
@@ -62,10 +48,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const project = await getProjectByPhysicalName(
-    accessToken,
-    params.projectSlug as string
-  );
+  const project = await getProjectByPhysicalName(accessToken, params.projectSlug as string);
 
   const body = await request.formData();
   const action = body.get("action") as Actions;
@@ -76,13 +59,9 @@ export const action: ActionFunction = async ({ request, params }) => {
       const physicalName = body.get("physical_name") as string;
       const description = body.get("description") as string;
       const type = body.get("field_type") as string;
-      const relationModelId = Number.parseInt(
-        body.get("relation_model_id") as string
-      );
+      const relationModelId = Number.parseInt(body.get("relation_model_id") as string);
       const relationType = body.get("relation_type") as string;
-      const relationLabelFieldId = Number.parseInt(
-        body.get("relation_label_field_id") as string
-      );
+      const relationLabelFieldId = Number.parseInt(body.get("relation_label_field_id") as string);
 
       const response = await addFieldToPage({
         token: accessToken,
@@ -121,12 +100,8 @@ export default function ContentEditor() {
       <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
         <div className="flex flex-col space-y-3">
           <div className="flex flex-row items-baseline space-x-2">
-            <h3 className="font-semibold leading-none text-black">
-              {page.logical_name}
-            </h3>
-            <h4 className="text-sm leading-none text-gray-84">
-              #{page.physical_name}
-            </h4>
+            <h3 className="font-semibold leading-none text-black">{page.logical_name}</h3>
+            <h4 className="text-sm leading-none text-gray-84">#{page.physical_name}</h4>
           </div>
           <p className="text-black text-opacity-70">{page.description}</p>
         </div>
@@ -151,27 +126,12 @@ export default function ContentEditor() {
             url={""}
             field={field}
             values={{}}
-            setValues={function (
-              value: SetStateAction<{ [key: string]: unknown }>
-            ): void {
+            setValues={function (value: SetStateAction<{ [key: string]: unknown }>): void {
               throw new Error("Function not implemented.");
             }}
           />
         ))}
       </div>
-
-      {searchParams.get("action") === Actions.SELECT_FIELD_TYPE && (
-        <SelectFieldTypeDialog url={url} />
-      )}
-
-      {searchParams.get("action") === Actions.ADD_FIELD && (
-        <FieldDialog
-          url={url}
-          title="Aggiungi un nuovo campo"
-          action={Actions.ADD_FIELD}
-          models={models}
-        />
-      )}
     </div>
   );
 }
