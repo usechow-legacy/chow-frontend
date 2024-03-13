@@ -36,7 +36,7 @@ export default function FieldTypeDialog() {
 
         <DialogFooter className="flex flex-row justify-end space-x-4">
           <Button
-            variant="secondary"
+            variant="outline"
             type="button"
             onClick={() => {
               editorState.selectFieldType.setIsOpen(false);

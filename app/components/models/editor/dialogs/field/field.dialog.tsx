@@ -1,19 +1,20 @@
-import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
+import { useFetcher } from "@remix-run/react";
 import slugify from "slugify";
-import InputMessage from "~/components/ui/inputMessage";
+import { ReloadIcon } from "@radix-ui/react-icons";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import useEditorState from "~/store/editor.store";
-import { Dialog, DialogContent, DialogHeader } from "~/components/ui/dialog";
-import { DialogTitle } from "@radix-ui/react-dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
 import Spinner from "~/components/ui/spinner";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
+import { generateRandomSmallHash } from "~/utils";
+import { Error } from "~/components/typography";
 
 type Props = {
   currentModel: ModelType;
@@ -109,14 +110,13 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
           <input type="hidden" name="data_type" value={type} />
           <input type="hidden" name="field" value={fieldEditor.currentField?.physical_name} />
 
-          <div className="w-full">
+          <div className="space-y-4">
             <div>
-              <div className="flex flex-row w-full space-x-4">
-                <div>
+              <div className="flex flex-row space-x-2">
+                <div className="grid w-full max-w-sm items-center gap-1.5">
                   <Label htmlFor="logical_name">Nome</Label>
 
                   <Input
-                    className="w-full"
                     name="logical_name"
                     type="text"
                     placeholder="Titolo"
@@ -131,57 +131,51 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
                   />
                 </div>
 
-                <div>
+                <div className="grid w-full max-w-sm items-center gap-1.5">
                   <Label htmlFor="physical_name">Identificatore</Label>
 
-                  <Input
-                    name="_physical_name"
-                    type="text"
-                    placeholder="@titolo"
-                    disabled
-                    value={fieldEditor.values.physical_name as string}
-                    onChange={(event) =>
-                      fieldEditor.setValues({
-                        ...fieldEditor.values,
-                        physical_name: event.target.value,
-                      })
-                    }
-                    // action={
-                    //   fieldEditor.action === Actions.ADD_FIELD && (
-                    //     <HiArrowPath
-                    //       size={14}
-                    //       className="cursor-pointer"
-                    //       onClick={() => {
-                    //         if (fieldEditor.values.logical_name === "") return;
-                    //         fieldEditor.setValues({
-                    //           ...fieldEditor.values,
-                    //           physical_name: slugify(
-                    //             `${(
-                    //               fieldEditor.values.logical_name as string
-                    //             ).toLowerCase()}_${generateRandomSmallHash()}`,
-                    //             "_",
-                    //           ),
-                    //         });
-                    //       }}
-                    //     />
-                    //   )
-                    // }
-                  />
+                  <div className="relative">
+                    <Input
+                      className="pr-9"
+                      name="physical_name_generator"
+                      type="text"
+                      placeholder="@titolo"
+                      disabled
+                      value={fieldEditor.values.physical_name as string}
+                      onChange={(event) =>
+                        fieldEditor.setValues({
+                          ...fieldEditor.values,
+                          physical_name: event.target.value,
+                        })
+                      }
+                    />
 
-                  <input type="hidden" name="physical_name" value={fieldEditor.values.physical_name as string} />
+                    <ReloadIcon
+                      className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
+                      onClick={() => {
+                        if (fieldEditor.values.logical_name === "") return;
+                        fieldEditor.setValues({
+                          ...fieldEditor.values,
+                          physical_name: slugify(
+                            `${(fieldEditor.values.logical_name as string).toLowerCase()}_${generateRandomSmallHash()}`,
+                            "_",
+                          ),
+                        });
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
-              <div className="h-1" />
 
-              <InputMessage type="error" error={fieldEditor.errors.logicalName} />
+              <Error>{fieldEditor.errors.logicalName}</Error>
             </div>
 
-            <div>
+            <div className="grid w-full items-center gap-1.5">
               <Label htmlFor="description">Descrizione</Label>
 
               <Textarea
                 name="description"
-                // placeholder="Descrizione del campo"
+                placeholder="Descrizione del campo"
                 value={fieldEditor.values.description as string}
                 onChange={(event) => {
                   fieldEditor.setValues({
@@ -189,8 +183,9 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
                     description: event.target.value,
                   });
                 }}
-                // error={fieldEditor.errors.description}
               />
+
+              <Error>{fieldEditor.errors.description}</Error>
             </div>
 
             <AdvancedOptions
@@ -200,16 +195,15 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
               errors={fieldEditor.errors}
               disabled={fieldEditor.action === Actions.EDIT_FIELD}
             />
+
+            <Error>{fieldEditor.errors.generic}</Error>
           </div>
-          <input type="hidden" name="field" value={""} />
 
-          <InputMessage type="error" error={fieldEditor.errors.generic} />
-
-          <div className="flex flex-row justify-end space-x-4">
+          <DialogFooter>
             {fieldEditor.action === Actions.ADD_FIELD ? (
               <div>
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   type="button"
                   onClick={() => {
                     fieldEditor.setIsOpen(false);
@@ -229,7 +223,7 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
             <Button type="submit" name="action" value={fieldEditor.action}>
               {formState[Actions.DELETE_FIELD].isLoading ? <Spinner /> : "Salva"}
             </Button>
-          </div>
+          </DialogFooter>
         </fetcher.Form>
       </DialogContent>
     </Dialog>
