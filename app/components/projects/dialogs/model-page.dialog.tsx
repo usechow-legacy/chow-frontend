@@ -28,18 +28,27 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
   const models = useModelsState((state) => state.models);
   const { modelDialogState } = useEditorState((state) => state);
 
+  useEffect(() => {
+    form.setValue("logicalName", modelDialogState.model?.logical_name || "");
+    form.setValue("physicalName", modelDialogState.model?.physical_name || "");
+    form.setValue("description", modelDialogState.model?.description || "");
+    form.setValue("section", modelDialogState.model?.section_id.toString() || "");
+  }, [modelDialogState.isOpen]);
+
   const form = useForm<ModelSchemaType>({
     resolver: zodResolver(modelSchema),
     defaultValues: {
       logicalName: "",
       physicalName: "",
+      description: "",
+      section: "",
     },
   });
 
   const logicalName = form.watch("logicalName");
 
   useEffect(() => {
-    if (logicalName) {
+    if (logicalName && modelDialogState.action === Actions.ADD_MODEL) {
       form.setValue("physicalName", slugify(logicalName.toLowerCase(), "_"));
       form.clearErrors("physicalName");
     }
@@ -93,8 +102,6 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     }
 
     const response = fetcher.data as { success: boolean; data: { [key: string]: string } };
-
-    console.log(response);
 
     if (response?.data) {
       if (response.success) {
@@ -189,7 +196,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
                   <FormLabel>Sezione</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger disabled>
                         <SelectValue placeholder="Seleziona una sezione" />
                       </SelectTrigger>
                     </FormControl>
@@ -219,7 +226,29 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
                   Annulla
                 </Button>
 
-                <Button type="submit">{formState[Actions.ADD_MODEL].isLoading ? <Spinner /> : "Aggiungi"}</Button>
+                {modelDialogState.action === Actions.EDIT_MODEL && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => {
+                      modelDialogState.setIsOpenAndSectionAndModel(false, undefined, undefined, undefined);
+                      form.reset();
+                    }}
+                  >
+                    Elimina
+                  </Button>
+                )}
+
+                <Button type="submit">
+                  {formState[modelDialogState.action === Actions.ADD_MODEL ? Actions.ADD_MODEL : Actions.EDIT_MODEL]
+                    .isLoading ? (
+                    <Spinner />
+                  ) : modelDialogState.action === Actions.ADD_MODEL ? (
+                    "Aggiungi"
+                  ) : (
+                    "Salva"
+                  )}
+                </Button>
               </div>
             </DialogFooter>
           </form>
