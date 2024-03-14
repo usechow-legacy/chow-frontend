@@ -151,7 +151,7 @@ export default function AddProjectDialog() {
             <DialogFooter className="mt-4">
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 onClick={() => {
                   projectDialogState.setIsOpen(false);
                   form.reset();
