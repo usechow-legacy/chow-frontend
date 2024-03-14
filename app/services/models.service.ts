@@ -5,6 +5,7 @@ import { FieldTypes } from "~/data/fields.data";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
+import logger from "~/utils/logger";
 import { executeValidation, validateNumber, validateString } from "~/validations/core.validation";
 
 export type AddSectionType = ({
@@ -32,26 +33,7 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
   const logicalName = body.get("logical_name") as string;
   const physicalName = body.get("physical_name") as string;
 
-  const fieldErrors = {
-    logicalName: validateString(logicalName, {
-      required: {
-        value: true,
-        message: "Inserisci un nome per la sezione.",
-      },
-      minLength: {
-        value: 3,
-        message: "Il nome della sezione deve essere di almeno 3 caratteri.",
-      },
-      maxLength: {
-        value: 64,
-        message: "Il nome della sezione deve essere di massimo 50 caratteri.",
-      },
-    }),
-  };
-
   try {
-    executeValidation(fieldErrors);
-
     const response = await fetch(buildApiLink("/sections"), {
       method: "POST",
       headers: {
@@ -75,12 +57,12 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
         success: false,
         error: Errors.VALIDATION,
         data: {
-          logicalName: "Esiste già una sezione con questo nome, scegline un altro.",
+          physicalName: "Esiste già una sezione con questo identificatore, generane un altro.",
         },
       };
     }
 
-    console.log({ STATUS: response.status, response: await response.json() });
+    logger.error({ STATUS: response.status, response: await response.json() });
     throw new Error("Error while creating section");
   } catch (error) {
     if (error instanceof GenericError) {
@@ -90,7 +72,7 @@ export const addSection: AddSectionType = async ({ token, project, body }) => {
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { logicalName: "Si è verificato un errore, riprova più tardi." },
+      data: { root: "Si è verificato un errore, riprova più tardi." },
     };
   }
 };

@@ -24,7 +24,7 @@ import { AddProjectSchemaType, addProjectSchema } from "~/schemas/project.schema
 export default function AddProjectDialog() {
   const projects = useFetcher();
   const { projectDialogState } = useProjectState((state) => state);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<AddProjectSchemaType>({
     resolver: zodResolver(addProjectSchema),
