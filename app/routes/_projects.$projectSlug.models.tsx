@@ -104,7 +104,7 @@ export default function Models() {
       />
       <Outlet />
 
-      {/* <ModelPageDialog sections={sections} /> */}
+      <ModelPageDialog sections={sections} />
     </div>
   );
 }
