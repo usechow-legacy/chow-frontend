@@ -1,7 +1,5 @@
 import type { ModelType } from "~/interfaces/models/model.type";
 import { FieldTypes } from "~/data/fields.data";
-import Select from "~/components/core/select";
-import Radio from "~/components/core/radio";
 import { useEffect, useState } from "react";
 import relationTypesConstants from "~/constants/relationTypes.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
@@ -10,6 +8,7 @@ import { Error } from "~/components/typography";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
 import { Switch } from "~/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "~/components/ui/select";
 
 type Props = {
   type: FieldTypes;
@@ -81,7 +80,7 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
     case FieldTypes.HIDDEN_TEXT:
     case FieldTypes.DATE:
       return (
-        <div className="grid w-full items-center gap-1.5">
+        <div className="grid items-center w-full gap-2">
           <Label htmlFor="placeholder">Placeholder</Label>
 
           <Input
@@ -91,7 +90,7 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
             onChange={(event) => setPlaceholder(event.target.value)}
           />
 
-          <Error>{errors.placeholder}</Error>
+          {errors.placeholder && <Error>{errors.placeholder}</Error>}
         </div>
       );
 
@@ -99,7 +98,7 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
     case FieldTypes.DECIMAL_NUMBER:
       return (
         <div className="space-y-2">
-          <div className="grid w-full items-center gap-1.5">
+          <div className="grid items-center w-full gap-2">
             <Label htmlFor="placeholder">Placeholder</Label>
 
             <Input
@@ -109,12 +108,12 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
               placeholder="Placeholder"
             />
 
-            <Error>{errors.placeholder}</Error>
+            {errors.placeholder && <Error>{errors.placeholder}</Error>}
           </div>
 
           <div className="flex flex-row items-center justify-between space-x-2">
             <Label htmlFor="decimal_number">Questo campo può contenere valori decimali</Label>
-            <Switch name="decimal_number" />
+            <Switch name="decimal_number" id="decimal_number" />
           </div>
         </div>
       );
@@ -123,18 +122,38 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
       return (
         <div className="flex flex-row items-center justify-between space-x-2">
           <Label htmlFor="multiple_values">Questo campo può contenere valori multipli</Label>
-          <Switch name="multiple_values" />
+          <Switch name="multiple_values" id="multiple_values" />
         </div>
       );
 
     case FieldTypes.RELATION:
       return (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <input type="hidden" name="relation_model_id" value={relationModel[0].id} />
           <input type="hidden" name="relation_label_field_id" value={relationLabel[0].id} />
           <input type="hidden" name="relation_type" value={relationTypesConstants[relationType].value} />
 
-          <div>
+          <div className="flex flex-row space-x-2">
+            <div className="grid items-center w-full gap-2">
+              <Label>Modello</Label>
+
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Modello" />
+                </SelectTrigger>
+                <SelectContent>
+                  {models.map((model) => (
+                    <SelectItem key={model.id} value={model.id.toString()}>
+                      {model.logical_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {errors.relationModelId && <Error>{errors.relationModelId}</Error>}
+            </div>
+
+            {/* <div>
             <Select
               label="Modello"
               values={models.map((model) => ({
@@ -147,10 +166,28 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
             />
 
             <div className="h-1" />
-            <Error>{errors.relationModelId}</Error>
-          </div>
+          </div> */}
 
-          <div>
+            <div className="grid items-center w-full gap-2">
+              <Label>Label relazione</Label>
+
+              <Select>
+                <SelectTrigger>
+                  <SelectValue placeholder="Label relazione" />
+                </SelectTrigger>
+                <SelectContent>
+                  {selectedModelFields?.map((field) => (
+                    <SelectItem key={field.id} value={field.id.toString()}>
+                      {field.logical_name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+
+              {errors.relationLabelFieldId && <Error>{errors.relationLabelFieldId}</Error>}
+            </div>
+
+            {/* <div>
             <Select
               label="Label relazione"
               values={selectedModelFields?.map((field) => ({
@@ -164,9 +201,15 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
             <div className="h-1" />
 
             <Error>{errors.relationLabelFieldId}</Error>
+          </div> */}
           </div>
 
-          <Radio
+          <div className="flex flex-row items-center justify-between space-x-2">
+            <Label htmlFor="multiple_relation_values">Questa relazione può avere più elementi</Label>
+            <Switch name="multiple_relation_values" id="multiple_relation_values" />
+          </div>
+
+          {/* <Radio
             name="relation_type_radio"
             label="Tipo di relazione"
             info="Seleziona il tipo della relazione."
@@ -174,7 +217,7 @@ export default function AdvancedOptions({ type, models = [], field, errors = {},
             value={relationType}
             setValue={setRelationType}
             disabled={disabled}
-          />
+          /> */}
         </div>
       );
 

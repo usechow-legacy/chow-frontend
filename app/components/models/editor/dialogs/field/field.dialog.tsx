@@ -7,7 +7,14 @@ import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import AdvancedOptions from "./advancedOptions";
 import useEditorState from "~/store/editor.store";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import { Button } from "~/components/ui/button";
 import Spinner from "~/components/ui/spinner";
 import { Input } from "~/components/ui/input";
@@ -15,6 +22,7 @@ import { Label } from "~/components/ui/label";
 import { Textarea } from "~/components/ui/textarea";
 import { generateRandomSmallHash } from "~/utils";
 import { Error } from "~/components/typography";
+import { Separator } from "~/components/ui/separator";
 
 type Props = {
   currentModel: ModelType;
@@ -101,6 +109,7 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Aggiungi un campo</DialogTitle>
+          <DialogDescription>Inserisci le informazioni per inserire un nuovo campo</DialogDescription>
         </DialogHeader>
 
         <fetcher.Form method="POST">
@@ -110,10 +119,10 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
           <input type="hidden" name="data_type" value={type} />
           <input type="hidden" name="field" value={fieldEditor.currentField?.physical_name} />
 
-          <div className="space-y-4">
+          <div className="space-y-6">
             <div>
               <div className="flex flex-row space-x-2">
-                <div className="grid w-full max-w-sm items-center gap-1.5">
+                <div className="grid items-center w-full max-w-sm gap-2">
                   <Label htmlFor="logical_name">Nome</Label>
 
                   <Input
@@ -131,7 +140,7 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
                   />
                 </div>
 
-                <div className="grid w-full max-w-sm items-center gap-1.5">
+                <div className="grid items-center w-full max-w-sm gap-2">
                   <Label htmlFor="physical_name">Identificatore</Label>
 
                   <div className="relative">
@@ -167,10 +176,10 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
                 </div>
               </div>
 
-              <Error>{fieldEditor.errors.logicalName}</Error>
+              {fieldEditor.errors.logical_name && <Error>{fieldEditor.errors.logical_name}</Error>}
             </div>
 
-            <div className="grid w-full items-center gap-1.5">
+            <div className="grid items-center w-full gap-2">
               <Label htmlFor="description">Descrizione</Label>
 
               <Textarea
@@ -185,7 +194,7 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
                 }}
               />
 
-              <Error>{fieldEditor.errors.description}</Error>
+              {fieldEditor.errors.description && <Error>{fieldEditor.errors.description}</Error>}
             </div>
 
             <AdvancedOptions

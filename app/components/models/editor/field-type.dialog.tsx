@@ -1,4 +1,11 @@
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
 import Actions from "~/constants/actions.constants";
 import { getAllFieldTypes } from "~/data/fields.data";
 import useEditorState from "~/store/editor.store";
@@ -18,7 +25,8 @@ export default function FieldTypeDialog() {
     >
       <DialogContent className="w-full">
         <DialogHeader>
-          <DialogTitle>Seleziona il tipo del campo</DialogTitle>
+          <DialogTitle>Tipo del campo</DialogTitle>
+          <DialogDescription>Seleziona il tipo di dato del campo da aggiungere</DialogDescription>
         </DialogHeader>
 
         <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
@@ -34,7 +42,7 @@ export default function FieldTypeDialog() {
           ))}
         </div>
 
-        <DialogFooter className="flex flex-row justify-end space-x-4">
+        <DialogFooter>
           <Button
             variant="outline"
             type="button"
