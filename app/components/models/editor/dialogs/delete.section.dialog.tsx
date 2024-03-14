@@ -54,7 +54,7 @@ export default function DeleteSectionDialog() {
           <DialogFooter className="pt-4">
             <Button
               type="button"
-              variant="secondary"
+              variant="outline"
               onClick={() => {
                 deleteSectionDialogState.setOpenAndId(false, undefined);
               }}
