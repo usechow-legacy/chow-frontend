@@ -303,75 +303,7 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
     ? Number.parseInt(body.get("number_type") as string)
     : undefined;
 
-  const fieldErrors = {
-    logicalName: validateString(logicalName || "", {
-      required: { value: true, message: "Inserisci un nome per questo campo." },
-      minLength: {
-        value: 3,
-      },
-      maxLength: {
-        value: 255,
-      },
-    }),
-    physicalName: validateString(physicalName || "", {
-      required: {
-        value: true,
-        message: "Inserisci un identificator valido per questo campo.",
-      },
-      isSlug: {
-        value: true,
-        message: "Inserisci un identificatore valido per questo campo.",
-      },
-      minLength: {
-        value: 3,
-      },
-      maxLength: {
-        value: 255,
-      },
-    }),
-    description: validateString(description || "", {
-      required: {
-        value: true,
-        message: "Inserisci una descrizione valida per questo campo.",
-      },
-    }),
-    placeholder:
-      fieldType !== FieldTypes.MEDIA &&
-      fieldType !== FieldTypes.RELATION &&
-      validateString(placeholder || "", {
-        required: {
-          value: true,
-          message: "Inserisci un placeholder valido per questo campo.",
-        },
-        minLength: {
-          value: 3,
-          message: "Il placeholder deve contenere almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 255,
-          message: "Il placeholder può contenere massimo 255 caratteri.",
-        },
-      }),
-    relationModelId:
-      fieldType === FieldTypes.RELATION &&
-      validateNumber(relationModelId, {
-        required: {
-          value: true,
-          message: "Seleziona un modello per questa relazione.",
-        },
-      }),
-    relationLabelFieldId:
-      fieldType === FieldTypes.RELATION &&
-      validateNumber(relationLabelFieldId, {
-        required: {
-          value: true,
-          message: "Seleziona un campo per questa relazione.",
-        },
-      }),
-  };
-
   try {
-    executeValidation(fieldErrors);
     const response = await fetch(buildApiLink("/models/fields"), {
       method: "POST",
       headers: {
@@ -417,12 +349,11 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
       return { success: false, error: error.name, data: error.data };
     }
 
-    console.log({ message: `addField: ${token}`, error });
     return {
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        generic: "Si è verificato un errore durante la creazione del campo, riprova più tardi.",
+        root: "Si è verificato un errore durante la creazione del campo, riprova più tardi.",
       },
     };
   }

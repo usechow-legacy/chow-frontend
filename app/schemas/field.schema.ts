@@ -1,0 +1,121 @@
+import { z } from "zod";
+import { regex } from "~/constants";
+import { FieldTypes } from "~/data/fields.data";
+
+export const fieldSchema = z
+  .object({
+    fieldType: z.number(),
+    logicalName: z
+      .string()
+      .min(3, {
+        message: "Il nome del campo deve contenere almeno 3 caratteri.",
+      })
+      .max(50, {
+        message: "Il nome del campo può contenere al massimo 50 caratteri.",
+      })
+      .refine((value) => regex.alphanumeric.test(value), {
+        message: "Il nome del campo può contenere solo caratteri alfanumerici.",
+      }),
+    physicalName: z
+      .string()
+      .min(3, {
+        message: "Il nome del campo deve contenere almeno 3 caratteri.",
+      })
+      .max(50, {
+        message: "Il nome del campo può contenere al massimo 50 caratteri.",
+      })
+      .refine((value) => regex.slug.test(value), {
+        message: "Il nome del campo può contenere solo caratteri alfanumerici.",
+      }),
+    description: z
+      .string({
+        required_error: "Inserisci una descrizione.",
+      })
+      .min(3, {
+        message: "La descrizione del campo deve contenere almeno 3 caratteri.",
+      })
+      .max(255, {
+        message: "La descrizione del campo può contenere al massimo 255 caratteri.",
+      }),
+    placeholder: z.string().optional(),
+    decimalNumber: z.boolean().optional(),
+    multipleValues: z.boolean().optional(),
+    relationModel: z.string().optional(),
+    relationLabel: z.string().optional(),
+    relationType: z.boolean().optional(),
+  })
+  .superRefine((data, context) => {
+    switch (data.fieldType) {
+      case FieldTypes.TEXT:
+      case FieldTypes.FORMATTED_TEXT:
+      case FieldTypes.EMAIL:
+      case FieldTypes.HIDDEN_TEXT:
+      case FieldTypes.DATE:
+      case FieldTypes.NUMBER:
+      case FieldTypes.DECIMAL_NUMBER: {
+        if (!data.placeholder) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Il placeholder è obbligatorio per questo campo.",
+            path: ["placeholder"],
+          });
+        }
+
+        if (data.placeholder && data.placeholder.length < 3) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Il placeholder deve contenere almeno 3 caratteri.",
+            path: ["placeholder"],
+          });
+        }
+
+        if (data.placeholder && data.placeholder.length > 50) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Il placeholder può contenere massimo 50 caratteri.",
+            path: ["placeholder"],
+          });
+        }
+
+        return true;
+      }
+
+      case FieldTypes.RELATION: {
+        if (!data.relationModel) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona un modello.",
+            path: ["relationModel"],
+          });
+        }
+
+        if (isNaN(parseInt(data.relationModel!))) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona un modello.",
+            path: ["relationModel"],
+          });
+        }
+
+        if (!data.relationLabel) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona un campo.",
+            path: ["relationLabel"],
+          });
+        }
+
+        if (isNaN(parseInt(data.relationLabel!))) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona un campo.",
+            path: ["relationLabel"],
+          });
+        }
+      }
+    }
+
+    return true;
+  });
+
+export type FieldSchemaType = z.infer<typeof fieldSchema>;
