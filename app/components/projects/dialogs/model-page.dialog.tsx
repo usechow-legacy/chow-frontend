@@ -9,30 +9,34 @@ import { Input } from "~/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
-import useEditorState from "~/store/editor.store";
 import useModelsState from "~/store/models.store";
 import { generateRandomSmallHash } from "~/utils";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import Spinner from "~/components/ui/spinner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
 import { ModelSchemaType, modelSchema } from "~/schemas/models.schema";
 
 type Props = {
+  children: React.ReactNode;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  action: Actions.ADD_MODEL | Actions.EDIT_MODEL;
   sections: Array<SectionType>;
   modelId?: number;
 };
 
-export default function ModelPageDialog({ sections, modelId }: Props) {
+export default function ModelPageDialog({ children, open, setOpen, action, sections, modelId }: Props) {
   const fetcher = useFetcher();
   const models = useModelsState((state) => state.models);
-  const { modelDialogState } = useEditorState((state) => state);
 
   const form = useForm<ModelSchemaType>({
     resolver: zodResolver(modelSchema),
     defaultValues: {
       logicalName: "",
       physicalName: "",
+      description: "",
+      section: "",
     },
   });
 
@@ -51,7 +55,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
     body.append("physical_name", values.physicalName);
     body.append("description", values.description);
     body.append("section", values.section);
-    body.append("action", modelDialogState.action as string);
+    body.append("action", action as string);
 
     fetcher.submit(body, {
       method: "POST",
@@ -94,11 +98,9 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
 
     const response = fetcher.data as { success: boolean; data: { [key: string]: string } };
 
-    console.log(response);
-
     if (response?.data) {
       if (response.success) {
-        modelDialogState.setIsOpenAndSectionAndModel(false, undefined, undefined, undefined);
+        setOpen(false);
         form.reset();
       } else {
         Object.keys(response.data).forEach((key) => {
@@ -112,15 +114,16 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
 
   return (
     <Dialog
-      open={modelDialogState.isOpen}
-      onOpenChange={() => {
-        modelDialogState.setIsOpenAndSectionAndModel(false, undefined, undefined, undefined);
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
         form.reset();
       }}
     >
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{_getTitle(modelDialogState.action)}</DialogTitle>
+          <DialogTitle>{_getTitle(action)}</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
@@ -212,7 +215,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
                   type="button"
                   variant="outline"
                   onClick={() => {
-                    modelDialogState.setIsOpenAndSection(false, undefined, undefined);
+                    setOpen(false);
                     form.reset();
                   }}
                 >

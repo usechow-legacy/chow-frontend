@@ -9,6 +9,8 @@ import { Button } from "../ui/button";
 import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import SectionDialog from "./editor/dialogs/section.dialog";
 import Actions from "~/constants/actions.constants";
+import ModelPageDialog from "../projects/dialogs/model-page.dialog";
+import { useState } from "react";
 
 type Props = {
   title: string;
@@ -18,25 +20,35 @@ type Props = {
 };
 
 export default function ModelsSidebar({ title, sections, type, isContent = false }: Props) {
+  const { sectionDialogState, deleteSectionDialogState } = useEditorState((state) => state);
   const location = useLocation();
-  const { sectionDialogState, modelDialogState, deleteSectionDialogState } = useEditorState((state) => state);
+  const [dialogs, setDialogs] = useState({
+    model: false,
+  });
 
   return (
     <div className="h-full px-4 pt-4 border-r border-r-gray-94 w-96">
       <div className="flex flex-row items-center justify-between">
         <Heading>{title}</Heading>
         {!isContent && (
-          <Button
-            size="sm"
-            variant="ghost"
-            className="flex flex-row items-center justify-center gap-1.5"
-            onClick={() => {
-              modelDialogState.setIsOpenAndAction(true, Actions.ADD_MODEL);
-            }}
+          <ModelPageDialog
+            action={Actions.ADD_MODEL}
+            open={dialogs.model}
+            setOpen={(value) => setDialogs({ ...dialogs, model: value })}
+            sections={sections}
           >
-            <PlusIcon />
-            <span>Aggiungi modello</span>
-          </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="flex flex-row items-center justify-center gap-1.5"
+              onClick={() => {
+                setDialogs({ ...dialogs, model: true });
+              }}
+            >
+              <PlusIcon />
+              <span>Aggiungi modello</span>
+            </Button>
+          </ModelPageDialog>
         )}
       </div>
       <div className="h-3" />
