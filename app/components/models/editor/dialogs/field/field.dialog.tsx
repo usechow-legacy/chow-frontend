@@ -119,7 +119,7 @@ export default function FieldDialog({ currentModel, models, type }: Props) {
           <input type="hidden" name="data_type" value={type} />
           <input type="hidden" name="field" value={fieldEditor.currentField?.physical_name} />
 
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div>
               <div className="flex flex-row space-x-2">
                 <div className="grid items-center w-full max-w-sm gap-2">

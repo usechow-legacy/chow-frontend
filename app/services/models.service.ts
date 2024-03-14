@@ -125,45 +125,6 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
   const sectionId = Number.parseInt(body.get("section") as string);
 
   try {
-    const fieldErrors = {
-      logicalName: validateString(logicalName, {
-        required: {
-          value: true,
-          message: "Inserisci un nome valido.",
-        },
-        minLength: {
-          value: 3,
-          message: "Il nome del modello deve contenere almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 64,
-          message: "Il nome del modello può contenere massimo 64 caratteri.",
-        },
-      }),
-      description: validateString(description, {
-        required: {
-          value: true,
-          message: "Inserisci una descrizione valida.",
-        },
-        minLength: {
-          value: 3,
-          message: "la descrizione del modello deve contenere almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 256,
-          message: "la decrizione del modello può contenere massimo 256 caratteri.",
-        },
-      }),
-      section: validateNumber(sectionId, {
-        required: {
-          value: true,
-          message: "Seleziona una sezione per il modello.",
-        },
-      }),
-    };
-
-    executeValidation(fieldErrors);
-
     const response = await fetch(buildApiLink("/models"), {
       method: "POST",
       headers: {
@@ -182,7 +143,7 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
     if (_.isEqual(response.status, 201)) {
       return {
         success: true,
-        data: undefined,
+        data: await response.json(),
       };
     }
 
@@ -191,7 +152,7 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
         success: false,
         error: Errors.VALIDATION,
         data: {
-          logicalName: "Esiste già un modello con questo physical name, scegline un altro.",
+          physicalName: "Esiste già un modello con questo identificatore, scegline un altro.",
         },
       };
     }
@@ -205,7 +166,7 @@ export const addModel: AddModelType = async ({ token, project, body }) => {
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { generic: "Si è verificato un errore, riprova più tardi." },
+      data: { root: "Si è verificato un errore, riprova più tardi." },
     };
   }
 };

@@ -23,7 +23,7 @@ type Props = {
 export default function SectionDialog({ value, setValue }: Props) {
   const fetcher = useFetcher();
   const { sectionDialogState } = useEditorState((state) => state);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<AddSectionSchemaType>({
     resolver: zodResolver(addSectionSchema),
@@ -84,7 +84,7 @@ export default function SectionDialog({ value, setValue }: Props) {
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="logicalName"
