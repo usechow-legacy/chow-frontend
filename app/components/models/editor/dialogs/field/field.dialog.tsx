@@ -146,47 +146,55 @@ export default function FieldDialog({ models }: Props) {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="logicalName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Nome</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Blog" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div>
+              <div className="flex flex-row space-x-2">
+                <FormField
+                  control={form.control}
+                  name="logicalName"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormLabel>Nome</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Blog" {...field} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
 
-            <FormField
-              control={form.control}
-              name="physicalName"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>Identificatore</FormLabel>
-                  <FormControl>
-                    <div className="relative">
-                      <Input className="pr-9" placeholder="acme_project" disabled {...field} />
+                <FormField
+                  control={form.control}
+                  name="physicalName"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormLabel>Identificatore</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input className="pr-9" placeholder="acme_project" disabled {...field} />
 
-                      <ReloadIcon
-                        className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
-                        onClick={() => {
-                          if (logicalName === "") return;
-                          form.setValue(
-                            "physicalName",
-                            slugify(`${logicalName.toLowerCase()}_${generateRandomSmallHash()}`, "_"),
-                          );
-                        }}
-                      />
-                    </div>
-                  </FormControl>
-                  <FormDescription>Identificatore del progetto, viene generato in automatico</FormDescription>
-                  <FormMessage>{form.formState.errors.root?.message}</FormMessage>
-                </FormItem>
-              )}
-            />
+                          <ReloadIcon
+                            className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
+                            onClick={() => {
+                              if (logicalName === "") return;
+                              form.setValue(
+                                "physicalName",
+                                slugify(`${logicalName.toLowerCase()}_${generateRandomSmallHash()}`, "_"),
+                              );
+                            }}
+                          />
+                        </div>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormDescription className="mt-2">
+                L&apos;identificatore del progetto, viene generato in automatico
+              </FormDescription>
+              <FormMessage className="mt-2">
+                {form.formState.errors.logicalName?.message || form.formState.errors.physicalName?.message}
+              </FormMessage>
+            </div>
 
             <FormField
               control={form.control}
@@ -197,12 +205,12 @@ export default function FieldDialog({ models }: Props) {
                   <FormControl>
                     <Textarea placeholder="Descrizione del campo" className="resize-none" {...field} />
                   </FormControl>
+
                   {fieldEditor.action === Actions.ADD_FIELD ? (
                     <FormMessage />
                   ) : (
                     <FormMessage>{form.formState.errors.root?.message}</FormMessage>
                   )}
-                  <FormMessage />
                 </FormItem>
               )}
             />
