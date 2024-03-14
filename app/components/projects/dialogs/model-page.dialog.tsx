@@ -10,7 +10,6 @@ import { Textarea } from "@/components/ui/textarea";
 import Actions from "~/constants/actions.constants";
 import type { SectionType } from "~/interfaces/models/section.type";
 import useEditorState from "~/store/editor.store";
-import useModelsState from "~/store/models.store";
 import { generateRandomSmallHash } from "~/utils";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
@@ -23,9 +22,8 @@ type Props = {
   modelId?: number;
 };
 
-export default function ModelPageDialog({ sections, modelId }: Props) {
+export default function ModelPageDialog({ sections }: Props) {
   const fetcher = useFetcher();
-  const models = useModelsState((state) => state.models);
   const { modelDialogState } = useEditorState((state) => state);
 
   useEffect(() => {
@@ -196,7 +194,7 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
                   <FormLabel>Sezione</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger disabled>
+                      <SelectTrigger disabled={modelDialogState.action === Actions.EDIT_MODEL}>
                         <SelectValue placeholder="Seleziona una sezione" />
                       </SelectTrigger>
                     </FormControl>
