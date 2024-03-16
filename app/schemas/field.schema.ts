@@ -41,8 +41,8 @@ export const fieldSchema = z
         message: "La descrizione del campo può contenere al massimo 255 caratteri.",
       }),
     placeholder: z.string().optional(),
-    decimalNumber: z.string().optional(),
-    multipleValues: z.string().optional(),
+    numberType: z.string().optional(),
+    mediaType: z.string().optional(),
     relationModel: z.string().optional(),
     relationLabel: z.string().optional(),
     relationType: z.string().optional(),
@@ -81,19 +81,19 @@ export const fieldSchema = z
         }
 
         if (data.fieldType === FieldTypes.NUMBER || data.fieldType === FieldTypes.DECIMAL_NUMBER) {
-          if (!data.decimalNumber) {
+          if (!data.numberType) {
             context.addIssue({
               code: z.ZodIssueCode.custom,
               message: "Seleziona il tipo di numero.",
-              path: ["decimalNumber"],
+              path: ["numberType"],
             });
           }
 
-          if (data.decimalNumber !== NumberTypes.INTEGER && data.decimalNumber !== NumberTypes.DECIMAL) {
+          if (data.numberType !== NumberTypes.INTEGER && data.numberType !== NumberTypes.DECIMAL) {
             context.addIssue({
               code: z.ZodIssueCode.custom,
               message: "Seleziona il tipo di numero.",
-              path: ["decimalNumber"],
+              path: ["numberType"],
             });
           }
         }
@@ -102,19 +102,19 @@ export const fieldSchema = z
       }
 
       case FieldTypes.MEDIA: {
-        if (!data.multipleValues) {
+        if (!data.mediaType) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Seleziona il tipo di media.",
-            path: ["multipleValues"],
+            path: ["mediaType"],
           });
         }
 
-        if (data.multipleValues !== MediaTypes.SINGLE && data.multipleValues !== MediaTypes.MULTIPLE) {
+        if (data.mediaType !== MediaTypes.SINGLE && data.mediaType !== MediaTypes.MULTIPLE) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Seleziona il tipo di media.",
-            path: ["multipleValues"],
+            path: ["mediaType"],
           });
         }
 

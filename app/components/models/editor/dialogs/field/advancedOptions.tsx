@@ -84,7 +84,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
           {!disabled && (
             <FormField
               control={form.control}
-              name="decimalNumber"
+              name="numberType"
               render={({ field }) => (
                 <FormItem className="space-y-0">
                   <FormLabel>Tipo di numero</FormLabel>
@@ -115,10 +115,10 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
         !disabled && (
           <FormField
             control={form.control}
-            name="multipleValues"
+            name="mediaType"
             render={({ field }) => (
               <FormItem className="space-y-0">
-                <FormLabel>Media multipli</FormLabel>
+                <FormLabel>Tipo di media</FormLabel>
                 <FormControl>
                   <RadioGroup onValueChange={field.onChange} className="grid grid-cols-2">
                     {mediaTypesConstants.map((mediaType) => (
@@ -137,22 +137,6 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
               </FormItem>
             )}
           />
-          // <FormField
-          //   control={form.control}
-          //   name="multipleValues"
-          //   render={({ field }) => (
-          //     <FormItem className="flex flex-row items-center justify-between p-3 border rounded-lg shadow-sm">
-          //       <div className="space-y-0.5">
-          //         <FormLabel>Media multipli</FormLabel>
-          //         <FormDescription>Questo campo può contenere più file</FormDescription>
-          //       </div>
-          //       <FormControl>
-          //         <Switch checked={field.value} onCheckedChange={field.onChange} />
-          //       </FormControl>
-          //       <FormMessage>{form.formState.errors.root?.message}</FormMessage>
-          //     </FormItem>
-          //   )}
-          // />
         )
       );
 
