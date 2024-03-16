@@ -11,9 +11,15 @@ import { getAllFieldTypes } from "~/data/fields.data";
 import useEditorState from "~/store/editor.store";
 import FieldType from "./dialogs/field/fieldType";
 import { Button } from "~/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import { Label } from "~/components/ui/label";
+import { HomeIcon } from "@radix-ui/react-icons";
+import { useState } from "react";
 
 export default function FieldTypeDialog() {
   const { ...editorState } = useEditorState((state) => state);
+
+  const [selected, setSelected] = useState("0");
 
   return (
     <Dialog
@@ -31,16 +37,24 @@ export default function FieldTypeDialog() {
 
         <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
 
-        <div className="grid grid-cols-2 gap-4">
-          {getAllFieldTypes({ size: 32 }).map((fieldType) => (
-            <FieldType
-              key={fieldType.id}
-              id={fieldType.id}
-              selected={editorState.selectFieldType.selected}
-              onClick={editorState.selectFieldType.setSelected}
-            />
+        <RadioGroup defaultValue="1" className="grid grid-cols-2 gap-2" onValueChange={(value) => console.log(value)}>
+          {getAllFieldTypes({ size: 24 }).map((fieldType) => (
+            <div key={fieldType.id.toString()}>
+              <RadioGroupItem
+                value={fieldType.id.toString()}
+                id={`field-radio-${fieldType.id.toString()}`}
+                className="sr-only peer"
+              />
+              <Label
+                htmlFor={`field-radio-${fieldType.id.toString()}`}
+                className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover py-6 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+              >
+                {fieldType.icon}
+                <span className="mt-3">{fieldType.label}</span>
+              </Label>
+            </div>
           ))}
-        </div>
+        </RadioGroup>
 
         <DialogFooter>
           <Button
