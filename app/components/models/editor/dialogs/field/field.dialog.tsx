@@ -223,7 +223,7 @@ export default function FieldDialog({ models }: Props) {
             />
 
             <DialogFooter className="mt-4">
-              <div className="flex flex-row justify-end space-x-4">
+              <div className="flex flex-row justify-end space-x-2">
                 <Button
                   type="button"
                   variant="outline"
