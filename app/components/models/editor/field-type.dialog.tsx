@@ -37,7 +37,12 @@ export default function FieldTypeDialog() {
 
         <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
 
-        <RadioGroup defaultValue="1" className="grid grid-cols-2 gap-2" onValueChange={(value) => console.log(value)}>
+        <RadioGroup
+          className="grid grid-cols-2 gap-2"
+          onValueChange={(value) => {
+            editorState.selectFieldType.setSelected(parseInt(value));
+          }}
+        >
           {getAllFieldTypes({ size: 24 }).map((fieldType) => (
             <div key={fieldType.id.toString()}>
               <RadioGroupItem
