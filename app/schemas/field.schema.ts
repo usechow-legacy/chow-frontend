@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { regex } from "~/constants";
+import { MediaTypes } from "~/constants/mediaTypes.constants";
+import { NumberTypes } from "~/constants/numberTypes.constants";
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
 
@@ -39,8 +41,8 @@ export const fieldSchema = z
         message: "La descrizione del campo può contenere al massimo 255 caratteri.",
       }),
     placeholder: z.string().optional(),
-    decimalNumber: z.boolean().optional(),
-    multipleValues: z.boolean().optional(),
+    decimalNumber: z.string().optional(),
+    multipleValues: z.string().optional(),
     relationModel: z.string().optional(),
     relationLabel: z.string().optional(),
     relationType: z.string().optional(),
@@ -75,6 +77,44 @@ export const fieldSchema = z
             code: z.ZodIssueCode.custom,
             message: "Il placeholder può contenere massimo 50 caratteri.",
             path: ["placeholder"],
+          });
+        }
+
+        if (data.fieldType === FieldTypes.NUMBER || data.fieldType === FieldTypes.DECIMAL_NUMBER) {
+          if (!data.decimalNumber) {
+            context.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Seleziona il tipo di numero.",
+              path: ["decimalNumber"],
+            });
+          }
+
+          if (data.decimalNumber !== NumberTypes.INTEGER && data.decimalNumber !== NumberTypes.DECIMAL) {
+            context.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: "Seleziona il tipo di numero.",
+              path: ["decimalNumber"],
+            });
+          }
+        }
+
+        return true;
+      }
+
+      case FieldTypes.MEDIA: {
+        if (!data.multipleValues) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona il tipo di media.",
+            path: ["multipleValues"],
+          });
+        }
+
+        if (data.multipleValues !== MediaTypes.SINGLE && data.multipleValues !== MediaTypes.MULTIPLE) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona il tipo di media.",
+            path: ["multipleValues"],
           });
         }
 
