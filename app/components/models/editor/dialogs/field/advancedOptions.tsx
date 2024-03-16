@@ -10,6 +10,8 @@ import { FieldSchemaType } from "~/schemas/field.schema";
 import { UseFormReturn } from "react-hook-form";
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import { Muted } from "~/components/typography";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import { RelationTypes } from "~/constants/relationTypes.constants";
 
 type Props = {
   form: UseFormReturn<FieldSchemaType>;
@@ -186,15 +188,37 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
               control={form.control}
               name="relationType"
               render={({ field }) => (
-                <FormItem className="flex flex-row items-center justify-between p-3 border rounded-lg shadow-sm">
-                  <div className="space-y-0.5">
-                    <FormLabel>Associazioni multiple</FormLabel>
-                    <FormDescription>Questo modello può essere associato a più elementi</FormDescription>
-                  </div>
+                <FormItem className="space-y-0">
+                  <FormLabel>Tipo di relazione</FormLabel>
                   <FormControl>
-                    <Switch disabled={disabled} checked={field.value} onCheckedChange={field.onChange} />
+                    <RadioGroup onValueChange={field.onChange} className="grid grid-cols-3">
+                      <FormItem className="flex items-center">
+                        <FormControl>
+                          <RadioGroupItem value={RelationTypes.ONE_TO_ONE} className="sr-only peer" />
+                        </FormControl>
+                        <FormLabel className="flex flex-col w-full items-center justify-between rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                          1 x 1
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center">
+                        <FormControl>
+                          <RadioGroupItem value={RelationTypes.ONE_TO_MANY} className="sr-only peer" />
+                        </FormControl>
+                        <FormLabel className="flex flex-col w-full items-center justify-between rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                          1 x N
+                        </FormLabel>
+                      </FormItem>
+                      <FormItem className="flex items-center">
+                        <FormControl>
+                          <RadioGroupItem value={RelationTypes.MANY_TO_MANY} className="sr-only peer" />
+                        </FormControl>
+                        <FormLabel className="flex flex-col w-full items-center justify-between rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                          N x N
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
                   </FormControl>
-                  <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+                  <FormMessage />
                 </FormItem>
               )}
             />

@@ -45,7 +45,7 @@ export default function FieldDialog({ models }: Props) {
       multipleValues: false,
       relationModel: "",
       relationLabel: "",
-      relationType: false,
+      relationType: "",
     },
   });
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { regex } from "~/constants";
+import { RelationTypes } from "~/constants/relationTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
 
 export const fieldSchema = z
@@ -42,7 +43,7 @@ export const fieldSchema = z
     multipleValues: z.boolean().optional(),
     relationModel: z.string().optional(),
     relationLabel: z.string().optional(),
-    relationType: z.boolean().optional(),
+    relationType: z.string().optional(),
   })
   .superRefine((data, context) => {
     switch (data.fieldType) {
@@ -110,6 +111,26 @@ export const fieldSchema = z
             code: z.ZodIssueCode.custom,
             message: "Seleziona un campo.",
             path: ["relationLabel"],
+          });
+        }
+
+        if (!data.relationType) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona il tipo della relazione.",
+            path: ["relationType"],
+          });
+        }
+
+        if (
+          data.relationType !== RelationTypes.ONE_TO_ONE &&
+          data.relationType !== RelationTypes.ONE_TO_MANY &&
+          data.relationType !== RelationTypes.MANY_TO_MANY
+        ) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Seleziona il tipo della relazione.",
+            path: ["relationType"],
           });
         }
       }

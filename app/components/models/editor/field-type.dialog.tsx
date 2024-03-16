@@ -9,17 +9,12 @@ import {
 import Actions from "~/constants/actions.constants";
 import { getAllFieldTypes } from "~/data/fields.data";
 import useEditorState from "~/store/editor.store";
-import FieldType from "./dialogs/field/fieldType";
 import { Button } from "~/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { Label } from "~/components/ui/label";
-import { HomeIcon } from "@radix-ui/react-icons";
-import { useState } from "react";
 
 export default function FieldTypeDialog() {
   const { ...editorState } = useEditorState((state) => state);
-
-  const [selected, setSelected] = useState("0");
 
   return (
     <Dialog
