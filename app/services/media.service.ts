@@ -57,12 +57,13 @@ export const uploadFile: UploadFileType = async ({ apiKey, file, name, descripti
     };
     executeValidation(fieldErrors);
 
-    const response = await fetch(buildApiLink("/media"), {
+    const response = await fetch(buildApiLink("/media/internal"), {
       method: "POST",
       body: JSON.stringify({
         name: name!,
         description: description!,
         filename: file?.name,
+        size: file?.size,
       }),
       headers: {
         "Content-Type": "application/json",
