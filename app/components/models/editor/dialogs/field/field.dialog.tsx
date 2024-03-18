@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFetcher } from "@remix-run/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import slugify from "slugify";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import Actions from "~/constants/actions.constants";
@@ -20,10 +22,10 @@ import Spinner from "~/components/ui/spinner";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
 import { generateRandomSmallHash } from "~/utils";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import { FieldSchemaType, fieldSchema } from "~/schemas/field.schema";
+import { NumberTypes } from "~/constants/numberTypes.constants";
+import { FieldTypes } from "~/data/fields.data";
 
 type Props = {
   models: Array<ModelType>;
@@ -57,15 +59,42 @@ export default function FieldDialog({ models }: Props) {
     }
   }, [logicalName]);
 
-  function onSubmit(values: FieldSchemaType) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values);
-  }
-
   useEffect(() => {
     form.setValue("fieldType", selectFieldType.selected);
   }, [selectFieldType.selected]);
+
+  function onSubmit(values: FieldSchemaType) {
+    if (!fieldEditor.action || !fieldEditor.modelId) {
+      return form.setError("root", {
+        type: "manual",
+        message: "Si è verificato un errore, riprova più tardi",
+      });
+    }
+    fetcher.submit(
+      {
+        action: fieldEditor.action,
+        modelId: fieldEditor.modelId || "",
+        fieldType: values.numberType
+          ? values.numberType === NumberTypes.INTEGER
+            ? FieldTypes.NUMBER
+            : FieldTypes.DECIMAL_NUMBER
+          : values.fieldType,
+        logicalName: values.logicalName,
+        physicalName: values.physicalName,
+        description: values.description,
+        placeholder: values.placeholder || "",
+        numberType: values.numberType || "",
+        mediaType: values.mediaType || "",
+        relationModel: values.relationModel || "",
+        relationLabel: values.relationLabel || "",
+        relationType: values.relationType || "",
+      },
+      {
+        method: "POST",
+        encType: "application/json",
+      },
+    );
+  }
 
   const [formState, setFormState] = useState({
     [Actions.ADD_FIELD]: {
@@ -80,14 +109,6 @@ export default function FieldDialog({ models }: Props) {
   });
 
   useEffect(() => {
-    fieldEditor.setErrors({
-      generic: "",
-      logicalName: "",
-      physicalName: "",
-      description: "",
-      placeholder: "",
-    });
-
     if (fetcher.state === "submitting" || fetcher.state === "loading") {
       setFormState((currentState) => ({
         ...currentState,
@@ -125,10 +146,6 @@ export default function FieldDialog({ models }: Props) {
       }
     }
   }, [fetcher]);
-
-  useEffect(() => {
-    fieldEditor.setErrors({});
-  }, [fieldEditor.values]);
 
   return (
     <Dialog

@@ -47,12 +47,9 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const body = await request.formData();
-  const action = body.get("action") as Actions;
+  const body = await request.json();
 
-  console.log({ action });
-
-  switch (action) {
+  switch (body.action) {
     case Actions.ADD_FIELD: {
       const response = await addField({
         token: accessToken,
@@ -121,6 +118,7 @@ export default function Model() {
           <Button
             onClick={() => {
               editorState.selectFieldType.setIsOpen(true);
+              editorState.fieldEditor.setModelId(model.id);
               editorState.fieldEditor.setAction(Actions.ADD_FIELD);
             }}
           >

@@ -1,6 +1,7 @@
 import _ from "lodash";
 import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
+import { MediaTypes } from "~/constants/mediaTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
@@ -282,27 +283,12 @@ export const deleteModel: DeleteModelType = async ({ token, project, model }) =>
 export type AddFieldInputType = {
   token: string;
   project: string;
-  body: FormData;
+  body: { [key: string]: string | number | boolean | undefined };
 };
 
 export type AddFieldType = ({ token, project, body }: AddFieldInputType) => Promise<ServiceResponse<unknown>>;
 
 export const addField: AddFieldType = async ({ token, project, body }) => {
-  const modelId = Number.parseInt(body.get("model_id") as string);
-  const logicalName = body.get("logical_name") as string;
-  const physicalName = body.get("physical_name") as string;
-  const description = body.get("description") as string;
-  const fieldType = Number.parseInt(body.get("field_type") as string);
-  // const required = Number.parseInt(body.get("required") as string);
-  const multipleValues = Number.parseInt(body.get("multiple_values") as string);
-  const relationModelId = Number.parseInt(body.get("relation_model_id") as string);
-  const relationType = body.get("relation_type") as string;
-  const relationLabelFieldId = Number.parseInt(body.get("relation_label_field_id") as string);
-  const placeholder = body.get("placeholder") as string;
-  const numberType = (body.get("number_type") as string)
-    ? Number.parseInt(body.get("number_type") as string)
-    : undefined;
-
   try {
     const response = await fetch(buildApiLink("/models/fields"), {
       method: "POST",
@@ -312,22 +298,24 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
         project,
       },
       body: JSON.stringify({
-        logical_name: logicalName,
-        physical_name: physicalName,
-        description,
-        type_id: numberType ? numberType : fieldType,
+        type_id: body.fieldType,
+        model_id: body.modelId,
+        logical_name: body.logicalName,
+        physical_name: body.physicalName,
+        description: body.description,
+        placeholder: body.placeholder || undefined,
+        multiple_values: body.mediaType ? body.mediaType === MediaTypes.MULTIPLE : false,
+        relation_type: body.relationType || undefined,
+        relation_model_id: body.relationModel ? Number.parseInt(body.relationModel as string) : undefined,
+        relation_label_field_id: body.relationLabel ? Number.parseInt(body.relationLabel as string) : undefined,
         required: true,
-        model_id: modelId,
-        multiple_values: !!multipleValues,
-        relation_model_id: relationModelId,
-        relation_type: relationType,
-        relation_label_field_id: relationLabelFieldId,
-        placeholder,
       }),
     });
 
+    const data = await response.json();
+
     if (_.isEqual(response.status, 201)) {
-      return { success: true, data: await response.json() };
+      return { success: true, data };
     }
 
     if (_.isEqual(response.status, 409)) {
