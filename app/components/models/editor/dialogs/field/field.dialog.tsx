@@ -56,7 +56,7 @@ export default function FieldDialog({ models }: Props) {
 
   const logicalName = form.watch("logicalName");
   useEffect(() => {
-    if (logicalName) {
+    if (logicalName && fieldEditor.action === Actions.ADD_FIELD) {
       form.setValue("physicalName", slugify(logicalName.toLowerCase(), "_"));
       form.clearErrors("physicalName");
     }
@@ -92,7 +92,7 @@ export default function FieldDialog({ models }: Props) {
   }, [fieldEditor.isOpen]);
 
   function onSubmit(values: FieldSchemaType) {
-    if (!fieldEditor.action || !fieldEditor.modelId) {
+    if (!fieldEditor.action || !fieldEditor.model || !fieldEditor.model.id || !fieldEditor.model.physical_name) {
       return form.setError("root", {
         type: "manual",
         message: "Si è verificato un errore, riprova più tardi",
@@ -101,7 +101,9 @@ export default function FieldDialog({ models }: Props) {
     fetcher.submit(
       {
         action: fieldEditor.action,
-        modelId: fieldEditor.modelId || "",
+        modelId: fieldEditor.model!.id || "",
+        model: fieldEditor.model!.physical_name || "",
+        field: fieldEditor.currentField?.physical_name || "",
         fieldType: values.numberType
           ? values.numberType === NumberTypes.INTEGER
             ? FieldTypes.NUMBER
@@ -261,11 +263,7 @@ export default function FieldDialog({ models }: Props) {
                     <Textarea placeholder="Descrizione del campo" className="resize-none" {...field} />
                   </FormControl>
 
-                  {fieldEditor.action === Actions.ADD_FIELD ? (
-                    <FormMessage />
-                  ) : (
-                    <FormMessage>{form.formState.errors.root?.message}</FormMessage>
-                  )}
+                  {fieldEditor.action === Actions.ADD_FIELD ? <FormMessage /> : <FormMessage />}
                 </FormItem>
               )}
             />
@@ -317,7 +315,15 @@ export default function FieldDialog({ models }: Props) {
                   </Button>
                 )}
 
-                <Button type="submit">{formState[Actions.ADD_FIELD].isLoading ? <Spinner /> : "Aggiungi"}</Button>
+                <Button type="submit">
+                  {formState[Actions.ADD_FIELD].isLoading ? (
+                    <Spinner />
+                  ) : fieldEditor.action === Actions.ADD_FIELD ? (
+                    "Aggiungi"
+                  ) : (
+                    "Salva"
+                  )}
+                </Button>
               </div>
             </DialogFooter>
           </form>

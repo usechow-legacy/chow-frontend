@@ -49,8 +49,8 @@ type EditorState = {
     setErrors: (errors: { [key: string]: string }) => void;
     action: Actions.ADD_FIELD | Actions.EDIT_FIELD;
     setAction: (action: Actions.ADD_FIELD | Actions.EDIT_FIELD) => void;
-    modelId: number | undefined;
-    setModelId: (modelId: number | undefined) => void;
+    model: ModelType | undefined;
+    setModel: (model: ModelType | undefined) => void;
     currentField: FieldType | undefined;
     setCurrentField: (currentField: FieldType | undefined) => void;
   };
@@ -159,10 +159,10 @@ const useEditorState = create<EditorState>((set) => ({
       set((state) => ({
         fieldEditor: { ...state.fieldEditor, action },
       })),
-    modelId: undefined,
-    setModelId: (modelId) =>
+    model: undefined,
+    setModel: (model) =>
       set((state) => ({
-        fieldEditor: { ...state.fieldEditor, modelId },
+        fieldEditor: { ...state.fieldEditor, model },
       })),
     currentField: undefined,
     setCurrentField: (currentField) =>

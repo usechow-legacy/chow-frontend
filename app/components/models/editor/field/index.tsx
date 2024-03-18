@@ -4,9 +4,11 @@ import { Badge } from "~/components/ui/badge";
 import Actions from "~/constants/actions.constants";
 import { getFieldType } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
+import { ModelType } from "~/interfaces/models/model.type";
 import useEditorState from "~/store/editor.store";
 
 type Props = {
+  model: ModelType;
   logicalName: string;
   physicalName: string;
   description: string;
@@ -14,7 +16,7 @@ type Props = {
   field?: FieldType;
 };
 
-export default function Field({ logicalName, physicalName, description, type, field }: Props) {
+export default function Field({ model, logicalName, physicalName, description, type, field }: Props) {
   const { fieldEditor, selectFieldType } = useEditorState((state) => state);
   return (
     <div
@@ -23,6 +25,7 @@ export default function Field({ logicalName, physicalName, description, type, fi
         fieldEditor.setCurrentField(field);
         fieldEditor.setValues({ ...fieldEditor.values, ...field });
         selectFieldType.setSelected(type);
+        fieldEditor.setModel(model);
         fieldEditor.setIsOpen(true);
       }}
       className="flex flex-row items-center justify-between w-full px-4 py-4 transition-colors rounded-lg cursor-pointer hover:bg-zinc-50 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-50"

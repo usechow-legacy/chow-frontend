@@ -118,7 +118,7 @@ export default function Model() {
           <Button
             onClick={() => {
               editorState.selectFieldType.setIsOpen(true);
-              editorState.fieldEditor.setModelId(model.id);
+              editorState.fieldEditor.setModel(model);
               editorState.fieldEditor.setAction(Actions.ADD_FIELD);
             }}
           >
@@ -133,6 +133,7 @@ export default function Model() {
             .map((field) => (
               <Field
                 key={field.id}
+                model={model}
                 logicalName={field.logical_name}
                 physicalName={field.physical_name}
                 description={field.description}

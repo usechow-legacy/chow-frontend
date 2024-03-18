@@ -3,12 +3,11 @@ import { buildApiLink } from "~/constants";
 import Actions from "~/constants/actions.constants";
 import Errors from "~/constants/errors.constants";
 import { MediaTypes } from "~/constants/mediaTypes.constants";
-import { FieldTypes } from "~/data/fields.data";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ModelType } from "~/interfaces/models/model.type";
 import logger from "~/utils/logger";
-import { executeValidation, validateNumber, validateString } from "~/validations/core.validation";
+import { executeValidation, validateString } from "~/validations/core.validation";
 
 export type AddSectionType = ({
   token,
@@ -351,81 +350,14 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
 export type UpdateFieldInputType = {
   token: string;
   project: string;
-  body: FormData;
+  body: { [key: string]: string | number | boolean | undefined };
 };
 
 export type UpdateFieldType = ({ token, project, body }: UpdateFieldInputType) => Promise<ServiceResponse<unknown>>;
 
 export const updateField: UpdateFieldType = async ({ token, project, body }) => {
-  // Devo poter modificare:
-  // - logical_name
-  // - description
-  // - placeholder
-  // - relation label field
-  const model = body.get("model") as string;
-  const field = body.get("field") as string;
-  const logicalName = body.get("logical_name") as string;
-  const description = body.get("description") as string;
-  const placeholder = body.get("placeholder") as string;
-  const fieldType = Number.parseInt(body.get("field_type") as string);
-  const relationLabelFieldId = Number.parseInt(body.get("relation_label_field_id") as string);
-
-  console.log({ fieldType });
-
-  const fieldErrors = {
-    logicalName: validateString(logicalName || "", {
-      required: { value: true, message: "Inserisci un nome valido." },
-      minLength: {
-        value: 3,
-        message: "Il nome del campo deve contenere almeno 3 caratteri.",
-      },
-      maxLength: {
-        value: 255,
-        message: "Il nome del campo può contenere massimo 255 caratteri.",
-      },
-    }),
-    description: validateString(description || "", {
-      required: { value: true, message: "Inserisci una descrizione valida." },
-      minLength: {
-        value: 3,
-        message: "La descrizione del campo deve contenere almeno 3 caratteri.",
-      },
-      maxLength: {
-        value: 255,
-        message: "La descrizione del campo può contenere massimo 255 caratteri.",
-      },
-    }),
-    placeholder:
-      fieldType !== FieldTypes.MEDIA &&
-      fieldType !== FieldTypes.RELATION &&
-      validateString(placeholder || "", {
-        required: {
-          value: true,
-          message: "Inserisci un placeholder valido per questo campo.",
-        },
-        minLength: {
-          value: 3,
-          message: "Il placeholder deve contenere almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 255,
-          message: "Il placeholder può contenere massimo 255 caratteri.",
-        },
-      }),
-    relationLabelFieldId:
-      fieldType === FieldTypes.RELATION &&
-      validateNumber(relationLabelFieldId, {
-        required: {
-          value: true,
-          message: "Seleziona un campo per questa relazione.",
-        },
-      }),
-  };
-
   try {
-    executeValidation(fieldErrors);
-
-    const response = await fetch(buildApiLink(`/models/${model}/fields/${field}`), {
+    const response = await fetch(buildApiLink(`/models/${body.model}/fields/${body.field}`), {
       method: "PATCH",
       headers: {
         Authorization: `Bearer ${token}`,
@@ -433,10 +365,10 @@ export const updateField: UpdateFieldType = async ({ token, project, body }) => 
         project,
       },
       body: JSON.stringify({
-        logical_name: logicalName,
-        description: description,
-        placeholder,
-        field_id: relationLabelFieldId,
+        logical_name: body.logicalName,
+        description: body.description,
+        placeholder: body.placeholder,
+        field_id: body.relationLabel ? Number.parseInt(body.relationLabel as string) : undefined,
       }),
     });
 
