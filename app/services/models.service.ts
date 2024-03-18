@@ -1,5 +1,6 @@
 import _ from "lodash";
 import { buildApiLink } from "~/constants";
+import Actions from "~/constants/actions.constants";
 import Errors from "~/constants/errors.constants";
 import { MediaTypes } from "~/constants/mediaTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
@@ -476,8 +477,6 @@ export type DeleteFieldType = ({
 
 export const deleteField: DeleteFieldType = async ({ token, project, model, field }) => {
   try {
-    console.log({ token, project, model, field });
-
     const response = await fetch(buildApiLink(`/models/${model}/fields/${field}`), {
       method: "DELETE",
       headers: {
@@ -488,10 +487,8 @@ export const deleteField: DeleteFieldType = async ({ token, project, model, fiel
     });
 
     if (response.status === 200) {
-      return { success: true, data: undefined };
+      return { success: true, data: undefined, action: Actions.DELETE_FIELD };
     }
-
-    console.log({ STATUS: response.status });
 
     throw new Error("Error while deleting field");
   } catch (error) {

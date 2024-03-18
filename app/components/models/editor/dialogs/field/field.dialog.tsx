@@ -21,11 +21,13 @@ import { Button } from "~/components/ui/button";
 import Spinner from "~/components/ui/spinner";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
+import { useToast } from "~/components/ui/use-toast";
 import { generateRandomSmallHash } from "~/utils";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import { FieldSchemaType, fieldSchema } from "~/schemas/field.schema";
 import { NumberTypes } from "~/constants/numberTypes.constants";
 import { FieldTypes } from "~/data/fields.data";
+import { MediaTypes } from "~/constants/mediaTypes.constants";
 
 type Props = {
   models: Array<ModelType>;
@@ -34,6 +36,7 @@ type Props = {
 export default function FieldDialog({ models }: Props) {
   const { fieldEditor, selectFieldType } = useEditorState((state) => state);
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
+  const { toast } = useToast();
 
   const form = useForm<FieldSchemaType>({
     resolver: zodResolver(fieldSchema),
@@ -62,6 +65,31 @@ export default function FieldDialog({ models }: Props) {
   useEffect(() => {
     form.setValue("fieldType", selectFieldType.selected);
   }, [selectFieldType.selected]);
+
+  useEffect(() => {
+    if (fieldEditor.action === Actions.EDIT_FIELD) {
+      form.setValue("logicalName", fieldEditor.currentField?.logical_name || "");
+      form.setValue("physicalName", fieldEditor.currentField?.physical_name || "");
+      form.setValue("description", fieldEditor.currentField?.description || "");
+      form.setValue("fieldType", fieldEditor.currentField?.type || 0);
+      form.setValue("placeholder", fieldEditor.currentField?.placeholder || "");
+      form.setValue(
+        "numberType",
+        fieldEditor.currentField?.type ? (FieldTypes.NUMBER ? NumberTypes.INTEGER : NumberTypes.DECIMAL) : "",
+      );
+      form.setValue(
+        "mediaType",
+        fieldEditor.currentField?.multiple_values
+          ? fieldEditor.currentField?.multiple_values
+            ? MediaTypes.MULTIPLE
+            : MediaTypes.SINGLE
+          : "",
+      );
+      form.setValue("relationModel", fieldEditor.currentField?.relation?.relation_model_id?.toString() || "");
+      form.setValue("relationLabel", fieldEditor.currentField?.relation?.relation_label_field_id?.toString() || "");
+      form.setValue("relationType", fieldEditor.currentField?.relation?.relation_type || "");
+    }
+  }, [fieldEditor.isOpen]);
 
   function onSubmit(values: FieldSchemaType) {
     if (!fieldEditor.action || !fieldEditor.modelId) {
@@ -134,8 +162,17 @@ export default function FieldDialog({ models }: Props) {
       const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
 
       if (response.success) {
+        if (response.action === Actions.DELETE_FIELD) {
+          toast({
+            title: "Campo eliminato",
+            description: "Il campo è stato eliminato con successo",
+          });
+        }
+
         fieldEditor.setIsOpen(false);
         selectFieldType.setIsOpen(false);
+
+        fieldEditor.setCurrentField(undefined);
         form.reset();
       } else {
         Object.keys(response.data).forEach((key) => {
@@ -152,6 +189,7 @@ export default function FieldDialog({ models }: Props) {
       open={fieldEditor.isOpen}
       onOpenChange={() => {
         fieldEditor.setIsOpen(false);
+        fieldEditor.setCurrentField(undefined);
         form.reset();
       }}
     >
@@ -245,12 +283,39 @@ export default function FieldDialog({ models }: Props) {
                   type="button"
                   variant="outline"
                   onClick={() => {
+                    fieldEditor.setCurrentField(undefined);
                     fieldEditor.setIsOpen(false);
                     form.reset();
                   }}
                 >
-                  Indietro
+                  {fieldEditor.action === Actions.EDIT_FIELD ? "Annulla" : "Indietro"}
                 </Button>
+
+                {fieldEditor.action === Actions.EDIT_FIELD && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="bg-white border border-destructive text-destructive hover:bg-destructive hover:text-white"
+                    onClick={() => {
+                      if (!fieldEditor.currentField?.physical_name) {
+                        form.setError("root", {
+                          type: "manual",
+                          message: "Si è verificato un errore, riprova più tardi",
+                        });
+                      }
+
+                      fetcher.submit(
+                        { action: Actions.DELETE_FIELD, field: fieldEditor.currentField!.physical_name },
+                        { method: "POST", encType: "application/json" },
+                      );
+                      fieldEditor.setCurrentField(undefined);
+                      fieldEditor.setIsOpen(false);
+                      form.reset();
+                    }}
+                  >
+                    Elimina
+                  </Button>
+                )}
 
                 <Button type="submit">{formState[Actions.ADD_FIELD].isLoading ? <Spinner /> : "Aggiungi"}</Button>
               </div>

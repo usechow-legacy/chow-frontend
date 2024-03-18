@@ -75,7 +75,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         token: accessToken,
         project: params.projectSlug!,
         model: params.slug as string,
-        field: body.get("field") as string,
+        field: body.field,
       });
 
       return response;
