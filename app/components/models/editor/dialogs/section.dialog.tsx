@@ -84,7 +84,7 @@ export default function SectionDialog({ value, setValue }: Props) {
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <FormField
               control={form.control}
               name="logicalName"
@@ -128,7 +128,7 @@ export default function SectionDialog({ value, setValue }: Props) {
             />
 
             <DialogFooter className="mt-4">
-              <div className="flex flex-row justify-end space-x-4">
+              <div className="flex flex-row justify-end space-x-2">
                 <Button
                   type="button"
                   variant="outline"

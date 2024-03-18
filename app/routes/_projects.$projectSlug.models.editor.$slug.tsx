@@ -109,7 +109,7 @@ export default function Model() {
 
           <Paragraph>{model.description}</Paragraph>
         </div>
-        <div className="flex flex-row space-x-4">
+        <div className="flex flex-row space-x-2">
           <Button
             variant="outline"
             onClick={() => {
@@ -145,7 +145,7 @@ export default function Model() {
       </div>
 
       <FieldTypeDialog />
-      <FieldDialog currentModel={model} models={models} type="models" />
+      <FieldDialog models={models} />
     </div>
   );
 }
