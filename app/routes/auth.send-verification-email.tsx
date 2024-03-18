@@ -1,15 +1,6 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json, redirect } from "@remix-run/node";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "@remix-run/react";
+import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
 import { HiArrowLeft, HiOutlineEnvelopeOpen } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import { Input } from "~/components/ui/input";
@@ -46,9 +37,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   });
 };
 
-export const action: ActionFunction = async ({
-  request,
-}): Promise<Response | ActionDataType> => {
+export const action: ActionFunction = async ({ request }): Promise<Response | ActionDataType> => {
   const body = await request.formData();
   const email = body.get("email") as string;
   const redirectTo = body.get("redirectTo") as string;
@@ -84,20 +73,14 @@ export default function SendVerifyEmail() {
           <Logo size="xl" />
         </div>
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-center">
-            Verifica il tuo account
-          </h1>
+          <h1 className="text-3xl font-bold text-center">Verifica il tuo account</h1>
           <p className="text-sm text-center text-gray-40">
-            Per poter accedere a Chow è necessario verificare il tuo indirizzo
-            email, così da poterti contattare in futuro.
+            Per poter accedere a Chow è necessario verificare il tuo indirizzo email, così da poterti contattare in
+            futuro.
           </p>
         </div>
         <Form method="POST" className="flex flex-col">
-          <input
-            type="hidden"
-            name="redirectTo"
-            value={loaderData.redirectTo}
-          />
+          <input type="hidden" name="redirectTo" value={loaderData.redirectTo} />
           <fieldset disabled={loading}>
             <Input
               name="email"
