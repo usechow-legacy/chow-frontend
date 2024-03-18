@@ -79,8 +79,6 @@ export const uploadFile: UploadFileType = async ({ apiKey, file, name, descripti
 
     const data = await response.json();
 
-    console.log({ data });
-
     // put object to s3 with presigned url
     const fileResponse = await fetch(data.url, {
       method: "PUT",
