@@ -1,11 +1,9 @@
-import { DialogTitle } from "@radix-ui/react-dialog";
 import { useFetcher } from "@remix-run/react";
 import { filesize } from "filesize";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "~/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader } from "~/components/ui/dialog";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import useMediaStore from "~/store/media.store";
@@ -15,6 +13,7 @@ import { Muted, Paragraph } from "~/components/typography";
 import { Cross2Icon } from "@radix-ui/react-icons";
 import { useEffect, useState } from "react";
 import Spinner from "~/components/ui/spinner";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 
 const formSchema = z.object({
   file: z
@@ -90,7 +89,7 @@ export default function AddMediaDialog({ action }: Props) {
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <FormField
               control={form.control}
               name="file"
@@ -134,7 +133,7 @@ export default function AddMediaDialog({ action }: Props) {
               </div>
             )}
 
-            <DialogFooter>
+            <DialogFooter className="mt-4">
               <Button
                 variant="outline"
                 onClick={() => {
