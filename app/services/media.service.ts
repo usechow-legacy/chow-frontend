@@ -1,9 +1,9 @@
 import { buildApiLink } from "~/constants";
+import Actions from "~/constants/actions.constants";
 import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { MediaType } from "~/interfaces/media.type";
-import { executeValidation, validateString } from "~/validations/core.validation";
 
 export type GetAllMediaInput = {
   token: string;
@@ -93,7 +93,7 @@ export const uploadFile: UploadFileType = async ({ apiKey, file, name, descripti
       });
     }
 
-    return { success: true, data };
+    return { success: true, data, action: Actions.ADD_MEDIA };
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
@@ -121,31 +121,6 @@ export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
     const name = body.get("name") as string;
     const description = body.get("description") as string;
 
-    const fieldErrors = {
-      name: validateString(name, {
-        required: {
-          value: true,
-          message: "Inserisci un nome.",
-        },
-        minLength: {
-          value: 3,
-          message: "Il nome deve essere di almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 50,
-          message: "Il nome deve essere di massimo 50 caratteri.",
-        },
-      }),
-      description: validateString(description, {
-        required: {
-          value: true,
-          message: "Inserisci una descrizione.",
-        },
-      }),
-    };
-
-    executeValidation(fieldErrors);
-
     const response = await fetch(buildApiLink(`/media/${id}`), {
       method: "PATCH",
       headers: {
@@ -159,7 +134,7 @@ export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
     });
 
     if (response.status === 200) {
-      return { success: true, data: undefined };
+      return { success: true, data: undefined, action: Actions.EDIT_MEDIA };
     }
 
     console.log({
@@ -176,7 +151,7 @@ export const updateMedia: UpdateMediaType = async ({ apiKey, id, body }) => {
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { generic: "Errore durante l'aggiornamento del file." },
+      data: { root: "Errore durante l'aggiornamento del file." },
     };
   }
 };
@@ -198,7 +173,7 @@ export const deleteMedia: DeleteMedia = async ({ apiKey, id }) => {
     });
 
     if (response.status === 204) {
-      return { success: true, data: undefined };
+      return { success: true, data: undefined, action: Actions.DELETE_MEDIA };
     }
 
     console.log({
@@ -215,7 +190,7 @@ export const deleteMedia: DeleteMedia = async ({ apiKey, id }) => {
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { generic: "Errore durante l'eliminazione del file." },
+      data: { root: "Errore durante l'eliminazione del file." },
     };
   }
 };
