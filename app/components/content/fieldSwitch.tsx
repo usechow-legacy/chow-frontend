@@ -1,7 +1,6 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
-import Input from "../core/input";
 import SelectWithFetcher from "./selectWithFetcher";
 import { useParams } from "@remix-run/react";
 import { Label } from "../core/label";
@@ -10,8 +9,15 @@ import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
 import InputMessage from "../ui/inputMessage";
 import { RelationTypes } from "~/constants/relationTypes.constants";
 import _ from "lodash";
-import { MediaType } from "~/interfaces/media.type";
-import Actions from "~/constants/actions.constants";
+import { Input } from "../ui/input";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
+import { UseFormReturn } from "react-hook-form";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Button } from "../ui/button";
+import { cn } from "~/lib/utils";
+import { CalendarIcon } from "@radix-ui/react-icons";
+import { Calendar } from "../ui/calendar";
+import { format } from "date-fns";
 
 type ListElementType = {
   id: number;
@@ -24,7 +30,8 @@ type RelationDataType = {
 };
 
 type Props = {
-  field: FieldType;
+  form: UseFormReturn<Record<string, string>>;
+  currentField: FieldType;
   values: { [key: string]: unknown };
   setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
   relation?: { id: number; physical_name: string };
@@ -33,7 +40,8 @@ type Props = {
 };
 
 export default function FieldSwitch({
-  field,
+  form,
+  currentField,
   values,
   setValues,
   relation,
@@ -42,186 +50,159 @@ export default function FieldSwitch({
 }: Props) {
   const params = useParams();
 
-  const { contentSheetState, richTextEditorDialogState, selectMediaDialogState } = useContentStore((state) => state);
+  const { selectMediaDialogState } = useContentStore((state) => state);
 
-  useEffect(() => {
-    if (contentSheetState.isOpen) {
-      selectMediaDialogState.setMedias(field.physical_name, values[field.physical_name] as Array<MediaType>);
-    } else {
-      selectMediaDialogState.setMedias(field.physical_name, []);
-    }
-  }, [contentSheetState.isOpen]);
+  // useEffect(() => {
+  //   if (contentSheetState.isOpen) {
+  //     selectMediaDialogState.setMedias(field.physical_name, values[field.physical_name] as Array<MediaType>);
+  //   } else {
+  //     selectMediaDialogState.setMedias(field.physical_name, []);
+  //   }
+  // }, [contentSheetState.isOpen]);
 
-  useEffect(() => {
-    if (richTextEditorDialogState.isOpen) {
-      if (
-        field.type === FieldTypes.FORMATTED_TEXT &&
-        contentSheetState.action === Actions.EDIT_CONTENT &&
-        values[field.physical_name]
-      ) {
-        richTextEditorDialogState.setText(field.physical_name, values[field.physical_name] as string);
-      }
-    } else {
-      richTextEditorDialogState.setText(field.physical_name, "");
-    }
-  }, [richTextEditorDialogState.isOpen]);
+  // useEffect(() => {
+  //   if (richTextEditorDialogState.isOpen) {
+  //     if (
+  //       field.type === FieldTypes.FORMATTED_TEXT &&
+  //       contentSheetState.action === Actions.EDIT_CONTENT &&
+  //       values[field.physical_name]
+  //     ) {
+  //       richTextEditorDialogState.setText(field.physical_name, values[field.physical_name] as string);
+  //     }
+  //   } else {
+  //     richTextEditorDialogState.setText(field.physical_name, "");
+  //   }
+  // }, [richTextEditorDialogState.isOpen]);
 
-  switch (field.type) {
+  switch (currentField.type) {
     case FieldTypes.TEXT:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="text"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.FORMATTED_TEXT:
       return (
-        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={richTextEditorDialogState.text[field.physical_name] || ""}
-          />
-          <Label>
-            {field.logical_name}
-            {field.required && <span className="text-error ml-0.5">*</span>}
-          </Label>
-          <button
-            type="button"
-            className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
-            onClick={() => {
-              richTextEditorDialogState.setIsOpenAndFieldPhysicalName(true, field.physical_name);
-            }}
-          >
-            Apri editor
-          </button>
-        </div>
+        <div>Testo formattato</div>
+        // <div className={source === "models" ? "col-span-2" : "col-span-1"}>
+        //   <input
+        //     type="hidden"
+        //     name={field.physical_name}
+        //     value={richTextEditorDialogState.text[field.physical_name] || ""}
+        //   />
+        //   <Label>
+        //     {field.logical_name}
+        //     {field.required && <span className="text-error ml-0.5">*</span>}
+        //   </Label>
+        //   <button
+        //     type="button"
+        //     className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
+        //     onClick={() => {
+        //       richTextEditorDialogState.setIsOpenAndFieldPhysicalName(true, field.physical_name);
+        //     }}
+        //   >
+        //     Apri editor
+        //   </button>
+        // </div>
       );
 
     case FieldTypes.EMAIL:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="email"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="w-full">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input type="email" placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.HIDDEN_TEXT:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="password"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="w-full">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input type="password" placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.NUMBER:
-      return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="number"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
-      );
-
     case FieldTypes.DECIMAL_NUMBER:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="number"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={Number.parseFloat((values[field.physical_name] as string) || "")
-              .toFixed(2)
-              .toString()}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="w-full">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.DATE:
       return (
-        <div>
-          <input type="hidden" name={field.physical_name} value={(values[field.physical_name] as string) || ""} />
-          {field.logical_name && (
-            <Label>
-              <div className="flex flex-row justify-center">
-                {field.logical_name}
-                {field.required && <span className="text-error ml-0.5">*</span>}
-              </div>
-            </Label>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="flex flex-col">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <FormControl>
+                    <Button
+                      variant={"outline"}
+                      className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
+                    >
+                      {field.value ? format(field.value, "PPP") : <span>{currentField.placeholder}</span>}
+                      <CalendarIcon className="w-4 h-4 ml-auto opacity-50" />
+                    </Button>
+                  </FormControl>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    // selected={field.value}
+                    onSelect={field.onChange}
+                    disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+              <FormMessage />
+            </FormItem>
           )}
-          <input
-            className="flex flex-row items-center w-64 px-4 py-3 text-sm border rounded-lg border-gray-84"
-            type="date"
-            name={`${field.physical_name}_date`}
-            onChange={(e) => {
-              setValues({
-                ...values,
-                [field.physical_name]: e.target.value,
-              });
-            }}
-          />
-        </div>
+        />
       );
 
     case FieldTypes.MEDIA:
@@ -229,36 +210,36 @@ export default function FieldSwitch({
         <div className={source === "models" ? "col-span-2" : "col-span-1"}>
           <Label>
             <div className="flex flex-row justify-center">
-              {field.logical_name}
-              {field.required && <span className="text-error ml-0.5">*</span>}
+              {currentField.logical_name}
+              {currentField.required && <span className="text-error ml-0.5">*</span>}
             </div>
           </Label>
 
           <input
             type="hidden"
-            name={field.physical_name}
+            name={currentField.physical_name}
             value={
-              !selectMediaDialogState.medias[field.physical_name]
+              !selectMediaDialogState.medias[currentField.physical_name]
                 ? []
-                : selectMediaDialogState.medias[field.physical_name].map((f) => f.id).join(",")
+                : selectMediaDialogState.medias[currentField.physical_name].map((f) => f.id).join(",")
             }
           />
 
-          <input type="hidden" name={field.physical_name} value={[]} />
+          <input type="hidden" name={currentField.physical_name} value={[]} />
 
-          {selectMediaDialogState.medias[field.physical_name] &&
-          selectMediaDialogState.medias[field.physical_name].length > 0 ? (
-            <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg">
-              {selectMediaDialogState.medias[field.physical_name]?.map((file) => (
+          {selectMediaDialogState.medias[currentField.physical_name] &&
+          selectMediaDialogState.medias[currentField.physical_name].length > 0 ? (
+            <div className="flex flex-col p-2 space-y-2 rounded-lg bg-gray-94">
+              {selectMediaDialogState.medias[currentField.physical_name]?.map((file) => (
                 <div
                   key={file.name}
-                  className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
+                  className="flex flex-col w-full p-4 space-y-4 bg-white border rounded-lg border-gray-84"
                 >
-                  <div className="flex flex-row space-x-2 justify-between items-center w-full">
-                    <div className="flex flex-row space-x-2 justify-center items-center">
+                  <div className="flex flex-row items-center justify-between w-full space-x-2">
+                    <div className="flex flex-row items-center justify-center space-x-2">
                       <HiOutlinePhoto />
 
-                      <p className="text-black text-opacity-70 text-sm font-medium">{file.name}</p>
+                      <p className="text-sm font-medium text-black text-opacity-70">{file.name}</p>
                     </div>
 
                     <HiXMark
@@ -266,8 +247,8 @@ export default function FieldSwitch({
                       className="cursor-pointer stroke-1"
                       onClick={() => {
                         selectMediaDialogState.setMedias(
-                          field.physical_name,
-                          selectMediaDialogState.medias[field.physical_name]?.filter((f) => f.id !== file.id),
+                          currentField.physical_name,
+                          selectMediaDialogState.medias[currentField.physical_name]?.filter((f) => f.id !== file.id),
                         );
                       }}
                     />
@@ -282,8 +263,8 @@ export default function FieldSwitch({
               onClick={() => {
                 selectMediaDialogState.setIsOpenAndFieldAndMultiple(
                   true,
-                  field.physical_name,
-                  field.multiple_values ?? false,
+                  currentField.physical_name,
+                  currentField.multiple_values ?? false,
                 );
               }}
             >
@@ -297,35 +278,37 @@ export default function FieldSwitch({
       );
 
     case FieldTypes.RELATION: {
-      const isManyToMany = field.relation.relation_type === RelationTypes.MANY_TO_MANY;
+      const isManyToMany = currentField.relation.relation_type === RelationTypes.MANY_TO_MANY;
 
       return (
         <div>
           <input
             type="hidden"
-            name={field.physical_name}
+            name={currentField.physical_name}
             value={
-              (values[field.physical_name] as RelationDataType)?.values &&
-              _.isArray((values[field.physical_name] as RelationDataType)?.values)
-                ? (values[field.physical_name] as RelationDataType)?.values.map((element) => element.id).join(",")
+              (values[currentField.physical_name] as RelationDataType)?.values &&
+              _.isArray((values[currentField.physical_name] as RelationDataType)?.values)
+                ? (values[currentField.physical_name] as RelationDataType)?.values
+                    .map((element) => element.id)
+                    .join(",")
                 : ""
             }
           />
           <SelectWithFetcher
-            label={field.logical_name}
-            url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
+            label={currentField.logical_name}
+            url={`/api/${params.projectSlug}/models/${params.slug}/relation/${currentField.id}`}
             labelFieldName={relation?.physical_name ?? "id"}
-            selected={_getSelectedValues(values[field.physical_name], field.relation.physical_name)}
+            selected={_getSelectedValues(values[currentField.physical_name], currentField.relation.physical_name)}
             setSelected={(valuesToAdd) => {
               setValues({
                 ...values,
-                [field.physical_name]: {
-                  label: field.relation.physical_name,
+                [currentField.physical_name]: {
+                  label: currentField.relation.physical_name,
                   values: [...valuesToAdd],
                 },
               });
             }}
-            required={field.required}
+            required={currentField.required}
             multiple={isManyToMany}
           />
 
