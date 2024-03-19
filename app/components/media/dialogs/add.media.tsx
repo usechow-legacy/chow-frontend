@@ -1,13 +1,30 @@
+import { DialogTitle } from "@radix-ui/react-dialog";
 import { useFetcher } from "@remix-run/react";
 import { filesize } from "filesize";
-import { useEffect, useState } from "react";
-import { HiXMark } from "react-icons/hi2";
-import Button from "~/components/core/button";
-import Dialog from "~/components/core/dialog";
-import InputMessage from "~/components/ui/inputMessage";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "~/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader } from "~/components/ui/dialog";
 import Actions from "~/constants/actions.constants";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import useMediaStore from "~/store/media.store";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "~/components/ui/form";
+import { Input } from "~/components/ui/input";
+import { Muted, Paragraph } from "~/components/typography";
+import { Cross2Icon } from "@radix-ui/react-icons";
+import { useEffect, useState } from "react";
+import Spinner from "~/components/ui/spinner";
+
+const formSchema = z.object({
+  file: z
+    .custom<FileList>((value) => value instanceof FileList, {
+      message: "Devi selezionare un file.",
+    })
+    .refine((value) => value.length > 0, {
+      message: "Devi selezionare un file.",
+    }),
+});
 
 type Props = {
   action: Actions;
@@ -15,158 +32,124 @@ type Props = {
 
 export default function AddMediaDialog({ action }: Props) {
   const { mediaDialogState } = useMediaStore((state) => state);
-
   const fetcher = useFetcher<ServiceResponse<{ [key: string]: string }>>();
-  const [files, setFiles] = useState<Array<File>>();
+  const [loading, setLoading] = useState(false);
 
-  const [errors, setErrors] = useState({
-    generic: "",
-  });
-
-  const [formState, setFormState] = useState({
-    [Actions.ADD_MEDIA]: {
-      isLoading: false,
-    },
-    [Actions.DELETE_MEDIA]: {
-      isLoading: false,
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      file: undefined,
     },
   });
+
+  const selectedFile = form.watch("file");
+  const fileRef = form.register("file");
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    const body = new FormData();
+    body.append("action", action);
+    body.append("file", values.file.item(0) as File);
+    body.append("name", values.file.item(0)?.name as string);
+
+    fetcher.submit(body, {
+      method: "POST",
+      encType: "multipart/form-data",
+    });
+  }
 
   useEffect(() => {
-    if (fetcher.data) {
-      if (fetcher.data.success) {
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
+      const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
+
+      if (response.success) {
         mediaDialogState.setIsOpen(false);
-        setFiles([]);
+        form.reset();
       } else {
-        setErrors((currentState) => ({
-          ...currentState,
-          ...fetcher.data?.data,
-        }));
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "file", {
+            message: response.data[key],
+          });
+        });
       }
     }
 
-    if (fetcher.state === "submitting") {
-      setFormState((currentState) => ({
-        ...currentState,
-        [fetcher.formData?.get("action") as string]: {
-          isLoading: true,
-        },
-      }));
-    } else {
-      setFormState((currentState) => ({
-        ...currentState,
-        [Actions.ADD_MEDIA]: {
-          isLoading: false,
-        },
-        [Actions.DELETE_MEDIA]: {
-          isLoading: false,
-        },
-      }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
   }, [fetcher]);
 
   return (
     <Dialog
-      title="I tuoi files"
-      dialogState={mediaDialogState}
-      onClose={() => {
-        mediaDialogState.setIsOpen(false);
-        setFiles([]);
+      open={mediaDialogState.isOpen}
+      onOpenChange={(value) => {
+        mediaDialogState.setIsOpen(value);
+        form.reset();
       }}
     >
-      <fetcher.Form
-        method="post"
-        encType="multipart/form-data"
-        className="space-y-6"
-      >
-        <input type="hidden" name="action" value={action} />
-        <input type="hidden" name="name" value={files ? files[0]?.name : ""} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Aggiungi un file</DialogTitle>
+        </DialogHeader>
 
-        <div>
-          <div className="relative flex flex-col items-center justify-center mt-4 border rounded-lg border-black border-dashed h-48 w-512">
-            <div className="flex flex-col items-center justify-center space-y-2">
-              <input
-                name="file"
-                id="file"
-                type="file"
-                className="absolute inset-0 opacity-0 cursor-pointer"
-                onChange={(e) => {
-                  setFiles(e.target.files ? Array.from(e.target.files) : []);
-                }}
-              />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="file"
+              render={() => (
+                <FormItem>
+                  <FormControl>
+                    <div className="relative flex flex-col items-center justify-center h-48 mt-4 border border-black border-dashed rounded-lg">
+                      <Paragraph>Clicca qui per caricare un file oppure trascinane uno</Paragraph>
+                      <Muted>Massima dimensione del file 50MB</Muted>
 
-              <div className="flex flex-col items-center justify-center space-y-1">
-                <p className="text-black text-opacity-70">
-                  <span className="text-black underline">
-                    Clicca qui per caricare un file
-                  </span>{" "}
-                  oppure trascinane uno
-                </p>
+                      <Input type="file" className="absolute inset-0 h-full opacity-0 cursor-pointer" {...fileRef} />
+                    </div>
+                  </FormControl>
+                  <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+                </FormItem>
+              )}
+            />
 
-                <p className="text-black text-opacity-70 text-sm">
-                  Massima dimensione del file 50 MB
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
+            {selectedFile && Array.from(selectedFile).length > 0 && (
+              <div className="space-y-2 overflow-scroll max-h-64">
+                {Array.from(selectedFile).map((file) => (
+                  <div
+                    key={file.name}
+                    className="flex flex-col w-full px-4 py-2 space-y-4 border rounded-lg border-gray-84"
+                  >
+                    <div className="flex flex-row items-center justify-between w-full space-x-2">
+                      <div>
+                        <Paragraph>{file.name}</Paragraph>
+                        <Muted>{filesize(file.size)}</Muted>
+                      </div>
 
-        {files && (
-          <div className="space-y-4">
-            {Array.from(files).map((file) => (
-              <div
-                key={file.name}
-                className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4"
-              >
-                <div className="flex flex-row space-x-2 justify-between w-full">
-                  <div>
-                    <p className="text-black text-opacity-70 text-sm font-medium">
-                      {file.name}
-                    </p>
-
-                    <p className="text-xs text-black text-opacity-70">
-                      {filesize(file.size)}
-                    </p>
+                      <Cross2Icon
+                        className="cursor-pointer stroke-1"
+                        onClick={() => {
+                          form.reset({ file: undefined });
+                        }}
+                      />
+                    </div>
                   </div>
-
-                  <HiXMark
-                    size={16}
-                    className="cursor-pointer stroke-1"
-                    onClick={() => {
-                      setFiles((currentState) =>
-                        currentState?.filter((f) => f.name !== file.name)
-                      );
-                    }}
-                  />
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
 
-        <InputMessage error={errors.generic} type="error" />
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  mediaDialogState.setIsOpen(false);
+                  form.reset();
+                }}
+              >
+                Chiudi
+              </Button>
 
-        <div className="flex flex-row justify-end space-x-4">
-          <Button
-            variant="secondary"
-            type="button"
-            onClick={() => {
-              mediaDialogState.setIsOpen(false);
-              setFiles([]);
-            }}
-          >
-            Annulla
-          </Button>
-
-          <Button
-            type="submit"
-            loading={formState[Actions.ADD_MEDIA].isLoading}
-          >
-            Carica file
-          </Button>
-        </div>
-      </fetcher.Form>
+              <Button type="submit">{loading ? <Spinner /> : "Carica file"}</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
     </Dialog>
   );
 }

@@ -3,7 +3,7 @@ import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { MediaType } from "~/interfaces/media.type";
-import { executeValidation, validateFile, validateString } from "~/validations/core.validation";
+import { executeValidation, validateString } from "~/validations/core.validation";
 
 export type GetAllMediaInput = {
   token: string;
@@ -47,16 +47,6 @@ export const getAllMedia: GetAllMedia = async ({ token, apiKey }) => {
 
 export const uploadFile: UploadFileType = async ({ apiKey, file, name, description }) => {
   try {
-    const fieldErrors = {
-      file: validateFile(file || undefined, {
-        required: {
-          value: true,
-          message: "Carica un file.",
-        },
-      }),
-    };
-    executeValidation(fieldErrors);
-
     const response = await fetch(buildApiLink("/media/internal"), {
       method: "POST",
       body: JSON.stringify({
@@ -113,7 +103,7 @@ export const uploadFile: UploadFileType = async ({ apiKey, file, name, descripti
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { generic: "Errore durante l'upload del file, riproa più tardi." },
+      data: { root: "Errore durante l'upload del file, riprova più tardi." },
     };
   }
 };
