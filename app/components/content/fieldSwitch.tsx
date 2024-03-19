@@ -1,14 +1,14 @@
-import { type Dispatch, type SetStateAction } from "react";
+// import { type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
-import SelectWithFetcher from "./selectWithFetcher";
-import { useParams } from "@remix-run/react";
-import { Label } from "../core/label";
-import useContentStore from "~/store/content.store";
-import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
-import InputMessage from "../ui/inputMessage";
-import { RelationTypes } from "~/constants/relationTypes.constants";
-import _ from "lodash";
+// import SelectWithFetcher from "./selectWithFetcher";
+// import { useParams } from "@remix-run/react";
+// import { Label } from "../core/label";
+// import useContentStore from "~/store/content.store";
+// import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
+// import InputMessage from "../ui/inputMessage";
+// import { RelationTypes } from "~/constants/relationTypes.constants";
+// import _ from "lodash";
 import { Input } from "../ui/input";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { UseFormReturn } from "react-hook-form";
@@ -19,38 +19,25 @@ import { CalendarIcon } from "@radix-ui/react-icons";
 import { Calendar } from "../ui/calendar";
 import { format } from "date-fns";
 
-type ListElementType = {
-  id: number;
-  label: string;
-};
+// type ListElementType = {
+//   id: number;
+//   label: string;
+// };
 
-type RelationDataType = {
-  label: string;
-  values: Array<{ [key: string]: unknown }>;
-};
+// type RelationDataType = {
+//   label: string;
+//   values: Array<{ [key: string]: unknown }>;
+// };
 
 type Props = {
-  form: UseFormReturn<Record<string, string>>;
+  form: UseFormReturn<Record<string, string | number>, any, undefined>;
   currentField: FieldType;
-  values: { [key: string]: unknown };
-  setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
-  relation?: { id: number; physical_name: string };
-  source?: "models" | "pages";
-  error?: string;
 };
 
-export default function FieldSwitch({
-  form,
-  currentField,
-  values,
-  setValues,
-  relation,
-  source = "models",
-  error = undefined,
-}: Props) {
-  const params = useParams();
+export default function FieldSwitch({ form, currentField }: Props) {
+  // const params = useParams();
 
-  const { selectMediaDialogState } = useContentStore((state) => state);
+  // const { selectMediaDialogState } = useContentStore((state) => state);
 
   // useEffect(() => {
   //   if (contentSheetState.isOpen) {
@@ -81,7 +68,7 @@ export default function FieldSwitch({
           control={form.control}
           name={currentField.physical_name}
           render={({ field }) => (
-            <FormItem className="">
+            <FormItem>
               <FormLabel>{currentField.logical_name}</FormLabel>
               <FormControl>
                 <Input placeholder={currentField.placeholder} {...field} />
@@ -210,113 +197,113 @@ export default function FieldSwitch({
 
     case FieldTypes.MEDIA:
       return (
-        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-          <Label>
-            <div className="flex flex-row justify-center">
-              {currentField.logical_name}
-              {currentField.required && <span className="text-error ml-0.5">*</span>}
-            </div>
-          </Label>
+        <div>Media</div>
+        // <div className="col-span-2">
+        //   <Label>
+        //     <div className="flex flex-row justify-center">
+        //       {currentField.logical_name}
+        //       {currentField.required && <span className="text-error ml-0.5">*</span>}
+        //     </div>
+        //   </Label>
 
-          <input
-            type="hidden"
-            name={currentField.physical_name}
-            value={
-              !selectMediaDialogState.medias[currentField.physical_name]
-                ? []
-                : selectMediaDialogState.medias[currentField.physical_name].map((f) => f.id).join(",")
-            }
-          />
+        //   <input
+        //     type="hidden"
+        //     name={currentField.physical_name}
+        //     value={
+        //       !selectMediaDialogState.medias[currentField.physical_name]
+        //         ? []
+        //         : selectMediaDialogState.medias[currentField.physical_name].map((f) => f.id).join(",")
+        //     }
+        //   />
 
-          <input type="hidden" name={currentField.physical_name} value={[]} />
+        //   <input type="hidden" name={currentField.physical_name} value={[]} />
 
-          {selectMediaDialogState.medias[currentField.physical_name] &&
-          selectMediaDialogState.medias[currentField.physical_name].length > 0 ? (
-            <div className="flex flex-col p-2 space-y-2 rounded-lg bg-gray-94">
-              {selectMediaDialogState.medias[currentField.physical_name]?.map((file) => (
-                <div
-                  key={file.name}
-                  className="flex flex-col w-full p-4 space-y-4 bg-white border rounded-lg border-gray-84"
-                >
-                  <div className="flex flex-row items-center justify-between w-full space-x-2">
-                    <div className="flex flex-row items-center justify-center space-x-2">
-                      <HiOutlinePhoto />
+        //   {selectMediaDialogState.medias[currentField.physical_name] &&
+        //   selectMediaDialogState.medias[currentField.physical_name].length > 0 ? (
+        //     <div className="flex flex-col p-2 space-y-2 rounded-lg bg-gray-94">
+        //       {selectMediaDialogState.medias[currentField.physical_name]?.map((file) => (
+        //         <div
+        //           key={file.name}
+        //           className="flex flex-col w-full p-4 space-y-4 bg-white border rounded-lg border-gray-84"
+        //         >
+        //           <div className="flex flex-row items-center justify-between w-full space-x-2">
+        //             <div className="flex flex-row items-center justify-center space-x-2">
+        //               <HiOutlinePhoto />
 
-                      <p className="text-sm font-medium text-black text-opacity-70">{file.name}</p>
-                    </div>
+        //               <p className="text-sm font-medium text-black text-opacity-70">{file.name}</p>
+        //             </div>
 
-                    <HiXMark
-                      size={16}
-                      className="cursor-pointer stroke-1"
-                      onClick={() => {
-                        selectMediaDialogState.setMedias(
-                          currentField.physical_name,
-                          selectMediaDialogState.medias[currentField.physical_name]?.filter((f) => f.id !== file.id),
-                        );
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <button
-              className="flex flex-col items-center justify-center w-full h-32 bg-white border rounded-lg border-gray-84"
-              type="button"
-              onClick={() => {
-                selectMediaDialogState.setIsOpenAndFieldAndMultiple(
-                  true,
-                  currentField.physical_name,
-                  currentField.multiple_values ?? false,
-                );
-              }}
-            >
-              <HiPlus className="stroke-1 text-gray-40" size={24} />
-              <p className="font-semibold text-gray-40">Carica un file</p>
-            </button>
-          )}
-
-          <InputMessage type="error" error={error} />
-        </div>
+        //             <HiXMark
+        //               size={16}
+        //               className="cursor-pointer stroke-1"
+        //               onClick={() => {
+        //                 selectMediaDialogState.setMedias(
+        //                   currentField.physical_name,
+        //                   selectMediaDialogState.medias[currentField.physical_name]?.filter((f) => f.id !== file.id),
+        //                 );
+        //               }}
+        //             />
+        //           </div>
+        //         </div>
+        //       ))}
+        //     </div>
+        //   ) : (
+        //     <button
+        //       className="flex flex-col items-center justify-center w-full h-32 bg-white border rounded-lg border-gray-84"
+        //       type="button"
+        //       onClick={() => {
+        //         selectMediaDialogState.setIsOpenAndFieldAndMultiple(
+        //           true,
+        //           currentField.physical_name,
+        //           currentField.multiple_values ?? false,
+        //         );
+        //       }}
+        //     >
+        //       <HiPlus className="stroke-1 text-gray-40" size={24} />
+        //       <p className="font-semibold text-gray-40">Carica un file</p>
+        //     </button>
+        //   )}
+        // </div>
       );
 
     case FieldTypes.RELATION: {
-      const isManyToMany = currentField.relation.relation_type === RelationTypes.MANY_TO_MANY;
+      // const isManyToMany = currentField.relation.relation_type === RelationTypes.MANY_TO_MANY;
 
       return (
-        <div>
-          <input
-            type="hidden"
-            name={currentField.physical_name}
-            value={
-              (values[currentField.physical_name] as RelationDataType)?.values &&
-              _.isArray((values[currentField.physical_name] as RelationDataType)?.values)
-                ? (values[currentField.physical_name] as RelationDataType)?.values
-                    .map((element) => element.id)
-                    .join(",")
-                : ""
-            }
-          />
-          <SelectWithFetcher
-            label={currentField.logical_name}
-            url={`/api/${params.projectSlug}/models/${params.slug}/relation/${currentField.id}`}
-            labelFieldName={relation?.physical_name ?? "id"}
-            selected={_getSelectedValues(values[currentField.physical_name], currentField.relation.physical_name)}
-            setSelected={(valuesToAdd) => {
-              setValues({
-                ...values,
-                [currentField.physical_name]: {
-                  label: currentField.relation.physical_name,
-                  values: [...valuesToAdd],
-                },
-              });
-            }}
-            required={currentField.required}
-            multiple={isManyToMany}
-          />
+        <div>relazione</div>
+        // <div>
+        //   <input
+        //     type="hidden"
+        //     name={currentField.physical_name}
+        //     value={
+        //       (values[currentField.physical_name] as RelationDataType)?.values &&
+        //       _.isArray((values[currentField.physical_name] as RelationDataType)?.values)
+        //         ? (values[currentField.physical_name] as RelationDataType)?.values
+        //             .map((element) => element.id)
+        //             .join(",")
+        //         : ""
+        //     }
+        //   />
+        //   <SelectWithFetcher
+        //     label={currentField.logical_name}
+        //     url={`/api/${params.projectSlug}/models/${params.slug}/relation/${currentField.id}`}
+        //     labelFieldName={relation?.physical_name ?? "id"}
+        //     selected={_getSelectedValues(values[currentField.physical_name], currentField.relation.physical_name)}
+        //     setSelected={(valuesToAdd) => {
+        //       setValues({
+        //         ...values,
+        //         [currentField.physical_name]: {
+        //           label: currentField.relation.physical_name,
+        //           values: [...valuesToAdd],
+        //         },
+        //       });
+        //     }}
+        //     required={currentField.required}
+        //     multiple={isManyToMany}
+        //   />
 
-          <InputMessage type="error" error={error} />
-        </div>
+        //   <InputMessage type="error" error={error} />
+        // </div>
       );
     }
 
@@ -325,18 +312,18 @@ export default function FieldSwitch({
   }
 }
 
-type GetSelectedValueType = (relationData: unknown, label: string) => Array<ListElementType>;
+// type GetSelectedValueType = (relationData: unknown, label: string) => Array<ListElementType>;
 
-const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
-  if (!relationData && !(relationData as RelationDataType)?.values) return [];
-  const values = (relationData as RelationDataType).values;
+// const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
+//   if (!relationData && !(relationData as RelationDataType)?.values) return [];
+//   const values = (relationData as RelationDataType).values;
 
-  if (!values) return [];
+//   if (!values) return [];
 
-  const result = values.map((value) => ({
-    id: value.id as number,
-    label: (value.label as string) ?? (value[label] as string),
-  }));
+//   const result = values.map((value) => ({
+//     id: value.id as number,
+//     label: (value.label as string) ?? (value[label] as string),
+//   }));
 
-  return result;
-};
+//   return result;
+// };

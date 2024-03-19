@@ -1,12 +1,12 @@
 import { useFetcher } from "@remix-run/react";
-import { useEffect, useState } from "react";
+// import { useEffect, useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
-import Actions from "~/constants/actions.constants";
-import type { FieldType } from "~/interfaces/fields/field.type";
+// import Actions from "~/constants/actions.constants";
+// import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import useContentStore from "~/store/content.store";
-import { type ServiceResponse } from "~/interfaces/core.type";
+// import { type ServiceResponse } from "~/interfaces/core.type";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "../ui/sheet";
 import { useForm } from "react-hook-form";
 import { Form } from "../ui/form";
@@ -37,7 +37,7 @@ export default function AddContentSheet({ model, children }: Props) {
         }
         return acc;
       },
-      {} as Record<string, unknown>,
+      {} as Record<string, string | number>,
     ),
   });
 
@@ -48,73 +48,12 @@ export default function AddContentSheet({ model, children }: Props) {
     console.log(values);
   }
 
-  const [values, setValues] = useState(getValues(contentSheetState.action, model.fields, contentSheetState.row));
-
-  useEffect(() => {
-    if (contentSheetState.action === Actions.EDIT_CONTENT) {
-      setValues(contentSheetState.row as { [key: string]: unknown });
-    }
-  }, [contentSheetState.action, contentSheetState.row]);
-
-  const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
-  const [formState, setFormState] = useState<{
-    [key: string]: {
-      isLoading: boolean;
-    };
-  }>({});
-
-  useEffect(() => {
-    if (fetcher.state === "idle") {
-      const response = fetcher.data! as ServiceResponse<
-        | {
-            [key: string]: string;
-          }
-        | undefined
-      >;
-
-      if (response) {
-        if (response.success) {
-          contentSheetState.setIsOpenAndAction(false, undefined);
-          handleClose();
-        } else {
-          setErrors(response.data);
-        }
-      }
-    }
-
-    if (fetcher.state === "submitting" || fetcher.state === "loading") {
-      setFormState((currentState) => ({
-        ...currentState,
-        [fetcher.formData?.get("action") as string]: {
-          isLoading: true,
-        },
-      }));
-    } else {
-      setFormState({
-        [Actions.ADD_CONTENT]: {
-          isLoading: false,
-        },
-        [Actions.EDIT_CONTENT]: {
-          isLoading: false,
-        },
-        [Actions.DELETE_CONTENT]: {
-          isLoading: false,
-        },
-      });
-    }
-  }, [fetcher]);
-
-  const handleClose = () => {
-    setValues({});
-    setErrors(undefined);
-  };
-
   return (
     <Sheet
       open={contentSheetState.isOpen}
       onOpenChange={() => {
         contentSheetState.setIsOpenAndAction(false, undefined);
-        handleClose();
+        form.reset();
       }}
     >
       <SheetContent className="w-1/3">
@@ -123,22 +62,24 @@ export default function AddContentSheet({ model, children }: Props) {
         </SheetHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="w-full h-full mt-4">
-            <div className="grid grid-cols-2 gap-y-4 gap-x-2">
-              {model?.fields?.map((field) => (
-                <FieldSwitch
-                  key={field.id}
-                  form={form}
-                  currentField={field}
-                  values={values}
-                  setValues={setValues}
-                  relation={field.relation}
-                  error={errors?.[field.physical_name]}
-                />
-              ))}
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 w-full h-full py-4">
+            <div className="flex flex-col flex-1 w-full mb-4 overflow-y-scroll">
+              <div className="grid grid-cols-2 gap-y-4 gap-x-2">
+                {model?.fields?.map((field) => <FieldSwitch key={field.id} form={form} currentField={field} />)}
+              </div>
             </div>
 
             <SheetFooter>
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  contentSheetState.setIsOpenAndAction(false, undefined);
+                  form.reset();
+                }}
+              >
+                Annulla
+              </Button>
+
               <Button type="submit">Salva</Button>
             </SheetFooter>
           </form>
@@ -222,18 +163,18 @@ export default function AddContentSheet({ model, children }: Props) {
   );
 }
 
-const getValues = (
-  action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
-  fields: Array<FieldType> | undefined,
-  row: { [key: string]: unknown } | undefined,
-) => {
-  if (action !== Actions.EDIT_CONTENT) return {};
-  if (!fields || !row) return {};
+// const getValues = (
+//   action: Actions.ADD_CONTENT | Actions.EDIT_CONTENT | undefined,
+//   fields: Array<FieldType> | undefined,
+//   row: { [key: string]: unknown } | undefined,
+// ) => {
+//   if (action !== Actions.EDIT_CONTENT) return {};
+//   if (!fields || !row) return {};
 
-  const values: { [key: string]: unknown } = {};
-  fields.forEach(
-    (field) => (values[field.physical_name] = action === Actions.EDIT_CONTENT && !!row ? row[field.physical_name] : ""),
-  );
+//   const values: { [key: string]: unknown } = {};
+//   fields.forEach(
+//     (field) => (values[field.physical_name] = action === Actions.EDIT_CONTENT && !!row ? row[field.physical_name] : ""),
+//   );
 
-  return values;
-};
+//   return values;
+// };
