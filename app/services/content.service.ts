@@ -68,6 +68,7 @@ export const addContent: AddContent = async ({ apiKey, model, body }) => {
       return { success: true, data: undefined };
     }
 
+    logger.error({ status: response.status, error: await response.json() });
     throw new Error(Errors.SERVER_ERROR);
   } catch (error) {
     if (error instanceof GenericError) {
@@ -78,7 +79,7 @@ export const addContent: AddContent = async ({ apiKey, model, body }) => {
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { generic: "Si è verificato un errore, riprova più tardi." },
+      data: { root: "Si è verificato un errore, riprova più tardi." },
     };
   }
 };

@@ -1,16 +1,17 @@
 import { useFetcher } from "@remix-run/react";
-// import { useEffect, useState } from "react";
 import type { ModelType } from "~/interfaces/models/model.type";
 import Button from "../core/button";
-// import Actions from "~/constants/actions.constants";
-// import type { FieldType } from "~/interfaces/fields/field.type";
 import FieldSwitch from "./fieldSwitch";
 import useContentStore from "~/store/content.store";
-// import { type ServiceResponse } from "~/interfaces/core.type";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "../ui/sheet";
 import { useForm } from "react-hook-form";
 import { Form } from "../ui/form";
 import { FieldTypes } from "~/data/fields.data";
+import Actions from "~/constants/actions.constants";
+import { useEffect, useState } from "react";
+import { ServiceResponse } from "~/interfaces/core.type";
+import Spinner from "../ui/spinner";
+import dayjs from "dayjs";
 
 type Props = {
   model: ModelType;
@@ -20,6 +21,7 @@ type Props = {
 export default function AddContentSheet({ model, children }: Props) {
   const { contentSheetState } = useContentStore((state) => state);
   const fetcher = useFetcher();
+  const [loading, setLoading] = useState(false);
 
   const form = useForm({
     defaultValues: model.fields?.reduce(
@@ -41,12 +43,58 @@ export default function AddContentSheet({ model, children }: Props) {
     ),
   });
 
-  // 2. Define a submit handler.
   function onSubmit(values: Record<string, unknown>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
     console.log(values);
+
+    const body = new FormData();
+    body.append("action", Actions.ADD_CONTENT);
+    Object.entries(values).forEach(([key, value]) => {
+      const field = model.fields?.find((field) => field.physical_name === key);
+      if (!field) return;
+
+      switch (field.type) {
+        case FieldTypes.TEXT:
+        case FieldTypes.EMAIL:
+        case FieldTypes.HIDDEN_TEXT: {
+          body.append(key, value as string);
+          break;
+        }
+        case FieldTypes.DATE: {
+          body.append(key, dayjs(value as string).format("YYYY-MM-DD"));
+          break;
+        }
+        case FieldTypes.NUMBER:
+        case FieldTypes.DECIMAL_NUMBER: {
+          body.append(key, String(value));
+          break;
+        }
+      }
+    });
+
+    fetcher.submit(body, {
+      method: "POST",
+      encType: "multipart/form-data",
+    });
   }
+
+  useEffect(() => {
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
+      const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
+
+      if (response.success) {
+        contentSheetState.setIsOpenAndAction(false, undefined);
+        form.reset();
+      } else {
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as string, {
+            message: response.data[key],
+          });
+        });
+      }
+    }
+
+    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
+  }, [fetcher]);
 
   return (
     <Sheet
@@ -80,7 +128,7 @@ export default function AddContentSheet({ model, children }: Props) {
                 Annulla
               </Button>
 
-              <Button type="submit">Salva</Button>
+              <Button type="submit">{loading ? <Spinner /> : "Salva"}</Button>
             </SheetFooter>
           </form>
         </Form>
