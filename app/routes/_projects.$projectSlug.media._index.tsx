@@ -5,13 +5,12 @@ import { useLoaderData } from "@remix-run/react";
 import { deleteMedia, getAllMedia, updateMedia, uploadFile } from "~/services/media.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import Button from "~/components/core/button";
 import MediaCard from "~/components/media/mediaCard";
 import useMediaStore from "~/store/media.store";
 import AddMediaDialog from "~/components/media/dialogs/add.media";
 import Actions from "~/constants/actions.constants";
-import { HiTrash } from "react-icons/hi2";
 import EditMediaDialog from "~/components/media/dialogs/edit.media";
+import { Button } from "~/components/ui/button";
 
 type LoaderType = {
   media: Array<MediaType>;
@@ -71,7 +70,7 @@ export const action: ActionFunction = async ({ request, params }) => {
 };
 
 export default function Media() {
-  const { media } = useLoaderData();
+  const { media } = useLoaderData<LoaderType>();
 
   const { mediaDialogState } = useMediaStore((state) => state);
 
@@ -81,22 +80,16 @@ export default function Media() {
         <h3 className="font-semibold leading-none text-black">I tuoi files</h3>
 
         <div className="flex flex-row items-center justify-center space-x-4">
-          <div className="p-2 transition-colors duration-200 rounded-lg cursor-pointer hover:bg-gray-94">
-            <HiTrash size={22} />
-          </div>
-
-          <Button onClick={() => mediaDialogState.setIsOpen(true)}>
-            <span className="text-sm">Carica un file</span>
-          </Button>
+          <Button onClick={() => mediaDialogState.setIsOpen(true)}>Carica un file</Button>
         </div>
       </div>
       <div className="flex flex-row w-full h-full px-8 pb-8">
-        {(media as any).length === 0 ? (
+        {media.length === 0 ? (
           <div className="flex items-center justify-center w-full h-full">Non è stato caricato nessun file.</div>
         ) : (
           <div className="grid w-full grid-cols-4 gap-4">
-            {(media as any).map((m: MediaType) => (
-              <MediaCard key={m.id} media={m} />
+            {media.map((m) => (
+              <MediaCard key={m.id} media={m as unknown as MediaType} />
             ))}
           </div>
         )}

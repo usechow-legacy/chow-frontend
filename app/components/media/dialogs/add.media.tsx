@@ -109,7 +109,7 @@ export default function AddMediaDialog({ action }: Props) {
             />
 
             {selectedFile && Array.from(selectedFile).length > 0 && (
-              <div className="space-y-2 overflow-scroll max-h-64">
+              <div className="mt-4 space-y-2 overflow-scroll max-h-64">
                 {Array.from(selectedFile).map((file) => (
                   <div
                     key={file.name}
