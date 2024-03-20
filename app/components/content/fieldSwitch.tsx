@@ -15,9 +15,21 @@ import { UseFormReturn } from "react-hook-form";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { cn } from "~/lib/utils";
-import { CalendarIcon } from "@radix-ui/react-icons";
+import { CalendarIcon, PlusIcon } from "@radix-ui/react-icons";
 import { Calendar } from "../ui/calendar";
 import { format } from "date-fns";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../ui/dialog";
+import useMediaStore from "~/store/media.store";
+import dayjs from "dayjs";
+import { Muted, Paragraph } from "../typography";
 
 // type ListElementType = {
 //   id: number;
@@ -35,6 +47,8 @@ type Props = {
 };
 
 export default function FieldSwitch({ form, currentField }: Props) {
+  const { files } = useMediaStore((state) => state);
+
   // const params = useParams();
 
   // const { selectMediaDialogState } = useContentStore((state) => state);
@@ -73,6 +87,7 @@ export default function FieldSwitch({ form, currentField }: Props) {
               <FormControl>
                 <Input placeholder={currentField.placeholder} {...field} />
               </FormControl>
+
               <FormMessage />
             </FormItem>
           )}
@@ -195,76 +210,94 @@ export default function FieldSwitch({ form, currentField }: Props) {
         />
       );
 
-    case FieldTypes.MEDIA:
+    case FieldTypes.MEDIA: {
+      const selectedFiles =
+        (form.watch(currentField.physical_name) as string) &&
+        (form.watch(currentField.physical_name) as string).length > 0
+          ? (form.watch(currentField.physical_name) as string)?.split(",")
+          : [];
+
       return (
-        <div>Media</div>
-        // <div className="col-span-2">
-        //   <Label>
-        //     <div className="flex flex-row justify-center">
-        //       {currentField.logical_name}
-        //       {currentField.required && <span className="text-error ml-0.5">*</span>}
-        //     </div>
-        //   </Label>
+        <Dialog>
+          <DialogTrigger className="col-span-2">
+            <FormField
+              control={form.control}
+              name={currentField.physical_name}
+              render={({ field }) => (
+                <FormItem className="flex flex-col items-start mt-1">
+                  <FormLabel>{currentField.logical_name}</FormLabel>
+                  <FormControl>
+                    <Button variant="outline" className="flex w-full py-8 space-x-1">
+                      {field.value ? (
+                        <span>{(field.value as string).split(",").length} file selezionati</span>
+                      ) : (
+                        <>
+                          <PlusIcon />
+                          <span>Seleziona un file</span>
+                        </>
+                      )}
+                    </Button>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </DialogTrigger>
 
-        //   <input
-        //     type="hidden"
-        //     name={currentField.physical_name}
-        //     value={
-        //       !selectMediaDialogState.medias[currentField.physical_name]
-        //         ? []
-        //         : selectMediaDialogState.medias[currentField.physical_name].map((f) => f.id).join(",")
-        //     }
-        //   />
+          <DialogContent className="w-2/3 gap-0 max-w-none">
+            <DialogHeader>
+              <DialogTitle>I tuoi media</DialogTitle>
+              <DialogDescription>Seleziona uno o più file da associare a questo campo</DialogDescription>
+            </DialogHeader>
 
-        //   <input type="hidden" name={currentField.physical_name} value={[]} />
+            {files.length === 0 ? (
+              <div className="flex items-center justify-center w-full h-48">Non è stato caricato nessun file.</div>
+            ) : (
+              <div className="grid grid-cols-3 mt-4 overflow-scroll overflow-y-auto max-h-96 gap-x-4 gap-y-6">
+                {files.map((file) => (
+                  <div
+                    key={file.id}
+                    className={`flex p-4 space-y-2 cursor-pointer flex-col w-full rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground  ${selectedFiles.includes(file.id.toString()) ? "border-primary" : ""}`}
+                    onClick={() => {
+                      if (currentField.multiple_values) {
+                        if (selectedFiles.includes(file.id.toString())) {
+                          const index = selectedFiles.indexOf(file.id.toString());
+                          selectedFiles.splice(index, 1);
+                        } else {
+                          selectedFiles.push(file.id.toString());
+                        }
+                      } else {
+                        selectedFiles.splice(0, selectedFiles.length, file.id.toString());
+                      }
 
-        //   {selectMediaDialogState.medias[currentField.physical_name] &&
-        //   selectMediaDialogState.medias[currentField.physical_name].length > 0 ? (
-        //     <div className="flex flex-col p-2 space-y-2 rounded-lg bg-gray-94">
-        //       {selectMediaDialogState.medias[currentField.physical_name]?.map((file) => (
-        //         <div
-        //           key={file.name}
-        //           className="flex flex-col w-full p-4 space-y-4 bg-white border rounded-lg border-gray-84"
-        //         >
-        //           <div className="flex flex-row items-center justify-between w-full space-x-2">
-        //             <div className="flex flex-row items-center justify-center space-x-2">
-        //               <HiOutlinePhoto />
+                      console.log(currentField);
 
-        //               <p className="text-sm font-medium text-black text-opacity-70">{file.name}</p>
-        //             </div>
+                      form.setValue(currentField.physical_name, selectedFiles.join(","));
+                    }}
+                  >
+                    <img
+                      src={file.url}
+                      alt={file.name}
+                      className="object-contain rounded-md aspect-video bg-zinc-100"
+                    />
 
-        //             <HiXMark
-        //               size={16}
-        //               className="cursor-pointer stroke-1"
-        //               onClick={() => {
-        //                 selectMediaDialogState.setMedias(
-        //                   currentField.physical_name,
-        //                   selectMediaDialogState.medias[currentField.physical_name]?.filter((f) => f.id !== file.id),
-        //                 );
-        //               }}
-        //             />
-        //           </div>
-        //         </div>
-        //       ))}
-        //     </div>
-        //   ) : (
-        //     <button
-        //       className="flex flex-col items-center justify-center w-full h-32 bg-white border rounded-lg border-gray-84"
-        //       type="button"
-        //       onClick={() => {
-        //         selectMediaDialogState.setIsOpenAndFieldAndMultiple(
-        //           true,
-        //           currentField.physical_name,
-        //           currentField.multiple_values ?? false,
-        //         );
-        //       }}
-        //     >
-        //       <HiPlus className="stroke-1 text-gray-40" size={24} />
-        //       <p className="font-semibold text-gray-40">Carica un file</p>
-        //     </button>
-        //   )}
-        // </div>
+                    <div className="overflow-hidden">
+                      <Paragraph>{file.name}</Paragraph>
+                      <Muted>{dayjs(file.created_at).format("DD MMM YYYY")}</Muted>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <DialogFooter className="mt-4">
+              <Button variant="outline">Annulla</Button>
+              {files.length > 0 && <Button>Seleziona</Button>}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       );
+    }
 
     case FieldTypes.RELATION: {
       // const isManyToMany = currentField.relation.relation_type === RelationTypes.MANY_TO_MANY;

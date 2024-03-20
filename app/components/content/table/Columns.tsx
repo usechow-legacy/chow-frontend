@@ -15,6 +15,7 @@ import { FieldTypes } from "~/data/fields.data";
 import { FieldType } from "~/interfaces/fields/field.type";
 import { MediaType } from "~/interfaces/media.type";
 import { ModelType } from "~/interfaces/models/model.type";
+import { Badge } from "~/components/ui/badge";
 
 export type GetColumns = (model: ModelType) => ColumnDef<unknown>[];
 
@@ -140,14 +141,14 @@ const getCellValue = (row: Row<unknown>, model: ModelType, field: FieldType) => 
     }
 
     case FieldTypes.MEDIA: {
-      const [media] = value as Array<MediaType>;
-      if (!media) {
+      const media = value as Array<MediaType>;
+      if (!media || !media.length) {
         return "Media non presente";
       }
 
       return (
-        <div className="w-24 h-10">
-          <img className="object-contain w-full h-full rounded-md" src={media.url} alt={media.description} />
+        <div className="flex items-center w-24 h-10">
+          <Badge variant="secondary">{`${media.length} media`}</Badge>
         </div>
       );
     }
