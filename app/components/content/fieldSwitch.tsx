@@ -1,14 +1,5 @@
-// import { type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
-// import SelectWithFetcher from "./selectWithFetcher";
-// import { useParams } from "@remix-run/react";
-// import { Label } from "../core/label";
-// import useContentStore from "~/store/content.store";
-// import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
-// import InputMessage from "../ui/inputMessage";
-// import { RelationTypes } from "~/constants/relationTypes.constants";
-// import _ from "lodash";
 import { Input } from "../ui/input";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { UseFormReturn } from "react-hook-form";
@@ -30,50 +21,16 @@ import {
 import useMediaStore from "~/store/media.store";
 import dayjs from "dayjs";
 import { Muted, Paragraph } from "../typography";
-
-// type ListElementType = {
-//   id: number;
-//   label: string;
-// };
-
-// type RelationDataType = {
-//   label: string;
-//   values: Array<{ [key: string]: unknown }>;
-// };
+import RelationCombobox from "./relation-combobox";
 
 type Props = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   form: UseFormReturn<Record<string, string | number>, any, undefined>;
   currentField: FieldType;
 };
 
 export default function FieldSwitch({ form, currentField }: Props) {
   const { files } = useMediaStore((state) => state);
-
-  // const params = useParams();
-
-  // const { selectMediaDialogState } = useContentStore((state) => state);
-
-  // useEffect(() => {
-  //   if (contentSheetState.isOpen) {
-  //     selectMediaDialogState.setMedias(field.physical_name, values[field.physical_name] as Array<MediaType>);
-  //   } else {
-  //     selectMediaDialogState.setMedias(field.physical_name, []);
-  //   }
-  // }, [contentSheetState.isOpen]);
-
-  // useEffect(() => {
-  //   if (richTextEditorDialogState.isOpen) {
-  //     if (
-  //       field.type === FieldTypes.FORMATTED_TEXT &&
-  //       contentSheetState.action === Actions.EDIT_CONTENT &&
-  //       values[field.physical_name]
-  //     ) {
-  //       richTextEditorDialogState.setText(field.physical_name, values[field.physical_name] as string);
-  //     }
-  //   } else {
-  //     richTextEditorDialogState.setText(field.physical_name, "");
-  //   }
-  // }, [richTextEditorDialogState.isOpen]);
 
   switch (currentField.type) {
     case FieldTypes.TEXT:
@@ -300,63 +257,10 @@ export default function FieldSwitch({ form, currentField }: Props) {
     }
 
     case FieldTypes.RELATION: {
-      // const isManyToMany = currentField.relation.relation_type === RelationTypes.MANY_TO_MANY;
-
-      return (
-        <div>relazione</div>
-        // <div>
-        //   <input
-        //     type="hidden"
-        //     name={currentField.physical_name}
-        //     value={
-        //       (values[currentField.physical_name] as RelationDataType)?.values &&
-        //       _.isArray((values[currentField.physical_name] as RelationDataType)?.values)
-        //         ? (values[currentField.physical_name] as RelationDataType)?.values
-        //             .map((element) => element.id)
-        //             .join(",")
-        //         : ""
-        //     }
-        //   />
-        //   <SelectWithFetcher
-        //     label={currentField.logical_name}
-        //     url={`/api/${params.projectSlug}/models/${params.slug}/relation/${currentField.id}`}
-        //     labelFieldName={relation?.physical_name ?? "id"}
-        //     selected={_getSelectedValues(values[currentField.physical_name], currentField.relation.physical_name)}
-        //     setSelected={(valuesToAdd) => {
-        //       setValues({
-        //         ...values,
-        //         [currentField.physical_name]: {
-        //           label: currentField.relation.physical_name,
-        //           values: [...valuesToAdd],
-        //         },
-        //       });
-        //     }}
-        //     required={currentField.required}
-        //     multiple={isManyToMany}
-        //   />
-
-        //   <InputMessage type="error" error={error} />
-        // </div>
-      );
+      return <RelationCombobox form={form} currentField={currentField} />;
     }
 
     default:
       return <div>Non supportato</div>;
   }
 }
-
-// type GetSelectedValueType = (relationData: unknown, label: string) => Array<ListElementType>;
-
-// const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
-//   if (!relationData && !(relationData as RelationDataType)?.values) return [];
-//   const values = (relationData as RelationDataType).values;
-
-//   if (!values) return [];
-
-//   const result = values.map((value) => ({
-//     id: value.id as number,
-//     label: (value.label as string) ?? (value[label] as string),
-//   }));
-
-//   return result;
-// };

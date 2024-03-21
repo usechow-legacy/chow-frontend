@@ -24,20 +24,20 @@ export const getRelationData: GetRelationData = async ({ apiKey, id }) => {
         "x-api-key": apiKey,
       },
     });
+    const data = await response.json();
 
-    if (response.status !== 200) {
-      console.log(response.status);
-      throw new Error("SERVER_ERROR");
+    if (response.status === 200) {
+      return { success: true, data };
     }
 
-    const data = await response.json();
-    return { success: true, data };
+    logger.error({ status: response.status, error: data });
+    throw new Error("SERVER_ERROR");
   } catch (error) {
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
 
-    console.log({ message: `getRelationData: ${apiKey}`, error });
+    logger.error({ message: `getRelationData: ${apiKey}`, error });
     return { success: false, error: Errors.SERVER_ERROR, data: error };
   }
 };

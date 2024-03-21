@@ -32,7 +32,8 @@ export default function AddContentSheet({ model, children }: Props) {
           field.type === FieldTypes.HIDDEN_TEXT ||
           field.type === FieldTypes.DATE ||
           field.type === FieldTypes.FORMATTED_TEXT ||
-          field.type === FieldTypes.MEDIA
+          field.type === FieldTypes.MEDIA ||
+          field.type === FieldTypes.RELATION
         ) {
           acc[field.physical_name as string] = "";
         } else if (field.type === FieldTypes.NUMBER || field.type === FieldTypes.DECIMAL_NUMBER) {
@@ -57,7 +58,8 @@ export default function AddContentSheet({ model, children }: Props) {
         case FieldTypes.TEXT:
         case FieldTypes.EMAIL:
         case FieldTypes.HIDDEN_TEXT:
-        case FieldTypes.MEDIA: {
+        case FieldTypes.MEDIA:
+        case FieldTypes.RELATION: {
           body.append(key, value as string);
           break;
         }
