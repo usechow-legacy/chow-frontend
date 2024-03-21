@@ -4,12 +4,13 @@ import { FieldType } from "~/interfaces/fields/field.type";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { cn } from "~/lib/utils";
-import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, CheckIcon, MinusIcon } from "@radix-ui/react-icons";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command";
 import { useEffect, useState } from "react";
 import { useFetcher, useParams } from "@remix-run/react";
 import { ServiceResponse } from "~/interfaces/core.type";
 import { RelationTypes } from "~/constants/relationTypes.constants";
+import { Muted } from "../typography";
 
 type Item = { value: string; label: string };
 
@@ -75,6 +76,37 @@ export default function RelationCombobox({ form, currentField }: Props) {
                 </Button>
               </FormControl>
             </PopoverTrigger>
+
+            {isMultiple && (
+              <div className="h-[130px] space-y-2 overflow-scroll">
+                {selectedItems &&
+                  selectedItems?.split(",") &&
+                  selectedItems
+                    ?.split(",")
+                    .filter((item) => item !== "")
+                    .map((id) => (
+                      <div
+                        key={id}
+                        className="flex flex-row items-center justify-between w-full px-2 border rounded-md border-muted"
+                      >
+                        <Muted>{items.find((item) => item.value.toString() === id)?.label}</Muted>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          type="button"
+                          onClick={() => {
+                            const set = new Set(selectedItems?.split(","));
+                            set.delete(id);
+                            set.delete("");
+                            form.setValue(currentField.physical_name, Array.from(set).join(","));
+                          }}
+                        >
+                          <MinusIcon />
+                        </Button>
+                      </div>
+                    ))}
+              </div>
+            )}
 
             <PopoverContent className="w-full p-0">
               <Command>
