@@ -9,6 +9,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { useEffect, useState } from "react";
 import { useFetcher, useParams } from "@remix-run/react";
 import { ServiceResponse } from "~/interfaces/core.type";
+import { RelationTypes } from "~/constants/relationTypes.constants";
 
 type Item = { value: string; label: string };
 
@@ -24,6 +25,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState<Array<Item>>([]);
   const selectedItems = form.watch(currentField.physical_name) as string;
+  const isMultiple = currentField.relation.relation_type === RelationTypes.MANY_TO_MANY;
 
   useEffect(() => {
     if (items.length === 0) {
@@ -68,7 +70,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
                   role="combobox"
                   className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
                 >
-                  Seleziona elemento
+                  {getTriggerLabel(selectedItems, items)}
                   <CaretSortIcon className="w-4 h-4 ml-2 opacity-50 shrink-0" />
                 </Button>
               </FormControl>
@@ -86,8 +88,12 @@ export default function RelationCombobox({ form, currentField }: Props) {
                         value={item.value.toString()}
                         key={item.value}
                         onSelect={() => {
-                          const set = new Set(selectedItems.split(","));
+                          if (!isMultiple) {
+                            form.setValue(currentField.physical_name, item.value.toString());
+                            return;
+                          }
 
+                          const set = new Set(selectedItems?.split(","));
                           // Toggle item
                           if (set.has(item.value.toString())) {
                             set.delete(item.value.toString());
@@ -104,7 +110,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
                         <CheckIcon
                           className={cn(
                             "ml-auto h-4 w-4",
-                            new Set(selectedItems.split("")).has(item.value.toString()) ? "opacity-100" : "opacity-0",
+                            new Set(selectedItems?.split("")).has(item.value.toString()) ? "opacity-100" : "opacity-0",
                           )}
                         />
                       </CommandItem>
@@ -120,3 +126,22 @@ export default function RelationCombobox({ form, currentField }: Props) {
     />
   );
 }
+
+const getTriggerLabel = (selectedItems: string, items: Array<Item>) => {
+  if (!selectedItems) {
+    return "Seleziona elemento";
+  }
+
+  const selectedItemsArrey = selectedItems?.split(",");
+  selectedItemsArrey?.filter((item) => item !== "");
+
+  if (!selectedItemsArrey || selectedItemsArrey.length === 0) {
+    return "Seleziona elemento";
+  }
+
+  if (selectedItemsArrey.length === 1) {
+    return items.find((item) => item.value.toString() === selectedItemsArrey[0])?.label;
+  }
+
+  return `${selectedItemsArrey.length} elementi selezionati`;
+};
