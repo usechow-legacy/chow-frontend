@@ -62,7 +62,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
       name={currentField.physical_name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>Seleziona</FormLabel>
+          <FormLabel>{currentField.logical_name}</FormLabel>
           <Popover>
             <PopoverTrigger asChild className="w-full">
               <FormControl>
