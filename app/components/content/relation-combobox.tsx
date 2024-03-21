@@ -78,7 +78,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
             </PopoverTrigger>
 
             {isMultiple && (
-              <div className="h-[130px] space-y-2 overflow-scroll">
+              <div className="max-h-[130px] space-y-2 overflow-scroll">
                 {selectedItems &&
                   selectedItems?.split(",") &&
                   selectedItems
