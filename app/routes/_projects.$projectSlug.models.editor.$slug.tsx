@@ -97,7 +97,7 @@ export default function Model() {
 
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between px-8 py-6 border-b">
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-muted">
         <div className="flex flex-col">
           <div className="flex flex-row items-baseline space-x-2">
             <Heading>{model.logical_name}</Heading>

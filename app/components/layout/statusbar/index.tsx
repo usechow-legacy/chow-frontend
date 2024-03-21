@@ -45,7 +45,7 @@ export default function Statusbar({ user, projects }: Props) {
   }, []);
 
   return (
-    <div className="flex flex-row items-center justify-between px-4 py-3 border-b border-gray-94">
+    <div className="flex flex-row items-center justify-between px-4 py-3 border-b border-muted">
       <div className="flex flex-row items-center space-x-4">
         <div className="cursor-pointer" onClick={() => navigate("/")}>
           <Heading>chow</Heading>

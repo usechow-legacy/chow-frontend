@@ -113,7 +113,7 @@ export default function AddMediaDialog({ action }: Props) {
                 {Array.from(selectedFile).map((file) => (
                   <div
                     key={file.name}
-                    className="flex flex-col w-full px-4 py-2 space-y-4 border rounded-lg border-gray-84"
+                    className="flex flex-col w-full px-4 py-2 space-y-4 border rounded-lg border-muted"
                   >
                     <div className="flex flex-row items-center justify-between w-full space-x-2">
                       <div>

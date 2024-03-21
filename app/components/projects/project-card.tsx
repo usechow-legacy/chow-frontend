@@ -17,7 +17,7 @@ export default function ProjectCard({ project }: Props) {
 
   return (
     <Link to={`${project.physicalName}/models/content`}>
-      <Card>
+      <Card className="border-muted">
         <CardHeader>
           <CardTitle>
             <img src={project.logo.path} alt={project.logicalName} className="h-10" />

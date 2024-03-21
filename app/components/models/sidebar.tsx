@@ -22,7 +22,7 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
   const { sectionDialogState, modelDialogState, deleteSectionDialogState } = useEditorState((state) => state);
 
   return (
-    <div className="h-full px-4 pt-4 border-r border-r-gray-94 w-96">
+    <div className="h-full px-4 pt-4 border-r border-r-muted w-96">
       <div className="flex flex-row items-center justify-between">
         <Heading>{title}</Heading>
         {!isContent && (

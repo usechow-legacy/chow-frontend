@@ -97,11 +97,11 @@ export default function ContentEditor() {
 
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-muted">
         <div className="flex flex-col space-y-3">
           <div className="flex flex-row items-baseline space-x-2">
             <h3 className="font-semibold leading-none text-black">{page.logical_name}</h3>
-            <h4 className="text-sm leading-none text-gray-84">#{page.physical_name}</h4>
+            <h4 className="text-sm leading-none text-muted">#{page.physical_name}</h4>
           </div>
           <p className="text-black text-opacity-70">{page.description}</p>
         </div>

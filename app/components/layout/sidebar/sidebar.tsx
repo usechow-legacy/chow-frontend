@@ -9,7 +9,7 @@ type Props = {
 
 export default function Sidebar({ project }: Props) {
   return (
-    <div className="inline-block h-full border-r border-gray-94">
+    <div className="inline-block h-full border-r border-muted">
       <div className="flex flex-col justify-between h-full px-4 py-6">
         <div className="flex flex-col space-y-8">
           <NavLink to={`/${project.physicalName}/models`}>
