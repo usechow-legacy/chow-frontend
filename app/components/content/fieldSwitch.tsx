@@ -22,6 +22,7 @@ import useMediaStore from "~/store/media.store";
 import dayjs from "dayjs";
 import { Muted, Paragraph } from "../typography";
 import RelationCombobox from "./relation-combobox";
+import RichTextEditorDialog from "./rich-text-editor.dialog";
 
 type Props = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,29 +53,7 @@ export default function FieldSwitch({ form, currentField }: Props) {
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      return (
-        <div>Testo formattato</div>
-        // <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-        //   <input
-        //     type="hidden"
-        //     name={field.physical_name}
-        //     value={richTextEditorDialogState.text[field.physical_name] || ""}
-        //   />
-        //   <Label>
-        //     {field.logical_name}
-        //     {field.required && <span className="text-error ml-0.5">*</span>}
-        //   </Label>
-        //   <button
-        //     type="button"
-        //     className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
-        //     onClick={() => {
-        //       richTextEditorDialogState.setIsOpenAndFieldPhysicalName(true, field.physical_name);
-        //     }}
-        //   >
-        //     Apri editor
-        //   </button>
-        // </div>
-      );
+      return <RichTextEditorDialog form={form} currentField={currentField} />;
 
     case FieldTypes.EMAIL:
       return (
