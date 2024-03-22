@@ -20,5 +20,6 @@
     "react/react-in-jsx-scope": "off",
     "padded-blocks": ["error", "never"],
     "no-extra-semi": "error",
+    "react/prop-types": "off",
   },
 }

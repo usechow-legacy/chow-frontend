@@ -4,7 +4,7 @@ import { sendInvite } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { validateEmail } from "~/utils/validation";
 
-export const action: ActionFunction = async ({ request, params }) => {
+export const action: ActionFunction = async ({ request }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const body = await request.formData();
   const action = body.get("action");
@@ -14,7 +14,7 @@ export const action: ActionFunction = async ({ request, params }) => {
       const project = body.get("project");
       const email = body.get("email");
 
-      const emailValidation = validateEmail(email as string);
+      const emailValidation = validateEmail((email as string) || "");
 
       if (emailValidation) {
         return {

@@ -1,140 +1,151 @@
+import { ReloadIcon } from "@radix-ui/react-icons";
 import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { HiArrowPath } from "react-icons/hi2";
 import slugify from "slugify";
-import Button from "~/components/core/button";
-import Dialog from "~/components/core/dialog";
-import Input from "~/components/core/input";
-import InputMessage from "~/components/ui/inputMessage";
+import { Button } from "~/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "~/components/ui/input";
 import Actions from "~/constants/actions.constants";
 import { ServiceResponse } from "~/interfaces/core.type";
 import useEditorState from "~/store/editor.store";
 import { generateRandomSmallHash } from "~/utils";
+import Spinner from "~/components/ui/spinner";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
+import { AddSectionSchemaType, addSectionSchema } from "~/schemas/section.schema";
 
-export default function SectionDialog() {
+type Props = {
+  value?: string;
+  setValue?: (value: string) => void;
+};
+
+export default function SectionDialog({ value, setValue }: Props) {
   const fetcher = useFetcher();
   const { sectionDialogState } = useEditorState((state) => state);
+  const [loading, setLoading] = useState(false);
 
-  const [errors, setErrors] = useState<{ [key: string]: string } | undefined>();
-
-  const [values, setValues] = useState({
-    logical_name: "",
-    physical_name: "",
+  const form = useForm<AddSectionSchemaType>({
+    resolver: zodResolver(addSectionSchema),
+    defaultValues: {
+      logicalName: value || "",
+      physicalName: "",
+    },
   });
 
+  const logicalName = form.watch("logicalName");
+
   useEffect(() => {
-    setValues({
-      ...values,
-      physical_name: slugify(values.logical_name.toLowerCase(), "_"),
+    if (logicalName) {
+      form.setValue("physicalName", slugify(logicalName.toLowerCase(), "_"));
+    }
+  }, [logicalName]);
+
+  function onSubmit(values: AddSectionSchemaType) {
+    const body = new FormData();
+    body.append("logical_name", values.logicalName);
+    body.append("physical_name", values.physicalName);
+    body.append("section_for", sectionDialogState.type);
+    body.append("action", Actions.ADD_SECTION);
+
+    fetcher.submit(body, {
+      method: "POST",
+      encType: "multipart/form-data",
     });
-    setErrors(undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values.logical_name]);
+  }
 
   useEffect(() => {
     if (fetcher && fetcher.data && fetcher.state === "idle") {
-      const response = fetcher.data as ServiceResponse<unknown>;
+      const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
 
       if (response.success) {
+        if (setValue) {
+          setValue(response.data.physical_name);
+        }
         sectionDialogState.setOpenAndType(false, "");
+        form.reset();
       } else {
-        setErrors({ ...response.data! });
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "logicalName" | "physicalName" | "root", {
+            message: response.data[key],
+          });
+        });
       }
     }
+
+    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
   }, [fetcher]);
 
   return (
-    <Dialog title="Aggiungi una nuova sezione" dialogState={sectionDialogState}>
-      <fetcher.Form method="POST" className="space-y-6">
-        <div className="flex flex-col space-y-2 mt-4">
-          <div className="flex flex-row space-x-4">
-            <div className="w-60">
-              <Input
-                name="logical_name"
-                type="text"
-                label="Nome"
-                placeholder="Blog"
-                value={values.logical_name}
-                setValue={(value) =>
-                  setValues({ ...values, logical_name: value })
-                }
-              />
-            </div>
-            <div className="w-60">
-              <Input
-                name="physical_name_generator"
-                type="text"
-                label="Identificatore"
-                placeholder="@blog"
-                disabled
-                value={values.physical_name}
-                setValue={(value) =>
-                  setValues({ ...values, physical_name: value })
-                }
-                action={
-                  <HiArrowPath
-                    size={14}
-                    className="cursor-pointer text-black"
-                    onClick={() => {
-                      if (values.logical_name === "") return;
-                      if (errors) setErrors(undefined);
-                      setValues({
-                        ...values,
-                        physical_name: slugify(
-                          `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
-                          "_"
-                        ),
-                      });
-                    }}
-                  />
-                }
-              />
+    <Dialog open={sectionDialogState.isOpen} onOpenChange={(value) => sectionDialogState.setIsOpen(value)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Aggiungi una nuova sezione</DialogTitle>
+        </DialogHeader>
 
-              <input
-                type="hidden"
-                name="section_for"
-                value={sectionDialogState.type}
-              />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <FormField
+              control={form.control}
+              name="logicalName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Blog" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-              <input
-                type="hidden"
-                name="physical_name"
-                value={values.physical_name}
-              />
-            </div>
-          </div>
+            <FormField
+              control={form.control}
+              name="physicalName"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Identificatore</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input className="pr-9" placeholder="acme_project" disabled {...field} />
 
-          {errors?.logicalName && (
-            <div>
-              <InputMessage error={errors?.logicalName} type="error" />
-            </div>
-          )}
-        </div>
+                      <ReloadIcon
+                        className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
+                        onClick={() => {
+                          if (logicalName === "") return;
+                          form.setValue(
+                            "physicalName",
+                            slugify(`${logicalName.toLowerCase()}_${generateRandomSmallHash()}`, "_"),
+                          );
+                        }}
+                      />
+                    </div>
+                  </FormControl>
+                  <FormDescription>Identificatore del progetto, viene generato in automatico</FormDescription>
+                  <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+                </FormItem>
+              )}
+            />
 
-        <div className="flex flex-row justify-end space-x-4">
-          <div>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => sectionDialogState.setOpenAndType(false, "")}
-            >
-              Annulla
-            </Button>
-          </div>
-          <div>
-            <Button
-              name="action"
-              value={Actions.ADD_SECTION}
-              loading={
-                fetcher.state === "loading" || fetcher.state === "submitting"
-              }
-              type="submit"
-            >
-              Salva
-            </Button>
-          </div>
-        </div>
-      </fetcher.Form>
+            <DialogFooter className="mt-4">
+              <div className="flex flex-row justify-end space-x-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    sectionDialogState.setOpenAndType(false, "");
+                    form.reset();
+                  }}
+                >
+                  Annulla
+                </Button>
+
+                <Button type="submit">{loading ? <Spinner /> : "Aggiungi"}</Button>
+              </div>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
     </Dialog>
   );
 }

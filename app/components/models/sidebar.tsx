@@ -1,7 +1,14 @@
+import { useLocation } from "@remix-run/react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import type { SectionType } from "~/interfaces/models/section.type";
 import EditorChip from "./editor/chip/chip";
-import EditorSection from "./editor/section/section";
 import useEditorState from "~/store/editor.store";
+import SectionModel from "./editor/section/model";
+import { Heading, Muted } from "../typography";
+import { Button } from "../ui/button";
+import { PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import SectionDialog from "./editor/dialogs/section.dialog";
+import Actions from "~/constants/actions.constants";
 
 type Props = {
   title: string;
@@ -10,44 +17,104 @@ type Props = {
   isContent?: boolean;
 };
 
-export default function ModelsSidebar({
-  title,
-  sections,
-  type,
-  isContent = false,
-}: Props) {
-  const { sectionDialogState } = useEditorState((state) => state);
+export default function ModelsSidebar({ title, sections, type, isContent = false }: Props) {
+  const location = useLocation();
+  const { sectionDialogState, modelDialogState, deleteSectionDialogState } = useEditorState((state) => state);
 
   return (
-    <div className="h-full px-4 border-r pt-7 border-r-gray-94 w-96">
-      <h3 className="font-semibold leading-none text-black">{title}</h3>
+    <div className="h-full px-4 pt-4 border-r border-r-muted w-96">
+      <div className="flex flex-row items-center justify-between">
+        <Heading>{title}</Heading>
+        {!isContent && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="flex flex-row items-center justify-center gap-1.5"
+            onClick={() => {
+              modelDialogState.setIsOpenAndAction(true, Actions.ADD_MODEL);
+            }}
+          >
+            <PlusIcon />
+            <span>Aggiungi modello</span>
+          </Button>
+        )}
+      </div>
       <div className="h-3" />
       {type === "models" && <EditorChip type={type} />}
       <div className="h-6" />
       <div className="flex flex-col w-full">
-        {sections
-          .filter((section) => section.section_for === type.slice(0, -1))
-          .map(({ id, logical_name, content }) => (
-            <div key={id}>
-              <EditorSection
-                section={id}
-                label={logical_name}
-                models={content}
-                type={type}
-                isContent={isContent}
-              />
-              <div className="w-full h-px my-6 bg-gray-94" />
-            </div>
-          ))}
+        {sections && sections.length > 0
+          ? sections
+              .filter((section) => section.section_for === type.slice(0, -1))
+              .map(({ id, logical_name, content }) => (
+                <div key={id}>
+                  <Accordion type="single" collapsible defaultValue="item-1">
+                    <AccordionItem value={`item-${id}`} className="border-none">
+                      <AccordionTrigger className="py-2.5 hover:no-underline">
+                        <div className="flex flex-row items-center w-full">
+                          <span>{logical_name}</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        {content ? (
+                          content.map((section) => (
+                            <SectionModel
+                              key={section.id}
+                              label={section.logical_name}
+                              slug={_getSlug(type, location.pathname, section.physical_name)}
+                            />
+                          ))
+                        ) : (
+                          <div className="flex items-center justify-center">
+                            {isContent ? (
+                              <Muted>Nessun modello presente</Muted>
+                            ) : (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="mt-2 gap-x-1"
+                                onClick={() => deleteSectionDialogState.setOpenAndId(true, id)}
+                              >
+                                <TrashIcon />
+                                <span>Rimuovi sezione</span>
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </div>
+              ))
+          : isContent && (
+              <div className="flex items-center justify-center w-full">
+                <Muted>Nessuna sezione presente</Muted>
+              </div>
+            )}
         {!isContent && (
-          <button
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-2 gap-x-1"
             onClick={() => sectionDialogState.setOpenAndType(true, type)}
-            className="py-1 text-center transition-colors bg-white border rounded border-gray-94 hover:bg-gray-94 hover:bg-opacity-50"
           >
-            Crea sezione
-          </button>
+            <PlusIcon />
+            Aggiungi una sezione
+          </Button>
         )}
       </div>
+
+      <SectionDialog />
     </div>
   );
 }
+
+const _getSlug = (type: "models" | "pages", pathname: string, physicalName: string) => {
+  const splittedPathname = pathname.split("/");
+
+  if (type === "models") {
+    return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${splittedPathname[3]}/${physicalName}`;
+  } else {
+    return `${splittedPathname[0]}/${splittedPathname[1]}/${splittedPathname[2]}/${physicalName}`;
+  }
+};

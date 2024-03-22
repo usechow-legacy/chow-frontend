@@ -4,7 +4,6 @@ import GenericError from "~/errors";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
 import logger from "~/utils/logger";
-import { executeValidation, validateFile, validateString } from "~/validations/core.validation";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
 
@@ -81,43 +80,9 @@ export type AddProjectType = (
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
-  const logo = body.get("file") as File;
+  const logo = body.get("logo") as File;
 
   try {
-    const fieldErrors = {
-      name: validateString(logical_name, {
-        required: { value: true, message: "Inserisci il nome del progetto." },
-        minLength: {
-          value: 3,
-          message: "Il nome del progetto deve contenere almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 50,
-          message: "Il nome del progetto può contenere al massimo 50 caratteri.",
-        },
-      }),
-      physicalName: validateString(physical_name, {
-        required: { value: true, message: "Inserisci il nome del progetto." },
-        minLength: {
-          value: 3,
-          message: "Il nome del progetto deve contenere almeno 3 caratteri.",
-        },
-        maxLength: {
-          value: 50,
-          message: "Il nome del progetto può contenere al massimo 50 caratteri.",
-        },
-        isSlug: {
-          value: true,
-          message: "Il nome del progetto può contenere solo caratteri alfanumerici.",
-        },
-      }),
-      logo: validateFile(logo, {
-        required: { value: true, message: "Carica un logo." },
-      }),
-    };
-
-    executeValidation(fieldErrors);
-
     const response = await fetch(buildApiLink("/projects"), {
       method: "POST",
       body: JSON.stringify({
@@ -137,7 +102,7 @@ export const addProject: AddProjectType = async (token, body) => {
         success: false,
         error: Errors.CONFLICT,
         data: {
-          name: "Un progetto con questo identificatore esiste già, prova a generarne un altro.",
+          physicalName: "Un progetto con questo identificatore esiste già, generane un altro.",
         },
       };
     }
@@ -166,7 +131,7 @@ export const addProject: AddProjectType = async (token, body) => {
         name: Errors.SERVER_ERROR,
         message: "Error uploading file to S3",
         data: {
-          generic: "Errore durante l'upload del file, riprova più tardi.",
+          root: "Errore durante l'upload del file, riprova più tardi.",
         },
       });
     }
@@ -189,14 +154,18 @@ export const addProject: AddProjectType = async (token, body) => {
       success: false,
       error: Errors.SERVER_ERROR,
       data: {
-        generic: "Si è verificato un errore, riprova più tardi.",
+        root: "Si è verificato un errore, riprova più tardi.",
       },
     };
   }
 };
 
 export type SendInviteInput = { token: string; project: string; email: string };
-export type SendInvite = ({ token, project, email }: SendInviteInput) => Promise<ServiceResponse<{ email: string }>>;
+export type SendInvite = ({
+  token,
+  project,
+  email,
+}: SendInviteInput) => Promise<ServiceResponse<{ email: string } | unknown>>;
 
 export const sendInvite: SendInvite = async ({ token, project, email }) => {
   try {

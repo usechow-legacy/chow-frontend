@@ -1,25 +1,19 @@
+import { useEffect } from "react";
 import type { ActionFunction, LoaderFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
-import Button from "~/components/core/button";
 import Field from "~/components/models/editor/field";
 import { buildApiLink } from "~/constants";
 import type { ModelType } from "~/interfaces/models/model.type";
-import {
-  addField,
-  deleteField,
-  getModels,
-  updateField,
-} from "~/services/models.service";
+import { addField, deleteField, getModels, updateField } from "~/services/models.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import Actions from "~/constants/actions.constants";
-import { useEffect } from "react";
 import useModelsState from "~/store/models.store";
 import useEditorState from "~/store/editor.store";
-import Dialog from "~/components/core/dialog";
-import FieldType from "~/components/models/editor/dialogs/field/fieldType";
-import { getAllFieldTypes } from "~/data/fields.data";
 import FieldDialog from "~/components/models/editor/dialogs/field/field.dialog";
+import { Heading, Muted, Paragraph } from "~/components/typography";
+import { Button } from "~/components/ui/button";
+import FieldTypeDialog from "~/components/models/editor/field-type.dialog";
 
 type LoaderType = {
   url: string;
@@ -53,10 +47,9 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 
 export const action: ActionFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
-  const body = await request.formData();
-  const action = body.get("action") as Actions;
+  const body = await request.json();
 
-  switch (action) {
+  switch (body.action) {
     case Actions.ADD_FIELD: {
       const response = await addField({
         token: accessToken,
@@ -82,7 +75,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         token: accessToken,
         project: params.projectSlug!,
         model: params.slug as string,
-        field: body.get("field") as string,
+        field: body.field,
       });
 
       return response;
@@ -104,36 +97,28 @@ export default function Model() {
 
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
-        <div className="flex flex-col space-y-3">
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-muted">
+        <div className="flex flex-col">
           <div className="flex flex-row items-baseline space-x-2">
-            <h3 className="font-semibold leading-none text-black">
-              {model.logical_name}
-            </h3>
-            <h4 className="text-sm leading-none text-gray-84">
-              #{model.physical_name}
-            </h4>
+            <Heading>{model.logical_name}</Heading>
+            <Muted>#{model.physical_name}</Muted>
           </div>
-          <p className="text-black text-opacity-70">{model.description}</p>
+
+          <Paragraph>{model.description}</Paragraph>
         </div>
-        <div className="flex flex-row space-x-4">
+        <div className="flex flex-row space-x-2">
           <Button
-            variant="secondary"
+            variant="outline"
             onClick={() => {
-              modelDialogState.setIsOpenAndSectionAndModel(
-                true,
-                model.section_id,
-                Actions.EDIT_MODEL,
-                model
-              );
+              modelDialogState.setIsOpenAndSectionAndModel(true, model.section_id, Actions.EDIT_MODEL, model);
             }}
           >
             Modifica
           </Button>
           <Button
-            variant="primary"
             onClick={() => {
               editorState.selectFieldType.setIsOpen(true);
+              editorState.fieldEditor.setModel(model);
               editorState.fieldEditor.setAction(Actions.ADD_FIELD);
             }}
           >
@@ -148,7 +133,7 @@ export default function Model() {
             .map((field) => (
               <Field
                 key={field.id}
-                id={field.id}
+                model={model}
                 logicalName={field.logical_name}
                 physicalName={field.physical_name}
                 description={field.description}
@@ -158,63 +143,8 @@ export default function Model() {
             ))}
       </div>
 
-      <Dialog
-        dialogState={editorState.selectFieldType}
-        title="Seleziona il tipo del campo"
-      >
-        <div className="space-y-6">
-          <input
-            type="hidden"
-            name="action"
-            value={Actions.SELECT_FIELD_TYPE}
-          />
-
-          <div className="grid w-full grid-cols-2 gap-4">
-            {getAllFieldTypes({ size: 32 }).map((fieldType) => (
-              <FieldType
-                key={fieldType.id}
-                id={fieldType.id}
-                selected={editorState.selectFieldType.selected}
-                onClick={editorState.selectFieldType.setSelected}
-              />
-            ))}
-          </div>
-
-          <div className="flex flex-row justify-end space-x-4">
-            <div>
-              <Button
-                variant="secondary"
-                type="button"
-                onClick={() => {
-                  editorState.selectFieldType.setIsOpen(false);
-                  editorState.selectFieldType.setSelected(0);
-                }}
-              >
-                Annulla
-              </Button>
-            </div>
-
-            <div>
-              <Button
-                type="button"
-                onClick={() => {
-                  editorState.fieldEditor.setIsOpen(true);
-                }}
-              >
-                Avanti
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {editorState.selectFieldType.isOpen && (
-          <FieldDialog currentModel={model} models={models} type="models" />
-        )}
-      </Dialog>
-
-      {!editorState.selectFieldType.isOpen && (
-        <FieldDialog currentModel={model} models={models} type="models" />
-      )}
+      <FieldTypeDialog />
+      <FieldDialog models={models} />
     </div>
   );
 }

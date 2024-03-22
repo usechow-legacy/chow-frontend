@@ -1,29 +1,39 @@
 import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import Button from "~/components/core/button";
-import Dialog from "~/components/core/dialog";
-import Input from "~/components/core/input";
-import { Label } from "~/components/core/label";
-import TextArea from "~/components/core/textarea";
-import InputMessage from "~/components/ui/inputMessage";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
 import Actions from "~/constants/actions.constants";
-import { type ServiceResponse } from "~/interfaces/core.type";
 import useMediaStore from "~/store/media.store";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
+import { Input } from "~/components/ui/input";
+import { Button } from "~/components/ui/button";
+import { Textarea } from "~/components/ui/textarea";
+import { ServiceResponse } from "~/interfaces/core.type";
+import Spinner from "~/components/ui/spinner";
+import { useToast } from "~/components/ui/use-toast";
+
+const formSchema = z.object({
+  name: z
+    .string({
+      required_error: "Il nome del file è obbligatorio",
+    })
+    .min(3, { message: "Il nome del file deve contenere almeno 3 caratteri" })
+    .max(50, { message: "Il nome del file deve contenere al massimo 50 caratteri" }),
+  path: z.string(),
+  description: z
+    .string({
+      required_error: "La descrizione del file è obbligatoria",
+    })
+    .min(3, { message: "La descrizione del file deve contenere almeno 3 caratteri" })
+    .max(255, { message: "La descrizione del file deve contenere al massimo 255 caratteri" }),
+});
 
 export default function EditMediaDialog() {
-  const { editMediaDialogState } = useMediaStore((state) => state);
-
   const fetcher = useFetcher();
-
-  const [values, setValues] = useState({
-    name: "",
-    description: "",
-  });
-  const [errors, setErrors] = useState({
-    name: "",
-    description: "",
-    generic: "",
-  });
+  const { toast } = useToast();
+  const { editMediaDialogState } = useMediaStore((state) => state);
   const [formState, setFormState] = useState({
     [Actions.EDIT_MEDIA]: {
       isLoading: false,
@@ -33,156 +43,199 @@ export default function EditMediaDialog() {
     },
   });
 
-  useEffect(() => {
-    setValues({
-      name: editMediaDialogState.media?.name || "",
-      description: editMediaDialogState.media?.description || "",
-    });
-  }, [editMediaDialogState.media]);
-
-  useEffect(() => {
-    setErrors({
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
       name: "",
+      path: "",
       description: "",
-      generic: "",
-    });
+    },
+  });
 
-    if (fetcher.data) {
-      const data = fetcher.data as ServiceResponse<unknown>;
+  useEffect(() => {
+    if (editMediaDialogState.isOpen) {
+      form.setValue("name", editMediaDialogState.media?.name || "");
+      form.setValue("path", editMediaDialogState.media?.resource_name || "");
+      form.setValue("description", editMediaDialogState.media?.description || "");
+    }
+  }, [editMediaDialogState.isOpen]);
 
-      if (data && fetcher.state === "idle") {
-        if (data.success) {
-          editMediaDialogState.setIsOpenAndMedia(false, undefined);
-        } else {
-          setErrors({
-            ...errors,
-            ...(data as any).data,
-          });
-        }
-      }
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!editMediaDialogState.media?.id) {
+      form.setError("root", {
+        type: "manual",
+        message: "Errore durante il caricamento del file, riprova più tardi.",
+      });
     }
 
-    if (fetcher.state === "submitting" || fetcher.state === "loading") {
-      setFormState((currentState) => ({
-        ...currentState,
-        [fetcher.formData?.get("action") as string]: {
-          isLoading: true,
-        },
-      }));
-    } else {
+    setFormState({
+      ...formState,
+      [Actions.EDIT_MEDIA]: {
+        isLoading: true,
+      },
+    });
+
+    const body = new FormData();
+    body.append("action", Actions.EDIT_MEDIA);
+    body.append("id", editMediaDialogState.media?.id.toString() || "");
+    body.append("name", values.name);
+    body.append("description", values.description);
+
+    fetcher.submit(body, {
+      method: "post",
+      encType: "multipart/form-data",
+    });
+  }
+
+  useEffect(() => {
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
       setFormState({
-        [Actions.EDIT_MEDIA]: {
-          isLoading: false,
-        },
         [Actions.DELETE_MEDIA]: {
           isLoading: false,
         },
+        [Actions.EDIT_MEDIA]: {
+          isLoading: false,
+        },
       });
+      const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
+
+      if (response.success) {
+        editMediaDialogState.setIsOpen(false);
+        form.reset();
+
+        switch (response.action) {
+          case Actions.EDIT_MEDIA:
+            {
+              toast({
+                title: "File modificato",
+                description: "Il file è stato modificato con successo.",
+              });
+            }
+            break;
+          case Actions.DELETE_MEDIA: {
+            toast({
+              title: "File eliminato",
+              description: "Il file è stato eliminato con successo.",
+            });
+            break;
+          }
+        }
+      } else {
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "name" | "description" | "root", {
+            message: response.data[key],
+          });
+        });
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   return (
     <Dialog
-      title="Modifica il file"
-      dialogState={editMediaDialogState}
-      onClose={() => {
-        editMediaDialogState.setIsOpenAndMedia(false, undefined);
-        setValues({
-          name: "",
-          description: "",
-        });
-        setErrors({
-          name: "",
-          description: "",
-          generic: "",
-        });
+      open={editMediaDialogState.isOpen}
+      onOpenChange={() => {
+        editMediaDialogState.setIsOpen(false);
+        form.reset();
       }}
     >
-      <fetcher.Form
-        method="post"
-        encType="multipart/form-data"
-        className="flex flex-col space-y-6"
-      >
-        <input type="hidden" name="id" value={editMediaDialogState.media?.id} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Modifica il file</DialogTitle>
+        </DialogHeader>
 
-        <div>
-          <Label>File</Label>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <img
+              src={editMediaDialogState.media?.url}
+              alt={editMediaDialogState.media?.description}
+              className="object-contain w-full rounded-lg aspect-video bg-muted"
+            />
 
-          <img
-            src={editMediaDialogState.media?.url}
-            alt={editMediaDialogState.media?.name}
-            className="w-528 h-48 borber border-gray-84 rounded-lg object-contain bg-gray-94"
-          />
-        </div>
-
-        <div className="flex flex-row space-x-4">
-          <div className="w-64">
-            <Input
-              label="Nome"
+            <FormField
+              control={form.control}
               name="name"
-              type="text"
-              placeholder="Nome del file"
-              value={values.name}
-              error={errors.name}
-              setValue={(value) => setValues({ ...values, name: value })}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Inserisci il nome" {...field} />
+                  </FormControl>
+                  <FormDescription>Nome del file</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
 
-          <div className="w-64">
-            <Input
-              label="Identificatore"
-              name="resource_name"
-              type="text"
-              placeholder="Nome del file"
-              disabled
-              value={editMediaDialogState.media?.resource_name || ""}
-              setValue={(value) => setValues({ ...values, name: value })}
+            <FormField
+              control={form.control}
+              name="path"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Identificatore</FormLabel>
+                  <FormControl>
+                    <Input {...field} disabled />
+                  </FormControl>
+                  <FormDescription>Identificatore del file</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-          </div>
-        </div>
 
-        <div className="flex flex-col space-y-2">
-          <TextArea
-            name="description"
-            label="Descrizione"
-            placeholder="Descrizione del campo"
-            value={values.description as string}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                description: value,
-              });
-            }}
-          />
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descrizione</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Descrizione del campo" className="resize-none" {...field} />
+                  </FormControl>
+                  <FormDescription>Descrizione del file</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <InputMessage
-            error={errors.description || errors.generic}
-            type="error"
-          />
-        </div>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  editMediaDialogState.setIsOpen(false);
+                  form.reset();
+                }}
+              >
+                Annulla
+              </Button>
 
-        <div className="flex flex-row justify-end space-x-4">
-          <Button
-            variant="error"
-            type="submit"
-            name="action"
-            value={Actions.DELETE_MEDIA}
-            loading={formState[Actions.DELETE_MEDIA].isLoading}
-          >
-            Elimina
-          </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                className="bg-white border border-destructive text-destructive hover:bg-destructive hover:text-white"
+                onClick={() => {
+                  if (!editMediaDialogState.media || !editMediaDialogState.media.id) return;
+                  const body = new FormData();
+                  body.append("id", editMediaDialogState.media.id.toString());
+                  body.append("action", Actions.DELETE_MEDIA);
+                  fetcher.submit(body, {
+                    method: "post",
+                    encType: "multipart/form-data",
+                  });
+                  setFormState({
+                    ...formState,
+                    [Actions.DELETE_MEDIA]: {
+                      isLoading: true,
+                    },
+                  });
+                }}
+              >
+                {formState[Actions.DELETE_MEDIA].isLoading ? <Spinner /> : "Elimina"}
+              </Button>
 
-          <Button
-            type="submit"
-            name="action"
-            value={Actions.EDIT_MEDIA}
-            loading={formState[Actions.EDIT_MEDIA].isLoading}
-          >
-            Salva
-          </Button>
-        </div>
-      </fetcher.Form>
+              <Button type="submit">{formState[Actions.EDIT_MEDIA].isLoading ? <Spinner /> : "Salva"}</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
     </Dialog>
   );
 }

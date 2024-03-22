@@ -1,55 +1,69 @@
-import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
-import { HiArrowPath } from "react-icons/hi2";
+import { ReloadIcon } from "@radix-ui/react-icons";
+import { useFetcher } from "@remix-run/react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
 import slugify from "slugify";
-import Button from "~/components/core/button";
-import Dialog from "~/components/core/dialog";
-import Input from "~/components/core/input";
-import TextArea from "~/components/core/textarea";
-import InputMessage from "~/components/ui/inputMessage";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import Actions from "~/constants/actions.constants";
-import type { ServiceResponse } from "~/interfaces/core.type";
-import type { ModelType } from "~/interfaces/models/model.type";
 import type { SectionType } from "~/interfaces/models/section.type";
 import useEditorState from "~/store/editor.store";
-import useModelsState from "~/store/models.store";
 import { generateRandomSmallHash } from "~/utils";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "~/components/ui/dialog";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
+import Spinner from "~/components/ui/spinner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
+import { ModelSchemaType, modelSchema } from "~/schemas/models.schema";
 
 type Props = {
   sections: Array<SectionType>;
   modelId?: number;
 };
 
-export default function ModelPageDialog({ sections, modelId }: Props) {
+export default function ModelPageDialog({ sections }: Props) {
   const fetcher = useFetcher();
-  const models = useModelsState((state) => state.models);
   const { modelDialogState } = useEditorState((state) => state);
 
-  const [values, setValues] = useState({
-    logical_name: "",
-    physical_name: "",
-    description: "",
-    section_id: modelDialogState.section,
+  useEffect(() => {
+    form.setValue("logicalName", modelDialogState.model?.logical_name || "");
+    form.setValue("physicalName", modelDialogState.model?.physical_name || "");
+    form.setValue("description", modelDialogState.model?.description || "");
+    form.setValue("section", modelDialogState.model?.section_id.toString() || "");
+  }, [modelDialogState.isOpen]);
+
+  const form = useForm<ModelSchemaType>({
+    resolver: zodResolver(modelSchema),
+    defaultValues: {
+      logicalName: "",
+      physicalName: "",
+      description: "",
+      section: "",
+    },
   });
-  const [currentModel, setCurrentModel] = useState<ModelType | undefined>(
-    undefined
-  );
+
+  const logicalName = form.watch("logicalName");
 
   useEffect(() => {
-    setValues({
-      logical_name: modelDialogState.model?.logical_name || "",
-      physical_name: modelDialogState.model?.physical_name || "",
-      description: modelDialogState.model?.description || "",
-      section_id: modelDialogState.section,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [modelDialogState.model]);
+    if (logicalName && modelDialogState.action === Actions.ADD_MODEL) {
+      form.setValue("physicalName", slugify(logicalName.toLowerCase(), "_"));
+      form.clearErrors("physicalName");
+    }
+  }, [logicalName]);
 
-  const [errors, setErrors] = useState({
-    logicalName: "",
-    description: "",
-    generic: "",
-  });
+  function onSubmit(values: ModelSchemaType) {
+    const body = new FormData();
+    body.append("logical_name", values.logicalName);
+    body.append("physical_name", values.physicalName);
+    body.append("description", values.description);
+    body.append("section", values.section);
+    body.append("action", modelDialogState.action as string);
+
+    fetcher.submit(body, {
+      method: "POST",
+    });
+  }
 
   const [formState, setFormState] = useState({
     [Actions.ADD_MODEL]: {
@@ -64,46 +78,6 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
   });
 
   useEffect(() => {
-    if (modelDialogState.action === Actions.ADD_MODEL) {
-      setValues({
-        ...values,
-        physical_name: slugify(values.logical_name.toLowerCase(), "_"),
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values.logical_name]);
-
-  useEffect(() => {
-    setErrors({
-      logicalName: "",
-      description: "",
-      generic: "",
-    });
-  }, [values]);
-
-  useEffect(() => {
-    setCurrentModel(models.find((model) => model.id === modelId));
-  }, [modelId, models]);
-
-  useEffect(() => {
-    if (currentModel && !fetcher.data) {
-      setValues((currentState) => ({
-        ...currentState,
-        logical_name: currentModel.logical_name,
-        physical_name: currentModel.physical_name,
-        description: currentModel.description,
-      }));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentModel]);
-
-  useEffect(() => {
-    setErrors({
-      logicalName: "",
-      description: "",
-      generic: "",
-    });
-
     if (fetcher.state === "submitting" || fetcher.state === "loading") {
       setFormState((currentState) => ({
         ...currentState,
@@ -125,216 +99,165 @@ export default function ModelPageDialog({ sections, modelId }: Props) {
       }));
     }
 
-    if (fetcher.data && fetcher.state === "idle") {
-      const data = fetcher.data as ServiceResponse<undefined | unknown>;
-      console.log(data);
+    const response = fetcher.data as { success: boolean; data: { [key: string]: string } };
 
-      if (data.success) {
-        modelDialogState.setIsOpenAndSectionAndModel(
-          false,
-          undefined,
-          undefined,
-          undefined
-        );
-        setValues({
-          logical_name: "",
-          physical_name: "",
-          description: "",
-          section_id: modelDialogState.section,
-        });
-        setErrors({
-          logicalName: "",
-          description: "",
-          generic: "",
-        });
+    if (response?.data) {
+      if (response.success) {
+        modelDialogState.setIsOpenAndSectionAndModel(false, undefined, undefined, undefined);
+        form.reset();
       } else {
-        setErrors({
-          ...errors,
-          ...(data as any).data,
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "logicalName" | "physicalName" | "description" | "section" | "root", {
+            message: response.data[key],
+          });
         });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetcher]);
 
   return (
     <Dialog
-      title={_getTitle(modelDialogState.action)}
-      dialogState={modelDialogState}
-      onClose={() => {
-        modelDialogState.setIsOpenAndSection(false, undefined, undefined);
-        setValues({
-          logical_name: "",
-          physical_name: "",
-          description: "",
-          section_id: modelDialogState.section,
-        });
-        setErrors({
-          logicalName: "",
-          description: "",
-          generic: "",
-        });
+      open={modelDialogState.isOpen}
+      onOpenChange={() => {
+        modelDialogState.setIsOpenAndSectionAndModel(false, undefined, undefined, undefined);
+        form.reset();
       }}
     >
-      <fetcher.Form method="POST" className="mt-6">
-        <div className="space-y-4">
-          <div className="flex flex-col space-y-2">
-            <div className="flex flex-row space-x-4">
-              <div className="w-60">
-                <Input
-                  name="logical_name"
-                  type="text"
-                  label="Nome"
-                  placeholder="Articoli"
-                  value={values.logical_name}
-                  setValue={(value) =>
-                    setValues({ ...values, logical_name: value })
-                  }
-                />
-              </div>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{_getTitle(modelDialogState.action)}</DialogTitle>
+        </DialogHeader>
 
-              <div className="w-60">
-                <Input
-                  name="physical_name_generator"
-                  type="text"
-                  label="Identificatore"
-                  placeholder="@articoli"
-                  disabled
-                  value={values.physical_name}
-                  setValue={(value) =>
-                    setValues({ ...values, physical_name: value })
-                  }
-                  action={
-                    modelDialogState.action === Actions.ADD_MODEL ? (
-                      <HiArrowPath
-                        size={14}
-                        className="cursor-pointer"
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="logicalName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Articoli" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="physicalName"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Identificatore</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <Input className="pr-9" placeholder="articoli" disabled {...field} />
+
+                      <ReloadIcon
+                        className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
                         onClick={() => {
-                          if (values.logical_name === "") return;
-                          setValues({
-                            ...values,
-                            physical_name: slugify(
-                              `${values.logical_name.toLowerCase()}_${generateRandomSmallHash()}`,
-                              "_"
-                            ),
-                          });
+                          if (logicalName === "") return;
+                          form.setValue(
+                            "physicalName",
+                            slugify(`${logicalName.toLowerCase()}_${generateRandomSmallHash()}`, "_"),
+                          );
                         }}
                       />
-                    ) : undefined
-                  }
-                />
-
-                <input
-                  type="hidden"
-                  name="physical_name"
-                  value={values.physical_name}
-                />
-              </div>
-            </div>
-
-            {errors.logicalName && (
-              <div>
-                <InputMessage error={errors.logicalName} type="error" />
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-col space-y-2">
-            <TextArea
-              name="description"
-              label="Descrizione"
-              placeholder="Descrizione del campo"
-              value={values.description}
-              setValue={(value) => setValues({ ...values, description: value })}
+                    </div>
+                  </FormControl>
+                  <FormDescription>Identificatore del progetto, viene generato in automatico</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-            {errors.description && (
-              <div>
-                <InputMessage error={errors.description} type="error" />
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descrizione</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="Descrizione del modello" className="resize-none" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="section"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sezione</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger disabled={modelDialogState.action === Actions.EDIT_MODEL}>
+                        <SelectValue placeholder="Seleziona una sezione" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {sections.map((section) => (
+                        <SelectItem key={section.id} value={section.id.toString()}>
+                          {section.logical_name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+                </FormItem>
+              )}
+            />
+
+            <DialogFooter className="mt-4">
+              <div className="flex flex-row justify-end space-x-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    modelDialogState.setIsOpenAndSection(false, undefined, undefined);
+                    form.reset();
+                  }}
+                >
+                  Annulla
+                </Button>
+
+                {modelDialogState.action === Actions.EDIT_MODEL && (
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => {
+                      modelDialogState.setIsOpenAndSectionAndModel(false, undefined, undefined, undefined);
+                      form.reset();
+                    }}
+                  >
+                    Elimina
+                  </Button>
+                )}
+
+                <Button type="submit">
+                  {formState[modelDialogState.action === Actions.ADD_MODEL ? Actions.ADD_MODEL : Actions.EDIT_MODEL]
+                    .isLoading ? (
+                    <Spinner />
+                  ) : modelDialogState.action === Actions.ADD_MODEL ? (
+                    "Aggiungi"
+                  ) : (
+                    "Salva"
+                  )}
+                </Button>
               </div>
-            )}
-          </div>
-
-          <Input
-            disabled
-            name="_section"
-            type="text"
-            label="Sezione"
-            value={
-              sections.find(
-                (current) => current.id === modelDialogState.section
-              )?.logical_name || ""
-            }
-            setValue={() => {}}
-          />
-          <input
-            type="hidden"
-            name="section"
-            value={modelDialogState.section}
-          />
-        </div>
-
-        {errors.generic && (
-          <div className="mt-2">
-            <InputMessage error={errors.generic} type="error" />
-          </div>
-        )}
-
-        <div className="flex flex-row justify-end w-full mt-6 space-x-4">
-          {modelDialogState.action === Actions.EDIT_MODEL && (
-            <>
-              <input
-                type="hidden"
-                name="model"
-                value={modelDialogState.model?.physical_name}
-              />
-              <Button
-                type="submit"
-                loading={formState.delete_model.isLoading}
-                variant="error"
-                name="action"
-                value={Actions.DELETE_MODEL}
-              >
-                Elimina
-              </Button>
-            </>
-          )}
-
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() =>
-              modelDialogState.setIsOpenAndSection(false, undefined, undefined)
-            }
-          >
-            Annulla
-          </Button>
-
-          <Button
-            type="submit"
-            loading={
-              formState.add_model.isLoading || formState.edit_model.isLoading
-            }
-            name="action"
-            value={modelDialogState.action}
-          >
-            {modelDialogState.action === Actions.ADD_MODEL ||
-            modelDialogState.action === Actions.ADD_PAGE
-              ? "Aggiungi"
-              : "Salva"}
-          </Button>
-        </div>
-      </fetcher.Form>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
     </Dialog>
   );
 }
 
 const _getTitle = (
-  action:
-    | Actions.ADD_MODEL
-    | Actions.EDIT_MODEL
-    | Actions.ADD_PAGE
-    | Actions.EDIT_PAGE
-    | undefined
+  action: Actions.ADD_MODEL | Actions.EDIT_MODEL | Actions.ADD_PAGE | Actions.EDIT_PAGE | undefined,
 ) => {
   switch (action) {
     case Actions.ADD_MODEL:

@@ -28,6 +28,7 @@ type EditorState = {
     ) => void;
     section: number | undefined;
     setSection: (section: number | undefined) => void;
+    setIsOpenAndAction: (isOpen: boolean, action: Actions.ADD_MODEL | Actions.EDIT_MODEL | undefined) => void;
     setIsOpenAndSection: (
       isOpen: boolean,
       section: number | undefined,
@@ -48,6 +49,8 @@ type EditorState = {
     setErrors: (errors: { [key: string]: string }) => void;
     action: Actions.ADD_FIELD | Actions.EDIT_FIELD;
     setAction: (action: Actions.ADD_FIELD | Actions.EDIT_FIELD) => void;
+    model: ModelType | undefined;
+    setModel: (model: ModelType | undefined) => void;
     currentField: FieldType | undefined;
     setCurrentField: (currentField: FieldType | undefined) => void;
   };
@@ -105,6 +108,10 @@ const useEditorState = create<EditorState>((set) => ({
       set((state) => ({
         modelDialogState: { ...state.modelDialogState, action },
       })),
+    setIsOpenAndAction: (isOpen, action) =>
+      set((state) => ({
+        modelDialogState: { ...state.modelDialogState, isOpen, action },
+      })),
     section: undefined,
     setSection: (section) =>
       set((state) => ({
@@ -151,6 +158,11 @@ const useEditorState = create<EditorState>((set) => ({
     setAction: (action) =>
       set((state) => ({
         fieldEditor: { ...state.fieldEditor, action },
+      })),
+    model: undefined,
+    setModel: (model) =>
+      set((state) => ({
+        fieldEditor: { ...state.fieldEditor, model },
       })),
     currentField: undefined,
     setCurrentField: (currentField) =>

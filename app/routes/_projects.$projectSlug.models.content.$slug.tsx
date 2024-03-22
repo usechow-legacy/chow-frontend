@@ -1,12 +1,9 @@
 import { type ActionFunction, type LoaderFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
-import { createColumnHelper } from "@tanstack/react-table";
+import { useLoaderData, useNavigate, useParams } from "@remix-run/react";
 import _ from "lodash";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import AddContentSheet from "../components/content/content.sheet";
 import RichTextDialog from "~/components/content/richText/richTextDialog";
-import Table from "~/components/content/table";
-import Button from "~/components/core/button";
 import Spinner from "~/components/core/spinner";
 import SelectMediaDialog from "~/components/media/dialogs/selectMedia";
 import { buildApiLink } from "~/constants";
@@ -15,9 +12,12 @@ import type { ModelType } from "~/interfaces/models/model.type";
 import { addContent, deleteContent, updateContent } from "~/services/content.service";
 import { getModel } from "~/services/models.service";
 import { getProjectByPhysicalName } from "~/services/projects.service";
-import useContentStore from "~/store/content.store";
 import useMediaStore from "~/store/media.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
+import { ContentTable } from "~/components/content/table/ContentTable";
+import { getColumns } from "~/components/content/table/Columns";
+import { Heading, Muted, Paragraph } from "~/components/typography";
+import { Button } from "~/components/ui/button";
 
 type ParamsType = {
   projectSlug: string;
@@ -25,7 +25,7 @@ type ParamsType = {
 };
 
 type LoaderDataType = {
-  content: Array<any>;
+  content: Array<unknown>;
   model: ModelType;
   params: ParamsType;
 };
@@ -117,30 +117,11 @@ export const action: ActionFunction = async ({ request, params }) => {
 
 export default function ContentEditor() {
   const { model, content } = useLoaderData<LoaderDataType>();
-
-  const { contentSheetState } = useContentStore((state) => state);
-  const { files } = useMediaStore((state) => state);
-
   const [isLoading, setIsLoading] = useState(true);
+  const { files } = useMediaStore((state) => state);
+  const params = useParams();
 
-  const columnHelper = createColumnHelper();
-  const columns = useMemo(
-    () => [
-      columnHelper.accessor("checkbox" as any, {
-        header: () => null,
-        cell: (value) => <>{value}</>,
-      }),
-      ...(model.fields?.map((field) => ({
-        accessorKey: field.physical_name,
-        header: () => field.logical_name,
-      })) || []),
-      columnHelper.accessor("actions" as any, {
-        header: () => null,
-        cell: (value) => <>{value}</>,
-      }),
-    ],
-    [model.fields],
-  );
+  const navigate = useNavigate();
 
   useEffect(() => {
     setIsLoading(false);
@@ -156,22 +137,30 @@ export default function ContentEditor() {
 
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-gray-94">
-        <div className="flex flex-col space-y-3">
+      <div className="flex flex-row items-center justify-between px-8 py-6 border-b border-muted">
+        <div className="flex flex-col">
           <div className="flex flex-row items-baseline space-x-2">
-            <h3 className="font-semibold leading-none text-black">{model.logical_name}</h3>
-            <h4 className="text-sm leading-none text-gray-84">#{model.physical_name}</h4>
+            <Heading>{model.logical_name}</Heading>
+            <Muted>#{model.physical_name}</Muted>
           </div>
-          <p className="text-black text-opacity-70">{model.description}</p>
+          <Paragraph>{model.description}</Paragraph>
         </div>
         <div className="flex flex-row space-x-4">
-          <Button variant="primary" onClick={() => contentSheetState.setIsOpenAndAction(true, Actions.ADD_CONTENT)}>
-            Aggiungi una riga
+          <Button
+            variant="secondary"
+            onClick={() => navigate(`/${params.projectSlug}/models/editor/${model.physical_name}`)}
+          >
+            Modifica
           </Button>
         </div>
       </div>
 
-      <Table columns={columns} data={content && _.isArray(content) ? content?.map((row) => row) : []} model={model} />
+      <div className="px-8 pb-8">
+        <ContentTable
+          columns={getColumns(model)}
+          data={content && _.isArray(content) ? content?.map((row) => row) : []}
+        />
+      </div>
 
       <AddContentSheet model={model}>
         <RichTextDialog />

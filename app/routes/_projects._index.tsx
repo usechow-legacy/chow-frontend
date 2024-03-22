@@ -1,14 +1,10 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
-import Button from "~/components/core/button";
-import AddProjectDialog from "~/components/projects/dialogs/addProjectDialog";
-import ProjectCard from "~/components/projects/projectCard";
+import AddProjectDialog from "~/components/projects/add-project.dialog";
+import ProjectCard from "~/components/projects/project-card";
+import { Button } from "~/components/ui/button";
 import Actions from "~/constants/actions.constants";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { addProject, getProjects } from "~/services/projects.service";
@@ -41,7 +37,6 @@ export const action: ActionFunction = async ({ request }) => {
   switch (action) {
     case Actions.ADD_PROJECT: {
       const response = await addProject(accessToken, body);
-      console.log({ response });
 
       return response;
     }
@@ -79,7 +74,7 @@ export default function Index() {
           <p>Non hai ancora creato nessun progetto.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 2xl:grid-cols-4">
           {projects.map((project) => (
             <ProjectCard key={project.id} project={project} />
           ))}

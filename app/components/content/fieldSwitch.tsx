@@ -1,356 +1,245 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { FieldTypes } from "~/data/fields.data";
 import type { FieldType } from "~/interfaces/fields/field.type";
-import Input from "../core/input";
-import SelectWithFetcher from "./selectWithFetcher";
-import { useParams } from "@remix-run/react";
-import { Label } from "../core/label";
-import useContentStore from "~/store/content.store";
-import { HiOutlinePhoto, HiPlus, HiXMark } from "react-icons/hi2";
-import InputMessage from "../ui/inputMessage";
-import { RelationTypes } from "~/constants/relationTypes.constants";
-import _ from "lodash";
-import { MediaType } from "~/interfaces/media.type";
-import Actions from "~/constants/actions.constants";
-
-type ListElementType = {
-  id: number;
-  label: string;
-};
-
-type RelationDataType = {
-  label: string;
-  values: Array<{ [key: string]: unknown }>;
-};
+import { Input } from "../ui/input";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
+import { UseFormReturn } from "react-hook-form";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Button } from "../ui/button";
+import { cn } from "~/lib/utils";
+import { CalendarIcon, PlusIcon } from "@radix-ui/react-icons";
+import { Calendar } from "../ui/calendar";
+import { format } from "date-fns";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../ui/dialog";
+import useMediaStore from "~/store/media.store";
+import dayjs from "dayjs";
+import { Muted, Paragraph } from "../typography";
+import RelationCombobox from "./relation-combobox";
+import RichTextEditorDialog from "./rich-text-editor.dialog";
 
 type Props = {
-  field: FieldType;
-  values: { [key: string]: unknown };
-  setValues: Dispatch<SetStateAction<{ [key: string]: unknown }>>;
-  relation?: { id: number; physical_name: string };
-  source?: "models" | "pages";
-  error?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  form: UseFormReturn<Record<string, string | number>, any, undefined>;
+  currentField: FieldType;
 };
 
-export default function FieldSwitch({
-  field,
-  values,
-  setValues,
-  relation,
-  source = "models",
-  error = undefined,
-}: Props) {
-  const params = useParams();
+export default function FieldSwitch({ form, currentField }: Props) {
+  const { files } = useMediaStore((state) => state);
 
-  const { contentSheetState, richTextEditorDialogState, selectMediaDialogState } = useContentStore((state) => state);
-
-  useEffect(() => {
-    if (contentSheetState.isOpen) {
-      selectMediaDialogState.setMedias(field.physical_name, values[field.physical_name] as Array<MediaType>);
-    } else {
-      selectMediaDialogState.setMedias(field.physical_name, []);
-    }
-  }, [contentSheetState.isOpen]);
-
-  useEffect(() => {
-    if (richTextEditorDialogState.isOpen) {
-      if (
-        field.type === FieldTypes.FORMATTED_TEXT &&
-        contentSheetState.action === Actions.EDIT_CONTENT &&
-        values[field.physical_name]
-      ) {
-        richTextEditorDialogState.setText(field.physical_name, values[field.physical_name] as string);
-      }
-    } else {
-      richTextEditorDialogState.setText(field.physical_name, "");
-    }
-  }, [richTextEditorDialogState.isOpen]);
-
-  switch (field.type) {
+  switch (currentField.type) {
     case FieldTypes.TEXT:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="text"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.FORMATTED_TEXT:
-      return (
-        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={richTextEditorDialogState.text[field.physical_name] || ""}
-          />
-          <Label>
-            {field.logical_name}
-            {field.required && <span className="text-error ml-0.5">*</span>}
-          </Label>
-          <button
-            type="button"
-            className="w-full px-8 py-2 text-sm font-semibold text-black uppercase rounded-lg outline-none bg-gray-94 text-opacity-70 hover:bg-gray-84"
-            onClick={() => {
-              richTextEditorDialogState.setIsOpenAndFieldPhysicalName(true, field.physical_name);
-            }}
-          >
-            Apri editor
-          </button>
-        </div>
-      );
+      return <RichTextEditorDialog form={form} currentField={currentField} />;
 
     case FieldTypes.EMAIL:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="email"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="w-full">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input type="email" placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.HIDDEN_TEXT:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="password"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="w-full">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input type="password" placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.NUMBER:
-      return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="number"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={(values[field.physical_name] as string) || ""}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
-      );
-
     case FieldTypes.DECIMAL_NUMBER:
       return (
-        <div className={source === "models" ? "w-64" : "w-full"}>
-          <Input
-            label={field.logical_name}
-            type="number"
-            name={field.physical_name}
-            placeholder={field.placeholder || field.logical_name}
-            value={Number.parseFloat((values[field.physical_name] as string) || "")
-              .toFixed(2)
-              .toString()}
-            setValue={(value) => {
-              setValues({
-                ...values,
-                [field.physical_name]: value,
-              });
-            }}
-            required={field.required}
-            error={error}
-          />
-        </div>
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem className="w-full">
+              <FormLabel>{currentField.logical_name}</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder={currentField.placeholder} {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.DATE:
       return (
-        <div>
-          <input type="hidden" name={field.physical_name} value={(values[field.physical_name] as string) || ""} />
-          {field.logical_name && (
-            <Label>
-              <div className="flex flex-row justify-center">
-                {field.logical_name}
-                {field.required && <span className="text-error ml-0.5">*</span>}
-              </div>
-            </Label>
-          )}
-          <input
-            className="flex flex-row items-center w-64 px-4 py-3 text-sm border rounded-lg border-gray-84"
-            type="date"
-            name={`${field.physical_name}_date`}
-            onChange={(e) => {
-              setValues({
-                ...values,
-                [field.physical_name]: e.target.value,
-              });
-            }}
-          />
-        </div>
-      );
+        <FormField
+          control={form.control}
+          name={currentField.physical_name}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{currentField.logical_name}</FormLabel>
 
-    case FieldTypes.MEDIA:
-      return (
-        <div className={source === "models" ? "col-span-2" : "col-span-1"}>
-          <Label>
-            <div className="flex flex-row justify-center">
-              {field.logical_name}
-              {field.required && <span className="text-error ml-0.5">*</span>}
-            </div>
-          </Label>
-
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={
-              !selectMediaDialogState.medias[field.physical_name]
-                ? []
-                : selectMediaDialogState.medias[field.physical_name].map((f) => f.id).join(",")
-            }
-          />
-
-          <input type="hidden" name={field.physical_name} value={[]} />
-
-          {selectMediaDialogState.medias[field.physical_name] &&
-          selectMediaDialogState.medias[field.physical_name].length > 0 ? (
-            <div className="flex flex-col p-2 bg-gray-94 space-y-2 rounded-lg">
-              {selectMediaDialogState.medias[field.physical_name]?.map((file) => (
-                <div
-                  key={file.name}
-                  className="w-full border border-gray-84 p-4 rounded-lg flex flex-col space-y-4 bg-white"
-                >
-                  <div className="flex flex-row space-x-2 justify-between items-center w-full">
-                    <div className="flex flex-row space-x-2 justify-center items-center">
-                      <HiOutlinePhoto />
-
-                      <p className="text-black text-opacity-70 text-sm font-medium">{file.name}</p>
-                    </div>
-
-                    <HiXMark
-                      size={16}
-                      className="cursor-pointer stroke-1"
-                      onClick={() => {
-                        selectMediaDialogState.setMedias(
-                          field.physical_name,
-                          selectMediaDialogState.medias[field.physical_name]?.filter((f) => f.id !== file.id),
-                        );
-                      }}
+              <div>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <FormControl>
+                      <Button
+                        variant={"outline"}
+                        className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
+                      >
+                        {field.value ? format(field.value, "PPP") : <span>{currentField.placeholder}</span>}
+                        <CalendarIcon className="w-4 h-4 ml-auto opacity-50" />
+                      </Button>
+                    </FormControl>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      // selected={field.value}
+                      onSelect={field.onChange}
+                      disabled={(date) => date > new Date() || date < new Date("1900-01-01")}
+                      initialFocus
                     />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <button
-              className="flex flex-col items-center justify-center w-full h-32 bg-white border rounded-lg border-gray-84"
-              type="button"
-              onClick={() => {
-                selectMediaDialogState.setIsOpenAndFieldAndMultiple(
-                  true,
-                  field.physical_name,
-                  field.multiple_values ?? false,
-                );
-              }}
-            >
-              <HiPlus className="stroke-1 text-gray-40" size={24} />
-              <p className="font-semibold text-gray-40">Carica un file</p>
-            </button>
+                  </PopoverContent>
+                </Popover>
+              </div>
+              <FormMessage />
+            </FormItem>
           )}
-
-          <InputMessage type="error" error={error} />
-        </div>
+        />
       );
+
+    case FieldTypes.MEDIA: {
+      const selectedFiles =
+        (form.watch(currentField.physical_name) as string) &&
+        (form.watch(currentField.physical_name) as string).length > 0
+          ? (form.watch(currentField.physical_name) as string)?.split(",")
+          : [];
+
+      return (
+        <Dialog>
+          <DialogTrigger className="col-span-2">
+            <FormField
+              control={form.control}
+              name={currentField.physical_name}
+              render={({ field }) => (
+                <FormItem className="flex flex-col items-start mt-1">
+                  <FormLabel>{currentField.logical_name}</FormLabel>
+                  <FormControl>
+                    <Button variant="outline" className="flex w-full py-8 space-x-1">
+                      {field.value ? (
+                        <span>{(field.value as string).split(",").length} file selezionati</span>
+                      ) : (
+                        <>
+                          <PlusIcon />
+                          <span>Seleziona un file</span>
+                        </>
+                      )}
+                    </Button>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </DialogTrigger>
+
+          <DialogContent className="w-2/3 gap-0 max-w-none">
+            <DialogHeader>
+              <DialogTitle>I tuoi media</DialogTitle>
+              <DialogDescription>Seleziona uno o più file da associare a questo campo</DialogDescription>
+            </DialogHeader>
+
+            {files.length === 0 ? (
+              <div className="flex items-center justify-center w-full h-48">Non è stato caricato nessun file.</div>
+            ) : (
+              <div className="grid grid-cols-3 mt-4 overflow-y-auto no-scrollbar max-h-96 gap-x-4 gap-y-6">
+                {files.map((file) => (
+                  <div
+                    key={file.id}
+                    className={`flex p-4 space-y-2 cursor-pointer flex-col w-full rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground  ${selectedFiles.includes(file.id.toString()) ? "border-primary" : ""}`}
+                    onClick={() => {
+                      if (currentField.multiple_values) {
+                        if (selectedFiles.includes(file.id.toString())) {
+                          const index = selectedFiles.indexOf(file.id.toString());
+                          selectedFiles.splice(index, 1);
+                        } else {
+                          selectedFiles.push(file.id.toString());
+                        }
+                      } else {
+                        selectedFiles.splice(0, selectedFiles.length, file.id.toString());
+                      }
+
+                      console.log(currentField);
+
+                      form.setValue(currentField.physical_name, selectedFiles.join(","));
+                    }}
+                  >
+                    <img
+                      src={file.url}
+                      alt={file.name}
+                      className="object-contain rounded-md aspect-video bg-zinc-100"
+                    />
+
+                    <div className="overflow-hidden">
+                      <Paragraph>{file.name}</Paragraph>
+                      <Muted>{dayjs(file.created_at).format("DD MMM YYYY")}</Muted>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <DialogFooter className="mt-4">
+              <Button variant="outline">Annulla</Button>
+              {files.length > 0 && <Button>Seleziona</Button>}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      );
+    }
 
     case FieldTypes.RELATION: {
-      const isManyToMany = field.relation.relation_type === RelationTypes.MANY_TO_MANY;
-
-      return (
-        <div>
-          <input
-            type="hidden"
-            name={field.physical_name}
-            value={
-              (values[field.physical_name] as RelationDataType)?.values &&
-              _.isArray((values[field.physical_name] as RelationDataType)?.values)
-                ? (values[field.physical_name] as RelationDataType)?.values.map((element) => element.id).join(",")
-                : ""
-            }
-          />
-          <SelectWithFetcher
-            label={field.logical_name}
-            url={`/api/${params.projectSlug}/models/${params.slug}/relation/${field.id}`}
-            labelFieldName={relation?.physical_name ?? "id"}
-            selected={_getSelectedValues(values[field.physical_name], field.relation.physical_name)}
-            setSelected={(valuesToAdd) => {
-              setValues({
-                ...values,
-                [field.physical_name]: {
-                  label: field.relation.physical_name,
-                  values: [...valuesToAdd],
-                },
-              });
-            }}
-            required={field.required}
-            multiple={isManyToMany}
-          />
-
-          <InputMessage type="error" error={error} />
-        </div>
-      );
+      return <RelationCombobox form={form} currentField={currentField} />;
     }
 
     default:
       return <div>Non supportato</div>;
   }
 }
-
-type GetSelectedValueType = (relationData: unknown, label: string) => Array<ListElementType>;
-
-const _getSelectedValues: GetSelectedValueType = (relationData, label) => {
-  if (!relationData && !(relationData as RelationDataType)?.values) return [];
-  const values = (relationData as RelationDataType).values;
-
-  if (!values) return [];
-
-  const result = values.map((value) => ({
-    id: value.id as number,
-    label: (value.label as string) ?? (value[label] as string),
-  }));
-
-  return result;
-};
