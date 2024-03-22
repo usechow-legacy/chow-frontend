@@ -10,9 +10,8 @@ export default function FieldType({ id, selected, onClick }: Props) {
   return (
     <div
       key={id}
-      className={`cursor-pointer flex flex-col justify-center items-center h-24 w-64 border border-gray-84 rounded-2xl ${
-        selected === id &&
-        "border-primary bg-primary bg-opacity-5 transition-colors"
+      className={`cursor-pointer flex flex-col justify-center items-center h-24 border border-zinc-100 rounded-2xl ${
+        selected === id && "border-chow bg-chow/10 transition-colors"
       }`}
       onClick={() => onClick(id)}
     >

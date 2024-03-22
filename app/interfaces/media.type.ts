@@ -6,5 +6,6 @@ export type MediaType = {
   media_type_id: number;
   created_at: Date;
   updated_at: Date;
+  size: string;
   url: string;
 };

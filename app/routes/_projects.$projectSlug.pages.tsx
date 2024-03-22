@@ -44,9 +44,7 @@ export const action: ActionFunction = async ({ request, params }) => {
         body,
       });
 
-      return redirect(
-        `/${params.projectSlug}/models/editor/${createdPage.physical_name}`
-      );
+      return redirect(`/${params.projectSlug}/models/editor/${createdPage.physical_name}`);
     }
 
     default:
@@ -65,22 +63,15 @@ export default function Pages() {
 
       {searchParams.get(Actions.EDIT_PAGE) && <PageDialog title="About" />}
 
-      {searchParams.get("action") === Actions.ADD_PAGE &&
-        searchParams.get("section") !== undefined && (
-          <ModelPageDialog
-            action={Actions.ADD_PAGE}
-            section={{
-              id: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get("section")!)
-              )!.id,
-              label: sections.find(
-                (section) =>
-                  section.id === parseInt(searchParams.get("section")!)
-              )!.logical_name,
-            }}
-          />
-        )}
+      {searchParams.get("action") === Actions.ADD_PAGE && searchParams.get("section") !== undefined && (
+        <ModelPageDialog
+          action={Actions.ADD_PAGE}
+          section={{
+            id: sections.find((section) => section.id === parseInt(searchParams.get("section")!))!.id,
+            label: sections.find((section) => section.id === parseInt(searchParams.get("section")!))!.logical_name,
+          }}
+        />
+      )}
     </div>
   );
 }

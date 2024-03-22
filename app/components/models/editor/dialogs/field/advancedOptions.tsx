@@ -1,103 +1,44 @@
+import { useEffect, useState } from "react";
+import { useParams } from "@remix-run/react";
+import { UseFormReturn } from "react-hook-form";
 import type { ModelType } from "~/interfaces/models/model.type";
 import { FieldTypes } from "~/data/fields.data";
-import Select from "~/components/core/select";
-import Radio from "~/components/core/radio";
-import { useEffect, useState } from "react";
-import relationTypesConstants from "~/constants/relationTypes.constants";
 import type { FieldType } from "~/interfaces/fields/field.type";
-import { useParams } from "@remix-run/react";
-import Input from "~/components/core/input";
-import InputMessage from "~/components/ui/inputMessage";
+import { Input } from "~/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/components/ui/select";
+import { FieldSchemaType } from "~/schemas/field.schema";
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
+import { Muted } from "~/components/typography";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import relationTypesConstants from "~/constants/relationTypes.constants";
+import mediaTypesConstants from "~/constants/mediaTypes.constants";
+import numberTypesConstants from "~/constants/numberTypes.constants";
 
 type Props = {
+  form: UseFormReturn<FieldSchemaType>;
   type: FieldTypes;
   models?: Array<ModelType>;
-  field?: FieldType;
-  errors?: { [key: string]: string };
   disabled?: boolean;
 };
 
-export default function AdvancedOptions({
-  type,
-  models = [],
-  field,
-  errors = {},
-  disabled = false,
-}: Props) {
+export default function AdvancedOptions({ form, type, models = [], disabled = false }: Props) {
   const params = useParams();
 
-  const [placeholder, setPlaceholder] = useState<string>(
-    field?.placeholder || ""
-  );
-  const [multipleValues, setMultipleValues] = useState<boolean>(
-    field?.multiple_values || false
-  );
-  const [numberType, setNumberType] = useState<number>(
-    field?.type || FieldTypes.NUMBER
-  );
-  const [relationModel, setRelationModel] = useState<
-    Array<{
-      id: number;
-      label: string;
-    }>
-  >(
-    field?.relation?.relation_model_id
-      ? [
-          {
-            id:
-              models.find(
-                (model) => model.id === field.relation.relation_model_id
-              )?.id ?? 0,
-            label:
-              models.find(
-                (model) => model.id === field.relation.relation_model_id
-              )?.logical_name ?? "",
-          },
-        ]
-      : [{ id: models[0]?.id || 0, label: models[0]?.physical_name }]
-  );
-
-  const [relationType, setRelationType] = useState<number>(
-    relationTypesConstants.find(
-      (currentRelationType) =>
-        currentRelationType.value === field?.relation?.relation_type
-    )?.id || 0
-  );
-
-  const [selectedModelFields, setSelectedModelFields] = useState<
-    Array<FieldType>
-  >([]);
-
-  const [relationLabel, setRelationLabel] = useState<
-    Array<{ id: number; label: string }>
-  >([{ id: 0, label: "" }]);
+  const relationModel = form.watch("relationModel");
+  const [selectedModelFields, setSelectedModelFields] = useState<Array<FieldType>>([]);
 
   useEffect(() => {
-    if (type === FieldTypes.RELATION) {
-      const model = models.find((model) => model.id === relationModel[0].id);
+    if (type === FieldTypes.RELATION && relationModel && !isNaN(parseInt(relationModel))) {
+      const model = models.find((model) => model.id === parseInt(relationModel));
       if (model) {
-        fetch(`/api/${params.projectSlug}/models/${model.physical_name}`).then(
-          (response) => {
-            response.json().then(({ data }) => {
-              setSelectedModelFields(data.fields);
-            });
-          }
-        );
+        fetch(`/api/${params.projectSlug}/models/${model.physical_name}`).then((response) => {
+          response.json().then(({ data }) => {
+            setSelectedModelFields(data.fields);
+          });
+        });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [relationModel]);
-
-  useEffect(() => {
-    if (selectedModelFields || selectedModelFields[0]) {
-      setRelationLabel([
-        {
-          id: selectedModelFields[0]?.id || 0,
-          label: selectedModelFields[0]?.logical_name || "",
-        },
-      ]);
-    }
-  }, [selectedModelFields]);
 
   switch (type) {
     case FieldTypes.TEXT:
@@ -106,132 +47,186 @@ export default function AdvancedOptions({
     case FieldTypes.HIDDEN_TEXT:
     case FieldTypes.DATE:
       return (
-        <div>
-          <input type="hidden" name="placeholder" value={placeholder} />
+        <FormField
+          control={form.control}
+          name="placeholder"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Placeholder</FormLabel>
+              <FormControl>
+                <Input placeholder="Placeholder" {...field} />
+              </FormControl>
 
-          <Input
-            type="text"
-            label="Placeholder"
-            value={placeholder}
-            setValue={setPlaceholder}
-            placeholder="Placeholder"
-            info="Inserisci il placeholder da visualizzare se il campo è vuoto."
-          />
-
-          <div className="h-1" />
-          <InputMessage type="error" error={errors.placeholder} />
-        </div>
+              <FormMessage>{form.formState.errors.root?.message}</FormMessage>
+            </FormItem>
+          )}
+        />
       );
 
     case FieldTypes.NUMBER:
     case FieldTypes.DECIMAL_NUMBER:
       return (
-        <div className="space-y-4">
-          <input type="hidden" name="placeholder" value={placeholder} />
-
-          <div>
-            <Input
-              type="text"
-              label="Placeholder"
-              value={placeholder}
-              setValue={setPlaceholder}
-              placeholder="Placeholder"
-              info="Inserisci il placeholder da visualizzare se il campo è vuoto."
-            />
-
-            <div className="h-1" />
-            <InputMessage type="error" error={errors.placeholder} />
-          </div>
-          <Radio
-            name="number_type"
-            label="Tipo di numero"
-            options={[
-              { id: FieldTypes.NUMBER, label: "Numero intero" },
-              { id: FieldTypes.DECIMAL_NUMBER, label: "Numero decimale" },
-            ]}
-            value={numberType}
-            setValue={setNumberType}
-            disabled={disabled}
+        <>
+          <FormField
+            control={form.control}
+            name="placeholder"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Placeholder</FormLabel>
+                <FormControl>
+                  <Input placeholder="Placeholder" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-        </div>
+
+          {!disabled && (
+            <FormField
+              control={form.control}
+              name="numberType"
+              render={({ field }) => (
+                <FormItem className="space-y-0">
+                  <FormLabel>Tipo di numero</FormLabel>
+                  <FormControl>
+                    <RadioGroup onValueChange={field.onChange} className="grid grid-cols-2">
+                      {numberTypesConstants.map((numberTypes) => (
+                        <FormItem key={numberTypes.id} className="flex items-center">
+                          <FormControl>
+                            <RadioGroupItem value={numberTypes.value} className="sr-only peer" />
+                          </FormControl>
+                          <FormLabel className="flex flex-col w-full items-center justify-between rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                            {numberTypes.label}
+                          </FormLabel>
+                        </FormItem>
+                      ))}
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage className="pt-2" />
+                </FormItem>
+              )}
+            />
+          )}
+        </>
       );
 
     case FieldTypes.MEDIA:
       return (
-        <Radio
-          name="multiple_values"
-          label="Valori multipli"
-          info="Seleziona se vuoi che il campo accetti più di un valore."
-          options={[
-            { id: 0, label: "Singolo" },
-            { id: 1, label: "Multiplo" },
-          ]}
-          value={multipleValues ? 1 : 0}
-          setValue={(value) => setMultipleValues(value === 1)}
-          disabled={disabled}
-        />
+        !disabled && (
+          <FormField
+            control={form.control}
+            name="mediaType"
+            render={({ field }) => (
+              <FormItem className="space-y-0">
+                <FormLabel>Tipo di media</FormLabel>
+                <FormControl>
+                  <RadioGroup onValueChange={field.onChange} className="grid grid-cols-2">
+                    {mediaTypesConstants.map((mediaType) => (
+                      <FormItem key={mediaType.id} className="flex items-center">
+                        <FormControl>
+                          <RadioGroupItem value={mediaType.value} className="sr-only peer" />
+                        </FormControl>
+                        <FormLabel className="flex flex-col w-full items-center justify-between rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                          {mediaType.label}
+                        </FormLabel>
+                      </FormItem>
+                    ))}
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage className="pt-2" />
+              </FormItem>
+            )}
+          />
+        )
       );
 
     case FieldTypes.RELATION:
       return (
-        <div className="space-y-4">
-          <input
-            type="hidden"
-            name="relation_model_id"
-            value={relationModel[0].id}
-          />
-          <input
-            type="hidden"
-            name="relation_label_field_id"
-            value={relationLabel[0].id}
-          />
-          <input
-            type="hidden"
-            name="relation_type"
-            value={relationTypesConstants[relationType].value}
-          />
+        !disabled && (
+          <>
+            <div className="flex flex-row space-x-2">
+              <FormField
+                control={form.control}
+                name="relationModel"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel>Modello</FormLabel>
+                    <Select onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger disabled={disabled}>
+                          <SelectValue placeholder="Seleziona un modello" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {models.map((model) => (
+                          <SelectItem key={model.id} value={model.id.toString()}>
+                            {model.logical_name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-          <div>
-            <Select
-              label="Modello"
-              values={models.map((model) => ({
-                id: model.id,
-                label: model.logical_name,
-              }))}
-              selected={relationModel}
-              setSelected={setRelationModel}
-              disabled={disabled}
+              <FormField
+                control={form.control}
+                name="relationLabel"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel>Label relazione</FormLabel>
+                    <Select onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger disabled={disabled}>
+                          <SelectValue placeholder="Seleziona un campo" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {!selectedModelFields || selectedModelFields.length === 0 ? (
+                          <div className="flex items-center justify-center py-2">
+                            <Muted>Nessun campo</Muted>
+                          </div>
+                        ) : (
+                          selectedModelFields?.map((field) => (
+                            <SelectItem key={field.id} value={field.id.toString()}>
+                              {field.logical_name}
+                            </SelectItem>
+                          ))
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="relationType"
+              render={({ field }) => (
+                <FormItem className="space-y-0">
+                  <FormLabel>Tipo di relazione</FormLabel>
+                  <FormControl>
+                    <RadioGroup onValueChange={field.onChange} className="grid grid-cols-3">
+                      {relationTypesConstants.map((relationType) => (
+                        <FormItem key={relationType.id} className="flex items-center">
+                          <FormControl>
+                            <RadioGroupItem value={relationType.value} className="sr-only peer" />
+                          </FormControl>
+                          <FormLabel className="flex flex-col w-full items-center justify-between rounded-md border-2 border-muted bg-popover py-3 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
+                            {relationType.label}
+                          </FormLabel>
+                        </FormItem>
+                      ))}
+                    </RadioGroup>
+                  </FormControl>
+                  <FormMessage className="pt-2" />
+                </FormItem>
+              )}
             />
-
-            <div className="h-1" />
-            <InputMessage type="error" error={errors.relationModelId} />
-          </div>
-
-          <div>
-            <Select
-              label="Label relazione"
-              values={selectedModelFields?.map((field) => ({
-                id: field.id,
-                label: field.logical_name,
-              }))}
-              selected={relationLabel}
-              setSelected={setRelationLabel}
-            />
-
-            <div className="h-1" />
-            <InputMessage type="error" error={errors.relationLabelFieldId} />
-          </div>
-
-          <Radio
-            name="relation_type_radio"
-            label="Tipo di relazione"
-            info="Seleziona il tipo della relazione."
-            options={relationTypesConstants}
-            value={relationType}
-            setValue={setRelationType}
-            disabled={disabled}
-          />
-        </div>
+          </>
+        )
       );
 
     default:
