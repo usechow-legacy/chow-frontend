@@ -31,6 +31,7 @@ export const addProjectSchema = z.object({
     .refine((value) => value.length > 0, {
       message: "Devi selezionare un file.",
     }),
+  plan: z.enum(["basic", "professional", "enterprise"]),
 });
 
 export type AddProjectSchemaType = z.infer<typeof addProjectSchema>;
