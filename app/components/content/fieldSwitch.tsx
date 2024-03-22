@@ -189,7 +189,7 @@ export default function FieldSwitch({ form, currentField }: Props) {
             {files.length === 0 ? (
               <div className="flex items-center justify-center w-full h-48">Non è stato caricato nessun file.</div>
             ) : (
-              <div className="grid grid-cols-3 mt-4 overflow-scroll overflow-y-auto max-h-96 gap-x-4 gap-y-6">
+              <div className="grid grid-cols-3 mt-4 overflow-y-auto no-scrollbar max-h-96 gap-x-4 gap-y-6">
                 {files.map((file) => (
                   <div
                     key={file.id}

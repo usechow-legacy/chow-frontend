@@ -115,7 +115,7 @@ export default function AddContentSheet({ model, children }: Props) {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 w-full h-full py-4">
-            <div className="flex flex-col flex-1 w-full mb-4 overflow-y-scroll">
+            <div className="flex flex-col flex-1 w-full mb-4 overflow-y-auto no-scrollbar">
               <div className="grid items-start grid-cols-2 gap-y-4 gap-x-2">
                 {model?.fields?.map((field) => <FieldSwitch key={field.id} form={form} currentField={field} />)}
               </div>
