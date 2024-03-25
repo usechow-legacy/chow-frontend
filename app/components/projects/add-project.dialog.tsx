@@ -3,7 +3,8 @@ import { useFetcher } from "@remix-run/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
-import { Elements } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import useProjectState from "~/store/project.store";
 import {
   Dialog,
@@ -27,6 +28,11 @@ import { Muted, Paragraph } from "../typography";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
 import constants from "~/constants";
+import PaymentForm from "./payment-form";
+import { ServiceResponse } from "~/interfaces/core.type";
+import { CreatePaymentIntentResponse } from "~/services/payments.service";
+
+const stripePromise = loadStripe(constants.payments.publicKey);
 
 const plans = [
   { id: 1, value: "basic", label: "Basic", price: "€ 19,90" },
@@ -40,6 +46,7 @@ export default function AddProjectDialog() {
   const { projectDialogState } = useProjectState((state) => state);
   const [paymentDialogIsOpen, setPaymentDialogIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [clientSecret, setClientSecret] = useState("");
 
   const form = useForm<AddProjectSchemaType>({
     resolver: zodResolver(addProjectSchema),
@@ -96,8 +103,21 @@ export default function AddProjectDialog() {
   }, [projects]);
 
   useEffect(() => {
-    console.log(payments);
+    setClientSecret("");
+
+    if (payments.state === "idle") {
+      const response = payments.data as ServiceResponse<CreatePaymentIntentResponse>;
+      console.log(response);
+
+      if (response && response.success) {
+        setClientSecret(response.data.client_secret);
+      }
+    }
   }, [payments]);
+
+  useEffect(() => {
+    console.log({ clientSecret });
+  }, [clientSecret]);
 
   return (
     <Dialog
@@ -222,6 +242,16 @@ export default function AddProjectDialog() {
                       our servers.
                     </DialogDescription>
                   </DialogHeader>
+                  {clientSecret && (
+                    <Elements
+                      stripe={stripePromise}
+                      options={{
+                        clientSecret,
+                      }}
+                    >
+                      <PaymentForm />
+                    </Elements>
+                  )}
 
                   {/* <RadioGroup defaultValue="card" className="grid grid-cols-3 gap-4">
                     <div>

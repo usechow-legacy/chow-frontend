@@ -9,7 +9,7 @@ export type CreatePaymentIntentInput = {
   planId: string;
 };
 export type CreatePaymentIntentResponse = {
-  clientSecret: string;
+  client_secret: string;
 };
 export type CreatePaymentIntent = ({
   planId,
