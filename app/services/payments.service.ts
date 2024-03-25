@@ -43,3 +43,39 @@ export const createPaymentIntent: CreatePaymentIntent = async ({ accessToken, pl
     throw new GenericError({ name: Errors.SERVER_ERROR });
   }
 };
+
+export type CreateSubscriptionInput = {
+  accessToken: string;
+  priceId: string;
+};
+export type CreateSubscription = ({
+  priceId,
+}: CreateSubscriptionInput) => Promise<ServiceResponse<{ url: string } | undefined>>;
+
+export const createSubscription: CreateSubscription = async ({ accessToken, priceId }) => {
+  try {
+    const response = await fetch(buildApiLink("/payments/subscription"), {
+      method: "POST",
+      body: JSON.stringify({
+        price_id: priceId,
+      }),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    const data = await response.json();
+
+    if (response.status === 201) {
+      return { success: true, data };
+    }
+
+    throw new GenericError({ name: Errors.SERVER_ERROR });
+  } catch (error) {
+    logger.error({
+      message: "Si è verificato un errore durante la creazione della subscription",
+      error,
+    });
+    throw new GenericError({ name: Errors.SERVER_ERROR });
+  }
+};
