@@ -2608,6 +2608,26 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@stripe/react-stripe-js@npm:^2.6.2":
+  version: 2.6.2
+  resolution: "@stripe/react-stripe-js@npm:2.6.2"
+  dependencies:
+    prop-types: "npm:^15.7.2"
+  peerDependencies:
+    "@stripe/stripe-js": ^1.44.1 || ^2.0.0 || ^3.0.0
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0
+    react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0
+  checksum: 10c0/ba3fbd4d4c2e5ba32bfbb4fe780f1ad8a2197c8ffeb61e83a7f19c31277ef72e68cd28550107004674ba861eef21a1843a142d3dda5bd984dc19a51c9fa4abda
+  languageName: node
+  linkType: hard
+
+"@stripe/stripe-js@npm:^3.0.10":
+  version: 3.0.10
+  resolution: "@stripe/stripe-js@npm:3.0.10"
+  checksum: 10c0/a5f6a77810af4a3b4c93f4849ebd9e30dfc82fcbf585804b0417d51dc86d0742d2673e74881233d1754feba4075c7d8a42e29d928575f7fbf063cf46c6933cc3
+  languageName: node
+  linkType: hard
+
 "@tailwindcss/typography@npm:^0.5.10":
   version: 0.5.10
   resolution: "@tailwindcss/typography@npm:0.5.10"
@@ -3912,6 +3932,8 @@ __metadata:
     "@remix-run/node": "npm:2.8.0"
     "@remix-run/react": "npm:2.8.0"
     "@remix-run/serve": "npm:2.8.0"
+    "@stripe/react-stripe-js": "npm:^2.6.2"
+    "@stripe/stripe-js": "npm:^3.0.10"
     "@tailwindcss/typography": "npm:^0.5.10"
     "@tanstack/react-table": "npm:^8.13.2"
     "@types/lodash": "npm:^4.14.195"

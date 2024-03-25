@@ -3,6 +3,7 @@ import { useFetcher } from "@remix-run/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PlusIcon, ReloadIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
+import { Elements } from "@stripe/react-stripe-js";
 import useProjectState from "~/store/project.store";
 import {
   Dialog,
@@ -25,6 +26,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { Muted, Paragraph } from "../typography";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { Label } from "../ui/label";
+import constants from "~/constants";
 
 const plans = [
   { id: 1, value: "basic", label: "Basic", price: "€ 19,90" },
@@ -34,6 +36,7 @@ const plans = [
 
 export default function AddProjectDialog() {
   const projects = useFetcher();
+  const payments = useFetcher();
   const { projectDialogState } = useProjectState((state) => state);
   const [paymentDialogIsOpen, setPaymentDialogIsOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -49,6 +52,7 @@ export default function AddProjectDialog() {
   });
 
   function onSubmit(values: AddProjectSchemaType) {
+    payments.load("/api/payments/prod_PnnHpkuXOruyfz");
     setPaymentDialogIsOpen(true);
 
     // const body = new FormData();
@@ -90,6 +94,10 @@ export default function AddProjectDialog() {
 
     setLoading(projects.state === "submitting" || projects.state === "loading");
   }, [projects]);
+
+  useEffect(() => {
+    console.log(payments);
+  }, [payments]);
 
   return (
     <Dialog
@@ -215,7 +223,7 @@ export default function AddProjectDialog() {
                     </DialogDescription>
                   </DialogHeader>
 
-                  <RadioGroup defaultValue="card" className="grid grid-cols-3 gap-4">
+                  {/* <RadioGroup defaultValue="card" className="grid grid-cols-3 gap-4">
                     <div>
                       <RadioGroupItem value="card" id="card" className="sr-only peer" aria-label="Card" />
                       <Label
@@ -315,7 +323,7 @@ export default function AddProjectDialog() {
                       <Label htmlFor="cvc">CVC</Label>
                       <Input id="cvc" placeholder="CVC" />
                     </div>
-                  </div>
+                  </div> */}
 
                   <DialogFooter>
                     <Button type="button" variant="outline" onClick={() => setPaymentDialogIsOpen(false)}>

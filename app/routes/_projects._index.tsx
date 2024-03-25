@@ -2,6 +2,8 @@ import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/no
 import { json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements } from "@stripe/react-stripe-js";
 import AddProjectDialog from "~/components/projects/add-project.dialog";
 import ProjectCard from "~/components/projects/project-card";
 import { Button } from "~/components/ui/button";
@@ -10,6 +12,7 @@ import type { ProjectType } from "~/interfaces/projects.type";
 import { addProject, getProjects } from "~/services/projects.service";
 import useProjectState from "~/store/project.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
+import constants from "~/constants";
 
 type LoaderDataType = {
   url: string;
@@ -46,6 +49,8 @@ export const action: ActionFunction = async ({ request }) => {
   }
 };
 
+const stripePromise = loadStripe(constants.payments.publicKey);
+
 export default function Index() {
   const { projects } = useLoaderData<LoaderDataType>();
   const { setProjects, projectDialogState } = useProjectState((state) => state);
@@ -81,7 +86,9 @@ export default function Index() {
         </div>
       )}
 
-      <AddProjectDialog />
+      <Elements stripe={stripePromise}>
+        <AddProjectDialog />
+      </Elements>
     </div>
   );
 }
