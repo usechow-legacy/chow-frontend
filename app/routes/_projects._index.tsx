@@ -4,7 +4,6 @@ import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
 import AddProjectDialog from "~/components/projects/add-project.dialog";
 import ProjectCard from "~/components/projects/project-card";
-import { Button } from "~/components/ui/button";
 import Actions from "~/constants/actions.constants";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { addProject, getProjects } from "~/services/projects.service";
@@ -48,7 +47,7 @@ export const action: ActionFunction = async ({ request }) => {
 
 export default function Index() {
   const { projects } = useLoaderData<LoaderDataType>();
-  const { setProjects, projectDialogState } = useProjectState((state) => state);
+  const { setProjects } = useProjectState((state) => state);
 
   useEffect(() => {
     if (setProjects) {
@@ -60,13 +59,8 @@ export default function Index() {
     <div className="flex flex-col h-full px-4 py-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
-        <Button
-          onClick={() => {
-            projectDialogState.setIsOpen(true);
-          }}
-        >
-          Crea un progetto
-        </Button>
+        {/* <SubscriptionDialog /> */}
+        <AddProjectDialog />
       </div>
 
       {projects.length === 0 ? (
@@ -80,8 +74,6 @@ export default function Index() {
           ))}
         </div>
       )}
-
-      <AddProjectDialog />
     </div>
   );
 }

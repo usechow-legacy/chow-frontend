@@ -7,6 +7,7 @@ export interface ProjectRawType {
   api_key?: string;
   logo: LogoType;
   admins: Admin[];
+  active: boolean;
 }
 
 export type ProjectType = {
@@ -16,6 +17,7 @@ export type ProjectType = {
   apiKey?: string;
   logo: LogoType;
   admins: Admin[];
+  active: boolean;
 };
 
 export type LogoType = {

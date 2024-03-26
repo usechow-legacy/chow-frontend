@@ -31,6 +31,7 @@ export const getProjects: GetProjectsType = async (token) => {
       logicalName: project.logical_name,
       logo: project.logo,
       admins: project.admins,
+      active: project.active,
     }));
   } catch (error) {
     console.log({ message: `getProjects: ${token}`, error });
@@ -58,6 +59,7 @@ export const getProjectByPhysicalName: GetProjectType = async (token, physicalNa
       apiKey: project.api_key,
       logo: project.logo,
       admins: project.admins,
+      active: project.active,
     };
   } catch (error) {
     console.log({ message: `getProject: ${token}`, error });

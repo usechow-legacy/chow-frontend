@@ -58,6 +58,7 @@ export const createSubscription: CreateSubscription = async ({ accessToken, pric
       method: "POST",
       body: JSON.stringify({
         price_id: priceId,
+        email: "sonomandeep@gmail.com",
       }),
       headers: {
         "Content-Type": "application/json",
@@ -70,6 +71,7 @@ export const createSubscription: CreateSubscription = async ({ accessToken, pric
       return { success: true, data };
     }
 
+    logger.error({ message: "Si è verificato un errore durante la creazione della subscription", data });
     throw new GenericError({ name: Errors.SERVER_ERROR });
   } catch (error) {
     logger.error({
