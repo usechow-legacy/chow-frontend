@@ -46,19 +46,22 @@ export const createPaymentIntent: CreatePaymentIntent = async ({ accessToken, pl
 
 export type CreateSubscriptionInput = {
   accessToken: string;
+  email: string;
+  projectPhysicalName: string;
   priceId: string;
 };
 export type CreateSubscription = ({
   priceId,
 }: CreateSubscriptionInput) => Promise<ServiceResponse<{ url: string } | undefined>>;
 
-export const createSubscription: CreateSubscription = async ({ accessToken, priceId }) => {
+export const createSubscription: CreateSubscription = async ({ accessToken, email, projectPhysicalName, priceId }) => {
   try {
     const response = await fetch(buildApiLink("/payments/subscription"), {
       method: "POST",
       body: JSON.stringify({
+        project_physical_name: projectPhysicalName,
         price_id: priceId,
-        email: "sonomandeep@gmail.com",
+        email,
       }),
       headers: {
         "Content-Type": "application/json",

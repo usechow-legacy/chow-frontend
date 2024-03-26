@@ -1,9 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useFetcher } from "@remix-run/react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ReloadIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
-import useProjectState from "~/store/project.store";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +22,7 @@ import { AddProjectSchemaType, addProjectSchema } from "~/schemas/project.schema
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Muted, Paragraph } from "../typography";
 import Actions from "~/constants/actions.constants";
+import Spinner from "../ui/spinner";
 
 const plans = [
   {
@@ -47,7 +47,8 @@ const plans = [
 
 export default function AddProjectDialog() {
   const projects = useFetcher();
-  const { projectDialogState } = useProjectState((state) => state);
+  const payments = useFetcher();
+  const [loading, setLoading] = useState(false);
 
   const form = useForm<AddProjectSchemaType>({
     resolver: zodResolver(addProjectSchema),
@@ -60,11 +61,13 @@ export default function AddProjectDialog() {
   });
 
   function onSubmit(values: AddProjectSchemaType) {
+    setLoading(true);
     const body = new FormData();
     body.append("logical_name", values.logicalName);
     body.append("physical_name", values.physicalName);
     body.append("logo", values.logo.item(0) as File);
     body.append("action", Actions.ADD_PROJECT);
+    body.append("price_id", values.plan);
     projects.submit(body, {
       method: "POST",
       encType: "multipart/form-data",
@@ -72,7 +75,9 @@ export default function AddProjectDialog() {
   }
 
   const logicalName = form.watch("logicalName");
+  const physicalName = form.watch("physicalName");
   const logoRef = form.register("logo");
+  const plan = form.watch("plan");
 
   useEffect(() => {
     if (logicalName) {
@@ -85,9 +90,9 @@ export default function AddProjectDialog() {
 
     if (response?.data) {
       if (response.success) {
-        projectDialogState.setIsOpen(false);
-        form.reset();
+        payments.load(`/api/${physicalName}/payments/${plan}`);
       } else {
+        setLoading(false);
         Object.keys(response.data).forEach((key) => {
           form.setError(key as "logicalName" | "physicalName" | "logo" | "root", {
             message: response.data[key],
@@ -205,7 +210,7 @@ export default function AddProjectDialog() {
                   Annulla
                 </Button>
               </DialogClose>
-              <Button type="submit">Crea progetto</Button>
+              <Button type="submit">{loading ? <Spinner /> : "Crea progetto"}</Button>
             </DialogFooter>
           </form>
         </Form>

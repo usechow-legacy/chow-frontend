@@ -1,5 +1,5 @@
 import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
+import { json, redirect } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { useEffect } from "react";
 import AddProjectDialog from "~/components/projects/add-project.dialog";
@@ -36,8 +36,9 @@ export const action: ActionFunction = async ({ request }) => {
   switch (action) {
     case Actions.ADD_PROJECT: {
       const response = await addProject(accessToken, body);
+      console.log({ response });
 
-      return response;
+      return redirect(response.data.stripe_url);
     }
 
     default:

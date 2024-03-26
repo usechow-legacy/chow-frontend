@@ -72,16 +72,14 @@ export type AddProjectType = (
   body: FormData,
 ) => Promise<
   ServiceResponse<{
-    logicalName: string;
-    physicalName: string;
-    logo: File;
-    errors?: { [key: string]: string };
+    stripe_url: string;
   }>
 >;
 
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
+  const price_id = body.get("price_id") as string;
   const logo = body.get("logo") as File;
 
   try {
@@ -90,6 +88,7 @@ export const addProject: AddProjectType = async (token, body) => {
       body: JSON.stringify({
         logical_name,
         physical_name,
+        price_id,
         file_name: logo.name,
       }),
       headers: {
@@ -115,7 +114,7 @@ export const addProject: AddProjectType = async (token, body) => {
     }
 
     // put object to s3 with presigned url
-    const fileResponse = await fetch(responseData.url, {
+    const fileResponse = await fetch(responseData.logo_url, {
       method: "PUT",
       body: logo,
     });
@@ -140,7 +139,7 @@ export const addProject: AddProjectType = async (token, body) => {
 
     return {
       success: true,
-      data: { logicalName: logical_name, physicalName: physical_name, logo },
+      data: { stripe_url: responseData.stripe_url },
     };
   } catch (error) {
     if (error instanceof GenericError) {
