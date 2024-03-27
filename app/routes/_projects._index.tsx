@@ -1,10 +1,10 @@
 import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
-import { json } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { json, redirect } from "@remix-run/node";
+import { useLoaderData, useSearchParams } from "@remix-run/react";
 import { useEffect } from "react";
 import AddProjectDialog from "~/components/projects/add-project.dialog";
 import ProjectCard from "~/components/projects/project-card";
-import { Button } from "~/components/ui/button";
+import { useToast } from "~/components/ui/use-toast";
 import Actions from "~/constants/actions.constants";
 import type { ProjectType } from "~/interfaces/projects.type";
 import { addProject, getProjects } from "~/services/projects.service";
@@ -37,8 +37,7 @@ export const action: ActionFunction = async ({ request }) => {
   switch (action) {
     case Actions.ADD_PROJECT: {
       const response = await addProject(accessToken, body);
-
-      return response;
+      return redirect(response.data.stripe_url);
     }
 
     default:
@@ -48,7 +47,9 @@ export const action: ActionFunction = async ({ request }) => {
 
 export default function Index() {
   const { projects } = useLoaderData<LoaderDataType>();
-  const { setProjects, projectDialogState } = useProjectState((state) => state);
+  const { setProjects } = useProjectState((state) => state);
+  const { toast } = useToast();
+  const [searchParams] = useSearchParams();
 
   useEffect(() => {
     if (setProjects) {
@@ -56,17 +57,21 @@ export default function Index() {
     }
   }, [projects, setProjects]);
 
+  useEffect(() => {
+    if (searchParams && searchParams.get("status") === "cancelled") {
+      toast({
+        title: "Pagamento non riuscito",
+        description: "La creazione del progetto è stata annullata.",
+        variant: "destructive",
+      });
+    }
+  }, [searchParams]);
+
   return (
     <div className="flex flex-col h-full px-4 py-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
         <h1 className="font-semibold">I tuoi progetti</h1>
-        <Button
-          onClick={() => {
-            projectDialogState.setIsOpen(true);
-          }}
-        >
-          Crea un progetto
-        </Button>
+        <AddProjectDialog />
       </div>
 
       {projects.length === 0 ? (
@@ -80,8 +85,6 @@ export default function Index() {
           ))}
         </div>
       )}
-
-      <AddProjectDialog />
     </div>
   );
 }

@@ -31,6 +31,7 @@ export const getProjects: GetProjectsType = async (token) => {
       logicalName: project.logical_name,
       logo: project.logo,
       admins: project.admins,
+      active: project.active,
     }));
   } catch (error) {
     console.log({ message: `getProjects: ${token}`, error });
@@ -58,6 +59,7 @@ export const getProjectByPhysicalName: GetProjectType = async (token, physicalNa
       apiKey: project.api_key,
       logo: project.logo,
       admins: project.admins,
+      active: project.active,
     };
   } catch (error) {
     console.log({ message: `getProject: ${token}`, error });
@@ -70,16 +72,14 @@ export type AddProjectType = (
   body: FormData,
 ) => Promise<
   ServiceResponse<{
-    logicalName: string;
-    physicalName: string;
-    logo: File;
-    errors?: { [key: string]: string };
+    stripe_url: string;
   }>
 >;
 
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
+  const price_id = body.get("price_id") as string;
   const logo = body.get("logo") as File;
 
   try {
@@ -88,6 +88,7 @@ export const addProject: AddProjectType = async (token, body) => {
       body: JSON.stringify({
         logical_name,
         physical_name,
+        price_id,
         file_name: logo.name,
       }),
       headers: {
@@ -113,7 +114,7 @@ export const addProject: AddProjectType = async (token, body) => {
     }
 
     // put object to s3 with presigned url
-    const fileResponse = await fetch(responseData.url, {
+    const fileResponse = await fetch(responseData.logo_url, {
       method: "PUT",
       body: logo,
     });
@@ -138,7 +139,7 @@ export const addProject: AddProjectType = async (token, body) => {
 
     return {
       success: true,
-      data: { logicalName: logical_name, physicalName: physical_name, logo },
+      data: { stripe_url: responseData.stripe_url },
     };
   } catch (error) {
     if (error instanceof GenericError) {
@@ -226,5 +227,27 @@ export const acceptInvite: AcceptInvite = async ({ token, code }) => {
   } catch (error) {
     console.log({ message: `acceptInvite: ${token}`, error });
     throw error;
+  }
+};
+
+export type DeleteProjectInput = { token: string; project: string };
+export type DeleteProject = ({ token, project }: DeleteProjectInput) => Promise<ServiceResponse<null>>;
+export const deleteProject: DeleteProject = async ({ token, project }) => {
+  try {
+    await fetch(buildApiLink(`/projects/${project}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return { success: true, data: null };
+  } catch (error) {
+    logger.error({ message: `deleteProject: ${token}`, error });
+    return {
+      success: false,
+      error: "Si è verificato un errore durante l'eliminazione del progetto",
+      data: null,
+    };
   }
 };
