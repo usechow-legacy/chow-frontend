@@ -229,3 +229,25 @@ export const acceptInvite: AcceptInvite = async ({ token, code }) => {
     throw error;
   }
 };
+
+export type DeleteProjectInput = { token: string; project: string };
+export type DeleteProject = ({ token, project }: DeleteProjectInput) => Promise<ServiceResponse<null>>;
+export const deleteProject: DeleteProject = async ({ token, project }) => {
+  try {
+    await fetch(buildApiLink(`/projects/${project}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return { success: true, data: null };
+  } catch (error) {
+    logger.error({ message: `deleteProject: ${token}`, error });
+    return {
+      success: false,
+      error: "Si è verificato un errore durante l'eliminazione del progetto",
+      data: null,
+    };
+  }
+};
