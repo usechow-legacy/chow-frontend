@@ -1,10 +1,10 @@
-import { DotsHorizontalIcon, HeightIcon, Pencil1Icon, PlusIcon } from "@radix-ui/react-icons";
+import { DotsHorizontalIcon, HeightIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import { LoaderFunction, json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { Heading, Muted } from "~/components/typography";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
-import { ApiKey, placeholderData } from "~/interfaces/common/api-key";
+import { ApiKey } from "~/interfaces/common/api-key";
 import { ProjectType } from "~/interfaces/projects.type";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -32,17 +32,22 @@ import {
 import { useState } from "react";
 import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
+import ApiKeyDialog from "~/components/settings/project/api-key.dialog";
+import { getApiKeys } from "~/services/settings.service";
 
 type Loader = {
   project: ProjectType;
+  keys: Array<ApiKey>;
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const project = await getProjectByPhysicalName(accessToken, params.projectSlug!);
+  const keys = await getApiKeys({ token: accessToken, project: project.physicalName });
 
   return json<Loader>({
     project,
+    keys: keys.data,
   });
 };
 
@@ -114,7 +119,7 @@ export const columns: ColumnDef<ApiKey>[] = [
 ];
 
 export default function ProjectSettings() {
-  const { project } = useLoaderData<Loader>();
+  const { project, keys } = useLoaderData<Loader>();
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] = useState({});
@@ -125,7 +130,7 @@ export default function ProjectSettings() {
         pageSize: 5,
       },
     },
-    data: placeholderData,
+    data: keys as unknown as Array<ApiKey>,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -170,10 +175,7 @@ export default function ProjectSettings() {
             className="max-w-sm"
           />
 
-          <Button className="space-x-1.5" size="sm">
-            <PlusIcon className="w-3 h-3" />
-            <span>Add API key</span>
-          </Button>
+          <ApiKeyDialog />
         </div>
 
         <div className="border rounded-md">
@@ -183,7 +185,7 @@ export default function ProjectSettings() {
                 <TableRow key={headerGroup.id}>
                   {headerGroup.headers.map((header) => {
                     return (
-                      <TableHead key={header.id}>
+                      <TableHead key={header.id} className="text-foreground">
                         {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                       </TableHead>
                     );

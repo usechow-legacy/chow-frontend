@@ -9,7 +9,7 @@ export type ApiKey = {
 
 export type ApiKeyRaw = {
   id: number;
-  key: string;
+  api_key: string;
   name: string;
   description: string;
   created_at: string;
@@ -36,7 +36,7 @@ export class ApiKeyEntity {
   static fromJson(data: ApiKeyRaw): ApiKeyEntity {
     return {
       id: data.id,
-      key: data.key,
+      key: data.api_key,
       name: data.name,
       description: data.description,
       createdAt: new Date(data.created_at),
@@ -47,7 +47,7 @@ export class ApiKeyEntity {
   static toJson(data: ApiKey): ApiKeyRaw {
     return {
       id: data.id,
-      key: data.key,
+      api_key: data.key,
       name: data.name,
       description: data.description,
       created_at: data.createdAt.toISOString(),
