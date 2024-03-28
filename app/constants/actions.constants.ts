@@ -43,6 +43,7 @@ enum Actions {
   // API KEYS ACTIONS
   ADD_API_KEY = "add_api_key",
   EDIT_API_KEY = "edit_api_key",
+  DELETE_API_KEY = "delete_api_key",
 }
 
 export default Actions;

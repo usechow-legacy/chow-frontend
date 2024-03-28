@@ -62,3 +62,30 @@ export const createApiKey: CreateApiKeyType = async ({ token, project, name, des
     return { success: false, data: undefined };
   }
 };
+
+export type DeleteApiKeyInput = {
+  token: string;
+  project: string;
+  key: string;
+};
+export type DeleteApiKeyType = (input: DeleteApiKeyInput) => Promise<ServiceResponse<undefined>>;
+export const deleteApiKey: DeleteApiKeyType = async ({ token, project, key }) => {
+  try {
+    const response = await fetch(buildApiLink(`/settings/api-keys/${project}/${key}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.status === 204) {
+      return { success: true, data: undefined };
+    }
+
+    logger.error({ message: `deleteApiKey: ${token}`, error: await response.json() });
+    throw new Error("Failed to delete API key");
+  } catch (error) {
+    logger.error({ message: `deleteApiKey: ${token}`, error });
+    return { success: false, data: undefined };
+  }
+};

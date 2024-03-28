@@ -1,6 +1,6 @@
 import { DotsHorizontalIcon, HeightIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import { ActionFunction, LoaderFunction, json } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useFetcher, useLoaderData } from "@remix-run/react";
 import { Heading, Muted } from "~/components/typography";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
@@ -29,11 +29,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 import ApiKeyDialog from "~/components/settings/project/api-key.dialog";
-import { createApiKey, getApiKeys } from "~/services/settings.service";
+import { createApiKey, deleteApiKey, getApiKeys } from "~/services/settings.service";
 import Actions from "~/constants/actions.constants";
+import { ServiceResponse } from "~/interfaces/core.type";
+import { useToast } from "~/components/ui/use-toast";
 
 type Loader = {
   project: ProjectType;
@@ -57,11 +59,19 @@ export const action: ActionFunction = async ({ request, params }) => {
 
   switch (body.action) {
     case Actions.ADD_API_KEY: {
-      return await createApiKey({
+      return createApiKey({
         token: accessToken,
         project: params.projectSlug!,
         name: body.name,
         description: body.description,
+      });
+    }
+
+    case Actions.DELETE_API_KEY: {
+      return deleteApiKey({
+        token: accessToken,
+        project: params.projectSlug!,
+        key: body.id,
       });
     }
 
@@ -114,6 +124,27 @@ export const columns: ColumnDef<ApiKey>[] = [
     id: "actions",
     cell: ({ row }) => {
       const apiKey = row.original;
+      const fetcher = useFetcher();
+      const { toast } = useToast();
+
+      useEffect(() => {
+        if (fetcher && fetcher.data) {
+          const response = fetcher.data as ServiceResponse<undefined>;
+
+          if (response.success) {
+            toast({
+              title: "API Key deleted",
+              description: "The API key has been successfully deleted.",
+            });
+          } else {
+            toast({
+              title: "Unexpected error",
+              description: "An unexpected error occurred while deleting the API key, please try again later.",
+              variant: "destructive",
+            });
+          }
+        }
+      }, [fetcher]);
 
       return (
         <DropdownMenu>
@@ -129,7 +160,23 @@ export const columns: ColumnDef<ApiKey>[] = [
             <DropdownMenuItem onClick={() => navigator.clipboard.writeText(apiKey.key)}>Copy API key</DropdownMenuItem>
             <DropdownMenuItem>Edit</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive"
+              onClick={() => {
+                fetcher.submit(
+                  {
+                    id: apiKey.id,
+                    action: Actions.DELETE_API_KEY,
+                  },
+                  {
+                    method: "POST",
+                    encType: "application/json",
+                  },
+                );
+              }}
+            >
+              Delete
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       );
