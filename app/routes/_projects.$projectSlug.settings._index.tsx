@@ -1,5 +1,5 @@
 import { DotsHorizontalIcon, HeightIcon, Pencil1Icon } from "@radix-ui/react-icons";
-import { LoaderFunction, json } from "@remix-run/node";
+import { ActionFunction, LoaderFunction, json } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { Heading, Muted } from "~/components/typography";
 import { Button } from "~/components/ui/button";
@@ -33,7 +33,8 @@ import { useState } from "react";
 import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 import ApiKeyDialog from "~/components/settings/project/api-key.dialog";
-import { getApiKeys } from "~/services/settings.service";
+import { createApiKey, getApiKeys } from "~/services/settings.service";
+import Actions from "~/constants/actions.constants";
 
 type Loader = {
   project: ProjectType;
@@ -49,6 +50,25 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     project,
     keys: keys.data,
   });
+};
+
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const body = await request.json();
+
+  switch (body.action) {
+    case Actions.ADD_API_KEY: {
+      return await createApiKey({
+        token: accessToken,
+        project: params.projectSlug!,
+        name: body.name,
+        description: body.description,
+      });
+    }
+
+    default:
+      throw new Error("Invalid action");
+  }
 };
 
 export const columns: ColumnDef<ApiKey>[] = [

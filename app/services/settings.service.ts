@@ -8,7 +8,6 @@ export type GetApiKeysInput = {
   project: string;
 };
 export type GetApiKeysType = (input: GetApiKeysInput) => Promise<ServiceResponse<Array<ApiKey>>>;
-
 export const getApiKeys: GetApiKeysType = async ({ token, project }) => {
   try {
     const response = await fetch(buildApiLink(`/settings/api-keys/${project}`), {
@@ -29,5 +28,37 @@ export const getApiKeys: GetApiKeysType = async ({ token, project }) => {
   } catch (error) {
     logger.error({ message: `getApiKeys: ${token}`, error });
     return { success: false, data: [] };
+  }
+};
+
+export type CreateApiKeyInput = {
+  token: string;
+  project: string;
+  name: string;
+  description: string;
+};
+export type CreateApiKeyType = (input: CreateApiKeyInput) => Promise<ServiceResponse<ApiKey | undefined>>;
+export const createApiKey: CreateApiKeyType = async ({ token, project, name, description }) => {
+  try {
+    const response = await fetch(buildApiLink(`/settings/api-keys/${project}`), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, description }),
+    });
+
+    const data: ApiKeyRaw | unknown = await response.json();
+
+    if (response.status === 201) {
+      return { success: true, data: ApiKeyEntity.fromJson(data as ApiKeyRaw) };
+    }
+
+    logger.error({ message: `createApiKey: ${token}`, error: data });
+    throw new Error("Failed to create API key");
+  } catch (error) {
+    logger.error({ message: `createApiKey: ${token}`, error });
+    return { success: false, data: undefined };
   }
 };

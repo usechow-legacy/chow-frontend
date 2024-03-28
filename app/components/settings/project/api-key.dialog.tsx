@@ -16,6 +16,12 @@ import {
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
 import { Textarea } from "~/components/ui/textarea";
+import { useFetcher } from "@remix-run/react";
+import Actions from "~/constants/actions.constants";
+import { useEffect, useState } from "react";
+import { ServiceResponse } from "~/interfaces/core.type";
+import Spinner from "~/components/ui/spinner";
+import { useToast } from "~/components/ui/use-toast";
 
 const formSchema = z.object({
   name: z
@@ -41,6 +47,11 @@ const formSchema = z.object({
 });
 
 export default function ApiKeyDialog() {
+  const fetcher = useFetcher();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -50,13 +61,58 @@ export default function ApiKeyDialog() {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    fetcher.submit(
+      {
+        action: Actions.ADD_API_KEY,
+        name: values.name,
+        description: values.description,
+      },
+      {
+        method: "POST",
+        encType: "application/json",
+      },
+    );
   }
 
+  useEffect(() => {
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
+      const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
+
+      if (response.success) {
+        setOpen(false);
+        form.reset();
+        toast({
+          title: "API Key added",
+          description: "The API key has been successfully added.",
+        });
+      } else {
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "name" | "description" | "root", {
+            message: response.data[key],
+          });
+        });
+      }
+    }
+
+    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
+  }, [fetcher]);
+
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        form.reset();
+      }}
+    >
       <DialogTrigger asChild>
-        <Button className="flex flex-row space-x-1">
+        <Button
+          className="flex flex-row space-x-1"
+          type="button"
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
           <PlusIcon className="w-3.5 h-3.5" />
           <span>Add API Key</span>
         </Button>
@@ -103,7 +159,10 @@ export default function ApiKeyDialog() {
               <DialogClose asChild>
                 <Button variant="outline">Cancel</Button>
               </DialogClose>
-              <Button type="submit">Submit</Button>
+              <Button type="submit" className="flex flex-row space-x-2">
+                {loading ? <Spinner className="w-2 h-2" /> : <PlusIcon className="w-3.5 h-3.5" />}
+                <span>Submit</span>
+              </Button>
             </DialogFooter>
           </form>
         </Form>
