@@ -35,7 +35,7 @@ export default function Settings() {
               className={({ isActive }) =>
                 cn(
                   buttonVariants({ variant: "ghost" }),
-                  "justify-start",
+                  "justify-start font-normal",
                   isActive ? "bg-muted hover:bg-muted" : "hover:bg-transparent hover:underline",
                 )
               }
