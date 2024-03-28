@@ -23,7 +23,7 @@ export default function Settings() {
 
   return (
     <div className="flex flex-row w-full h-full">
-      <div className="flex flex-col h-full px-4 pt-4 space-y-4 border-r border-r-muted w-[320px]">
+      <div className="flex flex-col h-full px-4 pt-4 space-y-4 border-r border-r-muted min-w-[320px]">
         <Heading>Settings</Heading>
 
         <div className="flex flex-col w-full space-y-2">
