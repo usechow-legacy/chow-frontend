@@ -109,6 +109,7 @@ export default function ApiKeyDialog() {
         <Button
           className="flex flex-row space-x-1"
           type="button"
+          size="sm"
           onClick={() => {
             setOpen(true);
           }}

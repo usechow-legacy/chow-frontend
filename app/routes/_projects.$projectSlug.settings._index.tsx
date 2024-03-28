@@ -30,7 +30,6 @@ import {
   DropdownMenuTrigger,
 } from "~/components/ui/dropdown-menu";
 import { useState } from "react";
-import { Input } from "~/components/ui/input";
 import { Checkbox } from "~/components/ui/checkbox";
 import ApiKeyDialog from "~/components/settings/project/api-key.dialog";
 import { createApiKey, getApiKeys } from "~/services/settings.service";
@@ -187,13 +186,8 @@ export default function ProjectSettings() {
       <Separator />
 
       <div className="m-4">
-        <div className="flex items-center justify-between mb-4">
-          <Input
-            placeholder="Filter by name"
-            value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
-            onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)}
-            className="max-w-sm"
-          />
+        <div className="flex items-end justify-between mb-4">
+          <Heading>API Keys</Heading>
 
           <ApiKeyDialog />
         </div>
