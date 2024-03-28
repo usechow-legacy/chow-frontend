@@ -160,8 +160,7 @@ export default function ApiKeyDialog() {
                 <Button variant="outline">Cancel</Button>
               </DialogClose>
               <Button type="submit" className="flex flex-row space-x-2">
-                {loading ? <Spinner className="w-2 h-2" /> : <PlusIcon className="w-3.5 h-3.5" />}
-                <span>Submit</span>
+                {loading ? <Spinner className="w-2 h-2" /> : "Submit"}
               </Button>
             </DialogFooter>
           </form>
