@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { ServiceResponse } from "~/interfaces/core.type";
 import Spinner from "~/components/ui/spinner";
 import { useToast } from "~/components/ui/use-toast";
+import { ApiKey } from "~/interfaces/common/api-key";
 
 const formSchema = z.object({
   name: z
@@ -46,11 +47,20 @@ const formSchema = z.object({
     }),
 });
 
-export default function ApiKeyDialog() {
+type Props = {
+  action: Actions.ADD_API_KEY | Actions.EDIT_API_KEY;
+  apiKey?: ApiKey;
+  dialogState?: {
+    open: boolean;
+    setOpen: (value: boolean) => void;
+  };
+};
+
+export default function ApiKeyDialog({ action, apiKey, dialogState }: Props) {
   const fetcher = useFetcher();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(dialogState ? dialogState.open : false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -63,7 +73,8 @@ export default function ApiKeyDialog() {
   function onSubmit(values: z.infer<typeof formSchema>) {
     fetcher.submit(
       {
-        action: Actions.ADD_API_KEY,
+        id: apiKey?.id || "",
+        action: action,
         name: values.name,
         description: values.description,
       },
@@ -75,16 +86,37 @@ export default function ApiKeyDialog() {
   }
 
   useEffect(() => {
+    if (dialogState) {
+      setOpen(dialogState.open);
+
+      if (dialogState.open && apiKey) {
+        form.setValue("name", apiKey.name);
+        form.setValue("description", apiKey.description);
+      }
+    }
+  }, [dialogState?.open]);
+
+  useEffect(() => {
     if (fetcher && fetcher.data && fetcher.state === "idle") {
       const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
 
       if (response.success) {
-        setOpen(false);
+        if (action === Actions.ADD_API_KEY) {
+          setOpen(false);
+
+          toast({
+            title: "API Key added",
+            description: "The API key has been successfully added.",
+          });
+        } else {
+          dialogState?.setOpen(false);
+
+          toast({
+            title: "API Key updated",
+            description: "The API key has been successfully updated.",
+          });
+        }
         form.reset();
-        toast({
-          title: "API Key added",
-          description: "The API key has been successfully added.",
-        });
       } else {
         Object.keys(response.data).forEach((key) => {
           form.setError(key as "name" | "description" | "root", {
@@ -101,27 +133,37 @@ export default function ApiKeyDialog() {
     <Dialog
       open={open}
       onOpenChange={(value) => {
-        setOpen(value);
+        if (action === Actions.ADD_API_KEY) {
+          setOpen(value);
+        } else {
+          dialogState?.setOpen(value);
+        }
         form.reset();
       }}
     >
-      <DialogTrigger asChild>
-        <Button
-          className="flex flex-row space-x-1"
-          type="button"
-          size="sm"
-          onClick={() => {
-            setOpen(true);
-          }}
-        >
-          <PlusIcon className="w-3.5 h-3.5" />
-          <span>Add API Key</span>
-        </Button>
-      </DialogTrigger>
+      {action === Actions.ADD_API_KEY && (
+        <DialogTrigger asChild>
+          <Button
+            className="flex flex-row space-x-1"
+            type="button"
+            size="sm"
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
+            <PlusIcon className="w-3.5 h-3.5" />
+            <span>Add API Key</span>
+          </Button>
+        </DialogTrigger>
+      )}
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add new API Key</DialogTitle>
-          <DialogDescription>Add a new API key to allow access to your project.</DialogDescription>
+          <DialogTitle>{action === Actions.ADD_API_KEY ? "Add new API Key" : "Edit API Key"}</DialogTitle>
+          <DialogDescription>
+            {action === Actions.ADD_API_KEY
+              ? "Add a new API key to allow access to your project."
+              : "Edit the API key details."}
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>

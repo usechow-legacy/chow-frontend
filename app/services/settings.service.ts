@@ -63,6 +63,39 @@ export const createApiKey: CreateApiKeyType = async ({ token, project, name, des
   }
 };
 
+export type UpdateApiKeyInput = {
+  token: string;
+  project: string;
+  apiKeyId: string;
+  name: string;
+  description: string;
+};
+export type UpdateApiKeyType = (input: UpdateApiKeyInput) => Promise<ServiceResponse<ApiKey | undefined>>;
+export const updateApiKey: UpdateApiKeyType = async ({ token, project, apiKeyId, name, description }) => {
+  try {
+    const response = await fetch(buildApiLink(`/settings/api-keys/${project}/${apiKeyId}`), {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, description }),
+    });
+
+    const data: ApiKeyRaw | unknown = await response.json();
+
+    if (response.status === 200) {
+      return { success: true, data: ApiKeyEntity.fromJson(data as ApiKeyRaw) };
+    }
+
+    logger.error({ message: `updateApiKey: ${token}`, error: data });
+    throw new Error("Failed to update API key");
+  } catch (error) {
+    logger.error({ message: `updateApiKey: ${token}`, error });
+    return { success: false, data: undefined };
+  }
+};
+
 export type DeleteApiKeyInput = {
   token: string;
   project: string;

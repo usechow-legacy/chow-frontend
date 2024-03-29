@@ -32,7 +32,7 @@ import {
 import { useEffect, useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
 import ApiKeyDialog from "~/components/settings/project/api-key.dialog";
-import { createApiKey, deleteApiKey, getApiKeys } from "~/services/settings.service";
+import { createApiKey, deleteApiKey, getApiKeys, updateApiKey } from "~/services/settings.service";
 import Actions from "~/constants/actions.constants";
 import { ServiceResponse } from "~/interfaces/core.type";
 import { useToast } from "~/components/ui/use-toast";
@@ -62,6 +62,16 @@ export const action: ActionFunction = async ({ request, params }) => {
       return createApiKey({
         token: accessToken,
         project: params.projectSlug!,
+        name: body.name,
+        description: body.description,
+      });
+    }
+
+    case Actions.EDIT_API_KEY: {
+      return updateApiKey({
+        token: accessToken,
+        project: params.projectSlug!,
+        apiKeyId: body.id,
         name: body.name,
         description: body.description,
       });
@@ -126,6 +136,7 @@ export const columns: ColumnDef<ApiKey>[] = [
       const apiKey = row.original;
       const fetcher = useFetcher();
       const { toast } = useToast();
+      const [open, setOpen] = useState(false);
 
       useEffect(() => {
         if (fetcher && fetcher.data) {
@@ -147,38 +158,50 @@ export const columns: ColumnDef<ApiKey>[] = [
       }, [fetcher]);
 
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="w-8 h-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <DotsHorizontalIcon className="w-4 h-4" />
-            </Button>
-          </DropdownMenuTrigger>
+        <>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" className="w-8 h-8 p-0">
+                <span className="sr-only">Open menu</span>
+                <DotsHorizontalIcon className="w-4 h-4" />
+              </Button>
+            </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => navigator.clipboard.writeText(apiKey.key)}>Copy API key</DropdownMenuItem>
-            <DropdownMenuItem>Edit</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              className="text-destructive"
-              onClick={() => {
-                fetcher.submit(
-                  {
-                    id: apiKey.id,
-                    action: Actions.DELETE_API_KEY,
-                  },
-                  {
-                    method: "POST",
-                    encType: "application/json",
-                  },
-                );
-              }}
-            >
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuLabel>Actions</DropdownMenuLabel>
+              <DropdownMenuItem onClick={() => navigator.clipboard.writeText(apiKey.key)}>
+                Copy API key
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setOpen(true);
+                }}
+              >
+                Edit
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="text-destructive"
+                onClick={() => {
+                  fetcher.submit(
+                    {
+                      id: apiKey.id,
+                      action: Actions.DELETE_API_KEY,
+                    },
+                    {
+                      method: "POST",
+                      encType: "application/json",
+                    },
+                  );
+                }}
+              >
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <ApiKeyDialog action={Actions.EDIT_API_KEY} dialogState={{ open, setOpen }} apiKey={apiKey} />
+        </>
       );
     },
   },
@@ -236,7 +259,7 @@ export default function ProjectSettings() {
         <div className="flex items-end justify-between mb-4">
           <Heading>API Keys</Heading>
 
-          <ApiKeyDialog />
+          <ApiKeyDialog action={Actions.ADD_API_KEY} />
         </div>
 
         <div className="border rounded-md">
