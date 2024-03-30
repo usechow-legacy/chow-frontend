@@ -1,6 +1,7 @@
 import { buildApiLink } from "~/constants";
 import Errors from "~/constants/errors.constants";
 import GenericError from "~/errors";
+import { Admin, AdminEntity, AdminRaw } from "~/interfaces/common/admin";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
 import logger from "~/utils/logger";
@@ -248,6 +249,35 @@ export const deleteProject: DeleteProject = async ({ token, project }) => {
       success: false,
       error: "Si è verificato un errore durante l'eliminazione del progetto",
       data: null,
+    };
+  }
+};
+
+export type GetAdminsInput = { token: string; project: string };
+export type GetAdmins = ({ token, project }: GetAdminsInput) => Promise<ServiceResponse<Array<Admin>>>;
+export const getAdmins: GetAdmins = async ({ token, project }) => {
+  try {
+    const response = await fetch(buildApiLink(`/projects/${project}/admins`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+    if (response.status === 200) {
+      const admins = data.map((admin: AdminRaw) => AdminEntity.fromJson(admin));
+      return { success: true, data: admins };
+    }
+
+    logger.error({ message: `getAdmins: ${token}`, response, data });
+    throw new Error("Si è verificato un errore durante il recupero degli amministratori");
+  } catch (error) {
+    console.log({ message: `getAdmins: ${token}`, error });
+    return {
+      success: false,
+      error: "Si è verificato un errore durante il recupero degli amministratori",
+      data: [],
     };
   }
 };

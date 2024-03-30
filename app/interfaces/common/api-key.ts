@@ -17,12 +17,12 @@ export type ApiKeyRaw = {
 };
 
 export class ApiKeyEntity {
-  id: number;
-  key: string;
-  name: string;
-  description: string;
-  createdAt: Date;
-  updatedAt: Date;
+  readonly id: number;
+  readonly key: string;
+  readonly name: string;
+  readonly description: string;
+  readonly createdAt: Date;
+  readonly updatedAt: Date;
 
   constructor(data: ApiKey) {
     this.id = data.id;
@@ -55,30 +55,3 @@ export class ApiKeyEntity {
     };
   }
 }
-
-export const placeholderData: Array<ApiKey> = [
-  {
-    id: 1,
-    key: "123456789",
-    name: "API Key 1",
-    description: "This is a description for API Key 1",
-    createdAt: new Date("2021-09-01T00:00:00.000Z"),
-    updatedAt: new Date("2021-09-01T00:00:00.000Z"),
-  },
-  {
-    id: 2,
-    key: "987654321",
-    name: "API Key 2",
-    description: "This is a description for API Key 2",
-    createdAt: new Date("2021-09-01T00:00:00.000Z"),
-    updatedAt: new Date("2021-09-01T00:00:00.000Z"),
-  },
-  {
-    id: 3,
-    key: "123456789",
-    name: "API Key 3",
-    description: "This is a description for API Key 3",
-    createdAt: new Date("2021-09-01T00:00:00.000Z"),
-    updatedAt: new Date("2021-09-01T00:00:00.000Z"),
-  },
-];
