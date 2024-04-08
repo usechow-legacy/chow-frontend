@@ -4,7 +4,7 @@
   "description": "Chow Frontend",
   "license": "UNLICENSED",
   "sideEffects": false,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "scripts": {
     "dev": "doppler run --command=\"remix vite:dev\"",
@@ -39,6 +39,8 @@
     "@remix-run/node": "2.8.0",
     "@remix-run/react": "2.8.0",
     "@remix-run/serve": "2.8.0",
+    "@stripe/react-stripe-js": "^2.6.2",
+    "@stripe/stripe-js": "^3.0.10",
     "@tailwindcss/typography": "^0.5.10",
     "@tanstack/react-table": "^8.13.2",
     "@typescript-eslint/eslint-plugin": "^7.1.0",

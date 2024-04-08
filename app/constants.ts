@@ -5,6 +5,13 @@ export const API_LINK =
 
 export const buildApiLink = (endpoint: string) => `${API_LINK}${endpoint}`;
 
+export default {
+  payments: {
+    publicKey:
+      "pk_test_51OyBd9LVEJ0IIupi3QFYn2g27AziA4Ce3pUJ4ValGtoYGNkcbwGTMZ6Ol8BG0HNhVv9ikQi46l7kWokTrjxlSetp00435S0ujr",
+  },
+};
+
 export const routes = {
   home: "/",
   auth: {

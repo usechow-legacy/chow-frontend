@@ -16,8 +16,8 @@ export default function ProjectCard({ project }: Props) {
   const { inviteDialogState } = useProjectState((state) => state);
 
   return (
-    <Link to={`${project.physicalName}/models/content`}>
-      <Card className="border-muted">
+    <Card className="relative border-muted overflow-clip">
+      <Link to={`${project.physicalName}/models/content`}>
         <CardHeader>
           <CardTitle>
             <img src={project.logo.path} alt={project.logicalName} className="h-10" />
@@ -58,7 +58,13 @@ export default function ProjectCard({ project }: Props) {
             </div>
           </div>
         </CardContent>
-      </Card>
-    </Link>
+      </Link>
+
+      {!project.active && (
+        <div className="absolute inset-0 flex items-center justify-center bg-muted/50">
+          {/* <Button variant="outline">Azione necessaria</Button> */}
+        </div>
+      )}
+    </Card>
   );
 }
