@@ -26,19 +26,19 @@ import Spinner from "../ui/spinner";
 
 const plans = [
   {
-    value: "price_1OyfP5LVEJ0IIupiQ33zmyJl",
+    value: "price_1P3LzXBrj2FN5N88Wz7PhiUu",
     label: "Basic",
     price: "€ 29,90",
     description: "Perfetto per avviare un nuovo progetto.",
   },
   {
-    value: "price_1OyfPwLVEJ0IIupidSw3EMS4",
+    value: "price_1P3M0KBrj2FN5N88gBGGaNWS",
     label: "Professional",
     price: "€ 59,90",
     description: "Pensato per progetti che richiedono molte risorse.",
   },
   {
-    value: "price_1OyfQaLVEJ0IIupijopJYG0Y",
+    value: "price_1P3M1EBrj2FN5N88wuniiOsY",
     label: "Enterprise",
     price: "€ 139,90",
     description: "Per progetti di grandi dimensioni.",

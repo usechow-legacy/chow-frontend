@@ -80,3 +80,33 @@ export const activateProject: ActivateProject = async ({ accessToken, sessionId 
     throw new GenericError({ name: Errors.SERVER_ERROR });
   }
 };
+
+export type GetCustomerPortalInput = {
+  accessToken: string;
+  projectId: string;
+};
+export type GetCustomerPortalResponse = {
+  url: string;
+};
+export type GetCustomerPortal = ({
+  accessToken,
+  projectId,
+}: GetCustomerPortalInput) => Promise<ServiceResponse<GetCustomerPortalResponse>>;
+export const getCustomerPortal: GetCustomerPortal = async ({ accessToken, projectId }) => {
+  try {
+    const response = await fetch(buildApiLink(`/payments/portal/${projectId}`), {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    });
+    const { data } = await response.json();
+    return { success: true, data: { url: data.url } };
+  } catch (error) {
+    logger.error({
+      message: "Si è verificato un errore durante la creazione del customer portal",
+      error,
+      data: { projectId },
+    });
+    return { success: false, data: { url: "" } };
+  }
+};
