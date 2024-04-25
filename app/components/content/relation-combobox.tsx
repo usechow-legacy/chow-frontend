@@ -40,7 +40,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
 
       if (response.success) {
         setItems(
-          (response.data as unknown as Array<{ [key: string]: unknown }>).map((item) => ({
+          (response.data as unknown as Array<{ [key: string]: unknown }>)?.map((item) => ({
             value: item.id,
             label: item[currentField.relation.physical_name] as string,
           })) as Array<Item>,

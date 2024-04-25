@@ -16,5 +16,5 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
     throw new Error(response.error as string);
   }
 
-  return response;
+  return { ...response, data: response.data.data };
 }

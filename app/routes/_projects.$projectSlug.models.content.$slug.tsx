@@ -48,12 +48,12 @@ export const loader: LoaderFunction = async ({ request, params }) => {
     headers: {
       Authorization: `Bearer ${accessToken}`,
       "x-api-key": project.apiKey!,
-      model: model.id as string,
+      model: model.physical_name as string,
     },
   });
   const content = await contentResponse.json();
 
-  return { model, content, params };
+  return { model, content: content.data, params };
 };
 
 export const action: ActionFunction = async ({ request, params }) => {
