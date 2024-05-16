@@ -1,16 +1,36 @@
 import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
-import { HiOutlineEnvelopeOpen, HiOutlineLockClosed, HiOutlineUser } from "react-icons/hi2";
-import Button from "~/components/core/button";
-import { Input } from "~/components/ui/input";
-import InputMessage from "~/components/ui/inputMessage";
-import Logo from "~/components/ui/logo";
+import { Link, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
 import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
 import { getSessionTokens, signup } from "~/utils/session.server";
 import { validateEmail, validateName, validatePassword } from "~/utils/validation";
+import { Button } from "~/components/ui/button";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/components/ui/card";
+import { Input } from "~/components/ui/input";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Separator } from "~/components/ui/separator";
+
+const formSchema = z.object({
+  code: z.string().length(6, "Enter a valid 6-digit code"),
+  firstName: z
+    .string()
+    .min(2, "First name must be at least 2 characters.")
+    .max(50, "First name must be at most 50 characters."),
+  lastName: z
+    .string()
+    .min(2, "Last name must be at least 2 charaters.")
+    .max(50, "Last name must be at most 50 characters."),
+  email: z.string().email("Enter a valid email address."),
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters.")
+    .max(50, "Password must be at most 50 characters."),
+});
 
 type LoaderData = { redirectTo?: string };
 
@@ -81,72 +101,136 @@ export default function Signup() {
   const actionData = useActionData<ActionData>();
   const navigation = useNavigation();
 
-  const loading = navigation.state === "submitting";
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      code: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      password: "",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    console.log(values);
+  }
 
   return (
-    <div className="flex items-center justify-center w-full h-full">
-      <div className="flex flex-col px-8 py-8 space-y-8 sm:w-2/3 lg:w-2/5 xl:w-2/5 2xl:w-2/5">
-        <div className="flex justify-center w-full">
-          <Logo size="xl" />
-        </div>
-        <h1 className="text-3xl font-bold text-center">Iscriviti</h1>
-        <Form method="POST" className="flex flex-col">
-          <input type="hidden" name="redirectTo" value={loaderData.redirectTo} />
+    <div className="flex items-center justify-center h-full">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="text-2xl font-medium">Sign Up</CardTitle>
+          <CardDescription>Chow is currently in closed beta.</CardDescription>
+        </CardHeader>
 
-          <fieldset disabled={loading}>
-            <div className="space-y-4">
-              <div className="flex flex-col space-y-1">
-                <div className="grid grid-cols-2 gap-x-4">
-                  <Input name="firstname" type="text" label="Nome" placeholder="Mario" icon={HiOutlineUser} />
-                  <Input name="lastname" type="text" label="Cognome" placeholder="Rossi" icon={HiOutlineUser} />
-                </div>
-                <InputMessage error={actionData?.fieldErrors?.name} type="error" />
-              </div>
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="code"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Invite code</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Invite code"
+                        {...field}
+                        onChange={(event) => {
+                          const pattern = new RegExp("^[0-9]*$");
+                          if (event.target.value.length > 6 || !pattern.test(event.target.value)) {
+                            return;
+                          }
 
-              <Input
-                name="email"
-                type="email"
-                label="Email"
-                placeholder="mario.rossi@email.com"
-                defaultValue={actionData?.fields?.email}
-                icon={HiOutlineEnvelopeOpen}
-                error={actionData?.fieldErrors?.email}
+                          form.setValue("code", event.target.value);
+                        }}
+                      />
+                    </FormControl>
+                    <FormDescription>Please enter the invite code sent to your email.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
 
-              <div className="flex flex-col space-y-2">
-                <Input
-                  name="password"
-                  type="password"
-                  label="Password"
-                  placeholder="Password"
-                  defaultValue={actionData?.fields?.password}
-                  icon={HiOutlineLockClosed}
-                  error={actionData?.fieldErrors?.password}
+              <Separator />
+
+              <div className="flex flex-row space-x-2">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormLabel>First name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="John" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
 
-                <InputMessage error={actionData?.formError} type="error" />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem className="w-full">
+                      <FormLabel>Last name</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
-            </div>
-          </fieldset>
 
-          <div className="h-4" />
-          <Button type="submit" loading={loading}>
-            Iscriviti
-          </Button>
-        </Form>
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email address</FormLabel>
+                    <FormControl>
+                      <Input placeholder="john@doe.com" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-        <div className="flex flex-row justify-center">
-          <div className="flex flex-row space-x-2 text-gray-40">
-            <p className="text-sm">Possiedi già un account?</p>
-            <a
-              href={getRedirectUrl(routes.auth.login, loaderData.redirectTo)}
-              className="text-sm font-semibold underline text-success"
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <Button type="submit" className="w-full">
+                Create account
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+        <CardFooter>
+          <div className="flex flex-row items-center justify-center w-full space-x-2">
+            <p className="text-sm text-muted-foreground">Already have an account?</p>
+            <Link
+              to={getRedirectUrl(routes.auth.login, loaderData.redirectTo)}
+              className="text-sm font-semibold hover:underline"
             >
-              Accedi!
-            </a>
+              Sign In!
+            </Link>
           </div>
-        </div>
-      </div>
+        </CardFooter>
+      </Card>
     </div>
   );
 }

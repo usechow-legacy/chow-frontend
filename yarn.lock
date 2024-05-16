@@ -3956,6 +3956,7 @@ __metadata:
     eslint-plugin-react: "npm:^7.33.2"
     filesize: "npm:^10.1.0"
     iconsax-react: "npm:^0.0.8"
+    input-otp: "npm:^1.2.4"
     jwt-decode: "npm:^3.1.2"
     lexical: "npm:^0.12.0"
     lodash: "npm:^4.17.21"
@@ -6224,6 +6225,16 @@ __metadata:
   version: 0.1.1
   resolution: "inline-style-parser@npm:0.1.1"
   checksum: 10c0/08832a533f51a1e17619f2eabf2f5ec5e956d6dcba1896351285c65df022c9420de61d73256e1dca8015a52abf96cc84ddc3b73b898b22de6589d3962b5e501b
+  languageName: node
+  linkType: hard
+
+"input-otp@npm:^1.2.4":
+  version: 1.2.4
+  resolution: "input-otp@npm:1.2.4"
+  peerDependencies:
+    react: ^16.8 || ^17.0 || ^18.0
+    react-dom: ^16.8 || ^17.0 || ^18.0
+  checksum: 10c0/bb2cd158cb244da6e807f791261a77a6184de19580af4afba6cc1ea5ff69e675d401537f8186dd6eab7985748e8e2f0ae67c3a7edfbffe963dda029679ee2d8d
   languageName: node
   linkType: hard
 
