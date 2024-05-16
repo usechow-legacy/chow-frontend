@@ -121,7 +121,13 @@ export default function Signup() {
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="text-2xl font-medium">Sign Up</CardTitle>
-          <CardDescription>Chow is currently in closed beta.</CardDescription>
+          <CardDescription className="w-3/4">
+            Chow is currently in closed beta, sign up with your invite code. To get early access{" "}
+            <Link to={"https://usechow.com"} className="underline transition-colors hover:text-black">
+              click here
+            </Link>
+            .
+          </CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -147,7 +153,7 @@ export default function Signup() {
                         }}
                       />
                     </FormControl>
-                    <FormDescription>Please enter the invite code sent to your email.</FormDescription>
+                    <FormDescription>Please enter your invite code.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -219,16 +225,16 @@ export default function Signup() {
             </form>
           </Form>
         </CardContent>
-        <CardFooter>
-          <div className="flex flex-row items-center justify-center w-full space-x-2">
-            <p className="text-sm text-muted-foreground">Already have an account?</p>
+        <CardFooter className="flex flex-row items-center justify-center ">
+          <p className="text-sm text-muted-foreground">
+            Already have an account?{" "}
             <Link
               to={getRedirectUrl(routes.auth.login, loaderData.redirectTo)}
-              className="text-sm font-semibold hover:underline"
+              className="underline transition-colors hover:text-black"
             >
               Sign In!
             </Link>
-          </div>
+          </p>
         </CardFooter>
       </Card>
     </div>
