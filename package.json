@@ -12,7 +12,8 @@
     "start:local": "doppler run --command=\"remix-serve ./build/server/index.js\"",
     "start": "remix-serve ./build/server/index.js",
     "lint": "eslint \"app/**/*.ts\" --fix",
-    "prettier": "prettier --write \"app/**/*.ts\""
+    "prettier": "prettier --write \"app/**/*.ts\"",
+    "release": "release-it"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.5.3",
@@ -94,6 +95,7 @@
     "concurrently": "^8.2.0",
     "eslint": "^8.43.0",
     "postcss": "^8.4.35",
+    "release-it": "^17.2.1",
     "tailwindcss": "^3.3.2",
     "typescript": "^5.1.5"
   },
