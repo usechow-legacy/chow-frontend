@@ -3,8 +3,9 @@ import { createCookieSessionStorage, redirect } from "@remix-run/node";
 import jwt_decode from "jwt-decode";
 import _ from "lodash";
 import { buildApiLink, routes } from "~/constants";
-import type { SignupResponse } from "~/interfaces/auth/signupResponse";
+import Errors from "~/constants/errors.constants";
 import type CustomJwtPayload from "~/interfaces/common/jwtPayload";
+import { ServiceResponse } from "~/interfaces/core.type";
 
 type LoginType = {
   email: string;
@@ -18,7 +19,8 @@ type LoginResponseType = {
   refreshToken?: string;
 };
 
-type SignupType = {
+export type SignupType = {
+  code: string;
   firstname: string;
   lastname: string;
   email: string;
@@ -66,16 +68,22 @@ export const login = async ({ email, password }: LoginType): Promise<LoginRespon
   };
 };
 
-export const signup = async ({ firstname, lastname, email, password }: SignupType): Promise<SignupResponse> => {
+export const signup = async ({
+  code,
+  firstname,
+  lastname,
+  email,
+  password,
+}: SignupType): Promise<ServiceResponse<unknown | never | Record<string, string>>> => {
   const res = await fetch(buildApiLink("/auth/signup"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
+      code,
       firstname,
       lastname,
-      username: email,
       email,
       password,
     }),
@@ -86,13 +94,19 @@ export const signup = async ({ firstname, lastname, email, password }: SignupTyp
     const conflictFields: string[] = data.fields;
     return {
       success: false,
-      fieldErrors: {
-        email: conflictFields.includes("email")
-          ? "Questo indirizzo email è già in uso, scegliere un altro!"
-          : undefined,
-        username: conflictFields.includes("username")
-          ? "Questo nome utente è già in uso, scegline un altro!"
-          : undefined,
+      error: Errors.VALIDATION,
+      data: {
+        email: "This email address is already in use, please choose another!",
+      },
+    };
+  }
+
+  if (res.status === 404) {
+    return {
+      success: false,
+      error: Errors.NOT_FOUND,
+      data: {
+        code: "Enter a valid invite ccde associated with your email address.",
       },
     };
   }
@@ -100,11 +114,14 @@ export const signup = async ({ firstname, lastname, email, password }: SignupTyp
   if (!_.isEqual(res.status, 204)) {
     return {
       success: false,
-      formError: "Si è verificato un errore, riprova più tardi.",
+      error: Errors.SERVER_ERROR,
+      data: {
+        root: "An error occurred while signing up. Please try again later.",
+      },
     };
   }
 
-  return { success: true };
+  return { success: true, data: {} };
 };
 
 export const forgotPassword: ({ email }: ForgotPasswordType) => Promise<boolean> = async ({ email }) => {
