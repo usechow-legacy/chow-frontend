@@ -29,7 +29,6 @@ export const loader: LoaderFunction = async ({ request }) => {
 
 export const action: ActionFunction = async ({ request }) => {
   const body = (await request.json()) as Record<string, string>;
-  console.log(body);
 
   switch (body.action) {
     case "redirect":
@@ -55,7 +54,6 @@ export default function VerifyAccount() {
         <Await resolve={response}>
           {(response) => {
             if (response.success) {
-              console.log(response);
               return (
                 <Loading
                   accessToken={response.data.accessToken}
