@@ -16,6 +16,7 @@ import { Separator } from "~/components/ui/separator";
 import { useEffect } from "react";
 import { ServiceResponse } from "~/interfaces/core.type";
 import { useToast } from "~/components/ui/use-toast";
+import Spinner from "~/components/ui/spinner";
 
 const formSchema = z.object({
   code: z.string().length(6, "Enter a valid 6-digit code"),
@@ -224,7 +225,7 @@ export default function Signup() {
               />
 
               <Button type="submit" className="w-full">
-                Create account
+                {fetcher.state === "loading" || fetcher.state === "submitting" ? <Spinner /> : "Create account"}
               </Button>
             </form>
           </Form>
