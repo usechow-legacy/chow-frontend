@@ -1,11 +1,18 @@
 import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { redirect } from "@remix-run/node";
-import { Link, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
+import {
+  Link,
+  useActionData,
+  useFetcher,
+  useLoaderData,
+  useNavigation,
+  useParams,
+  useSearchParams,
+} from "@remix-run/react";
 import { routes } from "~/constants";
 import type { FieldErrors } from "~/interfaces/auth/fieldErrors";
 import getRedirectUrl from "~/utils/getRedirectUrl";
-import { getSessionTokens, signup } from "~/utils/session.server";
-import { validateEmail, validateName, validatePassword } from "~/utils/validation";
+import { getSessionTokens, signup, type SignupType } from "~/utils/session.server";
 import { Button } from "~/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/components/ui/card";
@@ -14,14 +21,25 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Separator } from "~/components/ui/separator";
+import { useEffect } from "react";
+import { ServiceResponse } from "~/interfaces/core.type";
+import { useToast } from "~/components/ui/use-toast";
+
+/*
+ * TODO:
+ * 1. get code and email from url params.
+ * 2. Update form submission.
+ * 3. Add laoder.
+ * 4. Show server errors: email already exists, code is invalid, etc.
+ */
 
 const formSchema = z.object({
   code: z.string().length(6, "Enter a valid 6-digit code"),
-  firstName: z
+  firstname: z
     .string()
     .min(2, "First name must be at least 2 characters.")
     .max(50, "First name must be at most 50 characters."),
-  lastName: z
+  lastname: z
     .string()
     .min(2, "Last name must be at least 2 charaters.")
     .max(50, "Last name must be at most 50 characters."),
@@ -66,55 +84,57 @@ export const loader: LoaderFunction = async ({ request }) => {
 };
 
 export const action: ActionFunction = async ({ request }) => {
-  const body = await request.formData();
-  const firstname = body.get("firstname") as string;
-  const lastname = body.get("lastname") as string;
-  const email = body.get("email") as string;
-  const password = body.get("password") as string;
-  const redirectTo = body.get("redirectTo") as string;
-
-  const fieldErrors = {
-    name: validateName(firstname, lastname),
-    email: validateEmail(email),
-    password: validatePassword(password),
-  };
-
-  if (Object.values(fieldErrors).some(Boolean)) {
-    return { fieldErrors, fields: { email, password } };
-  }
-
-  const data = await signup({ firstname, lastname, email, password });
-
-  if (!data.success) {
-    return {
-      formError: data.formError,
-      fieldErrors: data.fieldErrors,
-      fields: { firstname, lastname, email, password },
-    };
-  }
-
-  return redirect(getRedirectUrl(routes.auth.verifyAccount(email), redirectTo));
+  const body = (await request.json()) as SignupType;
+  return signup(body);
 };
 
 export default function Signup() {
+  const [searchParams] = useSearchParams();
   const loaderData = useLoaderData<LoaderData>();
-  const actionData = useActionData<ActionData>();
-  const navigation = useNavigation();
+  const fetcher = useFetcher();
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       code: "",
-      firstName: "",
-      lastName: "",
+      firstname: "",
+      lastname: "",
       email: "",
       password: "",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
+    fetcher.submit(values, {
+      method: "POST",
+      encType: "application/json",
+    });
   }
+
+  useEffect(() => {
+    form.setValue("code", searchParams.get("code") ?? "");
+    form.setValue("email", searchParams.get("email") ?? "");
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (fetcher && fetcher.data && fetcher.state === "idle") {
+      const response = fetcher.data as ServiceResponse<Record<string, string>>;
+
+      if (response.success) {
+        toast({
+          title: "Account created",
+          description: "Please check your email to verify your account.",
+        });
+      } else {
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "code" | "firstname" | "lastname" | "email" | "password" | "root", {
+            message: response.data[key],
+          });
+        });
+      }
+    }
+  }, [fetcher]);
 
   return (
     <div className="flex items-center justify-center h-full">
@@ -164,7 +184,7 @@ export default function Signup() {
               <div className="flex flex-row space-x-2">
                 <FormField
                   control={form.control}
-                  name="firstName"
+                  name="firstname"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormLabel>First name</FormLabel>
@@ -178,7 +198,7 @@ export default function Signup() {
 
                 <FormField
                   control={form.control}
-                  name="lastName"
+                  name="lastname"
                   render={({ field }) => (
                     <FormItem className="w-full">
                       <FormLabel>Last name</FormLabel>
