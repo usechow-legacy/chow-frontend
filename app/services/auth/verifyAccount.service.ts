@@ -1,5 +1,7 @@
 import _ from "lodash";
 import { buildApiLink } from "~/constants";
+import Errors from "~/constants/errors.constants";
+import { ServiceResponse } from "~/interfaces/core.type";
 
 type VerifyAccountInput = {
   code: string;
@@ -13,7 +15,10 @@ type VerifyAccountOutput = {
   refreshToken?: string;
 };
 
-const verifyAccount = async ({ code, email }: VerifyAccountInput): Promise<VerifyAccountOutput> => {
+const verifyAccount = async ({
+  code,
+  email,
+}: VerifyAccountInput): Promise<ServiceResponse<never | Record<string, string>>> => {
   const res = await fetch(buildApiLink("/auth/verify-email"), {
     method: "POST",
     headers: {
@@ -25,17 +30,13 @@ const verifyAccount = async ({ code, email }: VerifyAccountInput): Promise<Verif
     }),
   });
 
-  if (_.isEqual(res.status, 400)) {
+  if (res.status !== 200) {
     return {
       success: false,
-      formError: "Il codice inserito è scaduto o non valido.",
-    };
-  }
-
-  if (!_.isEqual(res.status, 200)) {
-    return {
-      success: false,
-      formError: "Si è verificato un errore, riprova più tardi.",
+      error: Errors.CLIENT_ERROR,
+      data: {
+        root: "Something went wrong. Please try again later.",
+      },
     };
   }
 
@@ -43,8 +44,10 @@ const verifyAccount = async ({ code, email }: VerifyAccountInput): Promise<Verif
 
   return {
     success: true,
-    accessToken: data.access_token,
-    refreshToken: data.refresh_token,
+    data: {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token,
+    },
   };
 };
 

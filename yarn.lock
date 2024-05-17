@@ -3957,6 +3957,7 @@ __metadata:
     filesize: "npm:^10.1.0"
     iconsax-react: "npm:^0.0.8"
     input-otp: "npm:^1.2.4"
+    isbot: "npm:^5.1.6"
     jwt-decode: "npm:^3.1.2"
     lexical: "npm:^0.12.0"
     lodash: "npm:^4.17.21"
@@ -6628,6 +6629,13 @@ __metadata:
   version: 1.0.0
   resolution: "isarray@npm:1.0.0"
   checksum: 10c0/18b5be6669be53425f0b84098732670ed4e727e3af33bc7f948aac01782110eb9a18b3b329c5323bcdd3acdaae547ee077d3951317e7f133bff7105264b3003d
+  languageName: node
+  linkType: hard
+
+"isbot@npm:^5.1.6":
+  version: 5.1.6
+  resolution: "isbot@npm:5.1.6"
+  checksum: 10c0/c0883a4f91882abed46be2bedb0e36acf8db74ec9866d752991ebb2982c84faa04a774bd20d36b988701611e2fdf518a977edd640a9b28e668a91d3e2c48a3d7
   languageName: node
   linkType: hard
 
