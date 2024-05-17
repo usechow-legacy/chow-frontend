@@ -25,14 +25,6 @@ import { useEffect } from "react";
 import { ServiceResponse } from "~/interfaces/core.type";
 import { useToast } from "~/components/ui/use-toast";
 
-/*
- * TODO:
- * 1. get code and email from url params.
- * 2. Update form submission.
- * 3. Add laoder.
- * 4. Show server errors: email already exists, code is invalid, etc.
- */
-
 const formSchema = z.object({
   code: z.string().length(6, "Enter a valid 6-digit code"),
   firstname: z
