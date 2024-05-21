@@ -6,12 +6,12 @@ export enum MediaTypes {
 const mediaTypesConstants = [
   {
     id: 0,
-    label: "Singolo",
+    label: "Single",
     value: MediaTypes.SINGLE,
   },
   {
     id: 1,
-    label: "Multipli",
+    label: "Multiple",
     value: MediaTypes.MULTIPLE,
   },
 ];

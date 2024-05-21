@@ -26,8 +26,8 @@ export default function FieldTypeDialog() {
     >
       <DialogContent className="w-full">
         <DialogHeader>
-          <DialogTitle>Tipo del campo</DialogTitle>
-          <DialogDescription>Seleziona il tipo di dato del campo da aggiungere</DialogDescription>
+          <DialogTitle>Field type</DialogTitle>
+          <DialogDescription>Select the type of the field</DialogDescription>
         </DialogHeader>
 
         <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
@@ -65,7 +65,7 @@ export default function FieldTypeDialog() {
               editorState.selectFieldType.setSelected(0);
             }}
           >
-            Annulla
+            Cancel
           </Button>
 
           <Button
@@ -74,7 +74,7 @@ export default function FieldTypeDialog() {
               editorState.fieldEditor.setIsOpen(true);
             }}
           >
-            Avanti
+            Next
           </Button>
         </DialogFooter>
       </DialogContent>

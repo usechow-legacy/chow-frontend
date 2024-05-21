@@ -121,7 +121,7 @@ export default function SectionDialog({ value, setValue }: Props) {
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>Project identifier, automatically generated</FormDescription>
+                  <FormDescription>Section identifier, automatically generated</FormDescription>
                   <FormMessage>{form.formState.errors.root?.message}</FormMessage>
                 </FormItem>
               )}

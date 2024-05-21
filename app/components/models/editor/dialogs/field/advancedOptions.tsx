@@ -54,7 +54,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
             <FormItem>
               <FormLabel>Placeholder</FormLabel>
               <FormControl>
-                <Input placeholder="Placeholder" {...field} />
+                <Input placeholder="Field placeholder" {...field} />
               </FormControl>
 
               <FormMessage>{form.formState.errors.root?.message}</FormMessage>
@@ -74,7 +74,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
               <FormItem>
                 <FormLabel>Placeholder</FormLabel>
                 <FormControl>
-                  <Input placeholder="Placeholder" {...field} />
+                  <Input placeholder="Field placeholder" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -87,7 +87,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
               name="numberType"
               render={({ field }) => (
                 <FormItem className="space-y-0">
-                  <FormLabel>Tipo di numero</FormLabel>
+                  <FormLabel>Number type</FormLabel>
                   <FormControl>
                     <RadioGroup onValueChange={field.onChange} className="grid grid-cols-2">
                       {numberTypesConstants.map((numberTypes) => (
@@ -118,7 +118,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
             name="mediaType"
             render={({ field }) => (
               <FormItem className="space-y-0">
-                <FormLabel>Tipo di media</FormLabel>
+                <FormLabel>Media type</FormLabel>
                 <FormControl>
                   <RadioGroup onValueChange={field.onChange} className="grid grid-cols-2">
                     {mediaTypesConstants.map((mediaType) => (
@@ -150,11 +150,11 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
                 name="relationModel"
                 render={({ field }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Modello</FormLabel>
+                    <FormLabel>Related model</FormLabel>
                     <Select onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger disabled={disabled}>
-                          <SelectValue placeholder="Seleziona un modello" />
+                          <SelectValue placeholder="Select model" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -175,17 +175,17 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
                 name="relationLabel"
                 render={({ field }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Label relazione</FormLabel>
+                    <FormLabel>Display field</FormLabel>
                     <Select onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger disabled={disabled}>
-                          <SelectValue placeholder="Seleziona un campo" />
+                          <SelectValue placeholder="Select a field" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         {!selectedModelFields || selectedModelFields.length === 0 ? (
                           <div className="flex items-center justify-center py-2">
-                            <Muted>Nessun campo</Muted>
+                            <Muted>Fields not found</Muted>
                           </div>
                         ) : (
                           selectedModelFields?.map((field) => (
@@ -206,7 +206,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
               name="relationType"
               render={({ field }) => (
                 <FormItem className="space-y-0">
-                  <FormLabel>Tipo di relazione</FormLabel>
+                  <FormLabel>Relation type</FormLabel>
                   <FormControl>
                     <RadioGroup onValueChange={field.onChange} className="grid grid-cols-3">
                       {relationTypesConstants.map((relationType) => (
@@ -230,6 +230,6 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
       );
 
     default:
-      return <>Campo non supportato</>;
+      return <>Field not supported</>;
   }
 }

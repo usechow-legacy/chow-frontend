@@ -6,12 +6,12 @@ export enum NumberTypes {
 const numberTypesConstants = [
   {
     id: 0,
-    label: "Intero",
+    label: "Integer",
     value: NumberTypes.INTEGER,
   },
   {
     id: 1,
-    label: "Decimale",
+    label: "Decimal",
     value: NumberTypes.DECIMAL,
   },
 ];

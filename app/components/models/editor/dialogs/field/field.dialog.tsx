@@ -95,7 +95,7 @@ export default function FieldDialog({ models }: Props) {
     if (!fieldEditor.action || !fieldEditor.model || !fieldEditor.model.id || !fieldEditor.model.physical_name) {
       return form.setError("root", {
         type: "manual",
-        message: "Si è verificato un errore, riprova più tardi",
+        message: "An error occurred, please try again.",
       });
     }
     fetcher.submit(
@@ -142,7 +142,7 @@ export default function FieldDialog({ models }: Props) {
     if (fetcher.state === "submitting" || fetcher.state === "loading") {
       setFormState((currentState) => ({
         ...currentState,
-        [fetcher.formData?.get("action") as string]: {
+        [fieldEditor.action]: {
           isLoading: true,
         },
       }));
@@ -166,8 +166,8 @@ export default function FieldDialog({ models }: Props) {
       if (response.success) {
         if (response.action === Actions.DELETE_FIELD) {
           toast({
-            title: "Campo eliminato",
-            description: "Il campo è stato eliminato con successo",
+            title: "Field deleted",
+            description: "The field has been deleted successfully",
           });
         }
 
@@ -197,8 +197,8 @@ export default function FieldDialog({ models }: Props) {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Aggiungi un campo</DialogTitle>
-          <DialogDescription>Inserisci le informazioni per inserire un nuovo campo</DialogDescription>
+          <DialogTitle>Add new field</DialogTitle>
+          <DialogDescription>Fill the field informations</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -210,9 +210,9 @@ export default function FieldDialog({ models }: Props) {
                   name="logicalName"
                   render={({ field }) => (
                     <FormItem className="w-full">
-                      <FormLabel>Nome</FormLabel>
+                      <FormLabel>Name</FormLabel>
                       <FormControl>
-                        <Input placeholder="Blog" {...field} />
+                        <Input placeholder="Name" {...field} />
                       </FormControl>
                     </FormItem>
                   )}
@@ -223,7 +223,7 @@ export default function FieldDialog({ models }: Props) {
                   name="physicalName"
                   render={({ field }) => (
                     <FormItem className="w-full">
-                      <FormLabel>Identificatore</FormLabel>
+                      <FormLabel>Identifier</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Input className="pr-9" placeholder="acme_project" disabled {...field} />
@@ -245,9 +245,7 @@ export default function FieldDialog({ models }: Props) {
                 />
               </div>
 
-              <FormDescription className="mt-2">
-                L&apos;identificatore del progetto, viene generato in automatico
-              </FormDescription>
+              <FormDescription className="mt-2">The field identifier is automatically generated</FormDescription>
               <FormMessage className="mt-2">
                 {form.formState.errors.logicalName?.message || form.formState.errors.physicalName?.message}
               </FormMessage>
@@ -258,9 +256,9 @@ export default function FieldDialog({ models }: Props) {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Descrizione</FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Descrizione del campo" className="resize-none" {...field} />
+                    <Textarea placeholder="Field description" className="resize-none" {...field} />
                   </FormControl>
 
                   {fieldEditor.action === Actions.ADD_FIELD ? <FormMessage /> : <FormMessage />}
@@ -286,7 +284,7 @@ export default function FieldDialog({ models }: Props) {
                     form.reset();
                   }}
                 >
-                  {fieldEditor.action === Actions.EDIT_FIELD ? "Annulla" : "Indietro"}
+                  {fieldEditor.action === Actions.EDIT_FIELD ? "Cancel" : "Back"}
                 </Button>
 
                 {fieldEditor.action === Actions.EDIT_FIELD && (
@@ -311,7 +309,7 @@ export default function FieldDialog({ models }: Props) {
                       form.reset();
                     }}
                   >
-                    Elimina
+                    Delete
                   </Button>
                 )}
 
@@ -319,9 +317,9 @@ export default function FieldDialog({ models }: Props) {
                   {formState[Actions.ADD_FIELD].isLoading ? (
                     <Spinner />
                   ) : fieldEditor.action === Actions.ADD_FIELD ? (
-                    "Aggiungi"
+                    "Add field"
                   ) : (
-                    "Salva"
+                    "Save changes"
                   )}
                 </Button>
               </div>

@@ -28,43 +28,43 @@ export const getFieldType = ({ type, size = 16 }: { type: number; size?: number 
     case FieldTypes.TEXT:
       return {
         id: FieldTypes.TEXT,
-        label: "Testo semplice",
+        label: "Text",
         icon: <HiOutlineDocumentText size={size} />,
       };
     case FieldTypes.FORMATTED_TEXT:
       return {
         id: FieldTypes.FORMATTED_TEXT,
-        label: "Testo formattato",
+        label: "Rich text",
         icon: <HiOutlineBars3BottomLeft size={size} />,
       };
     case FieldTypes.EMAIL:
       return {
         id: FieldTypes.EMAIL,
-        label: "Indirizzo email",
+        label: "Email address",
         icon: <HiOutlineAtSymbol size={size} />,
       };
     case FieldTypes.HIDDEN_TEXT:
       return {
         id: FieldTypes.HIDDEN_TEXT,
-        label: "Testo nascosto",
+        label: "Hidden text",
         icon: <HiOutlineLockClosed size={size} />,
       };
     case FieldTypes.NUMBER:
       return {
         id: FieldTypes.NUMBER,
-        label: "Numero",
+        label: "Number",
         icon: <HiOutlineCalculator size={size} />,
       };
     case FieldTypes.DECIMAL_NUMBER:
       return {
         id: FieldTypes.DECIMAL_NUMBER,
-        label: "Numero decimale",
+        label: "Decimal number",
         icon: <HiOutlineCalculator size={size} />,
       };
     case FieldTypes.DATE:
       return {
         id: FieldTypes.DATE,
-        label: "Data",
+        label: "Date",
         icon: <HiOutlineCalendar size={size} />,
       };
     case FieldTypes.MEDIA:
@@ -76,7 +76,7 @@ export const getFieldType = ({ type, size = 16 }: { type: number; size?: number 
     case FieldTypes.RELATION:
       return {
         id: FieldTypes.RELATION,
-        label: "Relazione",
+        label: "Relation",
         icon: <HiOutlineArrowsRightLeft size={size} />,
       };
 

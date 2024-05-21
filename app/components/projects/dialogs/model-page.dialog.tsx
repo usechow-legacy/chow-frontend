@@ -166,7 +166,7 @@ export default function ModelPageDialog({ sections }: Props) {
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>Project identifier, automatically generated</FormDescription>
+                  <FormDescription>Model identifier, automatically generated</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
