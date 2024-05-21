@@ -1,6 +1,7 @@
 import type { MetaFunction } from "@remix-run/node";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "@remix-run/react";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "~/components/ui/toaster";
+import { TooltipProvider } from "~/components/ui/tooltip";
 
 import "./tailwind.css";
 
@@ -48,7 +49,9 @@ export default function App() {
         <Links />
       </head>
       <body className="w-full h-full select-none">
-        <Outlet />
+        <TooltipProvider delayDuration={0}>
+          <Outlet />
+        </TooltipProvider>
         <ScrollRestoration />
         <Scripts />
         <Toaster />
