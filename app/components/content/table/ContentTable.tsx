@@ -54,7 +54,7 @@ export function ContentTable<TData, TValue>({ columns, data }: DataTableProps<TD
     <div>
       <div className="flex flex-row items-center justify-between py-4">
         <div className="w-96">
-          <Input placeholder="Filtra..." />
+          <Input placeholder="Filter..." />
         </div>
 
         <div className="flex flex-row items-center justify-center space-x-2">
@@ -66,7 +66,7 @@ export function ContentTable<TData, TValue>({ columns, data }: DataTableProps<TD
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="flex ml-auto space-x-2">
                 <EyeOpenIcon />
-                <p>Colonne</p>
+                <p>Columns</p>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -93,7 +93,7 @@ export function ContentTable<TData, TValue>({ columns, data }: DataTableProps<TD
             onClick={() => contentSheetState.setIsOpenAndAction(true, Actions.ADD_CONTENT)}
           >
             <PlusIcon />
-            <p>Aggiungi</p>
+            <p>Add element</p>
           </Button>
         </div>
       </div>

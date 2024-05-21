@@ -20,15 +20,9 @@ export default function SelectMediaDialog({ files }: Props) {
 
   return (
     <Dialog
-      title="I tuoi files"
+      title="Your files"
       dialogState={selectMediaDialogState}
-      onClose={() =>
-        selectMediaDialogState.setIsOpenAndFieldAndMultiple(
-          false,
-          undefined,
-          false
-        )
-      }
+      onClose={() => selectMediaDialogState.setIsOpenAndFieldAndMultiple(false, undefined, false)}
     >
       <div className="flex flex-col space-y-6 w-528">
         <div className="flex flex-row space-x-4">
@@ -40,19 +34,14 @@ export default function SelectMediaDialog({ files }: Props) {
             }}
           >
             <HiPlus />
-            <p className="text-xs">Aggiungi un media</p>
+            <p className="text-xs">Add media</p>
           </button>
-          <HiXMark
-            className="cursor-pointer stroke-1"
-            onClick={() => selectMediaDialogState.setIsOpen(false)}
-          />
+          <HiXMark className="cursor-pointer stroke-1" onClick={() => selectMediaDialogState.setIsOpen(false)} />
         </div>
       </div>
 
       {files.length === 0 ? (
-        <div className="flex items-center justify-center w-full h-96">
-          Non è stato caricato nessun file.
-        </div>
+        <div className="flex items-center justify-center w-full h-96">No files found.</div>
       ) : (
         <div className="grid grid-cols-2 gap-4 mt-4 overflow-y-auto h-96">
           {files.map((file) => (
@@ -83,26 +72,19 @@ export default function SelectMediaDialog({ files }: Props) {
 
       <div className="flex flex-row justify-end space-x-4">
         <Button variant="secondary" type="button">
-          Elimina
+          Delete
         </Button>
 
         <Button
           type="button"
           onClick={() => {
             if (selectMediaDialogState.field) {
-              selectMediaDialogState.setMedias(
-                selectMediaDialogState.field,
-                selectedFiles
-              );
-              selectMediaDialogState.setIsOpenAndFieldAndMultiple(
-                false,
-                undefined,
-                false
-              );
+              selectMediaDialogState.setMedias(selectMediaDialogState.field, selectedFiles);
+              selectMediaDialogState.setIsOpenAndFieldAndMultiple(false, undefined, false);
             }
           }}
         >
-          Seleziona
+          Select
         </Button>
       </div>
     </Dialog>

@@ -150,7 +150,7 @@ export default function ContentEditor() {
             variant="secondary"
             onClick={() => navigate(`/${params.projectSlug}/models/editor/${model.physical_name}`)}
           >
-            Modifica
+            Edit
           </Button>
         </div>
       </div>

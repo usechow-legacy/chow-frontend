@@ -5,34 +5,34 @@ export const addProjectSchema = z.object({
   logicalName: z
     .string()
     .min(3, {
-      message: "Il nome del progetto deve contenere almeno 3 caratteri.",
+      message: "The name must contain at least 3 characters.",
     })
     .max(50, {
-      message: "Il nome del progetto può contenere al massimo 50 caratteri.",
+      message: "the name must contain at most 50 characters.",
     })
     .refine((value) => regex.alphanumeric.test(value), {
-      message: "Il nome del progetto può contenere solo caratteri alfanumerici.",
+      message: "The name can contain only alphanumeric characters.",
     }),
   physicalName: z
     .string()
     .min(3, {
-      message: "Il nome del progetto deve contenere almeno 3 caratteri.",
+      message: "The name must contain at least 3 characters.",
     })
     .max(50, {
-      message: "Il nome del progetto può contenere al massimo 50 caratteri.",
+      message: "The name must contain at most 50 characters.",
     })
     .refine((value) => regex.slug.test(value), {
-      message: "Il nome del progetto può contenere solo caratteri alfanumerici.",
+      message: "The name can contain only alphanumeric characters.",
     }),
   logo: z
     .custom<FileList>((value) => value instanceof FileList, {
-      message: "Devi selezionare un file.",
+      message: "Must select a file.",
     })
     .refine((value) => value.length > 0, {
-      message: "Devi selezionare un file.",
+      message: "Must select a file.",
     }),
-  plan: z.string({ required_error: "Seleziona un piano", invalid_type_error: "Seleziona un piano" }).min(1, {
-    message: "Seleziona un piano",
+  plan: z.string({ required_error: "Must select a plan.", invalid_type_error: "Must select a plan." }).min(1, {
+    message: "Must select a plan.",
   }),
 });
 

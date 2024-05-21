@@ -36,20 +36,22 @@ export default function FieldSwitch({ form, currentField }: Props) {
   switch (currentField.type) {
     case FieldTypes.TEXT:
       return (
-        <FormField
-          control={form.control}
-          name={currentField.physical_name}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{currentField.logical_name}</FormLabel>
-              <FormControl>
-                <Input placeholder={currentField.placeholder} {...field} />
-              </FormControl>
+        <div className="overflow-visible">
+          <FormField
+            control={form.control}
+            name={currentField.physical_name}
+            render={({ field }) => (
+              <FormItem className="overflow-visible">
+                <FormLabel>{currentField.logical_name}</FormLabel>
+                <FormControl>
+                  <Input placeholder={currentField.placeholder} {...field} />
+                </FormControl>
 
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
       );
 
     case FieldTypes.FORMATTED_TEXT:
@@ -165,11 +167,11 @@ export default function FieldSwitch({ form, currentField }: Props) {
                   <FormControl>
                     <Button variant="outline" className="flex w-full py-8 space-x-1">
                       {field.value ? (
-                        <span>{(field.value as string).split(",").length} file selezionati</span>
+                        <span>{(field.value as string).split(",").length} files selected.</span>
                       ) : (
                         <>
                           <PlusIcon />
-                          <span>Seleziona un file</span>
+                          <span>Select file</span>
                         </>
                       )}
                     </Button>
@@ -182,12 +184,12 @@ export default function FieldSwitch({ form, currentField }: Props) {
 
           <DialogContent className="w-2/3 gap-0 max-w-none">
             <DialogHeader>
-              <DialogTitle>I tuoi media</DialogTitle>
-              <DialogDescription>Seleziona uno o più file da associare a questo campo</DialogDescription>
+              <DialogTitle>Your files</DialogTitle>
+              <DialogDescription>Select one or more files</DialogDescription>
             </DialogHeader>
 
             {files.length === 0 ? (
-              <div className="flex items-center justify-center w-full h-48">Non è stato caricato nessun file.</div>
+              <div className="flex items-center justify-center w-full h-48">No files uploaded.</div>
             ) : (
               <div className="grid grid-cols-3 mt-4 overflow-y-auto no-scrollbar max-h-96 gap-x-4 gap-y-6">
                 {files.map((file) => (
@@ -205,8 +207,6 @@ export default function FieldSwitch({ form, currentField }: Props) {
                       } else {
                         selectedFiles.splice(0, selectedFiles.length, file.id.toString());
                       }
-
-                      console.log(currentField);
 
                       form.setValue(currentField.physical_name, selectedFiles.join(","));
                     }}
@@ -227,8 +227,8 @@ export default function FieldSwitch({ form, currentField }: Props) {
             )}
 
             <DialogFooter className="mt-4">
-              <Button variant="outline">Annulla</Button>
-              {files.length > 0 && <Button>Seleziona</Button>}
+              <Button variant="outline">Cancel</Button>
+              {files.length > 0 && <Button>Select</Button>}
             </DialogFooter>
           </DialogContent>
         </Dialog>

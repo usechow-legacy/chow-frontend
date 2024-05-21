@@ -79,7 +79,7 @@ export const addContent: AddContent = async ({ apiKey, model, body }) => {
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { root: "Si è verificato un errore, riprova più tardi." },
+      data: { root: "Unexpected error, please try again." },
     };
   }
 };
@@ -125,7 +125,7 @@ export const updateContent: UpdateContent = async ({ apiKey, model, id, body }) 
     return {
       success: false,
       error: Errors.SERVER_ERROR,
-      data: { generic: "Si è verificato un errore, riprova più tardi." },
+      data: { root: "Unexpected error, please try again." },
     };
   }
 };

@@ -5,41 +5,41 @@ export const modelSchema = z.object({
   logicalName: z
     .string()
     .min(3, {
-      message: "Il nome della sezione deve contenere almeno 3 caratteri.",
+      message: "The name must contain at least 3 characters.",
     })
     .max(50, {
-      message: "Il nome della sezione può contenere al massimo 50 caratteri.",
+      message: "The name must contain at most 50 characters.",
     })
     .refine((value) => regex.alphanumeric.test(value), {
-      message: "Il nome della sezione può contenere solo caratteri alfanumerici.",
+      message: "The name can contain only alphanumeric characters.",
     }),
   physicalName: z
     .string()
     .min(3, {
-      message: "Il nome della sezione deve contenere almeno 3 caratteri.",
+      message: "The name must contain at least 3 characters.",
     })
     .max(50, {
-      message: "Il nome della sezione può contenere al massimo 50 caratteri.",
+      message: "The name must contain at most 50 characters.",
     })
     .refine((value) => regex.slug.test(value), {
-      message: "Il nome della sezione può contenere solo caratteri alfanumerici.",
+      message: "The name can contain only alphanumeric characters.",
     }),
   description: z
     .string({
-      required_error: "Inserisci una descrizione.",
+      required_error: "The description must contain at least 3 characters.",
     })
     .min(3, {
-      message: "La descrizione della sezione deve contenere almeno 3 caratteri.",
+      message: "The description must contain at least 3 characters.",
     })
     .max(255, {
-      message: "La descrizione della sezione può contenere al massimo 255 caratteri.",
+      message: "the description must contain at most 255 characters.",
     }),
   section: z
     .string({
-      required_error: "Seleziona una sezione.",
+      required_error: "Must select a section.",
     })
     .refine((value) => !isNaN(parseInt(value)), {
-      message: "Seleziona una sezione.",
+      message: "Must select a section.",
     }),
 });
 

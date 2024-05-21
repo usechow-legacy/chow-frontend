@@ -16,12 +16,12 @@ export default function RichTextDialog() {
   }, [richTextEditorDialogState.text]);
 
   return (
-    <Dialog title="Testo formattato" dialogState={richTextEditorDialogState}>
+    <Dialog title="Rich text" dialogState={richTextEditorDialogState}>
       <div className="flex flex-col space-y-6">
         <Wysiwyg value={value} setValue={setValue} />
         <div className="flex flex-row justify-end space-x-4">
           <Button variant="secondary" type="button" onClick={() => richTextEditorDialogState.setIsOpen(false)}>
-            Annulla
+            Cancel
           </Button>
 
           <Button
@@ -31,7 +31,7 @@ export default function RichTextDialog() {
               richTextEditorDialogState.setIsOpenAndFieldPhysicalName(false, "");
             }}
           >
-            Salva
+            Save
           </Button>
         </div>
       </div>

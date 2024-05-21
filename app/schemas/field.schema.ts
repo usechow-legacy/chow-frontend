@@ -11,10 +11,10 @@ export const fieldSchema = z
     logicalName: z
       .string()
       .min(3, {
-        message: "Il nome del campo deve contenere almeno 3 caratteri.",
+        message: "The name must contain at least 3 characters.",
       })
       .max(50, {
-        message: "Il nome del campo può contenere al massimo 50 caratteri.",
+        message: "The name must contain at most 50 characters.",
       })
       .refine((value) => regex.alphanumeric.test(value), {
         message: "Il nome del campo può contenere solo caratteri alfanumerici.",
@@ -22,23 +22,23 @@ export const fieldSchema = z
     physicalName: z
       .string()
       .min(3, {
-        message: "Il nome del campo deve contenere almeno 3 caratteri.",
+        message: "The name must contain at least 3 characters.",
       })
       .max(50, {
-        message: "Il nome del campo può contenere al massimo 50 caratteri.",
+        message: "The name must contain at most 50 characters.",
       })
       .refine((value) => regex.slug.test(value), {
         message: "Il nome del campo può contenere solo caratteri alfanumerici.",
       }),
     description: z
       .string({
-        required_error: "Inserisci una descrizione.",
+        required_error: "The description must contain at least 3 characters.",
       })
       .min(3, {
-        message: "La descrizione del campo deve contenere almeno 3 caratteri.",
+        message: "The description must contain at least 3 characters.",
       })
       .max(255, {
-        message: "La descrizione del campo può contenere al massimo 255 caratteri.",
+        message: "The description must contain at most 255 characters.",
       }),
     placeholder: z.string().optional(),
     numberType: z.string().optional(),
@@ -59,7 +59,7 @@ export const fieldSchema = z
         if (!data.placeholder) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Il placeholder è obbligatorio per questo campo.",
+            message: "The placeholder is required.",
             path: ["placeholder"],
           });
         }
@@ -67,7 +67,7 @@ export const fieldSchema = z
         if (data.placeholder && data.placeholder.length < 3) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Il placeholder deve contenere almeno 3 caratteri.",
+            message: "The placeholder must contain at least 3 characters.",
             path: ["placeholder"],
           });
         }
@@ -75,7 +75,7 @@ export const fieldSchema = z
         if (data.placeholder && data.placeholder.length > 50) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Il placeholder può contenere massimo 50 caratteri.",
+            message: "The placeholder must contain at most 50 characters.",
             path: ["placeholder"],
           });
         }
@@ -84,7 +84,7 @@ export const fieldSchema = z
           if (!data.numberType) {
             context.addIssue({
               code: z.ZodIssueCode.custom,
-              message: "Seleziona il tipo di numero.",
+              message: "Select the number type.",
               path: ["numberType"],
             });
           }
@@ -92,7 +92,7 @@ export const fieldSchema = z
           if (data.numberType !== NumberTypes.INTEGER && data.numberType !== NumberTypes.DECIMAL) {
             context.addIssue({
               code: z.ZodIssueCode.custom,
-              message: "Seleziona il tipo di numero.",
+              message: "Select the number type.",
               path: ["numberType"],
             });
           }
@@ -105,7 +105,7 @@ export const fieldSchema = z
         if (!data.mediaType) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona il tipo di media.",
+            message: "Select the media type.",
             path: ["mediaType"],
           });
         }
@@ -113,7 +113,7 @@ export const fieldSchema = z
         if (data.mediaType !== MediaTypes.SINGLE && data.mediaType !== MediaTypes.MULTIPLE) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona il tipo di media.",
+            message: "Select the media type.",
             path: ["mediaType"],
           });
         }
@@ -125,7 +125,7 @@ export const fieldSchema = z
         if (!data.relationModel) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona un modello.",
+            message: "Select a model.",
             path: ["relationModel"],
           });
         }
@@ -133,7 +133,7 @@ export const fieldSchema = z
         if (isNaN(parseInt(data.relationModel!))) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona un modello.",
+            message: "Select a model.",
             path: ["relationModel"],
           });
         }
@@ -141,7 +141,7 @@ export const fieldSchema = z
         if (!data.relationLabel) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona un campo.",
+            message: "Select a field.",
             path: ["relationLabel"],
           });
         }
@@ -149,7 +149,7 @@ export const fieldSchema = z
         if (isNaN(parseInt(data.relationLabel!))) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona un campo.",
+            message: "Select a field.",
             path: ["relationLabel"],
           });
         }
@@ -157,7 +157,7 @@ export const fieldSchema = z
         if (!data.relationType) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona il tipo della relazione.",
+            message: "Select the relation type.",
             path: ["relationType"],
           });
         }
@@ -169,7 +169,7 @@ export const fieldSchema = z
         ) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Seleziona il tipo della relazione.",
+            message: "Select the relation type.",
             path: ["relationType"],
           });
         }

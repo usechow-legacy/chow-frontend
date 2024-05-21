@@ -53,23 +53,23 @@ export type ValidateStringType = (value: string, config: ValidateStringInputType
  */
 export const validateString: ValidateStringType = (value, config) => {
   if (config.required?.value && !value) {
-    return config.required.message || "Compila questo campo.";
+    return config.required.message || "This field is required.";
   }
 
   if (config.isEmail?.value && !EmailValidator.validate(value)) {
-    return config.isEmail.message || "Inserisci un indirizzo email valido.";
+    return config.isEmail.message || "Enter a valid email address.";
   }
 
   if (config.isSlug?.value && !/^[a-z0-9-_]+$/.test(value)) {
-    return config.isSlug.message || "Inserisci un valore che non contenga caratteri speciali.";
+    return config.isSlug.message || "Enter a valid slug.";
   }
 
   if (config.minLength?.value && config.minLength.value > value.length) {
-    return config.minLength.message || `Questo campo deve contenere almeno ${config.minLength.value} caratteri.`;
+    return config.minLength.message || `This field must contain at least ${config.minLength.value} characters.`;
   }
 
   if (config.maxLength?.value && config.maxLength.value < value.length) {
-    return config.maxLength.message || `Questo campo può contenere massimo ${config.maxLength.value} caratteri.`;
+    return config.maxLength.message || `This field must contain at most ${config.maxLength.value} characters.`;
   }
 
   return false;
@@ -83,7 +83,7 @@ export type ValidateNumberType = (value: number, config: ValidateNumberInputType
 
 export const validateNumber: ValidateNumberType = (value, config) => {
   if (config.required?.value && !value) {
-    return config.required.message || "Compila questo campo.";
+    return config.required.message || "Enter a number.";
   }
 
   return false;
@@ -97,7 +97,7 @@ export type ValidateFileType = (value: File | undefined, config: ValidateFileTyp
 export const validateFile: ValidateFileType = (value, config) => {
   if (config.required?.value) {
     if (!value || value.size === 0) {
-      return config.required.message || "Inserisci un file.";
+      return config.required.message || "Select a file.";
     }
   }
 
@@ -114,15 +114,15 @@ export type ValidateArrayType<T> = (value: Array<T>, config: ValidateArrayInputT
 
 export const validateArray: ValidateArrayType<unknown> = (value, config) => {
   if (config.required?.value && !value.length) {
-    return config.required.message || "Seleziona almeno un elemento.";
+    return config.required.message || "Select at least one item.";
   }
 
   if (config.minLength?.value && config.minLength.value > value.length) {
-    return config.minLength.message || `Seleziona almeno ${config.minLength.value} elementi.`;
+    return config.minLength.message || `Select at least ${config.minLength.value} items.`;
   }
 
   if (config.maxLength?.value && config.maxLength.value < value.length) {
-    return config.maxLength.message || `Seleziona al massimo ${config.maxLength.value} elementi.`;
+    return config.maxLength.message || `Select at most ${config.maxLength.value} items.`;
   }
 
   return false;

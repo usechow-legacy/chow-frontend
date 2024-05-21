@@ -108,20 +108,20 @@ export default function AddContentSheet({ model, children }: Props) {
         form.reset();
       }}
     >
-      <SheetContent className="w-1/3">
-        <SheetHeader>
-          <SheetTitle>Aggiungi un elemento</SheetTitle>
+      <SheetContent className="w-1/3 py-6 overflow-x-visible">
+        <SheetHeader className="px-6">
+          <SheetTitle>Add element</SheetTitle>
         </SheetHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 w-full h-full py-4">
             <div className="flex flex-col flex-1 w-full mb-4 overflow-y-auto no-scrollbar">
-              <div className="grid items-start grid-cols-2 gap-y-4 gap-x-2">
+              <div className="grid items-start grid-cols-2 px-6 gap-y-4 gap-x-2">
                 {model?.fields?.map((field) => <FieldSwitch key={field.id} form={form} currentField={field} />)}
               </div>
             </div>
 
-            <SheetFooter>
+            <SheetFooter className="px-6">
               <Button
                 variant="secondary"
                 onClick={() => {
@@ -129,10 +129,10 @@ export default function AddContentSheet({ model, children }: Props) {
                   form.reset();
                 }}
               >
-                Annulla
+                Cancel
               </Button>
 
-              <Button type="submit">{loading ? <Spinner /> : "Salva"}</Button>
+              <Button type="submit">{loading ? <Spinner /> : "Save"}</Button>
             </SheetFooter>
           </form>
         </Form>
