@@ -109,13 +109,13 @@ export default function AddProjectDialog() {
       }}
     >
       <DialogTrigger asChild>
-        <Button>Crea un progetto</Button>
+        <Button>Create project</Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Crea un progetto</DialogTitle>
-          <DialogDescription>Inserisci le informazioni per inserire un progetto</DialogDescription>
+          <DialogTitle>Create project</DialogTitle>
+          <DialogDescription>Fill the inputs to create a new project</DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
@@ -125,7 +125,7 @@ export default function AddProjectDialog() {
               name="logicalName"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>Nome</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
                     <Input placeholder="ACME Project" {...field} />
                   </FormControl>
@@ -139,7 +139,7 @@ export default function AddProjectDialog() {
               name="physicalName"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>Identificatore</FormLabel>
+                  <FormLabel>Identifier</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Input className="pr-9" placeholder="acme_project" disabled {...field} />
@@ -156,7 +156,7 @@ export default function AddProjectDialog() {
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>Identificatore del progetto, viene generato in automatico</FormDescription>
+                  <FormDescription>Project identifier, automatically generated</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -181,11 +181,11 @@ export default function AddProjectDialog() {
               name="plan"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Piano di abbonamento</FormLabel>
+                  <FormLabel>Subscription plan</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Seleziona un piano di abbonamento" />
+                        <SelectValue placeholder="Choose a plan" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -207,10 +207,10 @@ export default function AddProjectDialog() {
             <DialogFooter className="mt-4">
               <DialogClose asChild>
                 <Button type="button" variant="outline">
-                  Annulla
+                  Cancel
                 </Button>
               </DialogClose>
-              <Button type="submit">{loading ? <Spinner /> : "Crea progetto"}</Button>
+              <Button type="submit">{loading ? <Spinner /> : "Create project"}</Button>
             </DialogFooter>
           </form>
         </Form>
