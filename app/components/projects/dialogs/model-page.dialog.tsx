@@ -135,9 +135,9 @@ export default function ModelPageDialog({ sections }: Props) {
               name="logicalName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nome</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
-                    <Input placeholder="Articoli" {...field} />
+                    <Input placeholder="Articles" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -149,7 +149,7 @@ export default function ModelPageDialog({ sections }: Props) {
               name="physicalName"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>Identificatore</FormLabel>
+                  <FormLabel>Identifier</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Input className="pr-9" placeholder="articoli" disabled {...field} />
@@ -157,7 +157,7 @@ export default function ModelPageDialog({ sections }: Props) {
                       <ReloadIcon
                         className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
                         onClick={() => {
-                          if (logicalName === "") return;
+                          if (logicalName === "" || modelDialogState.action !== Actions.ADD_MODEL) return;
                           form.setValue(
                             "physicalName",
                             slugify(`${logicalName.toLowerCase()}_${generateRandomSmallHash()}`, "_"),
@@ -166,7 +166,7 @@ export default function ModelPageDialog({ sections }: Props) {
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>Identificatore del progetto, viene generato in automatico</FormDescription>
+                  <FormDescription>Project identifier, automatically generated</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -177,9 +177,9 @@ export default function ModelPageDialog({ sections }: Props) {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Descrizione</FormLabel>
+                  <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Descrizione del modello" className="resize-none" {...field} />
+                    <Textarea placeholder="Model description" className="resize-none" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -191,11 +191,11 @@ export default function ModelPageDialog({ sections }: Props) {
               name="section"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Sezione</FormLabel>
+                  <FormLabel>Section</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger disabled={modelDialogState.action === Actions.EDIT_MODEL}>
-                        <SelectValue placeholder="Seleziona una sezione" />
+                        <SelectValue placeholder="Select section" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -221,7 +221,7 @@ export default function ModelPageDialog({ sections }: Props) {
                     form.reset();
                   }}
                 >
-                  Annulla
+                  Cancel
                 </Button>
 
                 {modelDialogState.action === Actions.EDIT_MODEL && (
@@ -233,7 +233,7 @@ export default function ModelPageDialog({ sections }: Props) {
                       form.reset();
                     }}
                   >
-                    Elimina
+                    Delete
                   </Button>
                 )}
 
@@ -242,9 +242,9 @@ export default function ModelPageDialog({ sections }: Props) {
                     .isLoading ? (
                     <Spinner />
                   ) : modelDialogState.action === Actions.ADD_MODEL ? (
-                    "Aggiungi"
+                    "Add model"
                   ) : (
-                    "Salva"
+                    "Save changes"
                   )}
                 </Button>
               </div>
