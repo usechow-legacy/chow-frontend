@@ -27,13 +27,13 @@ export function ErrorBoundary() {
   return (
     <html>
       <head>
-        <title>Si è verificato un errore | Chow</title>
+        <title>Unexpected error | Chow</title>
         <Meta />
         <Links />
       </head>
       <body>
         <div className="flex items-center justify-center h-screen">
-          <h1>Si è verificato un errore</h1>
+          <h1>Unexpected error</h1>
         </div>
         <Scripts />
       </body>
