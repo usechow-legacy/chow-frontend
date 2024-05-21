@@ -59,7 +59,7 @@ export default function Statusbar({ user, projects }: Props) {
               }}
             >
               <SelectTrigger className="w-72">
-                <SelectValue placeholder="Seleziona un progetto" />
+                <SelectValue placeholder="Select project" />
               </SelectTrigger>
               <SelectContent>
                 {projects.map((project) => (
@@ -81,7 +81,7 @@ export default function Statusbar({ user, projects }: Props) {
       </div>
       <div className="flex flex-row items-center space-x-8">
         <div className="flex flex-row items-center space-x-4">
-          <div className="flex flex-row space-x-1">
+          {/* <div className="flex flex-row space-x-1">
             <Popover>
               <PopoverTrigger asChild>
                 <Button size="icon" variant="ghost">
@@ -128,9 +128,9 @@ export default function Statusbar({ user, projects }: Props) {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          </div>
+          </div> */}
 
-          <Button
+          {/* <Button
             variant="outline"
             className={cn(
               "relative h-8 w-full justify-start rounded-[0.5rem] bg-background text-sm font-normal text-muted-foreground shadow-none sm:pr-12 md:w-40 lg:w-64",
@@ -143,10 +143,10 @@ export default function Statusbar({ user, projects }: Props) {
               <span className="text-xs">CMD</span>K
             </kbd>
           </Button>
-          <CMDK isOpen={isOpen} setIsOpen={setIsOpen} />
+          <CMDK isOpen={isOpen} setIsOpen={setIsOpen} /> */}
 
           <DropdownMenu>
-            <DropdownMenuTrigger>
+            <DropdownMenuTrigger className="outline-none">
               <Avatar>
                 <AvatarImage src={undefined} />
                 <AvatarFallback>{`${user.firstname.charAt(0)}${user.lastname.charAt(0)}`}</AvatarFallback>
@@ -159,7 +159,7 @@ export default function Statusbar({ user, projects }: Props) {
                 }}
                 className="cursor-pointer"
               >
-                Profilo
+                Account
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => navigate("/auth/logout")} className="cursor-pointer">
                 Logout
