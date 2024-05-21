@@ -60,8 +60,8 @@ export default function Index() {
   useEffect(() => {
     if (searchParams && searchParams.get("status") === "cancelled") {
       toast({
-        title: "Pagamento non riuscito",
-        description: "La creazione del progetto è stata annullata.",
+        title: "Payment unsuccessful",
+        description: "The project creation has been canceled.",
         variant: "destructive",
       });
     }
@@ -70,13 +70,13 @@ export default function Index() {
   return (
     <div className="flex flex-col h-full px-4 py-4 space-y-4">
       <div className="flex flex-row items-center justify-between">
-        <h1 className="font-semibold">I tuoi progetti</h1>
+        <h1 className="font-semibold">Your projects</h1>
         <AddProjectDialog />
       </div>
 
       {projects.length === 0 ? (
         <div className="flex items-center justify-center flex-1 w-full">
-          <p>Non hai ancora creato nessun progetto.</p>
+          <p>You haven't created any projects yet.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 2xl:grid-cols-4">

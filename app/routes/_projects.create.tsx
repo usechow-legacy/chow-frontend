@@ -46,7 +46,7 @@ export default function CreateProject() {
 
   return (
     <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
-      <h1 className="text-2xl font-bold text-center">Crea progetto</h1>
+      <h1 className="text-2xl font-bold text-center">Create project</h1>
       <Form method="POST" className="flex flex-col space-y-2 w-96">
         <fieldset disabled={loading}>
           <div className="space-y-4">
@@ -54,8 +54,8 @@ export default function CreateProject() {
               <Input
                 name="logical_name"
                 type="text"
-                label="Nome"
-                placeholder="Nome del progetto"
+                label="Name"
+                placeholder="Project name"
                 defaultValue={actionData?.fields?.logical_name}
               />
               {actionData?.fieldErrors?.logical_name && (
@@ -69,8 +69,8 @@ export default function CreateProject() {
                   <Input
                     name="physical_name"
                     type="text"
-                    label="Nome fisico"
-                    placeholder="Nome autogenerato"
+                    label="Identifier"
+                    placeholder="Identifier"
                     defaultValue={actionData?.fields?.logical_name}
                   />
                   {actionData?.fieldErrors?.physical_name && (
@@ -84,7 +84,7 @@ export default function CreateProject() {
           </div>
         </fieldset>
         <Button variant="primary" type="submit" disabled={loading} loading={loading}>
-          Crea progetto
+          Create project
         </Button>
       </Form>
     </div>

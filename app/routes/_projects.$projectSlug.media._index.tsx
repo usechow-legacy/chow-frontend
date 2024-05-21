@@ -77,15 +77,15 @@ export default function Media() {
   return (
     <div className="flex flex-col w-full h-full">
       <div className="flex flex-row items-center justify-between px-8 py-6">
-        <h3 className="font-semibold leading-none text-black">I tuoi files</h3>
+        <h3 className="font-semibold leading-none text-black">Your files</h3>
 
         <div className="flex flex-row items-center justify-center space-x-4">
-          <Button onClick={() => mediaDialogState.setIsOpen(true)}>Carica un file</Button>
+          <Button onClick={() => mediaDialogState.setIsOpen(true)}>Upload file</Button>
         </div>
       </div>
       <div className="flex flex-row w-full h-full px-8 pb-8">
         {media.length === 0 ? (
-          <div className="flex items-center justify-center w-full h-full">Non è stato caricato nessun file.</div>
+          <div className="flex items-center justify-center w-full h-full">You haven't uploaded any files.</div>
         ) : (
           <div className="grid w-full grid-cols-4 gap-4">
             {media.map((m) => (

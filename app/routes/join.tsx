@@ -34,15 +34,11 @@ export default function Index() {
           {
             method: "POST",
             action: "/join",
-          }
+          },
         );
       }
     }
   }, [searchParams]);
 
-  return (
-    <div className="flex w-full h-screen justify-center items-center">
-      Stiamo elaborando la tua richiesta.
-    </div>
-  );
+  return <div className="flex items-center justify-center w-full h-screen">Waiting for invite...</div>;
 }

@@ -1,15 +1,6 @@
-import type {
-  ActionFunction,
-  LoaderFunction,
-  MetaFunction,
-} from "@remix-run/node";
+import type { ActionFunction, LoaderFunction, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
-import {
-  Form,
-  useActionData,
-  useLoaderData,
-  useNavigation,
-} from "@remix-run/react";
+import { Form, useActionData, useLoaderData, useNavigation } from "@remix-run/react";
 import { HiArrowLeft } from "react-icons/hi2";
 import Button from "~/components/core/button";
 import InputMessage from "~/components/ui/inputMessage";
@@ -43,9 +34,7 @@ export const loader: LoaderFunction = async ({ request }) => {
   return json<LoaderDataType>({ email: email ?? "" });
 };
 
-export const action: ActionFunction = async ({
-  request,
-}): Promise<ActionDataType> => {
+export const action: ActionFunction = async ({ request }): Promise<ActionDataType> => {
   const body = await request.formData();
   const email = body.get("email") as string;
 
@@ -80,13 +69,10 @@ export default function CheckYourEmail() {
           <Logo size="xl" />
         </div>
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-center">
-            Controlla la tua email
-          </h1>
+          <h1 className="text-3xl font-bold text-center">Check your email</h1>
           <p className="text-sm text-center text-gray-40">
-            Abbiamo inviato una email all’indirizzo{" "}
-            <span className="font-semibold text-black">{email}</span>, segui le
-            istruzioni ed ottieni una nuova password!
+            We have sent an email to <span className="font-semibold text-black">{email}</span>, follow the instructions
+            to reset your password.
           </p>
         </div>
         <Form method="POST" className="flex flex-col text-center">
@@ -98,7 +84,7 @@ export default function CheckYourEmail() {
           {actionData && <div className="h-4" />}
 
           <Button type="submit" loading={loading}>
-            Reinvia email
+            Resend email
           </Button>
         </Form>
 
@@ -107,7 +93,7 @@ export default function CheckYourEmail() {
           className="flex flex-row items-center justify-center space-x-2 text-sm transition-colors text-gray-40 hover:text-black"
         >
           <HiArrowLeft />
-          <p>Torna al login</p>
+          <p>Back to login</p>
         </a>
       </div>
     </div>

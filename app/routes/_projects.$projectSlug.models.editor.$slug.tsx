@@ -113,7 +113,7 @@ export default function Model() {
               modelDialogState.setIsOpenAndSectionAndModel(true, model.section_id, Actions.EDIT_MODEL, model);
             }}
           >
-            Modifica
+            Edit
           </Button>
           <Button
             onClick={() => {
@@ -122,7 +122,7 @@ export default function Model() {
               editorState.fieldEditor.setAction(Actions.ADD_FIELD);
             }}
           >
-            Aggiungi un campo
+            Add field
           </Button>
         </div>
       </div>

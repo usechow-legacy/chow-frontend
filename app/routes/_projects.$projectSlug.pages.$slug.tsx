@@ -113,7 +113,7 @@ export default function ContentEditor() {
               navigate(`?${searchParams.toString()}`);
             }}
           >
-            Modifica
+            Edit
           </Button>
         </div>
       </div>

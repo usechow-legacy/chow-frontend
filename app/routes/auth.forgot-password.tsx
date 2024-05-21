@@ -60,7 +60,7 @@ export default function ForgotPassword() {
           <Logo size="xl" />
         </div>
         <div className="space-y-4">
-          <h1 className="text-3xl font-bold text-center">Recupera la password</h1>
+          <h1 className="text-3xl font-bold text-center">Reset password</h1>
           <p className="text-sm text-center text-gray-40">
             Hai dimenticato la password? Non preoccuparti! Invieremo le istruzioni per recuperare la password alla tua
             email.
