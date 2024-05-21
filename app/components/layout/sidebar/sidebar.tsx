@@ -2,7 +2,7 @@ import type { ProjectType } from "~/interfaces/projects.type";
 import { NavLink } from "@remix-run/react";
 import { Button } from "~/components/ui/button";
 import { Component2Icon, GearIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "~/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 
 type Props = {
   project: ProjectType;

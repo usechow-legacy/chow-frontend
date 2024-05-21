@@ -1,5 +1,5 @@
 import { useLocation } from "@remix-run/react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "~/components/ui/accordion";
 import type { SectionType } from "~/interfaces/models/section.type";
 import EditorChip from "./editor/chip/chip";
 import useEditorState from "~/store/editor.store";
@@ -35,7 +35,7 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
             }}
           >
             <PlusIcon />
-            <span>Aggiungi modello</span>
+            <span>Add model</span>
           </Button>
         )}
       </div>
@@ -67,7 +67,7 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
                         ) : (
                           <div className="flex items-center justify-center">
                             {isContent ? (
-                              <Muted>Nessun modello presente</Muted>
+                              <Muted>No models found</Muted>
                             ) : (
                               <Button
                                 variant="ghost"
@@ -76,7 +76,7 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
                                 onClick={() => deleteSectionDialogState.setOpenAndId(true, id)}
                               >
                                 <TrashIcon />
-                                <span>Rimuovi sezione</span>
+                                <span>Remove section</span>
                               </Button>
                             )}
                           </div>
@@ -88,7 +88,7 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
               ))
           : isContent && (
               <div className="flex items-center justify-center w-full">
-                <Muted>Nessuna sezione presente</Muted>
+                <Muted>No sections found</Muted>
               </div>
             )}
         {!isContent && (
@@ -99,7 +99,7 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
             onClick={() => sectionDialogState.setOpenAndType(true, type)}
           >
             <PlusIcon />
-            Aggiungi una sezione
+            Add section
           </Button>
         )}
       </div>

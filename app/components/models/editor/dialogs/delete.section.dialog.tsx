@@ -23,10 +23,10 @@ export default function DeleteSectionDialog() {
 
       if (response.success) {
         toast({
-          title: "Sezione eliminata con successo",
+          title: "Section deleted",
           description: response?.data?.logical_name
-            ? `La sezione "${response.data.logical_name}" è stata eliminta con successo.`
-            : "La sezione è stata eliminata con successo.",
+            ? `Section ${response.data.logical_name} successfully deleted`
+            : "Section successfully deleted",
         });
         deleteSectionDialogState.setOpenAndId(false, undefined);
       } else {
@@ -42,13 +42,13 @@ export default function DeleteSectionDialog() {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Elimina sezione</DialogTitle>
+          <DialogTitle>Delete section</DialogTitle>
         </DialogHeader>
 
         <fetcher.Form method="POST">
           <input type="hidden" name="id" value={deleteSectionDialogState.id} />
 
-          <Paragraph>Sei sicuro di voler eliminare questa sezione?</Paragraph>
+          <Paragraph>Are you sure to delete this section?</Paragraph>
           {errors?.generic && <Error>{errors.generic}</Error>}
 
           <DialogFooter className="pt-4">
@@ -59,14 +59,10 @@ export default function DeleteSectionDialog() {
                 deleteSectionDialogState.setOpenAndId(false, undefined);
               }}
             >
-              Annulla
+              Cancel
             </Button>
             <Button variant="destructive" type="submit" name="action" value={Actions.DELETE_SECTION}>
-              {fetcher.state === "loading" || fetcher.state === "submitting" ? (
-                <Spinner variant="primary" />
-              ) : (
-                "Elimina"
-              )}
+              {fetcher.state === "loading" || fetcher.state === "submitting" ? <Spinner variant="primary" /> : "Delete"}
             </Button>
           </DialogFooter>
         </fetcher.Form>

@@ -3,7 +3,7 @@ import { useFetcher } from "@remix-run/react";
 import { useEffect, useState } from "react";
 import slugify from "slugify";
 import { Button } from "~/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "~/components/ui/dialog";
 import { Input } from "~/components/ui/input";
 import Actions from "~/constants/actions.constants";
 import { ServiceResponse } from "~/interfaces/core.type";
@@ -80,17 +80,17 @@ export default function SectionDialog({ value, setValue }: Props) {
     <Dialog open={sectionDialogState.isOpen} onOpenChange={(value) => sectionDialogState.setIsOpen(value)}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Aggiungi una nuova sezione</DialogTitle>
+          <DialogTitle>Add new section</DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="logicalName"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nome</FormLabel>
+                  <FormLabel>Name</FormLabel>
                   <FormControl>
                     <Input placeholder="Blog" {...field} />
                   </FormControl>
@@ -104,7 +104,7 @@ export default function SectionDialog({ value, setValue }: Props) {
               name="physicalName"
               render={({ field }) => (
                 <FormItem className="w-full">
-                  <FormLabel>Identificatore</FormLabel>
+                  <FormLabel>Identifier</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <Input className="pr-9" placeholder="acme_project" disabled {...field} />
@@ -121,7 +121,7 @@ export default function SectionDialog({ value, setValue }: Props) {
                       />
                     </div>
                   </FormControl>
-                  <FormDescription>Identificatore del progetto, viene generato in automatico</FormDescription>
+                  <FormDescription>Project identifier, automatically generated</FormDescription>
                   <FormMessage>{form.formState.errors.root?.message}</FormMessage>
                 </FormItem>
               )}
@@ -137,10 +137,10 @@ export default function SectionDialog({ value, setValue }: Props) {
                     form.reset();
                   }}
                 >
-                  Annulla
+                  Cancel
                 </Button>
 
-                <Button type="submit">{loading ? <Spinner /> : "Aggiungi"}</Button>
+                <Button type="submit">{loading ? <Spinner /> : "Add section"}</Button>
               </div>
             </DialogFooter>
           </form>
