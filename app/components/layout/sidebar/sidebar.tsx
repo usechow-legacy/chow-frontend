@@ -13,29 +13,37 @@ export default function Sidebar({ project }: Props) {
       <div className="flex flex-col justify-between h-full px-4 py-6">
         <div className="flex flex-col space-y-8">
           <NavLink to={`/${project.physicalName}/models`}>
-            <Button asChild size="icon" variant="ghost" className="p-2">
-              <Component2Icon />
-            </Button>
+            {({ isActive }) => (
+              <Button asChild size="icon" variant="ghost" className={`p-2 ${isActive && "bg-zinc-100"}`}>
+                <Component2Icon />
+              </Button>
+            )}
           </NavLink>
 
           <NavLink to={`/${project.physicalName}/pages`}>
-            <Button asChild size="icon" variant="ghost" className="p-2">
-              <StackIcon />
-            </Button>
+            {({ isActive }) => (
+              <Button asChild size="icon" variant="ghost" className={`p-2 ${isActive && "bg-zinc-100"}`}>
+                <StackIcon />
+              </Button>
+            )}
           </NavLink>
 
           <NavLink to={`/${project.physicalName}/media`}>
-            <Button asChild size="icon" variant="ghost" className="p-2">
-              <ImageIcon />
-            </Button>
+            {({ isActive }) => (
+              <Button asChild size="icon" variant="ghost" className={`p-2 ${isActive && "bg-zinc-100"}`}>
+                <ImageIcon />
+              </Button>
+            )}
           </NavLink>
         </div>
 
         <div className="flex flex-col">
           <NavLink to={`/${project.physicalName}/settings`}>
-            <Button asChild size="icon" variant="ghost" className="p-2">
-              <GearIcon />
-            </Button>
+            {({ isActive }) => (
+              <Button asChild size="icon" variant="ghost" className={`p-2 ${isActive && "bg-zinc-100"}`}>
+                <GearIcon />
+              </Button>
+            )}
           </NavLink>
         </div>
       </div>
