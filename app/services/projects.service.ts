@@ -80,7 +80,7 @@ export type AddProjectType = (
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
-  const price_id = body.get("price_id") as string;
+  const product = body.get("product") as string;
   const logo = body.get("logo") as File;
 
   try {
@@ -89,7 +89,7 @@ export const addProject: AddProjectType = async (token, body) => {
       body: JSON.stringify({
         logical_name,
         physical_name,
-        price_id,
+        product,
         file_name: logo.name,
       }),
       headers: {
