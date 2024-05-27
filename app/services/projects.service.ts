@@ -4,6 +4,7 @@ import GenericError from "~/errors";
 import { Admin, AdminEntity, AdminRaw } from "~/interfaces/common/admin";
 import type { ServiceResponse } from "~/interfaces/core.type";
 import type { ProjectRawType, ProjectType } from "~/interfaces/projects.type";
+import { Plan, PlanEntity, PlanRaw } from "~/lib/entities/plan.entity";
 import logger from "~/utils/logger";
 
 export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
@@ -277,6 +278,35 @@ export const getAdmins: GetAdmins = async ({ token, project }) => {
     return {
       success: false,
       error: "Si è verificato un errore durante il recupero degli amministratori",
+      data: [],
+    };
+  }
+};
+
+export type GetPlansInput = { token: string };
+export type GetPlans = ({ token }: GetPlansInput) => Promise<ServiceResponse<Array<Plan>>>;
+export const getPlans: GetPlans = async ({ token }) => {
+  try {
+    const response = await fetch(buildApiLink("/payments/plans"), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const data = await response.json();
+    if (response.status === 200) {
+      const plans = data.map((plan: PlanRaw) => PlanEntity.fromJson(plan));
+      return { success: true, data: plans };
+    }
+
+    logger.error({ message: `getPlans: ${token}`, response, data });
+    throw new Error("Unexpected error during getPlans");
+  } catch (error) {
+    console.log({ message: `getPlans: ${token}`, error });
+    return {
+      success: false,
+      error: "Unexpected error during getPlans",
       data: [],
     };
   }

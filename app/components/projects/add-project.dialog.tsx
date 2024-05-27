@@ -23,67 +23,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import {  Paragraph } from "../typography";
 import Actions from "~/constants/actions.constants";
 import Spinner from "../ui/spinner";
+import { Plan } from "~/lib/entities/plan.entity";
 
-const plans = [
-  {
-      "id": 1,
-      "name": "Free",
-      "stripe_id": "free",
-      "requests": 100000,
-      "storage": 512,
-      "seats": 1,
-      "roles": 1,
-      "transactional_emails": 100,
-      "active": true,
-      "overages": false,
-      "created_at": "2024-05-27T10:05:33.317Z",
-      "updated_at": "2024-05-27T10:05:33.317Z"
-  },
-  {
-      "id": 2,
-      "name": "Basic",
-      "stripe_id": "prod_Pt8GrFN71Hbooz",
-      "requests": 250000,
-      "storage": 1024,
-      "seats": 3,
-      "roles": 3,
-      "transactional_emails": 500,
-      "active": false,
-      "overages": true,
-      "created_at": "2024-05-27T10:05:33.317Z",
-      "updated_at": "2024-05-27T10:05:33.317Z"
-  },
-  {
-      "id": 3,
-      "name": "Professional",
-      "stripe_id": "prod_Pt8Gpk9ZfPQydm",
-      "requests": 1000000,
-      "storage": 5120,
-      "seats": 5,
-      "roles": 3,
-      "transactional_emails": 1000,
-      "active": false,
-      "overages": true,
-      "created_at": "2024-05-27T10:05:33.317Z",
-      "updated_at": "2024-05-27T10:05:33.317Z"
-  },
-  {
-      "id": 4,
-      "name": "Premium",
-      "stripe_id": "prod_Pt8HDhDamTy1Cg",
-      "requests": 10000000,
-      "storage": 25600,
-      "seats": 10,
-      "roles": 3,
-      "transactional_emails": 5000,
-      "active": false,
-      "overages": true,
-      "created_at": "2024-05-27T10:05:33.317Z",
-      "updated_at": "2024-05-27T10:05:33.317Z"
-  }
-];
-
-export default function AddProjectDialog() {
+export default function AddProjectDialog({plans}: {plans: Array<Plan>}) {
   const projects = useFetcher();
   const payments = useFetcher();
   const [loading, setLoading] = useState(false);
@@ -105,7 +47,7 @@ export default function AddProjectDialog() {
     body.append("physical_name", values.physicalName);
     body.append("logo", values.logo.item(0) as File);
     body.append("action", Actions.ADD_PROJECT);
-    body.append("product", plans.find(plan => plan.id === Number.parseInt(values.plan))?.stripe_id as string || "");
+    body.append("product", plans.find(plan => plan.id === Number.parseInt(values.plan))?.product as string || "");
     projects.submit(body, {
       method: "POST",
       encType: "multipart/form-data",
