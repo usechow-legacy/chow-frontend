@@ -72,7 +72,7 @@ const plans = [
       "name": "Premium",
       "stripe_id": "prod_Pt8HDhDamTy1Cg",
       "requests": 10000000,
-      "storage": 25625,
+      "storage": 25600,
       "seats": 10,
       "roles": 3,
       "transactional_emails": 5000,
