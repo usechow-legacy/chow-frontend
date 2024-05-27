@@ -20,7 +20,7 @@ import { generateRandomSmallHash } from "~/utils";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { AddProjectSchemaType, addProjectSchema } from "~/schemas/project.schema";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
-import { Muted, Paragraph } from "../typography";
+import {  Paragraph } from "../typography";
 import Actions from "~/constants/actions.constants";
 import Spinner from "../ui/spinner";
 
@@ -28,7 +28,7 @@ const plans = [
   {
       "id": 1,
       "name": "Free",
-      "stripe_id": "",
+      "stripe_id": "free",
       "requests": 100000,
       "storage": 512,
       "seats": 1,
