@@ -28,16 +28,22 @@ export default function Sidebar({ project }: Props) {
             )}
           </NavLink>
 
-          <NavLink to={`/${project.physicalName}/pages`}>
+          <NavLink to={`/${project.physicalName}/pages`} onClick={(event) => event.preventDefault()}>
             {({ isActive }) => (
               <Tooltip>
                 <TooltipTrigger>
-                  <Button asChild size="icon" variant="ghost" className={`p-2 ${isActive && "bg-zinc-100"}`}>
+                  <Button
+                    asChild
+                    size="icon"
+                    variant="ghost"
+                    className={`p-2 cursor-not-allowed ${isActive && "bg-zinc-100"}`}
+                    disabled
+                  >
                     <StackIcon />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="right">
-                  <p>Pages</p>
+                  <p>Pages - Coming Soon</p>
                 </TooltipContent>
               </Tooltip>
             )}

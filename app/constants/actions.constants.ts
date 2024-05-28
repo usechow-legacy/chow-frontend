@@ -1,6 +1,7 @@
 enum Actions {
   // PROJECT ACTIONS
   ADD_PROJECT = "add_project",
+  UPDATE_LOGO = "update_logo",
 
   // INVITES ACTIONS
   READ_INVITES = "read_invites",

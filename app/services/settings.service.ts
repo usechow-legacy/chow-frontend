@@ -1,5 +1,5 @@
 import { buildApiLink } from "~/constants";
-import { ApiKey, ApiKeyEntity, ApiKeyRaw } from "~/interfaces/common/api-key";
+import { ApiKey, ApiKeyEntity, ApiKeyRaw } from "~/lib/entities/api-key.entity";
 import { ServiceResponse } from "~/interfaces/core.type";
 import logger from "~/utils/logger";
 

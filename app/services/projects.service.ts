@@ -77,7 +77,6 @@ export type AddProjectType = (
     stripe_url: string;
   }>
 >;
-
 export const addProject: AddProjectType = async (token, body) => {
   const logical_name = body.get("logical_name") as string;
   const physical_name = body.get("physical_name") as string;
@@ -169,7 +168,6 @@ export type SendInvite = ({
   project,
   email,
 }: SendInviteInput) => Promise<ServiceResponse<{ email: string } | unknown>>;
-
 export const sendInvite: SendInvite = async ({ token, project, email }) => {
   try {
     const response = await fetch(buildApiLink(`/projects/${project}/invite`), {
@@ -213,7 +211,6 @@ export type AcceptInviteInput = {
   code: string;
 };
 export type AcceptInvite = ({ token, code }: AcceptInviteInput) => Promise<ServiceResponse<null>>;
-
 export const acceptInvite: AcceptInvite = async ({ token, code }) => {
   try {
     await fetch(buildApiLink("/projects/accept-invite"), {
@@ -308,6 +305,48 @@ export const getPlans: GetPlans = async ({ token }) => {
       success: false,
       error: "Unexpected error during getPlans",
       data: [],
+    };
+  }
+};
+
+export type UpdateLogoInput = {
+  token: string;
+  project: string;
+  logo: File;
+};
+export type UpdateLogo = ({
+  token,
+  project,
+  logo,
+}: UpdateLogoInput) => Promise<ServiceResponse<undefined | Record<string, string>>>;
+export const updateLogo: UpdateLogo = async ({ token, project, logo }) => {
+  try {
+    const formData = new FormData();
+    formData.append("file", logo);
+
+    const response = await fetch(buildApiLink(`/projects/${project}/logo`), {
+      method: "PATCH",
+      body: formData,
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (response.status === 204) {
+      return { success: true, data: undefined };
+    }
+
+    logger.error({ message: `updateLogo: ${token}`, data: { status: response.status, body: await response.json() } });
+    throw new Error("Unexpected error during updateLogo");
+  } catch (error) {
+    logger.error({
+      message: "projects.service, updateLogo",
+      error,
+    });
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: { logo: "An error occurred while updating project logo, please try again later." },
     };
   }
 };

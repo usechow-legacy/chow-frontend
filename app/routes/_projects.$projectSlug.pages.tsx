@@ -56,6 +56,8 @@ export default function Pages() {
   const { sections } = useLoaderData<LoaderType>();
   const [searchParams] = useSearchParams();
 
+  return <div className="flex items-center justify-center w-full h-full">Coming Soon</div>;
+
   return (
     <div className="flex flex-row w-full h-full">
       <ModelsSidebar title="Pages" sections={sections} type="pages" />

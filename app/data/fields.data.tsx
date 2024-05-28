@@ -36,6 +36,7 @@ export const getFieldType = ({ type, size = 16 }: { type: number; size?: number 
         id: FieldTypes.FORMATTED_TEXT,
         label: "Rich text",
         icon: <HiOutlineBars3BottomLeft size={size} />,
+        comingSoon: true,
       };
     case FieldTypes.EMAIL:
       return {

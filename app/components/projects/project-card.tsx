@@ -7,6 +7,7 @@ import { PlusIcon } from "@radix-ui/react-icons";
 import { Button } from "../ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Heading, Muted } from "../typography";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 
 type Props = {
   project: ProjectType;
@@ -33,17 +34,25 @@ export default function ProjectCard({ project }: Props) {
               Professional
             </Badge>
             <div className="flex flex-row items-center space-x-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={(event) => {
-                  event.preventDefault();
-                  inviteDialogState.setProject(project);
-                  inviteDialogState.setIsOpen(true);
-                }}
-              >
-                <PlusIcon />
-              </Button>
+              <Tooltip>
+                <TooltipTrigger>
+                  <Button
+                    disabled
+                    variant="ghost"
+                    size="icon"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      inviteDialogState.setProject(project);
+                      inviteDialogState.setIsOpen(true);
+                    }}
+                  >
+                    <PlusIcon />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  <p>Invite members - Coming Soon</p>
+                </TooltipContent>
+              </Tooltip>
               <div className="flex flex-row -space-x-1.5">
                 {project.admins.map((admin) => (
                   <Avatar key={admin.id}>
