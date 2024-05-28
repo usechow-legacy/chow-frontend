@@ -1,4 +1,4 @@
-import { json, LoaderFunction } from "@remix-run/node";
+import { ActionFunction, json, LoaderFunction } from "@remix-run/node";
 import { useLoaderData } from "@remix-run/react";
 import { Heading } from "~/components/typography";
 import { Button } from "~/components/ui/button";
@@ -6,7 +6,7 @@ import { Input } from "~/components/ui/input";
 import { Separator } from "~/components/ui/separator";
 import { ProjectType } from "~/interfaces/projects.type";
 import { getProjectByPhysicalName } from "~/services/projects.service";
-import { getApiKeys } from "~/services/settings.service";
+import { createApiKey, deleteApiKey, getApiKeys, updateApiKey } from "~/services/settings.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 import { ApiKey } from "~/lib/entities/api-key.entity";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
@@ -27,11 +27,49 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
 };
 
+export const action: ActionFunction = async ({ request, params }) => {
+  const { accessToken } = await getAccessTokenAndPayload(request);
+  const body = await request.json();
+
+  switch (body.action) {
+    case Actions.ADD_API_KEY: {
+      return createApiKey({
+        token: accessToken,
+        project: params.projectSlug!,
+        name: body.name,
+        description: body.description,
+      });
+    }
+
+    case Actions.EDIT_API_KEY: {
+      return updateApiKey({
+        token: accessToken,
+        project: params.projectSlug!,
+        apiKeyId: body.id,
+        name: body.name,
+        description: body.description,
+      });
+    }
+
+    case Actions.DELETE_API_KEY: {
+      return deleteApiKey({
+        token: accessToken,
+        project: params.projectSlug!,
+        key: body.id,
+      });
+    }
+
+    default:
+      throw new Error("Invalid action");
+  }
+};
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { DataTable } from "~/components/settings/project/api-key/data-table";
 import { columns } from "~/components/settings/project/api-key/columns";
+import Actions from "~/constants/actions.constants";
 
 const formSchema = z.object({
   logicalName: z.string().min(2).max(50),
