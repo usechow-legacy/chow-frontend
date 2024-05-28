@@ -24,7 +24,9 @@ export default function ModelsSidebar({ title, sections, type, isContent = false
   return (
     <div className="h-full px-4 pt-4 border-r border-r-muted w-96">
       <div className="flex flex-row items-center justify-between">
-        <Heading>{title}</Heading>
+        <div className="py-1">
+          <Heading>{title}</Heading>
+        </div>
         {!isContent && (
           <Button
             size="sm"
