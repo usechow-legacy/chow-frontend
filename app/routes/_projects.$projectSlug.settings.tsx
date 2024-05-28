@@ -1,19 +1,29 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ActionFunction, json, LoaderFunction } from "@remix-run/node";
-import { useLoaderData } from "@remix-run/react";
+import { useFetcher, useLoaderData } from "@remix-run/react";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { columns } from "~/components/settings/project/api-key/columns";
+import { DataTable } from "~/components/settings/project/api-key/data-table";
 import { Heading } from "~/components/typography";
 import { Button } from "~/components/ui/button";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 import { Input } from "~/components/ui/input";
 import { Separator } from "~/components/ui/separator";
+import Spinner from "~/components/ui/spinner";
+import Actions from "~/constants/actions.constants";
+import { ServiceResponse } from "~/interfaces/core.type";
 import { ProjectType } from "~/interfaces/projects.type";
-import { getProjectByPhysicalName } from "~/services/projects.service";
+import { ApiKey } from "~/lib/entities/api-key.entity";
+import { getProjectByPhysicalName, updateLogo } from "~/services/projects.service";
 import { createApiKey, deleteApiKey, getApiKeys, updateApiKey } from "~/services/settings.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-import { ApiKey } from "~/lib/entities/api-key.entity";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 
 type Loader = {
   project: ProjectType;
   keys: Array<ApiKey>;
+  token: string;
 };
 
 export const loader: LoaderFunction = async ({ request, params }) => {
@@ -24,6 +34,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   return json<Loader>({
     project,
     keys: keys.data,
+    token: accessToken,
   });
 };
 
@@ -64,24 +75,21 @@ export const action: ActionFunction = async ({ request, params }) => {
   }
 };
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { DataTable } from "~/components/settings/project/api-key/data-table";
-import { columns } from "~/components/settings/project/api-key/columns";
-import Actions from "~/constants/actions.constants";
-
 const formSchema = z.object({
+  logo: z.any(),
   logicalName: z.string().min(2).max(50),
   physicalName: z.string().min(2).max(50),
 });
 
 export default function Settings() {
   const loader = useLoaderData<Loader>();
+  const [logoLoading, setLogoLoading] = useState(false);
+  const projectFetcher = useFetcher();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      logo: {},
       logicalName: loader.project.logicalName,
       physicalName: loader.project.physicalName,
     },
@@ -95,14 +103,69 @@ export default function Settings() {
     console.log(values);
   }
 
+  function onLogoChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const newLogo = event.target.files?.item(0);
+
+    if (newLogo) {
+      form.clearErrors("logo");
+      const body = new FormData();
+      body.append("logo", newLogo);
+
+      projectFetcher.submit(body, {
+        method: "POST",
+        encType: "multipart/form-data",
+        action: `/api/${loader.project.physicalName}/logo`,
+      });
+    }
+  }
+
+  useEffect(() => {
+    if (projectFetcher && projectFetcher.data && projectFetcher.state === "idle") {
+      const response = projectFetcher.data as ServiceResponse<{ [key: string]: string }>;
+
+      if (!response.success) {
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "logo" | "root", {
+            message: response.data[key],
+          });
+        });
+      }
+    }
+
+    setLogoLoading(projectFetcher.state === "submitting" || projectFetcher.state === "loading");
+  }, [projectFetcher]);
+
   return (
     <div className="flex flex-col items-center w-full h-full py-4">
-      <div className="max-w-xl space-y-8">
+      <div className="w-[576px] space-y-8">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <Heading>Project Settings</Heading>
-            <div className="flex w-full rounded-md cursor-pointer aspect-video bg-muted">
-              <img src={loader.project.logo.path} alt={loader.project.logicalName} className="object-contain" />
+
+            <div className="space-y-2">
+              <div
+                className={`relative flex w-full rounded-md cursor-pointer aspect-video bg-muted justify-center ${logoLoading && "opacity-50"}`}
+              >
+                <img src={loader.project.logo.path} alt={loader.project.logicalName} className="object-contain" />
+                <input
+                  type="file"
+                  name="logo"
+                  id="logo"
+                  className={`absolute inset-0 opacity-0 ${logoLoading ? "cursor-wait" : "cursor-pointer"}`}
+                  onChange={onLogoChange}
+                  disabled={logoLoading}
+                />
+
+                {logoLoading && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Spinner variant="secondary" />
+                  </div>
+                )}
+              </div>
+
+              {form.formState.errors.logo && (
+                <FormMessage>{form.formState.errors.logo.message?.toString()}</FormMessage>
+              )}
             </div>
 
             <div className="flex flex-row space-x-2">
@@ -137,9 +200,11 @@ export default function Settings() {
               />
             </div>
 
-            <Button type="submit" size="sm">
-              Save
-            </Button>
+            <div className="flex items-center justify-end w-full">
+              <Button type="submit" size="sm">
+                Save
+              </Button>
+            </div>
           </form>
         </Form>
 
