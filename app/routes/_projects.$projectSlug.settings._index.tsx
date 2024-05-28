@@ -4,7 +4,6 @@ import { useFetcher, useLoaderData } from "@remix-run/react";
 import { Heading, Muted } from "~/components/typography";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
-import { ApiKey } from "~/interfaces/common/api-key";
 import { ProjectType } from "~/interfaces/projects.type";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -31,11 +30,12 @@ import {
 } from "~/components/ui/dropdown-menu";
 import { useEffect, useState } from "react";
 import { Checkbox } from "~/components/ui/checkbox";
-import ApiKeyDialog from "~/components/settings/project/api-key.dialog";
 import { createApiKey, deleteApiKey, getApiKeys, updateApiKey } from "~/services/settings.service";
 import Actions from "~/constants/actions.constants";
 import { ServiceResponse } from "~/interfaces/core.type";
 import { useToast } from "~/components/ui/use-toast";
+import ApiKeyDialog from "~/components/settings/project/api-key/api-key.dialog";
+import { ApiKey } from "~/lib/entities/api-key.entity";
 
 type Loader = {
   project: ProjectType;

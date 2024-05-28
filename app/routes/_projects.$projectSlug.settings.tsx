@@ -4,12 +4,11 @@ import { Heading } from "~/components/typography";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Separator } from "~/components/ui/separator";
-import { ApiKey } from "~/interfaces/common/api-key";
 import { ProjectType } from "~/interfaces/projects.type";
 import { getProjectByPhysicalName } from "~/services/projects.service";
 import { getApiKeys } from "~/services/settings.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
-
+import { ApiKey } from "~/lib/entities/api-key.entity";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "~/components/ui/form";
 
 type Loader = {
@@ -31,6 +30,8 @@ export const loader: LoaderFunction = async ({ request, params }) => {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { DataTable } from "~/components/settings/project/api-key/data-table";
+import { columns } from "~/components/settings/project/api-key/columns";
 
 const formSchema = z.object({
   logicalName: z.string().min(2).max(50),
@@ -58,50 +59,59 @@ export default function Settings() {
 
   return (
     <div className="flex flex-col items-center w-full h-full py-4">
-      <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-xl space-y-4">
-          <Heading>Project Settings</Heading>
-          <div className="flex w-full rounded-md cursor-pointer aspect-video bg-muted">
-            <img src={loader.project.logo.path} alt={loader.project.logicalName} className="object-contain" />
-          </div>
+      <div className="max-w-xl space-y-8">
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <Heading>Project Settings</Heading>
+            <div className="flex w-full rounded-md cursor-pointer aspect-video bg-muted">
+              <img src={loader.project.logo.path} alt={loader.project.logicalName} className="object-contain" />
+            </div>
 
-          <div className="flex flex-row space-x-2">
-            <FormField
-              control={form.control}
-              name="logicalName"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>Username</FormLabel>
-                  <FormControl>
-                    <Input placeholder="shadcn" {...field} />
-                  </FormControl>
-                  <FormDescription>This is your public display name.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="flex flex-row space-x-2">
+              <FormField
+                control={form.control}
+                name="logicalName"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel>Username</FormLabel>
+                    <FormControl>
+                      <Input placeholder="shadcn" {...field} />
+                    </FormControl>
+                    <FormDescription>This is your public display name.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <FormField
-              control={form.control}
-              name="physicalName"
-              render={({ field }) => (
-                <FormItem className="w-full">
-                  <FormLabel>Identifier</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Identifier" disabled {...field} />
-                  </FormControl>
-                  <FormDescription>The project identifier cannot be updated.</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+              <FormField
+                control={form.control}
+                name="physicalName"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel>Identifier</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Identifier" disabled {...field} />
+                    </FormControl>
+                    <FormDescription>The project identifier cannot be updated.</FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
-          <Button type="submit" size="sm">
-            Save
-          </Button>
-        </form>
-      </Form>
+            <Button type="submit" size="sm">
+              Save
+            </Button>
+          </form>
+        </Form>
+
+        <Separator />
+
+        <div className="space-y-4">
+          <Heading>API Keys</Heading>
+          <DataTable columns={columns} data={loader.keys as unknown as Array<ApiKey>} />
+        </div>
+      </div>
     </div>
   );
 }
