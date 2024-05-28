@@ -57,59 +57,51 @@ export default function Settings() {
   }
 
   return (
-    <div className="flex flex-col w-full h-full px-4 pt-4 space-y-6">
-      <Heading>Project Settings</Heading>
-
-      <div className="flex flex-col space-y-8">
-        <div className="flex flex-row space-x-12">
-          <div className="flex flex-col w-2/3 p-4 space-y-2">
-            <div className="flex w-64 rounded-md cursor-pointer aspect-video bg-muted">
-              <img src={loader.project.logo.path} alt={loader.project.logicalName} className="object-contain" />
-            </div>
-
-            <div>
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)}>
-                  <div className="w-2/5">
-                    <FormField
-                      control={form.control}
-                      name="logicalName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Username</FormLabel>
-                          <FormControl>
-                            <Input placeholder="shadcn" {...field} />
-                          </FormControl>
-                          <FormDescription>This is your public display name.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="physicalName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Identifier</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Identifier" disabled {...field} />
-                          </FormControl>
-                          <FormDescription>This is the project identifier, you can&apos;t update it.</FormDescription>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  <Button type="submit" size="sm">
-                    Save
-                  </Button>
-                </form>
-              </Form>
-            </div>
+    <div className="flex flex-col items-center w-full h-full py-4">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="max-w-xl space-y-4">
+          <Heading>Project Settings</Heading>
+          <div className="flex w-full rounded-md cursor-pointer aspect-video bg-muted">
+            <img src={loader.project.logo.path} alt={loader.project.logicalName} className="object-contain" />
           </div>
-        </div>
-      </div>
+
+          <div className="flex flex-row space-x-2">
+            <FormField
+              control={form.control}
+              name="logicalName"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Username</FormLabel>
+                  <FormControl>
+                    <Input placeholder="shadcn" {...field} />
+                  </FormControl>
+                  <FormDescription>This is your public display name.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="physicalName"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Identifier</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Identifier" disabled {...field} />
+                  </FormControl>
+                  <FormDescription>The project identifier cannot be updated.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <Button type="submit" size="sm">
+            Save
+          </Button>
+        </form>
+      </Form>
     </div>
   );
 }
