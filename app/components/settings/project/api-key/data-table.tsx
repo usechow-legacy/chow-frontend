@@ -13,6 +13,8 @@ import { useState } from "react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/components/ui/table";
+import ApiKeyDialog from "./api-key.dialog";
+import Actions from "~/constants/actions.constants";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -43,13 +45,15 @@ export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center w-1/2">
+      <div className="flex items-center justify-between">
         <Input
           placeholder="Filter by name..."
           value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
           onChange={(event) => table.getColumn("name")?.setFilterValue(event.target.value)}
-          className="max-w-sm"
+          className="w-1/2"
         />
+
+        <ApiKeyDialog action={Actions.ADD_API_KEY} />
       </div>
 
       <div className="w-full border rounded-md">
