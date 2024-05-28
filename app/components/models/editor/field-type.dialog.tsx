@@ -34,6 +34,7 @@ export default function FieldTypeDialog() {
         <input type="hidden" name="action" value={Actions.SELECT_FIELD_TYPE} />
 
         <RadioGroup
+          defaultValue={editorState.selectFieldType.selected.toString()}
           className="grid grid-cols-2 gap-2"
           onValueChange={(value) => {
             editorState.selectFieldType.setSelected(parseInt(value));
@@ -51,14 +52,14 @@ export default function FieldTypeDialog() {
                   />
                   <Label
                     htmlFor={`field-radio-${fieldType.id.toString()}`}
-                    className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover py-6 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+                    className={`flex flex-col items-center justify-between rounded-md border-2 border-muted bg-popover py-6 peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary ${!fieldType.comingSoon && "hover:bg-accent hover:text-accent-foreground"}`}
                   >
                     {fieldType.icon}
                     <span className="mt-3">{fieldType.label}</span>
                   </Label>
                 </div>
               </TooltipTrigger>
-              <TooltipContent side="bottom">
+              <TooltipContent side="bottom" hidden={!fieldType.comingSoon}>
                 <p>{fieldType.comingSoon ? "Coming soon" : fieldType.label}</p>
               </TooltipContent>
             </Tooltip>
@@ -80,6 +81,7 @@ export default function FieldTypeDialog() {
           <Button
             type="button"
             onClick={() => {
+              console.log(editorState.selectFieldType.selected);
               editorState.fieldEditor.setIsOpen(true);
             }}
           >
