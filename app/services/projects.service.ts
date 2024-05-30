@@ -323,6 +323,7 @@ export const updateLogo: UpdateLogo = async ({ token, project, logo }) => {
   try {
     const formData = new FormData();
     formData.append("file", logo);
+    console.log({ logo });
 
     const response = await fetch(buildApiLink(`/projects/${project}/logo`), {
       method: "PATCH",
