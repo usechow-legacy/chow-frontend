@@ -193,18 +193,26 @@ export const updateProject = async (token: string, project: string, logicalName:
     }
 
     if (response.status === 404) {
-      return { success: false, error: Errors.NOT_FOUND, data: { token, project, logicalName } };
+      return { success: false, error: Errors.NOT_FOUND, data: { root: "Project not found." } };
     }
 
     logger.error({
       message: "projects.service, updateProject",
       error: Errors.SERVER_ERROR,
-      data,
+      data: {
+        root: "Unexpected error, retry later.",
+      },
     });
     return { success: false, error: Errors.SERVER_ERROR, data: { token, project } };
   } catch (error) {
     logger.error({ message: "projects.service, updateProject", error, data: { token, project, logicalName } });
-    return { success: false, error: Errors.SERVER_ERROR, data: { token, project, logicalName } };
+    return {
+      success: false,
+      error: Errors.SERVER_ERROR,
+      data: {
+        root: "Unexpected error, retry later.",
+      },
+    };
   }
 };
 

@@ -16,7 +16,7 @@ import Actions from "~/constants/actions.constants";
 import { ServiceResponse } from "~/interfaces/core.type";
 import { ProjectType } from "~/interfaces/projects.type";
 import { ApiKey } from "~/lib/entities/api-key.entity";
-import { getProjectByPhysicalName, updateLogo } from "~/services/projects.service";
+import { getProjectByPhysicalName, updateLogo, updateProject } from "~/services/projects.service";
 import { createApiKey, deleteApiKey, getApiKeys, updateApiKey } from "~/services/settings.service";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
 
@@ -43,6 +43,10 @@ export const action: ActionFunction = async ({ request, params }) => {
   const body = await request.json();
 
   switch (body.action) {
+    case Actions.UPDATE_PROJECT: {
+      return updateProject(accessToken, params.projectSlug!, body.logicalName);
+    }
+
     case Actions.ADD_API_KEY: {
       return createApiKey({
         token: accessToken,
@@ -77,14 +81,15 @@ export const action: ActionFunction = async ({ request, params }) => {
 
 const formSchema = z.object({
   logo: z.any(),
-  logicalName: z.string().min(2).max(50),
-  physicalName: z.string().min(2).max(50),
+  logicalName: z.string().min(3).max(50),
+  physicalName: z.string().min(3).max(50),
 });
 
 export default function Settings() {
   const loader = useLoaderData<Loader>();
   const [logoLoading, setLogoLoading] = useState(false);
   const projectFetcher = useFetcher();
+  const logoFetcher = useFetcher();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -97,10 +102,16 @@ export default function Settings() {
 
   // 2. Define a submit handler.
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(loader);
-    console.log(values);
+    projectFetcher.submit(
+      {
+        action: Actions.UPDATE_PROJECT,
+        logicalName: values.logicalName,
+      },
+      {
+        method: "POST",
+        encType: "application/json",
+      },
+    );
   }
 
   function onLogoChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -111,7 +122,7 @@ export default function Settings() {
       const body = new FormData();
       body.append("logo", newLogo);
 
-      projectFetcher.submit(body, {
+      logoFetcher.submit(body, {
         method: "POST",
         encType: "multipart/form-data",
         action: `/api/${loader.project.physicalName}/logo`,
@@ -120,8 +131,8 @@ export default function Settings() {
   }
 
   useEffect(() => {
-    if (projectFetcher && projectFetcher.data && projectFetcher.state === "idle") {
-      const response = projectFetcher.data as ServiceResponse<{ [key: string]: string }>;
+    if (logoFetcher && logoFetcher.data && logoFetcher.state === "idle") {
+      const response = logoFetcher.data as ServiceResponse<{ [key: string]: string }>;
 
       if (!response.success) {
         Object.keys(response.data).forEach((key) => {
@@ -132,7 +143,25 @@ export default function Settings() {
       }
     }
 
-    setLogoLoading(projectFetcher.state === "submitting" || projectFetcher.state === "loading");
+    setLogoLoading(logoFetcher.state === "submitting" || logoFetcher.state === "loading");
+  }, [logoFetcher]);
+
+  useEffect(() => {
+    console.log(form);
+  }, [form]);
+
+  useEffect(() => {
+    if (projectFetcher && projectFetcher.data && projectFetcher.state === "idle") {
+      const response = projectFetcher.data as ServiceResponse<{ [key: string]: string }>;
+
+      if (!response.success) {
+        Object.keys(response.data).forEach((key) => {
+          form.setError(key as "logicalName" | "root", {
+            message: response.data[key],
+          });
+        });
+      }
+    }
   }, [projectFetcher]);
 
   return (
@@ -174,11 +203,11 @@ export default function Settings() {
                 name="logicalName"
                 render={({ field }) => (
                   <FormItem className="w-full">
-                    <FormLabel>Username</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input placeholder="shadcn" {...field} />
                     </FormControl>
-                    <FormDescription>This is your public display name.</FormDescription>
+                    <FormDescription>Project public display name.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -193,7 +222,7 @@ export default function Settings() {
                     <FormControl>
                       <Input placeholder="Identifier" disabled {...field} />
                     </FormControl>
-                    <FormDescription>The project identifier cannot be updated.</FormDescription>
+                    <FormDescription>Project identifier cannot be updated.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -202,7 +231,7 @@ export default function Settings() {
 
             <div className="flex items-center justify-end w-full">
               <Button type="submit" size="sm">
-                Save
+                {projectFetcher.state === "submitting" || projectFetcher.state === "loading" ? <Spinner /> : "Save"}
               </Button>
             </div>
           </form>
