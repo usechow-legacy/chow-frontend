@@ -323,13 +323,55 @@ export const updateLogo: UpdateLogo = async ({ token, project, logo }) => {
   try {
     const formData = new FormData();
     formData.append("file", logo);
-    console.log({ logo });
+
+    const presignedUrlResponse = await fetch(buildApiLink(`/projects/${project}/logo`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    const { filename, url } = await presignedUrlResponse.json();
+
+    if (!filename || !url) {
+      logger.error({
+        message: "projects.service, updateLogo",
+        error: "Error during get presigned url",
+        data: {
+          filename,
+          url,
+        },
+      });
+
+      return { success: false, data: { logo: "An error occurred while updating project logo, please try again" } };
+    }
+
+    const fileResponse = await fetch(url, {
+      method: "PUT",
+      body: logo,
+    });
+
+    if (!fileResponse || fileResponse.status !== 200) {
+      logger.error({
+        message: "projects.service, updateLogo",
+        error: "Error during file upload",
+        data: {
+          filename,
+          url,
+        },
+      });
+
+      return { success: false, data: { logo: "An error occurred while updating project logo, please try again" } };
+    }
 
     const response = await fetch(buildApiLink(`/projects/${project}/logo`), {
       method: "PATCH",
-      body: formData,
+      body: JSON.stringify({
+        filename,
+      }),
       headers: {
         Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     });
 
