@@ -42,6 +42,19 @@ export const getProjects: GetProjectsType = async (token) => {
       },
     });
 
+    if (!projects) {
+      logger.warn({
+        context: "projects.service, getProjects",
+        message: "No projects found",
+        data: {
+          token,
+          projects,
+        },
+      });
+
+      return [];
+    }
+
     return projects.map((project: ProjectRawType) => ({
       id: project.id,
       physicalName: project.physical_name,
