@@ -18,6 +18,13 @@ export type GetProjectsType = (token: string) => Promise<Array<ProjectType>>;
  */
 export const getProjects: GetProjectsType = async (token) => {
   try {
+    logger.info({
+      message: "projects.service, getProjects",
+      data: {
+        token,
+      },
+    });
+
     const response = await fetch(buildApiLink("/projects"), {
       method: "GET",
       headers: {
@@ -26,6 +33,14 @@ export const getProjects: GetProjectsType = async (token) => {
     });
 
     const projects: ProjectRawType[] = await response.json();
+
+    logger.error({
+      message: "projects.service, getProjects",
+      data: {
+        token,
+        projects,
+      },
+    });
 
     return projects.map((project: ProjectRawType) => ({
       id: project.id,
@@ -36,7 +51,13 @@ export const getProjects: GetProjectsType = async (token) => {
       active: project.active,
     }));
   } catch (error) {
-    console.log({ message: `getProjects: ${token}`, error });
+    logger.error({
+      message: "projects.service, getProjects",
+      error: "Error during get projects",
+      data: {
+        token,
+      },
+    });
     throw error;
   }
 };
