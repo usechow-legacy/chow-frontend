@@ -118,7 +118,9 @@ export const validateContentData: ValidateContentDataType = ({ data, fields }) =
         });
 
         if (field.relation.relation_type === RelationTypes.MANY_TO_MANY) {
-          result[field.physical_name] = (data.get(field.physical_name) as string).split(",");
+          result[field.physical_name] = (data.get(field.physical_name) as string)
+            .split(",")
+            .map((item) => Number.parseInt(item) as number);
         } else {
           result[field.physical_name] = [
             (result[field.physical_name] = Number.parseInt(data.get(field.physical_name) as string)),
