@@ -7,7 +7,7 @@ import ProjectCard from "~/components/projects/project-card";
 import { useToast } from "~/components/ui/use-toast";
 import Actions from "~/constants/actions.constants";
 import type { ProjectType } from "~/interfaces/projects.type";
-import { Plan, PlanEntity } from "~/lib/entities/plan.entity";
+import { Plan } from "~/lib/entities/plan.entity";
 import { addProject, getPlans, getProjects } from "~/services/projects.service";
 import useProjectState from "~/store/project.store";
 import { getAccessTokenAndPayload } from "~/utils/session.server";
@@ -15,7 +15,7 @@ import { getAccessTokenAndPayload } from "~/utils/session.server";
 type LoaderDataType = {
   url: string;
   projects: ProjectType[];
-  plans: Array<Plan>
+  plans: Array<Plan>;
 };
 
 export const meta: MetaFunction = () => [
@@ -27,14 +27,17 @@ export const meta: MetaFunction = () => [
 export const loader: LoaderFunction = async ({ request }) => {
   const { accessToken } = await getAccessTokenAndPayload(request);
   const projects = await getProjects(accessToken);
-  const plans = await getPlans({token: accessToken});
-
+  const plans = await getPlans({ token: accessToken });
 
   if (!plans.success) {
     throw new Error();
   }
 
-  return json<LoaderDataType>({ url: new URL(request.url).pathname, projects, plans: plans.data.sort((a, b) => a.id - b.id) });
+  return json<LoaderDataType>({
+    url: new URL(request.url).pathname,
+    projects,
+    plans: plans.data.sort((a, b) => a.id - b.id),
+  });
 };
 
 export const action: ActionFunction = async ({ request }) => {
@@ -84,7 +87,7 @@ export default function Index() {
 
       {projects.length === 0 ? (
         <div className="flex items-center justify-center flex-1 w-full">
-          <p>You haven't created any projects yet.</p>
+          <p>You haven&apos;t created any projects yet.</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 xl:grid-cols-4 2xl:grid-cols-4">

@@ -130,23 +130,7 @@ export const fieldSchema = z
           });
         }
 
-        if (isNaN(parseInt(data.relationModel!))) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Select a model.",
-            path: ["relationModel"],
-          });
-        }
-
         if (!data.relationLabel) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Select a field.",
-            path: ["relationLabel"],
-          });
-        }
-
-        if (isNaN(parseInt(data.relationLabel!))) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
             message: "Select a field.",
