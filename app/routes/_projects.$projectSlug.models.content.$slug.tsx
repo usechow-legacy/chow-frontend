@@ -43,7 +43,7 @@ export const loader: LoaderFunction = async ({ request, params }) => {
   });
   const model = await modelResponse.json();
 
-  const contentResponse = await fetch(buildApiLink("/content"), {
+  const contentResponse = await fetch(buildApiLink(`/content/${model.physical_name}`), {
     method: "GET",
     headers: {
       Authorization: `Bearer ${accessToken}`,

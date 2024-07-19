@@ -8,7 +8,7 @@ import logger from "~/utils/logger";
 
 export type GetRelationDataInput = {
   apiKey: string;
-  id: string;
+  fieldPhysicalName: string;
 };
 export type GetRelationData = (input: GetRelationDataInput) => Promise<
   ServiceResponse<{
@@ -16,9 +16,9 @@ export type GetRelationData = (input: GetRelationDataInput) => Promise<
   }>
 >;
 
-export const getRelationData: GetRelationData = async ({ apiKey, id }) => {
+export const getRelationData: GetRelationData = async ({ apiKey, fieldPhysicalName }) => {
   try {
-    const response = await fetch(buildApiLink(`/content/relation/${id}`), {
+    const response = await fetch(buildApiLink(`/content/relation/${fieldPhysicalName}`), {
       method: "GET",
       headers: {
         "x-api-key": apiKey,
