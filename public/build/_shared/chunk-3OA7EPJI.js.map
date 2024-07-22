@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../../../app/store/models.store.ts"],
+  "sourcesContent": ["// REMIX HMR BEGIN\nimport * as __hmr__ from \"remix:hmr\";\nif (import.meta) {\nimport.meta.hot = __hmr__.createHotContext(\n//@ts-expect-error\n\"app/store/models.store.ts\"\n);\nimport.meta.hot.lastModified = \"1709158991132.8083\";\n}\n// REMIX HMR END\n\nimport { create } from \"zustand\";\nimport { ModelType } from \"~/interfaces/models/model.type\";\n\ntype ModelsStore = {\n  models: Array<ModelType>;\n  setModels: (models: Array<ModelType>) => void;\n};\n\nconst useModelsState = create<ModelsStore>((set) => ({\n  models: [],\n  setModels: (models) => set({ models }),\n}));\n\nexport default useModelsState;\n"],
+  "mappings": ";;;;;;;;AAEA,IAAI,aAAa;AACjB,cAAY,MAAc;AAAA;AAAA,IAE1B;AAAA,EACA;AACA,cAAY,IAAI,eAAe;AAC/B;AAWA,IAAM,iBAAiB,OAAoB,CAAC,SAAS;AAAA,EACnD,QAAQ,CAAC;AAAA,EACT,WAAW,CAAC,WAAW,IAAI,EAAE,OAAO,CAAC;AACvC,EAAE;AAEF,IAAO,uBAAQ;",
+  "names": []
+}
