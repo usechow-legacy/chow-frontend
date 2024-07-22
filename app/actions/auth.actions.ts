@@ -1,6 +1,8 @@
 "use server";
 
 import { Errors } from "@/lib/enums/errors.enum";
+import { decodeJWT, getSession, isExpired, setSession } from "@/lib/session";
+import { cookies } from "next/headers";
 
 export async function login({
   email,
@@ -35,6 +37,16 @@ export async function login({
   }
 
   if (!response.ok) {
+    return {
+      success: false,
+      message: Errors.SERVER_ERROR,
+      errors: { root: "An error has occured, try again later." },
+    };
+  }
+
+  try {
+    setSession(data.access_token, data.refresh_token);
+  } catch (error) {
     return {
       success: false,
       message: Errors.SERVER_ERROR,
