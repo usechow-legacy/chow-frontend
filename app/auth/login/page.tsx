@@ -62,7 +62,7 @@ export default function Login() {
     <div className="flex flex-row items-center justify-center w-full h-screen">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Log In</CardTitle>
+          <CardTitle className="text-2xl font-medium">Log In</CardTitle>
           <CardDescription>
             Hello! Welcome back! Please log in to continue.
           </CardDescription>

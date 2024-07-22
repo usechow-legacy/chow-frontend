@@ -4,7 +4,7 @@ import { getSession, isExpired } from "./lib/session";
 export function middleware(request: NextRequest) {
   const session = getSession(request);
 
-  if (!session && !request.nextUrl.pathname.startsWith("/auth/login")) {
+  if (!session && !request.nextUrl.pathname.startsWith("/auth")) {
     return Response.redirect(new URL("/auth/login", request.url));
   }
 
