@@ -1,0 +1,4 @@
+export enum Errors {
+  WRONG_CREDENTIALS = "WRONG_CREDENTIALS",
+  SERVER_ERROR = "SERVER_ERROR",
+}
