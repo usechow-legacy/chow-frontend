@@ -30,7 +30,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
 
   useEffect(() => {
     if (items.length === 0) {
-      fetcher.load(`/api/${params.projectSlug}/models/${params.slug}/relation/${currentField.id}`);
+      fetcher.load(`/api/${params.projectSlug}/models/${params.slug}/relation/${currentField.physical_name}`);
     }
   }, []);
 
@@ -42,7 +42,7 @@ export default function RelationCombobox({ form, currentField }: Props) {
         setItems(
           (response.data as unknown as Array<{ [key: string]: unknown }>)?.map((item) => ({
             value: item.id,
-            label: item[currentField.relation.physical_name] as string,
+            label: item[currentField.relation.display_field] as string,
           })) as Array<Item>,
         );
       } else {

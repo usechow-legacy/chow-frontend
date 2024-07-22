@@ -9,7 +9,7 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
 
   const response = await getRelationData({
     apiKey: project.apiKey!,
-    id: params.id as string,
+    fieldPhysicalName: params.physical_name as string,
   });
 
   if (!response.success) {

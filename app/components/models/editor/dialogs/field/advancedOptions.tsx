@@ -28,8 +28,8 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
   const [selectedModelFields, setSelectedModelFields] = useState<Array<FieldType>>([]);
 
   useEffect(() => {
-    if (type === FieldTypes.RELATION && relationModel && !isNaN(parseInt(relationModel))) {
-      const model = models.find((model) => model.id === parseInt(relationModel));
+    if (type === FieldTypes.RELATION && relationModel) {
+      const model = models.find((model) => model.physical_name === relationModel);
       if (model) {
         fetch(`/api/${params.projectSlug}/models/${model.physical_name}`).then((response) => {
           response.json().then(({ data }) => {
@@ -159,7 +159,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
                       </FormControl>
                       <SelectContent>
                         {models.map((model) => (
-                          <SelectItem key={model.id} value={model.id.toString()}>
+                          <SelectItem key={model.id} value={model.physical_name}>
                             {model.logical_name}
                           </SelectItem>
                         ))}
@@ -189,7 +189,7 @@ export default function AdvancedOptions({ form, type, models = [], disabled = fa
                           </div>
                         ) : (
                           selectedModelFields?.map((field) => (
-                            <SelectItem key={field.id} value={field.id.toString()}>
+                            <SelectItem key={field.id} value={field.physical_name}>
                               {field.logical_name}
                             </SelectItem>
                           ))

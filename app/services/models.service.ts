@@ -306,8 +306,8 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
         placeholder: body.placeholder || undefined,
         multiple_values: body.mediaType ? body.mediaType === MediaTypes.MULTIPLE : false,
         relation_type: body.relationType || undefined,
-        relation_model_id: body.relationModel ? Number.parseInt(body.relationModel as string) : undefined,
-        relation_label_field_id: body.relationLabel ? Number.parseInt(body.relationLabel as string) : undefined,
+        destination_model: body.relationModel,
+        display_field: body.relationLabel,
         required: true,
       }),
     });
@@ -330,9 +330,10 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
 
     throw new GenericError({
       name: Errors.SERVER_ERROR,
-      data: await response.json(),
+      data,
     });
   } catch (error) {
+    console.log(error);
     if (error instanceof GenericError) {
       return { success: false, error: error.name, data: error.data };
     }
