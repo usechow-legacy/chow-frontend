@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../app/store/pages.store.ts"],
-  "sourcesContent": ["// REMIX HMR BEGIN\nimport * as __hmr__ from \"remix:hmr\";\nif (import.meta) {\nimport.meta.hot = __hmr__.createHotContext(\n//@ts-expect-error\n\"app/store/pages.store.ts\"\n);\nimport.meta.hot.lastModified = \"1709158991133.1187\";\n}\n// REMIX HMR END\n\nimport { create } from \"zustand\";\nimport type { Page } from \"~/interfaces/pages\";\n\ntype PagesStore = {\n  currentPage: Page | undefined;\n  setCurrentPage: (page: Page) => void;\n  pages: Array<string>;\n  setPages: (pages: Array<string>) => void;\n};\n\nconst usePagesState = create<PagesStore>((set) => ({\n  currentPage: undefined,\n  setCurrentPage: (page) => set({ currentPage: page }),\n  pages: [],\n  setPages: (pages) => set({ pages }),\n}));\n\nexport default usePagesState;\n"],
-  "mappings": ";;;;;;;;AAEA,IAAI,aAAa;AACjB,cAAY,MAAc;AAAA;AAAA,IAE1B;AAAA,EACA;AACA,cAAY,IAAI,eAAe;AAC/B;AAaA,IAAM,gBAAgB,OAAmB,CAAC,SAAS;AAAA,EACjD,aAAa;AAAA,EACb,gBAAgB,CAAC,SAAS,IAAI,EAAE,aAAa,KAAK,CAAC;AAAA,EACnD,OAAO,CAAC;AAAA,EACR,UAAU,CAAC,UAAU,IAAI,EAAE,MAAM,CAAC;AACpC,EAAE;AAEF,IAAO,sBAAQ;",
-  "names": []
-}

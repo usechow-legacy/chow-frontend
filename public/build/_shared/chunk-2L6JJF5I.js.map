@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../app/utils/getRedirectUrl.ts"],
-  "sourcesContent": ["// REMIX HMR BEGIN\nimport * as __hmr__ from \"remix:hmr\";\nif (import.meta) {\nimport.meta.hot = __hmr__.createHotContext(\n//@ts-expect-error\n\"app/utils/getRedirectUrl.ts\"\n);\nimport.meta.hot.lastModified = \"1709158991133.9873\";\n}\n// REMIX HMR END\n\nconst getRedirectUrl = (url: string, redirectTo: string | undefined) => {\n  if (!redirectTo) {\n    return url;\n  }\n\n  if (url.includes(\"?\")) {\n    const params = new URLSearchParams([[\"redirectTo\", redirectTo]]);\n    return `${url}&${params}`;\n  }\n\n  const params = new URLSearchParams([[\"redirectTo\", redirectTo]]);\n  return `${url}?${params}`;\n};\n\nexport default getRedirectUrl;\n"],
-  "mappings": ";;;;;AAEA,IAAI,aAAa;AACjB,cAAY,MAAc;AAAA;AAAA,IAE1B;AAAA,EACA;AACA,cAAY,IAAI,eAAe;AAC/B;AAGA,IAAM,iBAAiB,CAAC,KAAa,eAAmC;AACtE,MAAI,CAAC,YAAY;AACf,WAAO;AAAA,EACT;AAEA,MAAI,IAAI,SAAS,GAAG,GAAG;AACrB,UAAMA,UAAS,IAAI,gBAAgB,CAAC,CAAC,cAAc,UAAU,CAAC,CAAC;AAC/D,WAAO,GAAG,OAAOA;AAAA,EACnB;AAEA,QAAM,SAAS,IAAI,gBAAgB,CAAC,CAAC,cAAc,UAAU,CAAC,CAAC;AAC/D,SAAO,GAAG,OAAO;AACnB;AAEA,IAAO,yBAAQ;",
-  "names": ["params"]
-}
