@@ -330,7 +330,7 @@ export const addField: AddFieldType = async ({ token, project, body }) => {
 
     throw new GenericError({
       name: Errors.SERVER_ERROR,
-      data: await response.json(),
+      data,
     });
   } catch (error) {
     console.log(error);

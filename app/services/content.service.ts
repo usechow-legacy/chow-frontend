@@ -54,12 +54,11 @@ export const addContent: AddContent = async ({ apiKey, model, body }) => {
     const fields = model.fields?.map((field) => field) || [];
     const data = validateContentData({ data: body, fields });
 
-    const response = await fetch(buildApiLink("/content"), {
+    const response = await fetch(buildApiLink(`/content/${model.physical_name}`), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-api-key": apiKey,
-        model: model.id.toString(),
       },
       body: JSON.stringify(data),
     });

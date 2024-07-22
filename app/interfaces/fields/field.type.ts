@@ -10,8 +10,8 @@ export type FieldType = {
   relation: {
     id: number;
     physical_name: string;
-    relation_label_field_id: number;
-    relation_model_id: number;
+    display_field: string;
+    destination_model: number;
     relation_type: string;
   };
   created_at: string;

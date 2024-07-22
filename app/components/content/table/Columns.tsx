@@ -155,14 +155,14 @@ const getCellValue = (row: Row<unknown>, model: ModelType, field: FieldType) => 
 
     case FieldTypes.RELATION: {
       const relation = value as {
-        label: string;
+        display_field: string;
         values: Array<{ [key: string]: unknown }>;
       };
       if (!relation) {
         return "Relazione non presente";
       }
 
-      return getRelationValue(relation.label, relation.values);
+      return getRelationValue(relation.display_field, relation.values);
     }
 
     default: {
