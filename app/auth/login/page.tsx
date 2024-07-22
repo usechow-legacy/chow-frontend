@@ -1,6 +1,6 @@
 "use client";
 
-import { login } from "@/app/actions/auth.actions";
+import { login } from "@/actions/auth.actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
