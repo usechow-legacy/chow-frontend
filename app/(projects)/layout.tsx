@@ -6,7 +6,7 @@ export default function Layout({
   children: Readonly<React.ReactNode>;
 }) {
   return (
-    <div>
+    <div className="flex-1 flex flex-col h-full">
       <Statusbar />
       {children}
     </div>

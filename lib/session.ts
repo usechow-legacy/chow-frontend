@@ -36,12 +36,10 @@ export const setSession = (accessToken: string, refreshToken: string) => {
   );
 };
 
-export const getSession = (
-  request: NextRequest
-): {
+export const getSession = (): {
   accessToken: string;
 } | null => {
-  const session = request.cookies.get("session")?.value;
+  const session = cookies().get("session")?.value;
 
   if (!session) {
     return null;
