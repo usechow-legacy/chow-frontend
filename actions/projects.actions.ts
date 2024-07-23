@@ -73,7 +73,7 @@ export const addProject: (
 ) => Promise<
   MutationResponse<"root" | "physicalName" | "logicalName" | "product" | "logo">
 > = async (data: FormData) => {
-  const session = getSession();
+  const session = await getSession();
 
   if (!session) {
     throw new Error("User not authenticated");

@@ -117,7 +117,7 @@ export default function AddProject({
 
     const response = await addProject(body);
 
-    if (!response.success && Array.isArray(response.errors)) {
+    if (!!response && !response.success && Array.isArray(response.errors)) {
       response.errors.forEach((error) => {
         form.setError(error.field, {
           message: error.message,
