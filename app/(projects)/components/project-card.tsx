@@ -18,6 +18,7 @@ export default function ProjectCard({ project }: { project: Project }) {
                 src={project.logo.path}
                 alt={project.logicalName}
                 fill
+                sizes="100%"
                 className="rounded-md object-contain"
               />
             </AspectRatio>

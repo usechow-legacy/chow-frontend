@@ -1,5 +1,6 @@
 "use client";
 
+import { addProject } from "@/actions/projects.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -28,10 +29,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import Spinner from "@/components/ui/spinner";
 import { regex } from "@/lib/constants";
 import { Plan } from "@/lib/entities/plan.entity";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import slugify from "slugify";
 import { z } from "zod";
@@ -66,7 +68,7 @@ const formSchema = z.object({
     .refine((value) => value.length > 0, {
       message: "Must select a file.",
     }),
-  plan: z
+  product: z
     .string({
       required_error: "Must select a plan.",
       invalid_type_error: "Must select a plan.",
@@ -83,13 +85,15 @@ export default function AddProject({
   children: React.ReactNode;
   plans: Array<Plan>;
 }) {
+  const [pending, setPending] = useState(false);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       logicalName: "",
       physicalName: "",
       logo: undefined,
-      plan: undefined,
+      product: undefined,
     },
   });
 
@@ -99,22 +103,38 @@ export default function AddProject({
   useEffect(() => {
     if (logicalName) {
       form.setValue("physicalName", slugify(logicalName.toLowerCase(), "_"));
+      form.trigger("physicalName");
     }
   }, [form, logicalName]);
 
-  // 2. Define a submit handler.
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values);
-  }
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setPending(true);
+    const body = new FormData();
+    body.append("logical_name", values.logicalName);
+    body.append("physical_name", values.physicalName);
+    body.append("logo", values.logo.item(0) as File);
+    body.append("product", "free");
+
+    const response = await addProject(body);
+
+    if (!response.success && Array.isArray(response.errors)) {
+      response.errors.forEach((error) => {
+        form.setError(error.field, {
+          message: error.message,
+        });
+      });
+    }
+    setPending(false);
+  };
 
   return (
     <Dialog onOpenChange={() => form.reset()}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
+            <input type="hidden" name="product" value="free" />
+
             <DialogHeader>
               <DialogTitle>Create project</DialogTitle>
               <DialogDescription>
@@ -171,7 +191,7 @@ export default function AddProject({
 
             <FormField
               control={form.control}
-              name="plan"
+              name="product"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Subscription plan</FormLabel>
@@ -209,8 +229,9 @@ export default function AddProject({
                   Cancel
                 </Button>
               </DialogClose>
+
               <Button type="submit" size="sm">
-                Submit
+                {pending ? <Spinner /> : <p>Create project</p>}
               </Button>
             </DialogFooter>
           </form>

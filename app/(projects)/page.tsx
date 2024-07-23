@@ -27,7 +27,7 @@ export default async function Page() {
         </AddProject>
       </div>
 
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-4 gap-4">
         {projects.data.map((project) => (
           <ProjectCard key={project.id} project={project} />
         ))}
