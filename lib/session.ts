@@ -36,9 +36,9 @@ export const setSession = (accessToken: string, refreshToken: string) => {
   );
 };
 
-export const getSession = (): {
+export const getSession = async (): Promise<{
   accessToken: string;
-} | null => {
+} | null> => {
   const session = cookies().get("session")?.value;
 
   if (!session) {
@@ -56,8 +56,33 @@ export const getSession = (): {
   // TODO: refresh token
   if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
     const res = NextResponse.next();
-    res.cookies.delete("session");
-    return null;
+    try {
+      const response = await fetch("http://localhost:8080/v1/auth/refresh", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${parsedSession.refresh_token}`,
+        },
+      });
+      const data = await response.json();
+      const payload = decodeJWT(data.refresh_token);
+      if (!payload) {
+        throw new Error("Invalid JWT token");
+      }
+      res.cookies.set({
+        name: "session",
+        value: JSON.stringify({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+        }),
+        httpOnly: true,
+        expires: new Date(payload.exp * 1000),
+      });
+
+      return { accessToken: data.access_token };
+    } catch (error) {
+      res.cookies.delete("session");
+      return null;
+    }
   }
 
   return {
