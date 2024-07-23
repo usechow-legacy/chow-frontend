@@ -1,7 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    domains: ["chow.fra1.digitaloceanspaces.com"],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "chow.fra1.digitaloceanspaces.com",
+        port: "",
+      },
+    ],
   },
 };
 

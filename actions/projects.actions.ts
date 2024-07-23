@@ -1,3 +1,4 @@
+import PlanEntity, { Plan, PlanRaw } from "@/lib/entities/plan.entity";
 import ProjectEntity, {
   ProjectRaw,
   Project,
@@ -27,6 +28,33 @@ export const getProjects: () => Promise<
     return {
       success: true,
       data: body.map(ProjectEntity.fromJson),
+    };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
+export const getPlans: () => Promise<
+  ServiceResponse<Array<Plan>>
+> = async () => {
+  const session = getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+  try {
+    const response = await fetch("http://localhost:8080/v1/payments/plans", {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+    });
+
+    const body = (await response.json()) as Array<PlanRaw>;
+
+    return {
+      success: true,
+      data: body.map(PlanEntity.fromJson),
     };
   } catch (error) {
     return { success: false, message: Errors.SERVER_ERROR };

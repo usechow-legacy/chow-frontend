@@ -1,0 +1,4 @@
+export const regex = {
+  alphanumeric: new RegExp(/^[a-z\d\-_\s]+$/i),
+  slug: new RegExp(/^[a-z0-9]+(?:(?:-|_)+[a-z0-9]+)*$/),
+};

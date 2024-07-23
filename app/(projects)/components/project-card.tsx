@@ -1,3 +1,4 @@
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,13 +12,15 @@ export default function ProjectCard({ project }: { project: Project }) {
     <Card className="relative border-muted overflow-clip">
       <Link href={`/${project.physicalName}`}>
         <CardHeader>
-          <CardTitle>
-            <Image
-              src={project.logo.path}
-              alt={project.logicalName}
-              width="100"
-              height="100"
-            />
+          <CardTitle className="w-16">
+            <AspectRatio ratio={16 / 9}>
+              <Image
+                src={project.logo.path}
+                alt={project.logicalName}
+                fill
+                className="rounded-md object-contain"
+              />
+            </AspectRatio>
           </CardTitle>
         </CardHeader>
         <CardContent>
