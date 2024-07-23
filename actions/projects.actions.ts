@@ -10,7 +10,7 @@ import { ServiceResponse } from "@/lib/types/service-response.type";
 export const getProjects: () => Promise<
   ServiceResponse<Array<Project>>
 > = async () => {
-  const session = getSession();
+  const session = await getSession();
 
   if (!session) {
     throw new Error("User not authenticated");
@@ -37,7 +37,7 @@ export const getProjects: () => Promise<
 export const getPlans: () => Promise<
   ServiceResponse<Array<Plan>>
 > = async () => {
-  const session = getSession();
+  const session = await getSession();
 
   if (!session) {
     throw new Error("User not authenticated");
