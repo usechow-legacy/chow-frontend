@@ -48,7 +48,7 @@ export default function Login() {
       password: values.password,
     });
 
-    if (!response.success) {
+    if (response && !response.success) {
       form.setError("root", {
         message:
           response.errors?.root || "An error has occured, try again later.",

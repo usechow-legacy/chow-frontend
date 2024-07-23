@@ -3,6 +3,8 @@
 import { Errors } from "@/lib/enums/errors.enum";
 import { decodeJWT, getSession, isExpired, setSession } from "@/lib/session";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { NextRequest } from "next/server";
 
 export async function login({
   email,
@@ -54,5 +56,12 @@ export async function login({
     };
   }
 
+  redirect("/");
+
   return { success: true, data };
+}
+
+export async function logout(): Promise<void> {
+  cookies().delete("session");
+  redirect("/");
 }
