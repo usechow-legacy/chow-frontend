@@ -1,10 +1,10 @@
 "use server";
 
 import { Errors } from "@/lib/enums/errors.enum";
-import { decodeJWT, getSession, isExpired, setSession } from "@/lib/session";
+import { setSession } from "@/lib/session";
+import { getApiUrl } from "@/lib/utils";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { NextRequest } from "next/server";
 
 export async function login({ email, password }: { email: string; password: string }): Promise<{
   success: boolean;
@@ -12,7 +12,7 @@ export async function login({ email, password }: { email: string; password: stri
   data?: { accessToken: string; refreshToken: string };
   errors?: { root: string };
 }> {
-  const response = await fetch("http://localhost:8080/v1/auth/login", {
+  const response = await fetch(getApiUrl("/auth/login"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

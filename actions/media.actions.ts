@@ -5,6 +5,7 @@ import { Errors } from "@/lib/enums/errors.enum";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
+import { getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -18,7 +19,7 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
   }
   try {
     // TODO: Get API Key from cookies
-    const projResponse = await fetch(`http://localhost:8080/v1/projects/${projectPhysicalName}`, {
+    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -28,7 +29,7 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
 
     const apiKey = (await projResponse.json()).api_key;
 
-    const response = await fetch("http://localhost:8080/v1/media", {
+    const response = await fetch(getApiUrl("/media"), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -61,7 +62,7 @@ export const addMedia: (
 
   try {
     // TODO: Get API Key from cookies
-    const projResponse = await fetch(`http://localhost:8080/v1/projects/${projectPhysicalName}`, {
+    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -72,7 +73,7 @@ export const addMedia: (
     const apiKey = (await projResponse.json()).api_key;
     const file = data.get("file") as File;
 
-    const response = await fetch("http://localhost:8080/v1/media/internal", {
+    const response = await fetch(getApiUrl("/media/internal"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

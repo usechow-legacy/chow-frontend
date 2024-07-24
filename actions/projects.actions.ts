@@ -6,6 +6,7 @@ import { Errors } from "@/lib/enums/errors.enum";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
+import { getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -15,8 +16,9 @@ export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async
   if (!session) {
     throw new Error("User not authenticated");
   }
+
   try {
-    const response = await fetch("http://localhost:8080/v1/projects", {
+    const response = await fetch(getApiUrl("/projects"), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -43,7 +45,7 @@ export const getPlans: () => Promise<ServiceResponse<Array<Plan>>> = async () =>
     throw new Error("User not authenticated");
   }
   try {
-    const response = await fetch("http://localhost:8080/v1/payments/plans", {
+    const response = await fetch(getApiUrl("/payments/plans"), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -78,7 +80,7 @@ export const addProject: (
   const product = data.get("product") as string;
 
   try {
-    const response = await fetch("http://localhost:8080/v1/projects", {
+    const response = await fetch(getApiUrl("/projects"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

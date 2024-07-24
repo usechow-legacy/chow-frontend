@@ -1,6 +1,7 @@
 import { jwtDecode } from "jwt-decode";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { getApiUrl } from "./utils";
 
 export type JWTPayload = {
   id: number;
@@ -53,7 +54,7 @@ export const getSession = async (): Promise<{
   if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
     const res = NextResponse.next();
     try {
-      const response = await fetch("http://localhost:8080/v1/auth/refresh", {
+      const response = await fetch(getApiUrl("auth/refresh"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${parsedSession.refresh_token}`,
