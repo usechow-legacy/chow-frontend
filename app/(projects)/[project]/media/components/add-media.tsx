@@ -4,26 +4,20 @@ import { addMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-  DialogClose,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import Spinner from "@/components/ui/spinner";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Cross2Icon } from "@radix-ui/react-icons";
 import { filesize } from "filesize";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -38,6 +32,8 @@ const formSchema = z.object({
 });
 
 export default function AddMedia({ params }: { params: { project: string } }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -46,10 +42,12 @@ export default function AddMedia({ params }: { params: { project: string } }) {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setPending(true);
     const body = new FormData();
     body.append("file", values.file.item(0) as File);
 
     const response = await addMedia(params.project, body);
+
     if (!!response && !response.success && Array.isArray(response.errors)) {
       response.errors.forEach((error) => {
         form.setError(error.field, {
@@ -57,13 +55,20 @@ export default function AddMedia({ params }: { params: { project: string } }) {
         });
       });
     }
+
+    if (response.success) {
+      form.reset();
+      setOpen(false);
+    }
+
+    setPending(false);
   }
 
   const selectedFile = form.watch("file");
   const fileRef = form.register("file");
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={(value) => setOpen(value)}>
       <DialogTrigger asChild>
         <Button size="sm">Upload file</Button>
       </DialogTrigger>
@@ -81,15 +86,9 @@ export default function AddMedia({ params }: { params: { project: string } }) {
                   <FormControl>
                     <div className="relative flex flex-col items-center justify-center h-48 mt-4 border border-black border-dashed rounded-lg">
                       <p>Click here or drag and drop a file to upload it</p>
-                      <p className="text-muted-foreground">
-                        Maximum file size: 50MB
-                      </p>
+                      <p className="text-muted-foreground">Maximum file size: 50MB</p>
 
-                      <Input
-                        type="file"
-                        className="absolute inset-0 h-full opacity-0 cursor-pointer"
-                        {...fileRef}
-                      />
+                      <Input type="file" className="absolute inset-0 h-full opacity-0 cursor-pointer" {...fileRef} />
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -107,9 +106,7 @@ export default function AddMedia({ params }: { params: { project: string } }) {
                     <div className="flex flex-row items-center justify-between w-full space-x-2">
                       <div>
                         <p>{file.name}</p>
-                        <p className="text-muted-foreground text-sm">
-                          {filesize(file.size)}
-                        </p>
+                        <p className="text-muted-foreground text-sm">{filesize(file.size)}</p>
                       </div>
 
                       <Cross2Icon
@@ -132,7 +129,7 @@ export default function AddMedia({ params }: { params: { project: string } }) {
               </DialogClose>
 
               <Button type="submit" size="sm">
-                <p>Upload</p>
+                {pending ? <Spinner /> : "Upload file"}
               </Button>
             </DialogFooter>
           </form>
