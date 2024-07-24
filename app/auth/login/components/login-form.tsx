@@ -1,0 +1,105 @@
+"use client";
+
+import { login } from "@/actions/auth.actions";
+import { Button } from "@/components/ui/button";
+import { CardContent, CardFooter } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import Spinner from "@/components/ui/spinner";
+import { zodResolver } from "@hookform/resolvers/zod";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+const formSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(6),
+});
+
+export default function LoginForm() {
+  const [pending, setPending] = useState(false);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setPending(true);
+    const response = await login({
+      email: values.email,
+      password: values.password,
+    });
+
+    if (response && !response.success) {
+      form.setError("root", {
+        message: response.errors?.root || "An error has occured, try again later.",
+      });
+    }
+
+    setPending(false);
+  }
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)}>
+        <CardContent className="space-y-2">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input placeholder="example@example.com" type="email" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input placeholder="password" type="password" {...field} />
+                </FormControl>
+
+                <div className="flex flex-row justify-end w-full">
+                  <Link
+                    href="/auth/forgot-password"
+                    className="text-sm underline transition-colors text-muted-foreground hover:text-black"
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          {form?.formState?.errors?.root?.message && <FormMessage>{form.formState.errors.root?.message}</FormMessage>}
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
+          <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={pending}>
+            {pending ? <Spinner /> : "Log In"}
+          </Button>
+
+          <p className="text-sm text-muted-foreground">
+            Don&apos;t have an account?{" "}
+            <Link href="/auth/signup" className="underline transition-colors hover:text-black">
+              Sign Up
+            </Link>
+          </p>
+        </CardFooter>
+      </form>
+    </Form>
+  );
+}
