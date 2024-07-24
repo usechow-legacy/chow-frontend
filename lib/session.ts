@@ -54,7 +54,7 @@ export const getSession = async (): Promise<{
   if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
     const res = NextResponse.next();
     try {
-      const response = await fetch(getApiUrl("auth/refresh"), {
+      const response = await fetch(getApiUrl("/auth/refresh"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${parsedSession.refresh_token}`,
