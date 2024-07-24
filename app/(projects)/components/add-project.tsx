@@ -12,23 +12,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Spinner from "@/components/ui/spinner";
 import { regex } from "@/lib/constants";
 import { Plan } from "@/lib/entities/plan.entity";
@@ -78,13 +64,7 @@ const formSchema = z.object({
     }),
 });
 
-export default function AddProject({
-  children,
-  plans,
-}: {
-  children: React.ReactNode;
-  plans: Array<Plan>;
-}) {
+export default function AddProject({ children, plans }: { children: React.ReactNode; plans: Array<Plan> }) {
   const [pending, setPending] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -137,9 +117,7 @@ export default function AddProject({
 
             <DialogHeader>
               <DialogTitle>Create project</DialogTitle>
-              <DialogDescription>
-                Fill the inputs to create a new project
-              </DialogDescription>
+              <DialogDescription>Fill the inputs to create a new project</DialogDescription>
             </DialogHeader>
 
             <FormField
@@ -165,9 +143,7 @@ export default function AddProject({
                   <FormControl>
                     <Input placeholder="acme_project" {...field} disabled />
                   </FormControl>
-                  <FormDescription>
-                    Project identifier, automatically generated
-                  </FormDescription>
+                  <FormDescription>Project identifier, automatically generated</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
@@ -182,9 +158,7 @@ export default function AddProject({
                   <FormControl>
                     <Input type="file" {...logoRef} />
                   </FormControl>
-                  <FormMessage>
-                    {form.formState.errors.root?.message}
-                  </FormMessage>
+                  <FormMessage>{form.formState.errors.root?.message}</FormMessage>
                 </FormItem>
               )}
             />
@@ -195,10 +169,7 @@ export default function AddProject({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Subscription plan</FormLabel>
-                  <Select
-                    onValueChange={field.onChange}
-                    defaultValue={field.value}
-                  >
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Choose a plan" />
@@ -206,11 +177,7 @@ export default function AddProject({
                     </FormControl>
                     <SelectContent>
                       {plans.map((plan) => (
-                        <SelectItem
-                          key={plan.id}
-                          value={plan.id.toString()}
-                          disabled={!plan.active}
-                        >
+                        <SelectItem key={plan.id} value={plan.id.toString()} disabled={!plan.active}>
                           <div className="flex flex-row items-center justify-between w-full space-x-2">
                             <p>{plan.name}</p>
                           </div>
