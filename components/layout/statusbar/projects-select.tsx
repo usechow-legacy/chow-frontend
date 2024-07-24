@@ -10,6 +10,10 @@ export default function ProjectsSelect({ projects }: { projects: Array<Project> 
   const router = useRouter();
   const [value, setValue] = useState<string>(params.project || "");
 
+  useEffect(() => {
+    setValue(params.project);
+  }, [params.project]);
+
   if (!params.project) {
     return null;
   }
@@ -24,7 +28,7 @@ export default function ProjectsSelect({ projects }: { projects: Array<Project> 
       }}
     >
       <SelectTrigger className="w-64">
-        <SelectValue placeholder="Theme" />
+        <SelectValue placeholder="Project" />
       </SelectTrigger>
       <SelectContent>
         {projects.map((project) => (
