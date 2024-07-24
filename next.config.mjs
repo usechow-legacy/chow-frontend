@@ -9,6 +9,9 @@ const nextConfig = {
       },
     ],
   },
+  eslint: {
+    dirs: ["actions", "app", "components", "lib"],
+  },
 };
 
 export default nextConfig;
