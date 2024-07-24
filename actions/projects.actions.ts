@@ -1,10 +1,7 @@
 "use server";
 
 import PlanEntity, { Plan, PlanRaw } from "@/lib/entities/plan.entity";
-import ProjectEntity, {
-  Project,
-  ProjectRaw,
-} from "@/lib/entities/project.entity";
+import ProjectEntity, { Project, ProjectRaw } from "@/lib/entities/project.entity";
 import { Errors } from "@/lib/enums/errors.enum";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
@@ -12,9 +9,7 @@ import { ServiceResponse } from "@/lib/types/service-response.type";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
-export const getProjects: () => Promise<
-  ServiceResponse<Array<Project>>
-> = async () => {
+export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async () => {
   const session = await getSession();
 
   if (!session) {
@@ -41,9 +36,7 @@ export const getProjects: () => Promise<
   }
 };
 
-export const getPlans: () => Promise<
-  ServiceResponse<Array<Plan>>
-> = async () => {
+export const getPlans: () => Promise<ServiceResponse<Array<Plan>>> = async () => {
   const session = await getSession();
 
   if (!session) {
@@ -70,9 +63,9 @@ export const getPlans: () => Promise<
 
 export const addProject: (
   data: FormData
-) => Promise<
-  MutationResponse<"root" | "physicalName" | "logicalName" | "product" | "logo">
-> = async (data: FormData) => {
+) => Promise<MutationResponse<"root" | "physicalName" | "logicalName" | "product" | "logo">> = async (
+  data: FormData
+) => {
   const session = await getSession();
 
   if (!session) {
@@ -129,9 +122,7 @@ export const addProject: (
   } catch (error) {
     return {
       success: false,
-      errors: [
-        { field: "root", message: "An error has occurred, try again later." },
-      ],
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
     };
   }
 

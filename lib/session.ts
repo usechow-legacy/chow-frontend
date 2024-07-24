@@ -26,14 +26,10 @@ export const setSession = (accessToken: string, refreshToken: string) => {
     throw new Error("Invalid JWT token");
   }
 
-  cookies().set(
-    "session",
-    JSON.stringify({ access_token: accessToken, refresh_token: refreshToken }),
-    {
-      expires: new Date(payload.exp * 1000),
-      httpOnly: true,
-    }
-  );
+  cookies().set("session", JSON.stringify({ access_token: accessToken, refresh_token: refreshToken }), {
+    expires: new Date(payload.exp * 1000),
+    httpOnly: true,
+  });
 };
 
 export const getSession = async (): Promise<{

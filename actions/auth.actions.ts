@@ -6,13 +6,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextRequest } from "next/server";
 
-export async function login({
-  email,
-  password,
-}: {
-  email: string;
-  password: string;
-}): Promise<{
+export async function login({ email, password }: { email: string; password: string }): Promise<{
   success: boolean;
   message?: Errors;
   data?: { accessToken: string; refreshToken: string };

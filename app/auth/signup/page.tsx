@@ -1,26 +1,11 @@
 "use client";
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormDescription,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { z } from "zod";
 import { Separator } from "@/components/ui/separator";
@@ -54,12 +39,8 @@ export default function Signup() {
         <CardHeader>
           <CardTitle className="text-2xl font-medium">Sign Up</CardTitle>
           <CardDescription className="w-4/5">
-            Chow is currently in closed beta, sign up with your invite code. To
-            get early access{" "}
-            <Link
-              href={"https://usechow.com"}
-              className="underline transition-colors hover:text-black"
-            >
+            Chow is currently in closed beta, sign up with your invite code. To get early access{" "}
+            <Link href={"https://usechow.com"} className="underline transition-colors hover:text-black">
               click here
             </Link>
             .
@@ -81,10 +62,7 @@ export default function Signup() {
                         {...field}
                         onChange={(event) => {
                           const pattern = new RegExp("^[0-9]*$");
-                          if (
-                            event.target.value.length > 6 ||
-                            !pattern.test(event.target.value)
-                          ) {
+                          if (event.target.value.length > 6 || !pattern.test(event.target.value)) {
                             return;
                           }
 
@@ -93,9 +71,7 @@ export default function Signup() {
                       />
                     </FormControl>
 
-                    <FormDescription>
-                      Please enter your invite code.
-                    </FormDescription>
+                    <FormDescription>Please enter your invite code.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -139,11 +115,7 @@ export default function Signup() {
                   <FormItem>
                     <FormLabel>Email</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="example@example.com"
-                        type="email"
-                        {...field}
-                      />
+                      <Input placeholder="example@example.com" type="email" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -157,11 +129,7 @@ export default function Signup() {
                   <FormItem>
                     <FormLabel>Password</FormLabel>
                     <FormControl>
-                      <Input
-                        placeholder="password"
-                        type="password"
-                        {...field}
-                      />
+                      <Input placeholder="password" type="password" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -170,19 +138,13 @@ export default function Signup() {
             </CardContent>
 
             <CardFooter className="flex flex-col space-y-4">
-              <Button
-                className="flex flex-row items-center justify-center w-full"
-                type="submit"
-              >
+              <Button className="flex flex-row items-center justify-center w-full" type="submit">
                 Sign Up
               </Button>
 
               <p className="text-sm text-muted-foreground">
                 Already have an account?{" "}
-                <Link
-                  href="/auth/login"
-                  className="underline transition-colors hover:text-black"
-                >
+                <Link href="/auth/login" className="underline transition-colors hover:text-black">
                   Log In
                 </Link>
               </p>

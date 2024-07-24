@@ -13,9 +13,7 @@ import ProjectsSelect from "./projects-select";
 
 export default async function Statusbar() {
   const projects = await getProjects();
-  const currentProject = projects.data?.find(
-    (project) => project.physicalName === "acme_project"
-  );
+  const currentProject = projects.data?.find((project) => project.physicalName === "acme_project");
 
   return (
     <div className="flex flex-row items-center justify-between px-4 py-3 border-b border-muted">
@@ -24,9 +22,7 @@ export default async function Statusbar() {
           chow
         </Link>
 
-        {projects.data && projects.data.length > 1 && (
-          <ProjectsSelect projects={projects.data} />
-        )}
+        {projects.data && projects.data.length > 1 && <ProjectsSelect projects={projects.data} />}
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger>

@@ -26,17 +26,11 @@ export default function ProjectCard({ project }: { project: Project }) {
         </CardHeader>
         <CardContent>
           <div className="flex flex-row items-baseline space-x-2">
-            <h2 className="font-medium tracking-tight">
-              {project.logicalName}
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              #{project.physicalName}
-            </span>
+            <h2 className="font-medium tracking-tight">{project.logicalName}</h2>
+            <span className="text-xs text-muted-foreground">#{project.physicalName}</span>
           </div>
           <div className="flex flex-row justify-between items-center">
-            <div className="px-2 py-0.5 bg-chow rounded text-xs font-medium">
-              Free
-            </div>
+            <div className="px-2 py-0.5 bg-chow rounded text-xs font-medium">Free</div>
             <div className="flex flex-row items-center">
               <Button disabled variant="ghost" size="icon">
                 <PlusIcon />
