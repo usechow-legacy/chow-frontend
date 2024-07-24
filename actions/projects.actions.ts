@@ -129,5 +129,5 @@ export const addProject: (
   }
 
   revalidateTag("projects");
-  redirect(`/${physicalName}`);
+  redirect(`/${physicalName}/models`);
 };

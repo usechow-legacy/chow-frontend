@@ -10,7 +10,7 @@ import Link from "next/link";
 export default function ProjectCard({ project }: { project: Project }) {
   return (
     <Card className="relative border-muted overflow-clip">
-      <Link href={`/${project.physicalName}`}>
+      <Link href={`/${project.physicalName}/models`}>
         <CardHeader>
           <CardTitle className="w-16">
             <AspectRatio ratio={16 / 9}>

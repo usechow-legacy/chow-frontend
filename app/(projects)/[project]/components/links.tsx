@@ -11,8 +11,12 @@ export default function Links({ project }: { project: string }) {
   return (
     <div className="h-full flex flex-col justify-between border-r border-muted px-4 py-6">
       <div className="space-y-6 flex flex-col">
-        <Link href={`/${project}`} passHref legacyBehavior>
-          <Button variant="ghost" size="icon" className={`${pathname === `/${project}` ? "bg-muted" : ""}`}>
+        <Link href={`/${project}/models`} passHref legacyBehavior>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={`${pathname.includes(`/${project}/models`) ? "bg-muted" : ""}`}
+          >
             <GridIcon className="w-5 h-5" />
           </Button>
         </Link>

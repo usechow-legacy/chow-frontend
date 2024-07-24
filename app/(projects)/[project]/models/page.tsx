@@ -1,3 +1,7 @@
 export default function Page({ params }: { params: { project: string } }) {
-  return <div>{params.project}</div>;
+  return (
+    <div>
+      <div>content</div>
+    </div>
+  );
 }
