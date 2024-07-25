@@ -1,3 +1,5 @@
+"use server";
+
 import SectionEntity, { Section, SectionRaw } from "@/lib/entities/section.entity";
 import { Errors } from "@/lib/enums/errors.enum";
 import { getSession } from "@/lib/session";
@@ -18,6 +20,8 @@ export const getSections: (project: string) => Promise<ServiceResponse<Array<Sec
         Authorization: `Bearer ${session.accessToken}`,
         project,
       },
+      cache: "no-store",
+      next: { tags: ["sections", "models"] },
     });
 
     const body = await response.json();

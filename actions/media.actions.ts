@@ -7,7 +7,6 @@ import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
-import { redirect } from "next/navigation";
 
 export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<Array<Media>>> = async (
   projectPhysicalName: string

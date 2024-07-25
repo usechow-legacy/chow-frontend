@@ -1,9 +1,8 @@
 import { getSections } from "@/actions/sections.actions";
+import ModelItem from "@/app/(projects)/[project]/models/components/model-item";
 import ModelTabs from "@/app/(projects)/[project]/models/components/tabs";
-import ModelItem from "./model-item";
 import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { PlusIcon } from "@radix-ui/react-icons";
+import AddModel from "./add-model";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
@@ -37,10 +36,7 @@ export default async function Sidebar({ project }: { project: string }) {
         ))}
       </div>
 
-      <Button size="sm" variant="ghost" className="space-x-1">
-        <PlusIcon className="size-3" />
-        <span>Add model</span>
-      </Button>
+      <AddModel sections={sections.data} />
     </div>
   );
 }
