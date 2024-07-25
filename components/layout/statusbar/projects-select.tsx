@@ -24,7 +24,7 @@ export default function ProjectsSelect({ projects }: { projects: Array<Project> 
       value={value}
       onValueChange={(current) => {
         setValue(current);
-        router.push(`/${current}`);
+        router.push(`/${current}/models`);
       }}
     >
       <SelectTrigger className="w-64">
