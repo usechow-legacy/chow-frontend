@@ -8,7 +8,7 @@ import { twMerge } from "tailwind-merge";
 export default function ModelItem({ item }: { item: Model }) {
   const params = useParams<{ project: string; model: string }>();
   return (
-    <Link href={`/${params.project}/models/${item.id}`}>
+    <Link href={`/${params.project}/models/${item.physicalName}`}>
       <div
         className={twMerge(
           "text-sm px-4 py-2 rounded transition-colors cursor-pointer w-full mt-1",
