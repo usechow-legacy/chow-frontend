@@ -5,6 +5,7 @@ import MediaEntity, { Media, MediaRaw } from "@/lib/entities/media.entity";
 import { getSession } from "@/lib/session";
 import { Errors } from "@/lib/enums/errors.enum";
 import { redirect } from "next/navigation";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const getMedia: (
   projectPhysicalName: string
@@ -104,8 +105,108 @@ export const addMedia: (
     if (!upload.ok) {
       throw new Error("Failed to upload file");
     }
+
+    return { success: true };
   } catch (error) {
     return { success: false, message: Errors.SERVER_ERROR };
   }
-  redirect(`/${projectPhysicalName}/media`);
+};
+
+export const updateMedia: (
+  projectPhysicalName: string,
+  mediaId: number,
+  name: string,
+  description: string
+) => Promise<MutationResponse<"root" | "name" | "description">> = async (
+  projectPhysicalName: string,
+  mediaId: number,
+  name: string,
+  description: string
+) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const projResponse = await fetch(
+      `http://localhost:8080/v1/projects/${projectPhysicalName}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    const apiKey = (await projResponse.json()).api_key;
+
+    const response = await fetch(`http://localhost:8080/v1/media/${mediaId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+        "x-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        name: name,
+        description: description,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to update media");
+    }
+    revalidateTag("media");
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
+export const deleteMedia: (
+  projectPhysicalName: string,
+  mediaId: number
+) => Promise<MutationResponse<"root">> = async (
+  projectPhysicalName: string,
+  mediaId: number
+) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const projResponse = await fetch(
+      `http://localhost:8080/v1/projects/${projectPhysicalName}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${session.accessToken}`,
+        },
+        cache: "no-store",
+      }
+    );
+
+    const apiKey = (await projResponse.json()).api_key;
+
+    const response = await fetch(`http://localhost:8080/v1/media/${mediaId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "x-api-key": apiKey,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete media");
+    }
+    revalidateTag("media");
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
 };
