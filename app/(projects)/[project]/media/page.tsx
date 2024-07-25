@@ -1,6 +1,7 @@
 import { getMedia } from "@/actions/media.actions";
 import { Media } from "@/lib/entities/media.entity";
 import AddMedia from "./components/add-media";
+import EditMedia from "./components/edit-media";
 import MediaCard from "./components/media-card";
 
 export default async function Page({ params }: { params: { project: string } }) {
@@ -20,7 +21,9 @@ export default async function Page({ params }: { params: { project: string } }) 
         ) : (
           <div className="grid w-full grid-cols-4 gap-4">
             {media.data?.map((m) => (
-              <MediaCard key={m.id} media={m as unknown as Media} />
+              <EditMedia key={m.id} media={m}>
+                <MediaCard media={m as unknown as Media} />
+              </EditMedia>
             ))}
           </div>
         )}

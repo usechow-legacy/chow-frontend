@@ -104,3 +104,94 @@ export const addMedia: (
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
+
+export const updateMedia: (
+  projectPhysicalName: string,
+  mediaId: number,
+  name: string,
+  description: string
+) => Promise<MutationResponse<"root" | "name" | "description">> = async (
+  projectPhysicalName: string,
+  mediaId: number,
+  name: string,
+  description: string
+) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      cache: "no-store",
+    });
+
+    const apiKey = (await projResponse.json()).api_key;
+
+    const response = await fetch(getApiUrl(`/media/${mediaId}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+        "x-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        name: name,
+        description: description,
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to update media");
+    }
+    revalidateTag("media");
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
+export const deleteMedia: (projectPhysicalName: string, mediaId: number) => Promise<MutationResponse<"root">> = async (
+  projectPhysicalName: string,
+  mediaId: number
+) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      cache: "no-store",
+    });
+
+    const apiKey = (await projResponse.json()).api_key;
+
+    const response = await fetch(getApiUrl(`/media/${mediaId}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "x-api-key": apiKey,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete media");
+    }
+
+    revalidateTag("media");
+    return { success: true };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
