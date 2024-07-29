@@ -32,6 +32,23 @@
 
     --chow: 86 100% 71%;
     --chow-foreground: 48 96% 89%;
+
+    --primary: #2970ff;
+
+    --primary-foreground: #155eef;
+    --text-primary: #101828;
+    --text-secondary: #344054;
+    --text-tertiary: #475467;
+    --text-quaternary: #667085;
+    --text-error: #d92d20;
+    --text-success: #079455;
+
+    --bg-primary: #eff4ff;
+    --bg-error: #fef3f2;
+    --bg-success: #ecfdf3;
+
+    --border-primary: #d0d5dd;
+    --border-secondary: #e4e7ec;
   }
 
   .dark {
