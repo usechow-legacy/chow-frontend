@@ -1,7 +1,7 @@
 import { getSections } from "@/actions/sections.actions";
 import ModelItem from "@/app/(projects)/[project]/models/components/model-item";
-import ModelTabs from "@/app/(projects)/[project]/models/components/tabs";
-import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import AddModel from "./add-model";
 
 export default async function Sidebar({ project }: { project: string }) {
@@ -16,18 +16,22 @@ export default async function Sidebar({ project }: { project: string }) {
   }
 
   return (
-    <div className="pt-4 px-4 border-r border-muted flex flex-col space-y-4">
-      <div className="flex flex-col space-y-2 pb-1">
-        <h2 className="font-medium">Models</h2>
-        <ModelTabs />
+    <div className="pt-4 px-4 border-r border-gray-200 flex flex-col space-y-6">
+      <div className="flex flex-col space-y-2">
+        <div className="flex flex-row space-y-2 h-8 items-center justify-between">
+          <h2 className="font-medium">Models</h2>
+          <AddModel sections={sections.data} />
+        </div>
+        <div className="relative">
+          <MagnifyingGlassIcon className="absolute top-2 left-2 text-gray-500" />
+          <Input className="px-7 h-8 text-sm w-64" placeholder="Search models" />
+        </div>
       </div>
-
-      <Separator />
 
       <div>
         {sections.data.map((section) => (
-          <div key={section.id}>
-            <h2 className="font-medium text-sm uppercase">{section.logicalName}</h2>
+          <div key={section.id} className="text-gray-700 space-y-2 flex flex-col">
+            <h2 className="font-semibold text-xs uppercase">{section.logicalName}</h2>
 
             {section.content.map((model) => (
               <ModelItem key={model.physicalName} item={model} />
@@ -35,8 +39,6 @@ export default async function Sidebar({ project }: { project: string }) {
           </div>
         ))}
       </div>
-
-      <AddModel sections={sections.data} />
     </div>
   );
 }

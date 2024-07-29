@@ -82,11 +82,8 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button size="sm" variant="ghost" className="space-x-1">
-          <PlusIcon className="size-3" />
-          <span>Add model</span>
-        </Button>
+      <DialogTrigger>
+        <PlusIcon className="text-gray-700 hover:text-gray-900 hover:bg-gray-100" />
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
