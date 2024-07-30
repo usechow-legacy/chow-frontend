@@ -218,30 +218,26 @@ export default async function Page() {
         </div>
       </div>
 
-      <ScrollArea className="w-full flex flex-col flex-1 overflow-hidden">
+      <ScrollArea className="w-full flex flex-col flex-1 overflow-hidden border-y border-y-gray-200">
         <DataTable columns={columns} data={data} />
       </ScrollArea>
 
-      <div className="flex flex-col space-y-2">
-        <Separator orientation="horizontal" />
-
-        <Pagination>
-          <PaginationContent className="px-4 w-full flex justify-end text-gray-500">
-            <PaginationItem>
-              <PaginationPrevious href="#" />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationLink href="#">1</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext href="#" />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
-      </div>
+      <Pagination>
+        <PaginationContent className="px-4 pt-4 w-full flex justify-end text-gray-500">
+          <PaginationItem>
+            <PaginationPrevious href="#" />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationLink href="#">1</PaginationLink>
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationEllipsis />
+          </PaginationItem>
+          <PaginationItem>
+            <PaginationNext href="#" />
+          </PaginationItem>
+        </PaginationContent>
+      </Pagination>
     </div>
   );
 }
