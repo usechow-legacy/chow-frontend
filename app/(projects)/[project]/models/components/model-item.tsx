@@ -12,7 +12,7 @@ export default function ModelItem({ item }: { item: Model }) {
       <div
         className={twMerge(
           "text-sm px-3 py-2 rounded-lg transition-colors cursor-pointer w-full",
-          params.model === item.physicalName.toString() ? "bg-gray-100" : "hover:bg-gray-100 hover:bg-opacity-50"
+          params.model === item.physicalName.toString() ? "bg-gray-50" : "hover:bg-gray-100 hover:bg-opacity-50"
         )}
       >
         {item.logicalName}
