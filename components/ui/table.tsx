@@ -10,7 +10,7 @@ const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableE
 Table.displayName = "Table";
 
 const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLAttributes<HTMLTableSectionElement>>(
-  ({ className, ...props }, ref) => <thead ref={ref} className={cn("sticky top-0", className)} {...props} />
+  ({ className, ...props }, ref) => <thead ref={ref} className={cn("sticky top-0 h-10", className)} {...props} />
 );
 TableHeader.displayName = "TableHeader";
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { Checkbox } from "@/components/ui/checkbox";
 import { ColumnDef } from "@tanstack/react-table";
 
 export type Payment = {
@@ -12,6 +13,13 @@ export type Payment = {
 };
 
 export const columns: ColumnDef<Payment>[] = [
+  {
+    accessorKey: "checkbox",
+    header: () => <Checkbox />,
+    cell: ({ row }) => {
+      return <Checkbox />;
+    },
+  },
   {
     accessorKey: "title",
     header: "Title",
