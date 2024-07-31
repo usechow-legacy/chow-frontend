@@ -34,6 +34,10 @@ const config = {
         50: "#FEF3F2",
         600: "#D92D20",
       },
+      success: {
+        50: "#ECFDF3",
+        600: "#079455",
+      },
     },
     extend: {
       borderRadius: {

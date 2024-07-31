@@ -82,11 +82,7 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
         display_field: string;
         values: Array<{ [key: string]: unknown }>;
       };
-      return (
-        <div className="flex flex-row items-center bg-gray-50 w-min text-nowrap py-0.5 px-2 rounded">
-          {getRelationValue(relation.values, relation.display_field)}
-        </div>
-      );
+      return getRelationValue(relation.values, relation.display_field);
     }
 
     default: {
@@ -98,14 +94,14 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
 const getMediaValue = (media: Array<Media>) => {
   if (!media || media.length === 0) {
     return (
-      <div className="flex flex-row items-center bg-gray-50 w-min text-nowrap py-0.5 px-2 rounded">
+      <div className="flex flex-row items-center bg-error-50 text-error-600 w-min text-nowrap py-0.5 px-2 rounded">
         <p className="text-xs font-medium">Empty</p>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-row items-center bg-gray-50 w-min text-nowrap py-0.5 px-2 rounded">
+    <div className="flex flex-row items-center bg-success-50 text-success-600 w-min text-nowrap py-0.5 px-2 rounded">
       <p className="text-xs font-medium">{media.length} selected</p>
     </div>
   );
@@ -113,12 +109,24 @@ const getMediaValue = (media: Array<Media>) => {
 
 const getRelationValue = (values: Array<{ [key: string]: unknown }>, displayField: string) => {
   if (!values || values.length === 0) {
-    <p className="text-xs font-medium">Empty</p>;
+    return (
+      <div className="flex flex-row items-center bg-error-50 text-error-600 w-min text-nowrap py-0.5 px-2 rounded">
+        <p className="text-xs font-medium">Empty</p>;
+      </div>
+    );
   }
 
   if (values.length === 1) {
-    return <p className="text-xs font-medium">{values[0][displayField] as string}</p>;
+    return (
+      <div className="flex flex-row items-center bg-primary-50 text-primary-600 w-min text-nowrap py-0.5 px-2 rounded">
+        <p className="text-xs font-medium">{values[0][displayField] as string}</p>
+      </div>
+    );
   }
 
-  return <p className="text-xs font-medium">{values.length} selected</p>;
+  return (
+    <div className="flex flex-row items-center bg-success-50 text-success-600 w-min text-nowrap py-0.5 px-2 rounded">
+      <p className="text-xs font-medium">{values.length} selected</p>
+    </div>
+  );
 };
