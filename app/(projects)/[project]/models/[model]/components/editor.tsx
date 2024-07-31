@@ -10,19 +10,11 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  CheckIcon,
-  Cross2Icon,
-  HeightIcon,
-  ImageIcon,
-  Pencil1Icon,
-  PlusIcon,
-  TextAlignLeftIcon,
-  TextIcon,
-  TrashIcon,
-} from "@radix-ui/react-icons";
+import { Model } from "@/lib/entities/model.entity";
+import { fieldData } from "@/lib/enums/field-type.enum";
+import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon, TextIcon, TrashIcon } from "@radix-ui/react-icons";
 
-export default function Editor() {
+export default function Editor({ model }: { model: Model }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -56,12 +48,12 @@ export default function Editor() {
             <div className="w-full flex flex-col space-y-4 text-sm">
               <div className="grid grid-cols-[128px_1fr] w-full h-6">
                 <p className="text-gray-500 font-medium">Name</p>
-                <h2 className="text-gray-900 font-medium">Articles</h2>
+                <h2 className="text-gray-900 font-medium">{model.logicalName}</h2>
               </div>
 
               <div className="grid grid-cols-[128px_1fr] w-full h-6">
                 <p className="text-gray-500 font-medium">Identifier</p>
-                <h2 className="text-gray-700 font-medium">articles</h2>
+                <h2 className="text-gray-700 font-medium">{model.physicalName}</h2>
               </div>
 
               <div className="grid grid-cols-[128px_1fr] w-full h-6">
@@ -73,7 +65,7 @@ export default function Editor() {
 
               <div className="grid grid-cols-[128px_1fr] w-full">
                 <p className="text-gray-500 font-medium">Description</p>
-                <Textarea placeholder="Model description" className="resize-none" />
+                <Textarea placeholder="Model description" className="resize-none" defaultValue={model.description} />
               </div>
             </div>
           </div>
@@ -84,80 +76,26 @@ export default function Editor() {
             <h3 className="text-xs font-semibold">FIELDS</h3>
 
             <div className="flex flex-col space-y-6">
-              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
-                <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
-                  <TextIcon />
-                </div>
+              {model.fields &&
+                model.fields.length > 0 &&
+                model.fields
+                  .sort((a, b) => a.id - b.id)
+                  .map((field) => (
+                    <div key={field.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
+                      <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
+                        {fieldData[field.type].getIcon()}
+                      </div>
 
-                <div className="flex flex-row space-x-2 items-baseline">
-                  <h2 className="text-gray-700 font-medium text-sm">Title</h2>
-                  <p className="text-gray-500 font-medium text-xs">#title</p>
-                </div>
+                      <div className="flex flex-row space-x-2 items-baseline">
+                        <h2 className="text-gray-700 font-medium text-sm">{field.logicalName}</h2>
+                        <p className="text-gray-500 font-medium text-xs">#{field.physicalName}</p>
+                      </div>
 
-                <div className="text-gray-900 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
-                  text
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
-                <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
-                  <TextIcon />
-                </div>
-
-                <div className="flex flex-row space-x-2 items-baseline">
-                  <h2 className="text-gray-700 font-medium text-sm">Description</h2>
-                  <p className="text-gray-500 font-medium text-xs">#description</p>
-                </div>
-
-                <div className="text-gray-900 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
-                  text
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
-                <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
-                  <HeightIcon className="rotate-90" />
-                </div>
-
-                <div className="flex flex-row space-x-2 items-baseline">
-                  <h2 className="text-gray-700 font-medium text-sm">Authors</h2>
-                  <p className="text-gray-500 font-medium text-xs">#authors</p>
-                </div>
-
-                <div className="text-gray-900 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
-                  relation
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
-                <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
-                  <TextAlignLeftIcon />
-                </div>
-
-                <div className="flex flex-row space-x-2 items-baseline">
-                  <h2 className="text-gray-700 font-medium text-sm">Content</h2>
-                  <p className="text-gray-500 font-medium text-xs">#content</p>
-                </div>
-
-                <div className="text-gray-900 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center text-nowrap">
-                  rich text
-                </div>
-              </div>
-
-              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
-                <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
-                  <ImageIcon />
-                </div>
-
-                <div className="flex flex-row space-x-2 items-baseline">
-                  <h2 className="text-gray-700 font-medium text-sm">Image</h2>
-                  <p className="text-gray-500 font-medium text-xs">#image</p>
-                </div>
-
-                <div className="text-gray-900 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
-                  media
-                </div>
-              </div>
+                      <div className="text-gray-700 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
+                        {fieldData[field.type].label}
+                      </div>
+                    </div>
+                  ))}
             </div>
           </div>
         </div>

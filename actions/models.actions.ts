@@ -1,9 +1,38 @@
 "use server";
 
+import ModelEntity, { Model, ModelRaw } from "@/lib/entities/model.entity";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
+import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
+
+export async function getModelByPhysicalName(project: string, model: string): Promise<ServiceResponse<Model>> {
+  try {
+    const session = await getSession();
+
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/models/${model}`), {
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        project,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch model");
+    }
+
+    const body = (await response.json()) as ModelRaw;
+
+    return { success: true, data: ModelEntity.fromJson(body) };
+  } catch (error) {
+    return { success: false };
+  }
+}
 
 export async function addModel({
   project,

@@ -15,6 +15,7 @@ import { columns, Payment } from "./components/columns";
 import { DataTable } from "./components/data-table";
 import Editor from "./components/editor";
 import Content from "./components/content";
+import { getModelByPhysicalName } from "@/actions/models.actions";
 
 async function getData(): Promise<Payment[]> {
   return [
@@ -181,13 +182,18 @@ async function getData(): Promise<Payment[]> {
   ];
 }
 
-export default async function Page() {
+export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const data = await getData();
+  const body = await getModelByPhysicalName(project, model);
+
+  if (!body || !body.success || !body.data) {
+    throw new Error("Failed to fetch model data, add error handlers here");
+  }
 
   return (
     <div className="w-full h-full py-4 flex flex-col">
       <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
-        <h2 className="font-medium">Articles</h2>
+        <h2 className="font-medium">{body.data.logicalName}</h2>
 
         <div className="flex flex-row h-full">
           <div className="flex flex-row space-x-2 text-gray-700">
@@ -209,7 +215,7 @@ export default async function Page() {
           </div>
 
           <div className="flex flex-row space-x-2">
-            <Editor />
+            <Editor model={body.data} />
             <Content />
           </div>
         </div>
