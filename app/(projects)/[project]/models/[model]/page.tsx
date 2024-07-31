@@ -17,10 +17,16 @@ import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, Pencil1Icon } from "@ra
 import Content from "./components/content";
 import { DataTable } from "./components/data-table";
 import Editor from "./components/editor";
+import { getSections } from "@/actions/sections.actions";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
+  const sections = await getSections(project);
   const body = await getModelByPhysicalName(project, model);
   const content = await getContent(project, model);
+
+  if (!sections || !sections.success || !sections.data) {
+    throw new Error("Failed to fetch sections data, add error handlers here");
+  }
 
   if (!body || !body.success || !body.data) {
     throw new Error("Failed to fetch model data, add error handlers here");
@@ -55,7 +61,7 @@ export default async function Page({ params: { project, model } }: { params: { p
           </div>
 
           <div className="flex flex-row space-x-2">
-            <Editor action={Action.UPDATE_MODEL} model={body.data}>
+            <Editor action={Action.UPDATE_MODEL} sections={sections.data} model={body.data}>
               <Button size="sm" variant="outline" className="flex flex-row space-x-1.5">
                 <Pencil1Icon className="size-3.5" /> <span>Edit Model</span>
               </Button>

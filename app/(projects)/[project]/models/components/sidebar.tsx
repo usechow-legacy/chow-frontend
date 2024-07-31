@@ -21,7 +21,7 @@ export default async function Sidebar({ project }: { project: string }) {
       <div className="flex flex-col space-y-2">
         <div className="flex flex-row space-y-2 h-8 items-center justify-between">
           <h2 className="font-medium">Models</h2>
-          <Editor action={Action.ADD_MODEL}>
+          <Editor action={Action.ADD_MODEL} sections={sections.data}>
             <PlusIcon className="text-gray-700 hover:text-gray-900 hover:bg-gray-100" />
           </Editor>
         </div>
@@ -31,14 +31,18 @@ export default async function Sidebar({ project }: { project: string }) {
         </div>
       </div>
 
-      <div>
+      <div className="flex flex-col space-y-4">
         {sections.data.map((section) => (
           <div key={section.id} className="text-gray-700 space-y-2 flex flex-col">
             <h2 className="font-semibold text-xs uppercase">{section.logicalName}</h2>
 
-            {section.content.map((model) => (
-              <ModelItem key={model.physicalName} item={model} />
-            ))}
+            {section && section.content ? (
+              section.content.map((model) => <ModelItem key={model.physicalName} item={model} />)
+            ) : (
+              <p className="text-xs text-gray-500 py-1 flex flex-col items-center justify-center w-full rounded font-medium">
+                Empty Section
+              </p>
+            )}
           </div>
         ))}
       </div>

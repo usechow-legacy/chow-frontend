@@ -23,6 +23,8 @@ import { useForm } from "react-hook-form";
 import slugify from "slugify";
 import { z } from "zod";
 import DeleteModelAlert from "./delete-model-alert";
+import { Section } from "@/lib/entities/section.entity";
+import { SectionSelect } from "../../components/section-select";
 
 const formSchema = z.object({
   logicalName: z.string().min(2).max(50),
@@ -34,10 +36,12 @@ const formSchema = z.object({
 export default function Editor({
   children,
   action,
+  sections,
   model = undefined,
 }: {
   children: React.ReactNode;
   action: Action;
+  sections: Array<Section>;
   model?: Model | undefined;
 }) {
   const form = useForm<z.infer<typeof formSchema>>({
@@ -133,11 +137,12 @@ export default function Editor({
                     )}
                   />
 
-                  <div className="grid grid-cols-[128px_1fr] w-full h-6">
+                  <div className="grid grid-cols-[128px_1fr] w-full h-6 items-center">
                     <p className="text-gray-500 font-medium">Section</p>
-                    <h2 className="text-primary-600 bg-primary-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
+                    <SectionSelect sections={sections} />
+                    {/* <h2 className="text-primary-600 bg-primary-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
                       BLOG
-                    </h2>
+                    </h2> */}
                   </div>
 
                   <FormField
