@@ -19,10 +19,14 @@ export default async function Sidebar({ project }: { project: string }) {
   return (
     <div className="pt-4 px-4 border-r border-gray-200 flex flex-col space-y-6">
       <div className="flex flex-col space-y-2">
-        <div className="flex flex-row space-y-2 h-8 items-center justify-between">
+        <div className="flex flex-row space-x-2 h-8 items-center justify-between">
           <h2 className="font-medium">Models</h2>
+
           <Editor action={Action.ADD_MODEL} sections={sections.data}>
-            <PlusIcon className="text-gray-700 hover:text-gray-900 hover:bg-gray-100" />
+            <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-sm py-1 px-1.5 cursor-pointer transition-colors">
+              <PlusIcon className="size-3.5" />
+              <p className="text-xs">New Model</p>
+            </div>
           </Editor>
         </div>
         <div className="relative">
