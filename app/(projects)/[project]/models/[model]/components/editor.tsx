@@ -232,47 +232,53 @@ export default function Editor({
                 </div>
               </div>
 
-              <Separator />
+              {action === Action.UPDATE_MODEL && (
+                <>
+                  <Separator />
 
-              <div className="flex flex-col px-4 space-y-4">
-                <h3 className="text-xs font-semibold">FIELDS</h3>
+                  <div className="flex flex-col px-4 space-y-4">
+                    <h3 className="text-xs font-semibold">FIELDS</h3>
 
-                <div className="flex flex-col space-y-6">
-                  {model?.fields &&
-                    model.fields.length > 0 &&
-                    model.fields
-                      .sort((a, b) => a.id - b.id)
-                      .map((field) => (
-                        <div key={field.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
-                          <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
-                            {fieldData[field.type].getIcon()}
-                          </div>
+                    <div className="flex flex-col space-y-6">
+                      {model?.fields &&
+                        model.fields.length > 0 &&
+                        model.fields
+                          .sort((a, b) => a.id - b.id)
+                          .map((field) => (
+                            <div key={field.id} className="grid grid-cols-[auto_1fr_auto] items-center gap-x-4">
+                              <div className="size-8 bg-gray-50 flex justify-center items-center rounded-md">
+                                {fieldData[field.type].getIcon()}
+                              </div>
 
-                          <div className="flex flex-row space-x-2 items-baseline">
-                            <h2 className="text-gray-700 font-medium text-sm">{field.logicalName}</h2>
-                            <p className="text-gray-500 font-medium text-xs">#{field.physicalName}</p>
-                          </div>
+                              <div className="flex flex-row space-x-2 items-baseline">
+                                <h2 className="text-gray-700 font-medium text-sm">{field.logicalName}</h2>
+                                <p className="text-gray-500 font-medium text-xs">#{field.physicalName}</p>
+                              </div>
 
-                          <div className="text-gray-700 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
-                            {fieldData[field.type].label}
-                          </div>
-                        </div>
-                      ))}
-                </div>
-              </div>
+                              <div className="text-gray-700 bg-gray-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
+                                {fieldData[field.type].label}
+                              </div>
+                            </div>
+                          ))}
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
 
-            <SheetFooter className="px-4 py-4 border-t border-t-gray-200">
-              <Button size="sm" variant="ghost">
-                Cancel
-              </Button>
+            {action === Action.ADD_MODEL && (
+              <SheetFooter className="px-4 py-4 border-t border-t-gray-200">
+                <Button size="sm" variant="ghost">
+                  Cancel
+                </Button>
 
-              <Button type="submit" size="sm" className="space-x-1" disabled={pending}>
-                {pending ? <Spinner /> : <CheckIcon />}
+                <Button type="submit" size="sm" className="space-x-1" disabled={pending}>
+                  {pending ? <Spinner /> : <CheckIcon />}
 
-                <span>{locale.models.editor[action].save}</span>
-              </Button>
-            </SheetFooter>
+                  <span>Save</span>
+                </Button>
+              </SheetFooter>
+            )}
           </form>
         </Form>
       </SheetContent>
