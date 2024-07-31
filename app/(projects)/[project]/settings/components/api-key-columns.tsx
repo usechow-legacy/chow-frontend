@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useState } from "react";
 import { deleteApiKey } from "@/actions/settings.actions";
+import { useParams } from "next/navigation";
 
 export const columns: ColumnDef<ApiKey>[] = [
   {
@@ -60,26 +61,7 @@ export const columns: ColumnDef<ApiKey>[] = [
     id: "actions",
     cell: ({ row }) => {
       const apiKey = row.original;
-      const [open, setOpen] = useState(false);
-
-      /*useEffect(() => {
-        if (fetcher && fetcher.data) {
-          const response = fetcher.data as ServiceResponse<undefined>;
-
-          if (response.success) {
-            toast({
-              title: "API Key deleted",
-              description: "The API key has been successfully deleted.",
-            });
-          } else {
-            toast({
-              title: "Unexpected error",
-              description: "An unexpected error occurred while deleting the API key, please try again later.",
-              variant: "destructive",
-            });
-          }
-        }
-      }, [fetcher]);*/
+      const { project } = useParams<{ project: string }>();
 
       return (
         <>
@@ -96,26 +78,20 @@ export const columns: ColumnDef<ApiKey>[] = [
               <DropdownMenuItem onClick={() => navigator.clipboard.writeText(apiKey.key)}>
                 Copy API key
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={() => {
-                  setOpen(true);
-                }}
-              >
-                Edit
-              </DropdownMenuItem>
+              <ApiKeyDialog action="edit" apiKey={apiKey}>
+                <DropdownMenuItem>Edit</DropdownMenuItem>
+              </ApiKeyDialog>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive"
                 onClick={async () => {
-                  await deleteApiKey("", apiKey.key);
+                  await deleteApiKey(project, apiKey.id);
                 }}
               >
                 Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <ApiKeyDialog action="edit" dialogState={{ open, setOpen }} apiKey={apiKey} />
         </>
       );
     },

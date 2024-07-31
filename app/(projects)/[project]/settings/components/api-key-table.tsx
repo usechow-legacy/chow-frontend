@@ -16,6 +16,7 @@ import {
 } from "@tanstack/react-table";
 import { useState } from "react";
 import ApiKeyDialog from "./api-key-dialog";
+import { PlusIcon } from "@radix-ui/react-icons";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -54,7 +55,12 @@ export function ApiKeyTable<TData, TValue>({ columns, data }: DataTableProps<TDa
           className="w-1/2"
         />
 
-        <ApiKeyDialog action="add" />
+        <ApiKeyDialog action="add">
+          <Button className="flex flex-row space-x-1" type="button" size="sm">
+            <PlusIcon className="w-3.5 h-3.5" />
+            <span>Add API Key</span>
+          </Button>
+        </ApiKeyDialog>
       </div>
 
       <div className="w-full border rounded-md">

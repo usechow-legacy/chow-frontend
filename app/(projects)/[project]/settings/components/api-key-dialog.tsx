@@ -50,15 +50,12 @@ const formSchema = z.object({
 type Props = {
   action: "add" | "edit";
   apiKey?: ApiKey;
-  dialogState?: {
-    open: boolean;
-    setOpen: (value: boolean) => void;
-  };
+  children?: React.ReactNode;
 };
 
-export default function ApiKeyDialog({ action, apiKey, dialogState }: Props) {
+export default function ApiKeyDialog({ action, apiKey, children }: Props) {
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(dialogState ? dialogState.open : false);
+  const [open, setOpen] = useState(false);
   const { project } = useParams<{ project: string }>();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -74,7 +71,7 @@ export default function ApiKeyDialog({ action, apiKey, dialogState }: Props) {
       setLoading(true);
       const response = await createApiKey(project, values.name, values.description);
       if (response.success) {
-        dialogState?.setOpen(false);
+        setOpen(false);
       }
       setLoading(false);
     } else {
@@ -82,84 +79,22 @@ export default function ApiKeyDialog({ action, apiKey, dialogState }: Props) {
         setLoading(true);
         const response = await updateApiKey(project, apiKey.id, values.name, values.description);
         if (response.success) {
-          dialogState?.setOpen(false);
+          setOpen(false);
         }
         setLoading(false);
       }
     }
   }
 
-  useEffect(() => {
-    if (dialogState) {
-      setOpen(dialogState.open);
-
-      if (dialogState.open && apiKey) {
-        form.setValue("name", apiKey.name);
-        form.setValue("description", apiKey.description);
-      }
-    }
-  }, [dialogState?.open]);
-
-  /*useEffect(() => {
-    if (fetcher && fetcher.data && fetcher.state === "idle") {
-      const response = fetcher.data as ServiceResponse<{ [key: string]: string }>;
-
-      if (response.success) {
-        if (action === "add") {
-          setOpen(false);
-
-          toast({
-            title: "API Key added",
-            description: "The API key has been successfully added.",
-          });
-        } else {
-          dialogState?.setOpen(false);
-
-          toast({
-            title: "API Key updated",
-            description: "The API key has been successfully updated.",
-          });
-        }
-        form.reset();
-      } else {
-        Object.keys(response.data).forEach((key) => {
-          form.setError(key as "name" | "description" | "root", {
-            message: response.data[key],
-          });
-        });
-      }
-    }
-
-    setLoading(fetcher.state === "submitting" || fetcher.state === "loading");
-  }, [fetcher]);*/
-
   return (
     <Dialog
       open={open}
       onOpenChange={(value) => {
-        if (action === "add") {
-          setOpen(value);
-        } else {
-          dialogState?.setOpen(value);
-        }
+        setOpen(value);
         form.reset();
       }}
     >
-      {action === "add" && (
-        <DialogTrigger asChild>
-          <Button
-            className="flex flex-row space-x-1"
-            type="button"
-            size="sm"
-            onClick={() => {
-              setOpen(true);
-            }}
-          >
-            <PlusIcon className="w-3.5 h-3.5" />
-            <span>Add API Key</span>
-          </Button>
-        </DialogTrigger>
-      )}
+      <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{action === "add" ? "Add new API Key" : "Edit API Key"}</DialogTitle>

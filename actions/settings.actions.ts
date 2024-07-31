@@ -6,7 +6,7 @@ import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl } from "@/lib/utils";
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const getApiKeys: (projectPhysicalName: string) => Promise<ServiceResponse<Array<ApiKey>>> = async (
   projectPhysicalName: string
@@ -61,7 +61,7 @@ export const createApiKey: (
     const data: ApiKeyRaw | unknown = await response.json();
 
     if (response.status === 201) {
-      revalidateTag("media");
+      revalidateTag("settings");
       return { success: true, data: ApiKeyEntity.fromJson(data as ApiKeyRaw) };
     }
 
@@ -73,8 +73,8 @@ export const createApiKey: (
 
 export const deleteApiKey: (
   projectPhysicalName: string,
-  apiKeyKey: string
-) => Promise<MutationResponse<"root" | "apikey">> = async (projectPhysicalName: string, apiKeyKey: string) => {
+  apiKeyId: number
+) => Promise<MutationResponse<"root" | "apikey">> = async (projectPhysicalName: string, apiKeyId: number) => {
   const session = await getSession();
 
   if (!session) {
@@ -82,15 +82,17 @@ export const deleteApiKey: (
   }
 
   try {
-    const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}/${apiKeyKey}`), {
+    const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}/${apiKeyId}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
       },
     });
 
+    console.log(await response.json());
+
     if (response.status === 204) {
-      revalidateTag("media");
+      revalidatePath(`/${projectPhysicalName}/settings`);
       return { success: true, data: undefined };
     }
 
