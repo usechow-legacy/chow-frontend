@@ -13,6 +13,7 @@ import { Separator } from "@/components/ui/separator";
 import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, Pencil1Icon, PlusIcon } from "@radix-ui/react-icons";
 import { columns, Payment } from "./components/columns";
 import { DataTable } from "./components/data-table";
+import Editor from "./components/editor";
 
 async function getData(): Promise<Payment[]> {
   return [
@@ -207,9 +208,7 @@ export default async function Page() {
           </div>
 
           <div className="flex flex-row space-x-2">
-            <Button size="sm" variant="outline" className="flex flex-row space-x-1.5">
-              <Pencil1Icon className="size-3.5" /> <span>Edit Model</span>
-            </Button>
+            <Editor />
 
             <Button size="sm" className="flex flex-row space-x-1.5">
               <PlusIcon className="size-3.5" /> <span>New Item</span>

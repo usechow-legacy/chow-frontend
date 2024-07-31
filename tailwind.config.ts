@@ -14,6 +14,7 @@ const config = {
     },
     colors: {
       white: "#FFFFFF",
+      black: "#000000",
       primary: {
         50: "#EFF4FF",
         500: "#2970FF",
@@ -29,7 +30,10 @@ const config = {
         700: "#344054",
         900: "#101828",
       },
-      error: "#D92D20",
+      error: {
+        50: "#FEF3F2",
+        600: "#D92D20",
+      },
     },
     extend: {
       borderRadius: {
