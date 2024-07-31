@@ -12,7 +12,8 @@ import {
 } from "@/components/ui/pagination";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
+import Action from "@/lib/actions";
+import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import Content from "./components/content";
 import { DataTable } from "./components/data-table";
 import Editor from "./components/editor";
@@ -54,7 +55,11 @@ export default async function Page({ params: { project, model } }: { params: { p
           </div>
 
           <div className="flex flex-row space-x-2">
-            <Editor model={body.data} />
+            <Editor action={Action.UPDATE_MODEL} model={body.data}>
+              <Button size="sm" variant="outline" className="flex flex-row space-x-1.5">
+                <Pencil1Icon className="size-3.5" /> <span>Edit Model</span>
+              </Button>
+            </Editor>
             <Content />
           </div>
         </div>

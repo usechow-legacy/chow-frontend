@@ -1,4 +1,8 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -10,19 +14,51 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
+import Action from "@/lib/actions";
 import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
-import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon } from "@radix-ui/react-icons";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CheckIcon, Cross2Icon, PlusIcon } from "@radix-ui/react-icons";
+import { useForm } from "react-hook-form";
+import slugify from "slugify";
+import { z } from "zod";
 import DeleteModelAlert from "./delete-model-alert";
 
-export default function Editor({ model }: { model: Model }) {
+const formSchema = z.object({
+  logicalName: z.string().min(2).max(50),
+  physicalName: z.string().min(2).max(50),
+  section: z.number(),
+  description: z.string().min(1).max(255),
+});
+
+export default function Editor({
+  children,
+  action,
+  model = undefined,
+}: {
+  children: React.ReactNode;
+  action: Action;
+  model?: Model | undefined;
+}) {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      logicalName: model?.logicalName || "",
+      physicalName: model?.physicalName || "",
+      section: model?.sectionId || undefined,
+      description: model?.description || "",
+    },
+  });
+
+  function onSubmit(values: z.infer<typeof formSchema>) {
+    // Do something with the form values.
+    // ✅ This will be type-safe and validated.
+    console.log(values);
+  }
+
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button size="sm" variant="outline" className="flex flex-row space-x-1.5">
-          <Pencil1Icon className="size-3.5" /> <span>Edit Model</span>
-        </Button>
-      </SheetTrigger>
+      <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row w-full justify-between items-center border-b border-b-gray-200 px-4 py-2">
           <div className="flex flex-row">
@@ -43,29 +79,89 @@ export default function Editor({ model }: { model: Model }) {
           <div className="flex flex-col px-4 space-y-4">
             <SheetTitle>Edit Model</SheetTitle>
 
-            <div className="w-full flex flex-col space-y-4 text-sm">
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="text-gray-500 font-medium">Name</p>
-                <h2 className="text-gray-900 font-medium">{model.logicalName}</h2>
-              </div>
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <div className="w-full flex flex-col space-y-4 text-sm">
+                  <FormField
+                    control={form.control}
+                    name="logicalName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="grid grid-cols-[128px_1fr] w-full h-6">
+                          <FormLabel className="text-gray-500 font-medium text-sm">Name</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Model Name"
+                              className="text-gray-900 font-medium h-min border-none shadow-none p-0 m-0"
+                              {...field}
+                            />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="text-gray-500 font-medium">Identifier</p>
-                <h2 className="text-gray-700 font-medium">{model.physicalName}</h2>
-              </div>
+                  <FormField
+                    control={form.control}
+                    name="physicalName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="grid grid-cols-[128px_1fr] w-full h-6">
+                          <FormLabel className="text-gray-500 font-medium text-sm">Identifier</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Model Identifier"
+                              className="text-gray-900 font-medium h-min border-none shadow-none p-0 m-0"
+                              pattern="^[a-z0-9]+(?:_[a-z0-9]+)*$"
+                              {...field}
+                              onChange={(event) => {
+                                const value = event.target.value.replace(" ", "_");
+                                field.onChange(
+                                  slugify(value, {
+                                    lower: true,
+                                    remove: /[^a-z0-9_]/g,
+                                    trim: true,
+                                  })
+                                );
+                              }}
+                            />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="text-gray-500 font-medium">Section</p>
-                <h2 className="text-primary-600 bg-primary-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
-                  BLOG
-                </h2>
-              </div>
+                  <div className="grid grid-cols-[128px_1fr] w-full h-6">
+                    <p className="text-gray-500 font-medium">Section</p>
+                    <h2 className="text-primary-600 bg-primary-50 text-xs px-2 py-0.5 rounded font-medium w-min flex flex-row items-center justify-center">
+                      BLOG
+                    </h2>
+                  </div>
 
-              <div className="grid grid-cols-[128px_1fr] w-full">
-                <p className="text-gray-500 font-medium">Description</p>
-                <Textarea placeholder="Model description" className="resize-none" defaultValue={model.description} />
-              </div>
-            </div>
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="grid grid-cols-[128px_1fr] w-full h-full">
+                          <FormLabel className="text-gray-500 font-medium text-sm">Description</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Model Description"
+                              className="text-gray-900 font-medium resize-none"
+                              {...field}
+                            />
+                          </FormControl>
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </form>
+            </Form>
           </div>
 
           <Separator />
@@ -74,7 +170,7 @@ export default function Editor({ model }: { model: Model }) {
             <h3 className="text-xs font-semibold">FIELDS</h3>
 
             <div className="flex flex-col space-y-6">
-              {model.fields &&
+              {model?.fields &&
                 model.fields.length > 0 &&
                 model.fields
                   .sort((a, b) => a.id - b.id)
