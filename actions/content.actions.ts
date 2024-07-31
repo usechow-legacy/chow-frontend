@@ -1,0 +1,38 @@
+import { getSession } from "@/lib/session";
+import { ServiceResponse } from "@/lib/types/service-response.type";
+import { getApiUrl } from "@/lib/utils";
+
+export async function getContent(
+  project: string,
+  model: string
+): Promise<ServiceResponse<Array<Record<string, unknown>>>> {
+  try {
+    const session = await getSession();
+
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const projResponse = await fetch(getApiUrl(`/projects/${project}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      cache: "no-store",
+    });
+
+    const apiKey = (await projResponse.json()).api_key;
+
+    const response = await fetch(getApiUrl(`/content/${model}`), {
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "x-api-key": apiKey,
+      },
+    });
+    const body = await response.json();
+
+    return { success: true, data: body.data };
+  } catch (error) {
+    return { success: false };
+  }
+}

@@ -1,14 +1,19 @@
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { Field } from "@/lib/entities/field.entity";
+import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { getColumns } from "./columns";
 
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
-  data: TData[];
-}
+export function DataTable<TData, TValue>({
+  fields,
+  data,
+}: {
+  fields: Array<Field>;
+  data: Array<Record<string, unknown>>;
+}) {
+  const columns = getColumns(fields) as any;
 
-export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData, TValue>) {
   const table = useReactTable({
     data,
     columns,
