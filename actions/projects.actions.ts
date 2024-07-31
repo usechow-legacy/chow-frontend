@@ -131,3 +131,124 @@ export const addProject: (
   revalidateTag("projects");
   redirect(`/${physicalName}/models`);
 };
+
+export const getProjectByPhysicalName: (physicalName: string) => Promise<ServiceResponse<Project>> = async (
+  physicalName: string
+) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const response = await fetch(getApiUrl(`/projects/${physicalName}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+    });
+
+    const body = (await response.json()) as ProjectRaw;
+
+    return {
+      success: true,
+      data: ProjectEntity.fromJson(body),
+    };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
+export const updateProject: (
+  projectPhysicalName: string,
+  projectLogicalName: string
+) => Promise<MutationResponse<"root" | "logicalName">> = async (
+  projectPhysicalName: string,
+  projectLogicalName: string
+) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const response = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      body: JSON.stringify({
+        logical_name: projectLogicalName,
+      }),
+    });
+
+    if (response.status === 200) {
+      revalidateTag("settings");
+      return { success: true, data: undefined };
+    }
+
+    return { success: false, message: Errors.SERVER_ERROR };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
+export const updateLogo: (
+  projectPhysicalName: string,
+  FormData: FormData
+) => Promise<MutationResponse<"root" | "logo">> = async (projectPhysicalName: string, formData: FormData) => {
+  const session = await getSession();
+
+  if (!session) {
+    throw new Error("User not authenticated");
+  }
+
+  try {
+    const presignedUrlResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}/logo`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+    });
+
+    const { filename, url } = await presignedUrlResponse.json();
+
+    if (!filename || !url) {
+      throw new Error("An error occurred while updating project logo, please try again");
+    }
+
+    const logo = formData.get("logo") as File;
+
+    const fileResponse = await fetch(url, {
+      method: "PUT",
+      body: logo,
+    });
+
+    if (!fileResponse || fileResponse.status !== 200) {
+      throw new Error("An error occurred while updating project logo, please try again");
+    }
+
+    const response = await fetch(getApiUrl(`/projects/${projectPhysicalName}/logo`), {
+      method: "PATCH",
+      body: JSON.stringify({
+        filename,
+      }),
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (response.status === 204) {
+      revalidateTag("settings");
+      return { success: true, data: undefined };
+    }
+
+    throw new Error("Unexpected error during logo update");
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
