@@ -2,15 +2,20 @@
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field } from "@/lib/entities/field.entity";
-import { ColumnDef } from "@tanstack/react-table";
+import { Media } from "@/lib/entities/media.entity";
+import { FieldType } from "@/lib/enums/field-type.enum";
+import { ColumnDef, Row } from "@tanstack/react-table";
+import dayjs from "dayjs";
+import Image from "next/image";
 
 export const getColumns: (fields: Array<Field>) => ColumnDef<unknown>[] = (fields) => {
   const columns = fields.map((field) => ({
     accessorKey: field.physicalName,
     header: field.logicalName,
+    cell: ({ row }: { row: Row<unknown> }) => getCellValue(row, field),
   }));
 
-  columns.push({
+  columns.unshift({
     accessorKey: "checkbox",
     header: ({ table }) => (
       <Checkbox
@@ -31,4 +36,89 @@ export const getColumns: (fields: Array<Field>) => ColumnDef<unknown>[] = (field
   });
 
   return columns;
+};
+
+const getCellValue = (row: Row<unknown>, field: Field) => {
+  const value = row.getValue(field.physicalName);
+
+  switch (field?.type) {
+    case FieldType.TEXT:
+      return (
+        <div>
+          <p className="whitespace-nowrap overflow-ellipsis">{value as string}</p>
+        </div>
+      );
+
+    case FieldType.FORMATTED_TEXT:
+      return <div className="col-span-2">Unsupported field</div>;
+
+    case FieldType.EMAIL: {
+      return <p>{value as string}</p>;
+    }
+
+    case FieldType.HIDDEN_TEXT:
+      return "Testo nascosto";
+
+    case FieldType.NUMBER: {
+      return <p>{value as number}</p>;
+    }
+
+    case FieldType.DECIMAL_NUMBER: {
+      return <p>{Number.parseFloat(value as string).toFixed(2)}</p>;
+    }
+
+    case FieldType.DATE: {
+      return <p>{dayjs(value as string).format("DD/MM/YYYY")}</p>;
+    }
+
+    case FieldType.MEDIA: {
+      const media = value as Array<Media>;
+
+      return getMediaValue(media);
+    }
+
+    case FieldType.RELATION: {
+      const relation = value as {
+        display_field: string;
+        values: Array<{ [key: string]: unknown }>;
+      };
+      return (
+        <div className="flex flex-row items-center bg-gray-50 w-min text-nowrap py-0.5 px-2 rounded">
+          {getRelationValue(relation.values, relation.display_field)}
+        </div>
+      );
+    }
+
+    default: {
+      return "Unsupported field";
+    }
+  }
+};
+
+const getMediaValue = (media: Array<Media>) => {
+  if (!media || media.length === 0) {
+    return (
+      <div className="flex flex-row items-center bg-gray-50 w-min text-nowrap py-0.5 px-2 rounded">
+        <p className="text-xs font-medium">Empty</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-row items-center bg-gray-50 w-min text-nowrap py-0.5 px-2 rounded">
+      <p className="text-xs font-medium">{media.length} selected</p>
+    </div>
+  );
+};
+
+const getRelationValue = (values: Array<{ [key: string]: unknown }>, displayField: string) => {
+  if (!values || values.length === 0) {
+    <p className="text-xs font-medium">Empty</p>;
+  }
+
+  if (values.length === 1) {
+    return <p className="text-xs font-medium">{values[0][displayField] as string}</p>;
+  }
+
+  return <p className="text-xs font-medium">{values.length} selected</p>;
 };
