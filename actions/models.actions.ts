@@ -88,3 +88,30 @@ export async function addModel({
     return { success: false, errors: [{ field: "root", message: "An error has occured, please try again." }] };
   }
 }
+
+export async function deleteModel(project: string, model: string): Promise<MutationResponse<"root">> {
+  const session = await getSession();
+
+  try {
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/models/${model}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        project,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete model");
+    }
+
+    revalidateTag("models");
+    return { success: true };
+  } catch (error) {
+    return { success: false };
+  }
+}

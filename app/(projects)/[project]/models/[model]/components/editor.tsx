@@ -12,7 +12,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
-import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon, TextIcon, TrashIcon } from "@radix-ui/react-icons";
+import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon } from "@radix-ui/react-icons";
+import DeleteModelAlert from "./delete-model-alert";
 
 export default function Editor({ model }: { model: Model }) {
   return (
@@ -25,10 +26,7 @@ export default function Editor({ model }: { model: Model }) {
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row w-full justify-between items-center border-b border-b-gray-200 px-4 py-2">
           <div className="flex flex-row">
-            <Button size="sm" variant="destructive" className="space-x-1 h-6">
-              <TrashIcon />
-              <span>Delete</span>
-            </Button>
+            <DeleteModelAlert />
 
             <Button size="sm" variant="ghost" className="space-x-1 text-gray-500 h-6">
               <PlusIcon />

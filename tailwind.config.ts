@@ -13,6 +13,7 @@ const config = {
       },
     },
     colors: {
+      transparent: "transparent",
       white: "#FFFFFF",
       black: "#000000",
       primary: {
@@ -32,6 +33,7 @@ const config = {
       },
       error: {
         50: "#FEF3F2",
+        500: "#F04438",
         600: "#D92D20",
       },
       success: {
