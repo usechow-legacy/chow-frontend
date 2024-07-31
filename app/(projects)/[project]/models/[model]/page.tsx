@@ -14,6 +14,7 @@ import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, Pencil1Icon, PlusIcon }
 import { columns, Payment } from "./components/columns";
 import { DataTable } from "./components/data-table";
 import Editor from "./components/editor";
+import Content from "./components/content";
 
 async function getData(): Promise<Payment[]> {
   return [
@@ -209,10 +210,7 @@ export default async function Page() {
 
           <div className="flex flex-row space-x-2">
             <Editor />
-
-            <Button size="sm" className="flex flex-row space-x-1.5">
-              <PlusIcon className="size-3.5" /> <span>New Item</span>
-            </Button>
+            <Content />
           </div>
         </div>
       </div>
