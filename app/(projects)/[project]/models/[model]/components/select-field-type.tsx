@@ -8,12 +8,8 @@ import {
 } from "@/components/ui/dialog";
 import { MixIcon, PlusIcon } from "@radix-ui/react-icons";
 import FieldCard from "./field-card";
-import { getModelByPhysicalName } from "@/actions/models.actions";
 
 export default async function SelectFieldType() {
-  const response = await getModelByPhysicalName("acme_project", "articles");
-  console.log(response);
-
   return (
     <Dialog>
       <DialogTrigger className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">

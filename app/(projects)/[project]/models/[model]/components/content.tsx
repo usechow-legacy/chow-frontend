@@ -15,6 +15,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import SelectFieldType from "./select-field-type";
 
 export default function Content() {
   return (
@@ -27,9 +28,9 @@ export default function Content() {
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row w-full justify-between items-center border-b border-b-gray-200 px-4 py-2">
           <div className="flex flex-row">
-            <Button size="sm" variant="destructive" className="space-x-1 h-6">
+            <Button size="sm" variant="destructive" className="space-x-1 h-6 bg-white hover:bg-error-50 text-error-600">
               <TrashIcon />
-              <span>Delete</span>
+              <span>Delete Item</span>
             </Button>
 
             <Button size="sm" variant="ghost" className="space-x-1 text-gray-500 h-6">
@@ -81,7 +82,11 @@ export default function Content() {
           <Separator />
 
           <div className="px-4 flex flex-col space-y-4">
-            <h3 className="text-xs font-semibold">FIELDS</h3>
+            <div className="flex flex-row w-full items-center justify-between">
+              <h3 className="text-xs font-semibold">FIELDS</h3>
+
+              <SelectFieldType />
+            </div>
 
             <div className="flex flex-col space-y-6">
               <div className="grid w-full items-center gap-1.5">

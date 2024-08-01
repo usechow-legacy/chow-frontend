@@ -27,9 +27,9 @@ export default function DeleteModelAlert() {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button size="sm" variant="destructive" className="space-x-1 h-6 bg-white hover:bg-error-50 text-error-600">
+        <Button size="sm" variant="destructive" className="space-x-1 bg-white hover:bg-error-50 text-error-600">
           <TrashIcon />
-          <span>Delete</span>
+          <span>Delete Model</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

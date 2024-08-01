@@ -2,10 +2,10 @@
 
 import { updateSection } from "@/actions/sections.actions";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Section } from "@/lib/entities/section.entity";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default function SectionName({ section }: { section: Section }) {
   const params = useParams<{ project: string }>();
@@ -21,7 +21,7 @@ export default function SectionName({ section }: { section: Section }) {
   }, [editing]);
 
   return (
-    <TooltipProvider delayDuration={0}>
+    <TooltipProvider delayDuration={100}>
       <form
         onDoubleClick={() => setEditing(true)}
         onSubmit={async (event) => {

@@ -1,5 +1,6 @@
 import { getContent } from "@/actions/content.actions";
 import { getModelByPhysicalName } from "@/actions/models.actions";
+import { getSections } from "@/actions/sections.actions";
 import { Button } from "@/components/ui/button";
 import {
   Pagination,
@@ -13,11 +14,11 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import Action from "@/lib/actions";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, Pencil1Icon } from "@radix-ui/react-icons";
+import { CardStackIcon, LayoutIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
 import Content from "./components/content";
 import { DataTable } from "./components/data-table";
+import DeleteModelAlert from "./components/delete-model-alert";
 import Editor from "./components/editor";
-import { getSections } from "@/actions/sections.actions";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const sections = await getSections(project);
@@ -37,9 +38,12 @@ export default async function Page({ params: { project, model } }: { params: { p
   }
 
   return (
-    <div className="w-full h-full py-4 flex flex-col">
+    <div className="flex flex-col w-full h-full py-4">
       <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
-        <h2 className="font-medium">{body.data.logicalName}</h2>
+        <div className="flex flex-row items-baseline space-x-1.5">
+          <h2 className="font-medium cursor-pointer select-none">{body.data.logicalName}</h2>
+          <p className="text-xs text-gray-600">#{body.data.physicalName}</p>
+        </div>
 
         <div className="flex flex-row h-full">
           <div className="flex flex-row space-x-2 text-gray-700">
@@ -62,16 +66,14 @@ export default async function Page({ params: { project, model } }: { params: { p
 
           <div className="flex flex-row space-x-2">
             <Editor action={Action.UPDATE_MODEL} sections={sections.data} model={body.data}>
-              <Button size="sm" variant="outline" className="flex flex-row space-x-1.5">
-                <Pencil1Icon className="size-3.5" /> <span>Edit Model</span>
-              </Button>
+              <DeleteModelAlert />
             </Editor>
             <Content />
           </div>
         </div>
       </div>
 
-      <ScrollArea className="w-full flex flex-col flex-1 overflow-hidden border-y border-y-gray-200">
+      <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
         {!!body.data.fields && body.data.fields.length > 0 ? (
           <DataTable fields={body.data.fields} data={content.data} />
         ) : (
@@ -80,7 +82,7 @@ export default async function Page({ params: { project, model } }: { params: { p
       </ScrollArea>
 
       <Pagination>
-        <PaginationContent className="px-4 pt-4 w-full flex justify-end text-gray-500">
+        <PaginationContent className="flex justify-end w-full px-4 pt-4 text-gray-500">
           <PaginationItem>
             <PaginationPrevious href="#" />
           </PaginationItem>
