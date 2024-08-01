@@ -2,9 +2,10 @@ import { getSections } from "@/actions/sections.actions";
 import ModelItem from "@/app/(projects)/[project]/models/components/model-item";
 import { Input } from "@/components/ui/input";
 import Action from "@/lib/actions";
-import { MagnifyingGlassIcon, PlusIcon } from "@radix-ui/react-icons";
+import { MagnifyingGlassIcon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import Editor from "../[model]/components/editor";
 import SectionName from "./section-name";
+import DeleteSectionAlert from "./delete-section-alert";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
@@ -24,7 +25,7 @@ export default async function Sidebar({ project }: { project: string }) {
           <h2 className="font-medium">Models</h2>
 
           <Editor action={Action.ADD_MODEL} sections={sections.data}>
-            <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-sm py-1 px-1.5 cursor-pointer transition-colors">
+            <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
               <PlusIcon className="size-3.5" />
               <p className="text-xs">New Model</p>
             </div>
@@ -38,8 +39,11 @@ export default async function Sidebar({ project }: { project: string }) {
 
       <div className="flex flex-col space-y-4">
         {sections.data.map((section) => (
-          <div key={section.id} className="text-gray-700 space-y-2 flex flex-col">
-            <SectionName section={section} />
+          <div key={section.id} className="text-gray-700 space-y-2 flex flex-col group">
+            <div className="flex flex-row items-center justify-between">
+              <SectionName section={section} />
+              <DeleteSectionAlert id={section.id} />
+            </div>
 
             {section && section.content ? (
               section.content.map((model) => <ModelItem key={model.physicalName} item={model} />)

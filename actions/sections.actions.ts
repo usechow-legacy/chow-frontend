@@ -108,3 +108,32 @@ export const updateSection: (
     return { success: false };
   }
 };
+
+export const deleteSection: (project: string, id: number) => Promise<MutationResponse<"root">> = async (
+  project,
+  id
+) => {
+  try {
+    const session = await getSession();
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/sections/${id}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        project,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to delete section");
+    }
+
+    revalidateTag("sections");
+    return { success: true };
+  } catch (error) {
+    return { success: false };
+  }
+};
