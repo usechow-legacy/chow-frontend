@@ -21,7 +21,7 @@ import { Section } from "@/lib/entities/section.entity";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -46,8 +46,11 @@ const formSchema = z.object({
 
 export default function AddModel({ sections }: { sections: Array<Section> }) {
   const params = useParams<{ project: string }>();
+  const router = useRouter();
+
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -85,6 +88,10 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
     if (response.success) {
       setOpen(false);
       form.reset();
+      if (response.data?.physicalName) {
+        console.log(response.data?.physicalName);
+        router.push(`/${params.project}/models/${response.data?.physicalName}`);
+      }
     }
 
     setPending(false);
