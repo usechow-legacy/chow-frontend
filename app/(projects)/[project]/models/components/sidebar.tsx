@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import Action from "@/lib/actions";
 import { MagnifyingGlassIcon, PlusIcon } from "@radix-ui/react-icons";
 import Editor from "../[model]/components/editor";
+import SectionName from "./section-name";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
@@ -38,7 +39,7 @@ export default async function Sidebar({ project }: { project: string }) {
       <div className="flex flex-col space-y-4">
         {sections.data.map((section) => (
           <div key={section.id} className="text-gray-700 space-y-2 flex flex-col">
-            <h2 className="font-semibold text-xs uppercase">{section.logicalName}</h2>
+            <SectionName section={section} />
 
             {section && section.content ? (
               section.content.map((model) => <ModelItem key={model.physicalName} item={model} />)

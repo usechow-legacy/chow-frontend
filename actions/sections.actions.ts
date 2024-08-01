@@ -76,3 +76,35 @@ export const addSection: (
     return { success: false, errors: [{ field: "root", message: "An error occured, try again later." }] };
   }
 };
+
+export const updateSection: (
+  project: string,
+  id: number,
+  logicalName: string
+) => Promise<MutationResponse<"root">> = async (project, id, name) => {
+  try {
+    const session = await getSession();
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/sections/${id}`), {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "Content-Type": "application/json",
+        project,
+      },
+      body: JSON.stringify({ logical_name: name }),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to update section");
+    }
+
+    revalidateTag("sections");
+    return { success: true };
+  } catch (error) {
+    return { success: false };
+  }
+};
