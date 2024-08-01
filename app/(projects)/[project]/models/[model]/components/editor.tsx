@@ -28,9 +28,9 @@ import { CheckIcon, Cross2Icon, PlusIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import slugify from "slugify";
 import { z } from "zod";
 import DeleteModelAlert from "./delete-model-alert";
+import SelectFieldType from "./select-field-type";
 
 const formSchema = z.object({
   logicalName: z.string().min(2).max(50),
@@ -228,7 +228,11 @@ export default function Editor({
                   <Separator />
 
                   <div className="flex flex-col px-4 space-y-4">
-                    <h3 className="text-xs font-semibold">FIELDS</h3>
+                    <div className="flex flex-row w-full items-center justify-between">
+                      <h3 className="text-xs font-semibold">FIELDS</h3>
+
+                      <SelectFieldType />
+                    </div>
 
                     <div className="flex flex-col space-y-6">
                       {model?.fields &&

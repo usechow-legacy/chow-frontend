@@ -22,14 +22,43 @@ export enum FieldType {
   BOOLEAN = 9,
 }
 
-export const fieldData: { [key: number]: { label: string; getIcon: () => React.ReactNode } } = {
-  [FieldType.TEXT]: { label: "Text", getIcon: () => <TextIcon /> },
-  [FieldType.FORMATTED_TEXT]: { label: "Formatted Text", getIcon: () => <TextAlignLeftIcon /> },
-  [FieldType.EMAIL]: { label: "Email", getIcon: () => <EnvelopeOpenIcon /> },
-  [FieldType.HIDDEN_TEXT]: { label: "Hidden Text", getIcon: () => <LockClosedIcon /> },
-  [FieldType.NUMBER]: { label: "Number", getIcon: () => <FontRomanIcon /> },
-  [FieldType.DATE]: { label: "Date", getIcon: () => <CalendarIcon /> },
-  [FieldType.MEDIA]: { label: "Media", getIcon: () => <ImageIcon /> },
-  [FieldType.RELATION]: { label: "Relation", getIcon: () => <WidthIcon /> },
-  [FieldType.DECIMAL_NUMBER]: { label: "Decimal Number", getIcon: () => <FontRomanIcon /> },
+export const fieldData: {
+  [key: number]: { id: FieldType; label: string; getIcon: (className?: string) => React.ReactNode };
+} = {
+  [FieldType.TEXT]: { id: FieldType.TEXT, label: "Text", getIcon: (className) => <TextIcon className={className} /> },
+  [FieldType.FORMATTED_TEXT]: {
+    id: FieldType.FORMATTED_TEXT,
+    label: "Formatted Text",
+    getIcon: (className) => <TextAlignLeftIcon className={className} />,
+  },
+  [FieldType.EMAIL]: {
+    id: FieldType.EMAIL,
+    label: "Email",
+    getIcon: (className) => <EnvelopeOpenIcon className={className} />,
+  },
+  [FieldType.HIDDEN_TEXT]: {
+    id: FieldType.HIDDEN_TEXT,
+    label: "Hidden Text",
+    getIcon: (className) => <LockClosedIcon className={className} />,
+  },
+  [FieldType.NUMBER]: {
+    id: FieldType.NUMBER,
+    label: "Number",
+    getIcon: (className) => <FontRomanIcon className={className} />,
+  },
+  [FieldType.DATE]: {
+    id: FieldType.DATE,
+    label: "Date",
+    getIcon: (className) => <CalendarIcon className={className} />,
+  },
+  [FieldType.MEDIA]: {
+    id: FieldType.MEDIA,
+    label: "Media",
+    getIcon: (className) => <ImageIcon className={className} />,
+  },
+  [FieldType.RELATION]: {
+    id: FieldType.RELATION,
+    label: "Relation",
+    getIcon: (className) => <WidthIcon className={className} />,
+  },
 };
