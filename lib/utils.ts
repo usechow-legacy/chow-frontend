@@ -15,8 +15,7 @@ export function getValueSlug(value: string): string {
     return "";
   }
 
-  return slugify(value.replace(" ", "_"), {
-    lower: true,
+  return slugify(value.replaceAll(" ", "_").toLowerCase(), {
     remove: /[^a-z0-9_]/g,
     trim: true,
   });

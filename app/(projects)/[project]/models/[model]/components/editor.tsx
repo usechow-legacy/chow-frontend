@@ -22,7 +22,7 @@ import { Model } from "@/lib/entities/model.entity";
 import { Section } from "@/lib/entities/section.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
 import locale from "@/lib/locales";
-import { cn } from "@/lib/utils";
+import { cn, getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, Cross2Icon, PlusIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
@@ -147,16 +147,7 @@ export default function Editor({
                               className="text-gray-900 font-medium h-min border-none shadow-none p-0 m-0"
                               pattern="^[a-z0-9]+(?:_[a-z0-9]+)*$"
                               {...field}
-                              onChange={(event) => {
-                                const value = event.target.value.replace(" ", "_");
-                                field.onChange(
-                                  slugify(value, {
-                                    lower: true,
-                                    remove: /[^a-z0-9_]/g,
-                                    trim: true,
-                                  })
-                                );
-                              }}
+                              onChange={(event) => field.onChange(getValueSlug(event.target.value))}
                             />
                           </FormControl>
                         </div>

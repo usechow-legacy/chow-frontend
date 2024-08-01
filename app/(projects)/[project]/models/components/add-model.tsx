@@ -1,5 +1,6 @@
 "use client";
 
+import { addModel } from "@/actions/models.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,10 +15,14 @@ import {
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/lib/entities/section.entity";
+import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -40,6 +45,9 @@ const formSchema = z.object({
 });
 
 export default function AddModel({ sections }: { sections: Array<Section> }) {
+  const params = useParams<{ project: string }>();
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -50,15 +58,46 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
     },
   });
 
-  // 2. Define a submit handler.
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values);
+  const logicalName = form.watch("logicalName");
+
+  useEffect(() => {
+    form.setValue("physicalName", getValueSlug(logicalName));
+  }, [form, logicalName]);
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    setPending(true);
+    const response = await addModel({
+      project: params.project,
+      logicalName: values.logicalName,
+      physicalName: values.physicalName,
+      section: Number.parseInt(values.section),
+      description: values.description,
+    });
+
+    if (!response.success && response.errors && Array.isArray(response.errors)) {
+      response.errors.forEach((error) => {
+        form.setError(error.field, {
+          message: error.message,
+        });
+      });
+    }
+
+    if (response.success) {
+      setOpen(false);
+      form.reset();
+    }
+
+    setPending(false);
   }
 
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+        form.reset();
+      }}
+    >
       <DialogTrigger>
         <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
           <PlusIcon className="size-3.5" />
@@ -105,7 +144,12 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                       <FormLabel className="text-gray-500 font-medium text-sm">Identifier</FormLabel>
                       <FormControl>
-                        <Input placeholder="Identifier" className="w-full" {...field} />
+                        <Input
+                          placeholder="Identifier"
+                          className="w-full"
+                          {...field}
+                          onChange={(event) => field.onChange(getValueSlug(event.target.value))}
+                        />
                       </FormControl>
                     </div>
                     <FormDescription className="col-start-2 text-xs text-gray-600 pt-1">
@@ -160,6 +204,8 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                   </FormItem>
                 )}
               />
+
+              <FormMessage>{form.formState.errors.root?.message}</FormMessage>
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">
@@ -169,8 +215,8 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                 </Button>
               </DialogClose>
 
-              <Button type="submit" size="sm" className="space-x-1">
-                <CheckIcon />
+              <Button type="submit" size="sm" className="space-x-1" disabled={pending}>
+                {pending ? <Spinner /> : <CheckIcon />}
                 <span>Add Model</span>
               </Button>
             </DialogFooter>
