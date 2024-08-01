@@ -6,6 +6,7 @@ import { MagnifyingGlassIcon, PlusIcon, TrashIcon } from "@radix-ui/react-icons"
 import Editor from "../[model]/components/editor";
 import SectionName from "./section-name";
 import DeleteSectionAlert from "./delete-section-alert";
+import AddModel from "./add-model";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
@@ -24,12 +25,13 @@ export default async function Sidebar({ project }: { project: string }) {
         <div className="flex flex-row space-x-2 h-8 items-center justify-between">
           <h2 className="font-medium">Models</h2>
 
-          <Editor action={Action.ADD_MODEL} sections={sections.data}>
+          <AddModel sections={sections.data} />
+          {/* <Editor action={Action.ADD_MODEL} sections={sections.data}>
             <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
               <PlusIcon className="size-3.5" />
               <p className="text-xs">New Model</p>
             </div>
-          </Editor>
+          </Editor> */}
         </div>
         <div className="relative">
           <MagnifyingGlassIcon className="absolute top-2 left-2 text-gray-500" />
