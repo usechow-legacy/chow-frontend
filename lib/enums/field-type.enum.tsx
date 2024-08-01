@@ -11,7 +11,7 @@ import {
 
 export enum FieldType {
   TEXT = 0,
-  FORMATTED_TEXT = 1,
+  RICH_TEXT = 1,
   EMAIL = 2,
   HIDDEN_TEXT = 3,
   NUMBER = 4,
@@ -26,9 +26,9 @@ export const fieldData: {
   [key: number]: { id: FieldType; label: string; getIcon: (className?: string) => React.ReactNode };
 } = {
   [FieldType.TEXT]: { id: FieldType.TEXT, label: "Text", getIcon: (className) => <TextIcon className={className} /> },
-  [FieldType.FORMATTED_TEXT]: {
-    id: FieldType.FORMATTED_TEXT,
-    label: "Formatted Text",
+  [FieldType.RICH_TEXT]: {
+    id: FieldType.RICH_TEXT,
+    label: "Rich Text",
     getIcon: (className) => <TextAlignLeftIcon className={className} />,
   },
   [FieldType.EMAIL]: {

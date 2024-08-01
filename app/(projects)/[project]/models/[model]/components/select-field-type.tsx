@@ -6,10 +6,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { fieldData } from "@/lib/enums/field-type.enum";
 import { MixIcon, PlusIcon } from "@radix-ui/react-icons";
+import FieldCard from "./field-card";
+import { getModelByPhysicalName } from "@/actions/models.actions";
 
-export default function SelectFieldType() {
+export default async function SelectFieldType() {
+  const response = await getModelByPhysicalName("acme_project", "articles");
+  console.log(response);
+
   return (
     <Dialog>
       <DialogTrigger className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
@@ -25,24 +29,11 @@ export default function SelectFieldType() {
 
           <div>
             <DialogTitle>Select field type</DialogTitle>
-            <DialogDescription>Select the type of the new field</DialogDescription>
+            <DialogDescription className="text-xs">Select the type of the new field</DialogDescription>
           </div>
         </DialogHeader>
 
-        <div className="p-4 gap-x-2 gap-y-4 grid grid-cols-2 w-full">
-          {Object.values(fieldData).map((value) => (
-            <div key={value.id} className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg w-full">
-              <div className="size-10 bg-gray-50 flex items-center justify-center rounded-lg">
-                {value.getIcon("size-4 text-gray-600")}
-              </div>
-
-              <div className="flex flex-col">
-                <p className="text-sm font-medium">{value.label}</p>
-                <p className="text-xs text-gray-500">Stores a single line of text</p>
-              </div>
-            </div>
-          ))}
-        </div>
+        <FieldCard />
       </DialogContent>
     </Dialog>
   );

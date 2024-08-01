@@ -1,0 +1,206 @@
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { FieldType } from "@/lib/enums/field-type.enum";
+import { UseFormReturn } from "react-hook-form";
+import { FieldSchemaType } from "./add-field";
+
+export default function AdvancedFields({ form, field }: { form: UseFormReturn<FieldSchemaType>; field: FieldType }) {
+  switch (field) {
+    case FieldType.TEXT:
+    case FieldType.RICH_TEXT:
+    case FieldType.EMAIL:
+    case FieldType.HIDDEN_TEXT:
+    case FieldType.DATE: {
+      return (
+        <FormField
+          control={form.control}
+          name="placeholder"
+          render={({ field }) => (
+            <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+              <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                <FormLabel className="text-gray-500 font-medium text-sm">Placeholder</FormLabel>
+                <FormControl>
+                  <Input placeholder="Field placeholder" className="w-full" {...field} />
+                </FormControl>
+              </div>
+              <FormMessage className="col-start-2" />
+            </FormItem>
+          )}
+        />
+      );
+    }
+
+    case FieldType.NUMBER: {
+      return (
+        <>
+          <FormField
+            control={form.control}
+            name="placeholder"
+            render={({ field }) => (
+              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                  <FormLabel className="text-gray-500 font-medium text-sm">Placeholder</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Field placeholder" className="w-full" {...field} />
+                  </FormControl>
+                </div>
+                <FormMessage className="col-start-2" />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="isDecimal"
+            render={({ field }) => (
+              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                <div className="flex flex-row justify-between space-y-0 w-full col-span-2 items-center">
+                  <FormLabel className="text-gray-500 font-medium text-sm">
+                    This field can have decimal numbers
+                  </FormLabel>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                </div>
+                <FormMessage className="col-start-2" />
+              </FormItem>
+            )}
+          />
+        </>
+      );
+    }
+
+    case FieldType.MEDIA: {
+      return (
+        <FormField
+          control={form.control}
+          name="isMultiple"
+          render={({ field }) => (
+            <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+              <div className="flex flex-row justify-between space-y-0 w-full col-span-2 items-center">
+                <FormLabel className="text-gray-500 font-medium text-sm">This field can have multiple files</FormLabel>
+                <FormControl>
+                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
+              </div>
+              <FormMessage className="col-start-2" />
+            </FormItem>
+          )}
+        />
+      );
+    }
+
+    case FieldType.RELATION: {
+      return (
+        <>
+          <FormField
+            control={form.control}
+            name="model"
+            render={({ field }) => (
+              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                  <FormLabel className="text-gray-500 font-medium text-sm">Model</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a relation model" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="m@example.com">m@example.com</SelectItem>
+                      <SelectItem value="m@google.com">m@google.com</SelectItem>
+                      <SelectItem value="m@support.com">m@support.com</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <FormMessage className="col-start-2" />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="displayField"
+            render={({ field }) => (
+              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                  <FormLabel className="text-gray-500 font-medium text-sm">Display Field</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a display field" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="m@example.com">m@example.com</SelectItem>
+                      <SelectItem value="m@google.com">m@google.com</SelectItem>
+                      <SelectItem value="m@support.com">m@support.com</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <FormMessage className="col-start-2" />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="type"
+            render={({ field }) => (
+              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                  <FormLabel className="text-gray-500 font-medium text-sm">Type</FormLabel>
+                  <FormControl>
+                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-row">
+                      <FormItem className="flex items-center space-y-0 relative w-full">
+                        <FormControl className="w-full">
+                          <RadioGroupItem value="1x1" className="w-full aspect-auto h-9 rounded-md text-opacity-0" />
+                        </FormControl>
+                        <FormLabel className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-nowrap">
+                          One to One
+                        </FormLabel>
+                      </FormItem>
+
+                      <FormItem className="flex items-center space-y-0 relative w-full">
+                        <FormControl className="w-full">
+                          <RadioGroupItem
+                            value="1xN"
+                            className="w-full aspect-auto h-9 rounded-md text-opacity-0 shadow-none group"
+                          />
+                        </FormControl>
+                        <FormLabel className="absolute flex items-center justify-center text-nowrap hover:text-gray-900 h-full w-full transition-colors">
+                          One to Many
+                        </FormLabel>
+                      </FormItem>
+
+                      <FormItem className="flex items-center space-y-0 relative w-full">
+                        <FormControl className="w-full">
+                          <RadioGroupItem
+                            value="NxN"
+                            className="w-full aspect-auto h-9 rounded-md text-opacity-0 shadow-none group"
+                          />
+                        </FormControl>
+                        <FormLabel className="absolute flex items-center justify-center text-nowrap hover:text-gray-900 h-full w-full transition-colors focus:text-gray-900">
+                          Many to Many
+                        </FormLabel>
+                      </FormItem>
+                    </RadioGroup>
+                  </FormControl>
+                </div>
+
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </>
+      );
+    }
+  }
+
+  return <div>unsupported field</div>;
+}
