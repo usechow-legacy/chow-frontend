@@ -1,6 +1,7 @@
 import { getMedia } from "@/actions/media.actions";
-import { Media } from "@/lib/entities/media.entity";
-import AddMedia from "./components/add-media";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { CaretSortIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-icons";
 import EditMedia from "./components/edit-media";
 import MediaCard from "./components/media-card";
 
@@ -8,25 +9,41 @@ export default async function Page({ params }: { params: { project: string } }) 
   const media = await getMedia(params.project);
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between px-8 py-6">
-        <h3 className="font-semibold leading-none text-black">Your files</h3>
+      <div className="flex flex-row items-center justify-between p-4 border-b border-b-gray-200">
+        <div className="flex flex-row items-baseline space-x-1.5">
+          <h2 className="font-medium cursor-pointer select-none">Your Files</h2>
+        </div>
 
-        <div className="flex flex-row items-center justify-center space-x-4">
-          <AddMedia params={params} />
+        <div className="flex flex-row h-full">
+          <div className="flex flex-row space-x-2 text-gray-700">
+            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+              <CaretSortIcon className="size-3.5" /> <span>Sort</span>
+            </Button>
+
+            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+              <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
+            </Button>
+          </div>
+
+          <div className="py-1.5 pl-3 pr-6">
+            <Separator orientation="vertical" />
+          </div>
+
+          <div className="flex flex-row space-x-2">
+            <Button size="sm" className="flex flex-row space-x-1.5">
+              <PlusIcon className="size-3.5" />
+              <span>Upload media</span>
+            </Button>
+          </div>
         </div>
       </div>
-      <div className="flex flex-row w-full h-full px-8 pb-8">
-        {media.data?.length === 0 ? (
-          <div className="flex items-center justify-center w-full h-full">You haven&apos;t uploaded any files.</div>
-        ) : (
-          <div className="grid w-full grid-cols-4 gap-4">
-            {media.data?.map((m) => (
-              <EditMedia key={m.id} media={m}>
-                <MediaCard media={m as unknown as Media} />
-              </EditMedia>
-            ))}
-          </div>
-        )}
+
+      <div className="grid grid-cols-5 gap-4 p-4">
+        {media.data?.map((current) => (
+          <EditMedia key={current.id} media={current}>
+            <MediaCard media={current} />
+          </EditMedia>
+        ))}
       </div>
     </div>
   );
