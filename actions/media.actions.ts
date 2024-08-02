@@ -71,6 +71,8 @@ export const addMedia: (
 
     const apiKey = (await projResponse.json()).api_key;
     const file = data.get("file") as File;
+    const name = data.get("name") as string;
+    const description = data.get("description") as string;
 
     const response = await fetch(getApiUrl("/media/internal"), {
       method: "POST",
@@ -80,9 +82,9 @@ export const addMedia: (
         "x-api-key": apiKey,
       },
       body: JSON.stringify({
-        name: file.name as string,
+        name: name,
         filename: file.name as string,
-        description: "description" as string,
+        description: description,
         size: file.size as number,
       }),
     });

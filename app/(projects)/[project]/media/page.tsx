@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { CaretSortIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-icons";
 import EditMedia from "./components/edit-media";
 import MediaCard from "./components/media-card";
+import AddMedia from "./components/add-media";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const media = await getMedia(params.project);
@@ -30,10 +31,7 @@ export default async function Page({ params }: { params: { project: string } }) 
           </div>
 
           <div className="flex flex-row space-x-2">
-            <Button size="sm" className="flex flex-row space-x-1.5">
-              <PlusIcon className="size-3.5" />
-              <span>Upload media</span>
-            </Button>
+            <AddMedia />
           </div>
         </div>
       </div>
