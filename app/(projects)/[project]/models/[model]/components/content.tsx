@@ -19,6 +19,7 @@ import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-
 import SelectFieldType from "./select-field-type";
 import { Model } from "@/lib/entities/model.entity";
 import ModelDescription from "./model-description";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function Content({ model }: { model: Model }) {
   return (
@@ -47,79 +48,77 @@ export default function Content({ model }: { model: Model }) {
           </SheetClose>
         </SheetHeader>
 
-        <div className="flex flex-col flex-1 space-y-4">
-          <div className="flex flex-col px-4 space-y-4">
-            <div className="flex flex-col space-y-1">
-              <SheetTitle>
-                <ModelName name={model.logicalName} identifier={model.physicalName} />
-              </SheetTitle>
-              <SheetDescription className="w-full">
-                <ModelDescription description={model.description} identifier={model.physicalName} />
-              </SheetDescription>
-            </div>
-
-            <div className="flex flex-col w-full space-y-4 text-sm">
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="font-medium text-gray-500">ID</p>
-                <h2 className="font-medium text-gray-700">1234</h2>
-              </div>
-
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="font-medium text-gray-500">Identifier</p>
-                <h2 className="font-medium text-gray-700">
-                  <Switch />
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="font-medium text-gray-500">Updated At</p>
-                <h2 className="font-medium text-gray-700">02:45, Wed 31, July</h2>
-              </div>
-
-              <div className="grid grid-cols-[128px_1fr] w-full h-6">
-                <p className="font-medium text-gray-500">Created At</p>
-                <h2 className="font-medium text-gray-700">16:39, Mon 29, July</h2>
-              </div>
-            </div>
+        <div className="flex flex-col px-4 space-y-4">
+          <div className="flex flex-col space-y-1">
+            <SheetTitle>
+              <ModelName name={model.logicalName} identifier={model.physicalName} />
+            </SheetTitle>
+            <SheetDescription className="w-full">
+              <ModelDescription description={model.description} identifier={model.physicalName} />
+            </SheetDescription>
           </div>
 
-          <Separator />
-
-          <div className="flex flex-col px-4 space-y-4">
-            <div className="flex flex-row items-center justify-between w-full">
-              <h3 className="text-xs font-semibold">FIELDS</h3>
-
-              <SelectFieldType />
+          <div className="flex flex-col w-full space-y-4 text-sm">
+            <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="font-medium text-gray-500">ID</p>
+              <h2 className="font-medium text-gray-700">1234</h2>
             </div>
 
-            <div className="flex flex-col space-y-6">
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="title">Title</Label>
-                <Input type="text" id="title" placeholder="Title" />
-              </div>
+            <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="font-medium text-gray-500">Published</p>
+              <h2 className="font-medium text-gray-700">
+                <Switch />
+              </h2>
+            </div>
 
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="description">Description</Label>
-                <Textarea id="description" placeholder="Article description" className="resize-none" />
-              </div>
+            <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="font-medium text-gray-500">Updated At</p>
+              <h2 className="font-medium text-gray-700">02:45, Wed 31, July</h2>
+            </div>
 
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="authors">Authors</Label>
-                <Input id="authors" placeholder="Select authors" />
-              </div>
-
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="content">Content</Label>
-                <Textarea id="content" placeholder="Article content" className="h-32 resize-none" />
-              </div>
-
-              <div className="grid w-full items-center gap-1.5">
-                <Label htmlFor="image">Image</Label>
-                <Textarea id="image" placeholder="Image" className="resize-none" />
-              </div>
+            <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="font-medium text-gray-500">Created At</p>
+              <h2 className="font-medium text-gray-700">16:39, Mon 29, July</h2>
             </div>
           </div>
         </div>
+
+        <Separator />
+
+        <div className="flex flex-row items-center justify-between w-full px-4">
+          <h3 className="text-xs font-semibold">FIELDS</h3>
+
+          <SelectFieldType />
+        </div>
+
+        <ScrollArea className="h-full">
+          <div className="flex flex-col flex-1 px-4 space-y-6">
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="title">Title</Label>
+              <Input type="text" id="title" placeholder="Title" />
+            </div>
+
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="description">Description</Label>
+              <Textarea id="description" placeholder="Article description" className="resize-none" />
+            </div>
+
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="authors">Authors</Label>
+              <Input id="authors" placeholder="Select authors" />
+            </div>
+
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="content">Content</Label>
+              <Textarea id="content" placeholder="Article content" className="h-32 resize-none" />
+            </div>
+
+            <div className="grid w-full items-center gap-1.5">
+              <Label htmlFor="image">Image</Label>
+              <Textarea id="image" placeholder="Image" className="resize-none" />
+            </div>
+          </div>
+        </ScrollArea>
 
         <SheetFooter className="px-4 py-4 border-t border-t-gray-200">
           <Button size="sm" variant="ghost">
