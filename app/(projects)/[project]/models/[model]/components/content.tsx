@@ -18,6 +18,7 @@ import ModelName from "@/app/(projects)/[project]/models/[model]/components/mode
 import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import SelectFieldType from "./select-field-type";
 import { Model } from "@/lib/entities/model.entity";
+import ModelDescription from "./model-description";
 
 export default function Content({ model }: { model: Model }) {
   return (
@@ -52,9 +53,8 @@ export default function Content({ model }: { model: Model }) {
               <SheetTitle>
                 <ModelName name={model.logicalName} identifier={model.physicalName} />
               </SheetTitle>
-              <SheetDescription className="text-sm text-gray-700">
-                Articles model description, Lorem ipsum dolor sit amet, consectetur adipiscing elit, consectetur
-                adipiscing elit.
+              <SheetDescription className="w-full">
+                <ModelDescription description={model.description} identifier={model.physicalName} />
               </SheetDescription>
             </div>
 

@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-export default function ProjectName({ name, identifier }: { name: string; identifier: string }) {
+export default function ModelName({ name, identifier }: { name: string; identifier: string }) {
   const params = useParams<{ project: string }>();
   const [value, setValue] = useState(name);
   const [editing, setEditing] = useState(false);
@@ -36,18 +36,19 @@ export default function ProjectName({ name, identifier }: { name: string; identi
       >
         {editing ? (
           <Input
-            className="px-0 py-0 m-0 text-base font-medium text-gray-900 border-none shadow-none h-min"
+            className="w-full px-0 py-0 m-0 text-base font-medium text-gray-900 border-none shadow-none h-min text-nowrap"
             value={value}
             ref={ref}
             onBlur={handleSubmit}
             onChange={(event) => setValue(event.target.value)}
+            placeholder="Model Name"
           />
         ) : (
           <Tooltip>
             <TooltipTrigger className="flex flex-row items-center justify-start cursor-pointer w-min">
-              <h2 className="font-medium cursor-pointer select-none">{name}</h2>
+              <h2 className="font-medium cursor-pointer select-none text-nowrap">{value}</h2>
             </TooltipTrigger>
-            <TooltipContent side="bottom" align="center">
+            <TooltipContent side="left" align="center">
               <p>Double Click to edit</p>
             </TooltipContent>
           </Tooltip>
