@@ -40,9 +40,7 @@ export default async function Page({ params }: { params: { project: string } }) 
 
       <div className="grid grid-cols-5 gap-4 p-4">
         {media.data?.map((current) => (
-          <EditMedia key={current.id} media={current}>
-            <MediaCard media={current} />
-          </EditMedia>
+          <MediaCard key={current.id} media={current} />
         ))}
       </div>
     </div>

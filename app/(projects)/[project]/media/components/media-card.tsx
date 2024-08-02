@@ -3,13 +3,14 @@ import { Media } from "@/lib/entities/media.entity";
 import { DotsVerticalIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import { filesize } from "filesize";
+import Image from "next/image";
 
 // TODO: Add Dialog on click to view media info
 export default function MediaCard({ media }: { media: Media }) {
   return (
     <div className="flex flex-col space-y-2">
-      <div className="w-full bg-gray-100 rounded-lg aspect-video">
-        <img src={media.url} alt={media.description} className="object-contain w-full p-6 aspect-video" />
+      <div className="relative w-full rounded-lg bg-gray-50 aspect-video">
+        <Image src={media.url} alt={media.description} fill className="object-contain p-6" />
       </div>
 
       <div className="flex flex-col space-y-0.5">
