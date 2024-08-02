@@ -18,8 +18,8 @@ export default async function SelectFieldType() {
       </DialogTrigger>
 
       <DialogContent className="max-w-xl">
-        <DialogHeader className="flex flex-row p-4 items-center space-x-4 border-b border-b-gray-200">
-          <div className="size-9 flex items-center justify-center border border-gray-300 shadow-sm rounded-md">
+        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
+          <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
             <MixIcon className="size-5" />
           </div>
 

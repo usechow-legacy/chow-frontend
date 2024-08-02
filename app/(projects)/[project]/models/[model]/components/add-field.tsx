@@ -1,5 +1,6 @@
 "use client";
 
+import addField from "@/actions/fields.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,10 +20,12 @@ import { FieldType } from "@/lib/enums/field-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon } from "@radix-ui/react-icons";
+import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import AdvancedFields from "./advanced-fields";
+import { RelationType } from "@/lib/enums/relation-type.enum";
 
 const formSchema = z.object({
   logicalName: z
@@ -42,7 +45,7 @@ const formSchema = z.object({
   placeholder: z.string({ message: "Placeholder must be a valid string." }).optional(),
   isDecimal: z.boolean().optional(),
   isMultiple: z.boolean().optional(),
-  model: z.string().optional(),
+  destinationModel: z.string().optional(),
   displayField: z.string().optional(),
   type: z.string().optional(),
 });
@@ -60,6 +63,7 @@ export default function AddField({
     getIcon: (className?: string) => React.ReactNode;
   };
 }) {
+  const params = useParams<{ project: string; model: string }>();
   const [pending, setPending] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -68,16 +72,35 @@ export default function AddField({
       logicalName: "",
       physicalName: "",
       description: "",
-      placeholder: "",
+      placeholder: undefined,
       isDecimal: false,
       isMultiple: false,
-      model: "",
+      destinationModel: "",
       displayField: "",
+      type: "",
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values);
+    setPending(true);
+    const response = await addField({
+      project: params.project,
+      model: params.model,
+      type: field.id,
+      logicalName: values.logicalName,
+      physicalName: values.physicalName,
+      description: values.description,
+      placeholder: values.placeholder,
+      isDecimal: values.isDecimal,
+      isMultiple: values.isMultiple,
+      destinationModel: values.destinationModel,
+      displayField: values.displayField,
+      relationType: values.type as RelationType,
+    });
+
+    console.log(response);
+    setPending(false);
   }
 
   return (
@@ -86,8 +109,8 @@ export default function AddField({
       <DialogContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
-            <DialogHeader className="flex flex-row p-4 items-center space-x-4 border-b border-b-gray-200">
-              <div className="size-9 flex items-center justify-center border border-gray-300 shadow-sm rounded-md">
+            <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
+              <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
                 {field.getIcon("size-5")}
               </div>
 
@@ -104,7 +127,7 @@ export default function AddField({
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Name</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Name" className="w-full" {...field} />
                       </FormControl>
@@ -120,7 +143,7 @@ export default function AddField({
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Identifier</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Identifier</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Identifier"
@@ -130,7 +153,7 @@ export default function AddField({
                         />
                       </FormControl>
                     </div>
-                    <FormDescription className="col-start-2 text-xs text-gray-600 pt-1">
+                    <FormDescription className="col-start-2 pt-1 text-xs text-gray-600">
                       Must be unique and cannot be changed
                     </FormDescription>
                     <FormMessage className="col-start-2" />
@@ -144,7 +167,7 @@ export default function AddField({
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Description</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Description" className="w-full resize-none" {...field} />
                       </FormControl>
@@ -157,7 +180,7 @@ export default function AddField({
               <FormMessage>{form.formState.errors.root?.message}</FormMessage>
             </div>
 
-            <div className="border-t border-t-gray-200 p-4 py-6 space-y-4">
+            <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
               <AdvancedFields form={form} field={field.id} />
             </div>
 

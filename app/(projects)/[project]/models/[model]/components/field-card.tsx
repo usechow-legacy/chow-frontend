@@ -5,11 +5,11 @@ import AddField from "./add-field";
 
 export default function FieldCard() {
   return (
-    <div className="p-4 py-6 gap-x-2 gap-y-4 grid grid-cols-2 w-full">
+    <div className="grid w-full grid-cols-2 p-4 py-6 gap-x-2 gap-y-4">
       {Object.values(fieldData).map((value) => (
         <AddField key={value.id} field={value}>
-          <div className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg w-full hover:border-gray-900 transition-colors">
-            <div className="size-10 bg-gray-50 flex items-center justify-center rounded-lg">
+          <div className="flex items-center w-full p-3 space-x-3 transition-colors border border-gray-200 rounded-lg hover:border-gray-900">
+            <div className="flex items-center justify-center rounded-lg size-10 bg-gray-50">
               {value.getIcon("size-4 text-gray-600")}
             </div>
 

@@ -21,7 +21,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
           render={({ field }) => (
             <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
               <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                <FormLabel className="text-gray-500 font-medium text-sm">Placeholder</FormLabel>
+                <FormLabel className="text-sm font-medium text-gray-500">Placeholder</FormLabel>
                 <FormControl>
                   <Input placeholder="Field placeholder" className="w-full" {...field} />
                 </FormControl>
@@ -42,7 +42,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-gray-500 font-medium text-sm">Placeholder</FormLabel>
+                  <FormLabel className="text-sm font-medium text-gray-500">Placeholder</FormLabel>
                   <FormControl>
                     <Input placeholder="Field placeholder" className="w-full" {...field} />
                   </FormControl>
@@ -57,8 +57,8 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
             name="isDecimal"
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                <div className="flex flex-row justify-between space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-gray-500 font-medium text-sm">
+                <div className="flex flex-row items-center justify-between w-full col-span-2 space-y-0">
+                  <FormLabel className="text-sm font-medium text-gray-500">
                     This field can have decimal numbers
                   </FormLabel>
                   <FormControl>
@@ -80,8 +80,8 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
           name="isMultiple"
           render={({ field }) => (
             <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-              <div className="flex flex-row justify-between space-y-0 w-full col-span-2 items-center">
-                <FormLabel className="text-gray-500 font-medium text-sm">This field can have multiple files</FormLabel>
+              <div className="flex flex-row items-center justify-between w-full col-span-2 space-y-0">
+                <FormLabel className="text-sm font-medium text-gray-500">This field can have multiple files</FormLabel>
                 <FormControl>
                   <Switch checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
@@ -98,11 +98,11 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
         <>
           <FormField
             control={form.control}
-            name="model"
+            name="destinationModel"
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-gray-500 font-medium text-sm">Model</FormLabel>
+                  <FormLabel className="text-sm font-medium text-gray-500">Model</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -128,7 +128,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-gray-500 font-medium text-sm">Display Field</FormLabel>
+                  <FormLabel className="text-sm font-medium text-gray-500">Display Field</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -154,38 +154,38 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-gray-500 font-medium text-sm">Type</FormLabel>
+                  <FormLabel className="text-sm font-medium text-gray-500">Type</FormLabel>
                   <FormControl>
                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-row">
-                      <FormItem className="flex items-center space-y-0 relative w-full">
+                      <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
-                          <RadioGroupItem value="1x1" className="w-full aspect-auto h-9 rounded-md text-opacity-0" />
+                          <RadioGroupItem value="1x1" className="w-full text-opacity-0 rounded-md aspect-auto h-9" />
                         </FormControl>
-                        <FormLabel className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-nowrap">
+                        <FormLabel className="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap">
                           One to One
                         </FormLabel>
                       </FormItem>
 
-                      <FormItem className="flex items-center space-y-0 relative w-full">
+                      <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
                             value="1xN"
-                            className="w-full aspect-auto h-9 rounded-md text-opacity-0 shadow-none group"
+                            className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />
                         </FormControl>
-                        <FormLabel className="absolute flex items-center justify-center text-nowrap hover:text-gray-900 h-full w-full transition-colors">
+                        <FormLabel className="absolute flex items-center justify-center w-full h-full transition-colors text-nowrap hover:text-gray-900">
                           One to Many
                         </FormLabel>
                       </FormItem>
 
-                      <FormItem className="flex items-center space-y-0 relative w-full">
+                      <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
                             value="NxN"
-                            className="w-full aspect-auto h-9 rounded-md text-opacity-0 shadow-none group"
+                            className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />
                         </FormControl>
-                        <FormLabel className="absolute flex items-center justify-center text-nowrap hover:text-gray-900 h-full w-full transition-colors focus:text-gray-900">
+                        <FormLabel className="absolute flex items-center justify-center w-full h-full transition-colors text-nowrap hover:text-gray-900 focus:text-gray-900">
                           Many to Many
                         </FormLabel>
                       </FormItem>
