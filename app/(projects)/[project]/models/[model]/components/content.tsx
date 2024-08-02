@@ -7,19 +7,17 @@ import {
   SheetClose,
   SheetContent,
   SheetDescription,
-  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import ModelName from "@/app/(projects)/[project]/models/[model]/components/model-name";
-import { CheckIcon, Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import SelectFieldType from "./select-field-type";
 import { Model } from "@/lib/entities/model.entity";
 import ModelDescription from "./model-description";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import ContentForm from "./content-form";
 
 export default function Content({ model }: { model: Model }) {
   return (
@@ -91,45 +89,7 @@ export default function Content({ model }: { model: Model }) {
           <SelectFieldType />
         </div>
 
-        <ScrollArea className="h-full">
-          <div className="flex flex-col flex-1 px-4 space-y-6">
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="title">Title</Label>
-              <Input type="text" id="title" placeholder="Title" />
-            </div>
-
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="description">Description</Label>
-              <Textarea id="description" placeholder="Article description" className="resize-none" />
-            </div>
-
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="authors">Authors</Label>
-              <Input id="authors" placeholder="Select authors" />
-            </div>
-
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="content">Content</Label>
-              <Textarea id="content" placeholder="Article content" className="h-32 resize-none" />
-            </div>
-
-            <div className="grid w-full items-center gap-1.5">
-              <Label htmlFor="image">Image</Label>
-              <Textarea id="image" placeholder="Image" className="resize-none" />
-            </div>
-          </div>
-        </ScrollArea>
-
-        <SheetFooter className="px-4 py-4 border-t border-t-gray-200">
-          <Button size="sm" variant="ghost">
-            Cancel
-          </Button>
-
-          <Button type="submit" size="sm" className="space-x-1">
-            <CheckIcon />
-            <span>Save</span>
-          </Button>
-        </SheetFooter>
+        <ContentForm model={model} />
       </SheetContent>
     </Sheet>
   );
