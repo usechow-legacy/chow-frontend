@@ -20,3 +20,7 @@ export function getValueSlug(value: string): string {
     trim: true,
   });
 }
+
+export function filterObjectUndefinedValues(input: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(input).filter(([k, v]) => v));
+}

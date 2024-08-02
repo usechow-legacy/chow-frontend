@@ -68,7 +68,7 @@ export default async function Page({ params: { project, model } }: { params: { p
             <Editor action={Action.UPDATE_MODEL} sections={sections.data} model={body.data}>
               <DeleteModelAlert />
             </Editor>
-            <Content />
+            <Content model={body.data} />
           </div>
         </div>
       </div>
