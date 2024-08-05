@@ -18,6 +18,7 @@ import SelectFieldType from "./select-field-type";
 import { Model } from "@/lib/entities/model.entity";
 import ModelDescription from "./model-description";
 import ContentForm from "./content-form";
+import FieldCard from "./field-card";
 
 export default function Content({ model }: { model: Model }) {
   return (
@@ -86,7 +87,9 @@ export default function Content({ model }: { model: Model }) {
         <div className="flex flex-row items-center justify-between w-full px-4">
           <h3 className="text-xs font-semibold">FIELDS</h3>
 
-          <SelectFieldType />
+          <SelectFieldType>
+            <FieldCard />
+          </SelectFieldType>
         </div>
 
         <ContentForm model={model} />

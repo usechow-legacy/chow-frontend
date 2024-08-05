@@ -7,9 +7,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { MixIcon, PlusIcon } from "@radix-ui/react-icons";
-import FieldCard from "./field-card";
 
-export default async function SelectFieldType() {
+export default async function SelectFieldType({ children }: { children: React.ReactNode }) {
   return (
     <Dialog>
       <DialogTrigger className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
@@ -29,7 +28,7 @@ export default async function SelectFieldType() {
           </div>
         </DialogHeader>
 
-        <FieldCard />
+        {children}
       </DialogContent>
     </Dialog>
   );
