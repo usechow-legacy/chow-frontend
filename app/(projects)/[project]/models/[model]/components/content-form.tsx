@@ -8,6 +8,7 @@ import FieldInput from "./field-input";
 import { SheetFooter } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { CheckIcon } from "@radix-ui/react-icons";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function ContentForm({ model }: { model: Model }) {
   const form = useForm({
@@ -38,14 +39,16 @@ export default function ContentForm({ model }: { model: Model }) {
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full space-y-4">
-        <div className="flex flex-col flex-1 px-4 space-y-4">
-          {model.fields?.map((field) => (
-            <FieldInput key={field.physicalName} form={form} current={field} />
-          ))}
-        </div>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+        <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
+          <div className="pb-4">
+            {model.fields?.map((field) => (
+              <FieldInput key={field.physicalName} form={form} current={field} />
+            ))}
+          </div>
+        </ScrollArea>
 
-        <SheetFooter className="px-4 py-4 border-t border-t-gray-200">
+        <SheetFooter className="px-4 py-4 border-t border-t-gray-200 h-min">
           <Button size="sm" variant="ghost">
             Cancel
           </Button>
