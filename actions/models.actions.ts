@@ -131,14 +131,6 @@ export async function updateModel(
       throw new Error("User not authenticated");
     }
 
-    console.log(
-      filterObjectUndefinedValues({
-        name: name || null,
-        description: description || null,
-        section_id: section || null,
-      })
-    );
-
     const response = await fetch(getApiUrl(`/models/${model}`), {
       method: "PATCH",
       headers: {

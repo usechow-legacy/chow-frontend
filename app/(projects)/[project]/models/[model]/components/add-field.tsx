@@ -85,7 +85,6 @@ export default function AddField({
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
     setPending(true);
     const response = await addField({
       project: params.project,
@@ -102,7 +101,6 @@ export default function AddField({
       relationType: values.type as RelationType,
     });
 
-    console.log(response);
     setPending(false);
   }
 

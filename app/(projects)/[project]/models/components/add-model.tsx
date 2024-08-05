@@ -89,7 +89,6 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
       setOpen(false);
       form.reset();
       if (response.data?.physicalName) {
-        console.log(response.data?.physicalName);
         router.push(`/${params.project}/models/${response.data?.physicalName}`);
       }
     }

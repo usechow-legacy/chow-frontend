@@ -13,6 +13,7 @@ import { getModelByPhysicalName } from "@/actions/models.actions";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import Spinner from "@/components/ui/spinner";
+import { RelationType } from "@/lib/enums/relation-type.enum";
 
 export default function AdvancedFields({
   form,
@@ -193,7 +194,10 @@ export default function AdvancedFields({
                     <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-row">
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
-                          <RadioGroupItem value="1x1" className="w-full text-opacity-0 rounded-md aspect-auto h-9" />
+                          <RadioGroupItem
+                            value={RelationType.ONE_TO_ONE}
+                            className="w-full text-opacity-0 rounded-md aspect-auto h-9"
+                          />
                         </FormControl>
                         <FormLabel className="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap">
                           One to One
@@ -203,7 +207,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
-                            value="1xN"
+                            value={RelationType.ONE_TO_MANY}
                             className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />
                         </FormControl>
@@ -215,7 +219,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
-                            value="NxN"
+                            value={RelationType.MANY_TO_MANY}
                             className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />
                         </FormControl>

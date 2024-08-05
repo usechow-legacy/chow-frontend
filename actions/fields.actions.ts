@@ -53,20 +53,6 @@ export default async function addField({
 
     const modelBody = ModelEntity.fromJson(await modelResponse.json());
 
-    console.log({
-      model_id: modelBody.id,
-      type_id: isDecimal ? FieldType.DECIMAL_NUMBER : type,
-      logical_name: logicalName,
-      physical_name: physicalName,
-      description,
-      placeholder,
-      required: true,
-      multiple_values: isMultiple,
-      destination_model: destinationModel,
-      display_field: displayField,
-      relation_type: relationType,
-    });
-
     const response = await fetch(getApiUrl("/models/fields"), {
       method: "POST",
       headers: {
@@ -83,8 +69,8 @@ export default async function addField({
         placeholder,
         required: true,
         multiple_values: isMultiple,
-        destination_model: "articles",
-        display_field: "title",
+        destination_model: destinationModel,
+        display_field: displayField,
         relation_type: relationType,
       }),
     });

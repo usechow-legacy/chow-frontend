@@ -40,7 +40,6 @@ export function SectionSelect({ sections }: { sections: Array<Section> }) {
             onClick={async (event) => {
               event.preventDefault();
               const response = await addSection(params.project, query, getValueSlug(query));
-              console.log(response);
             }}
           >
             <span className="text-xs text-gray-500">create</span>
