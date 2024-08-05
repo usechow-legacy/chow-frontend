@@ -1,3 +1,5 @@
+"use client";
+
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -6,8 +8,25 @@ import { Switch } from "@/components/ui/switch";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { UseFormReturn } from "react-hook-form";
 import { FieldSchemaType } from "./add-field";
+import { Model } from "@/lib/entities/model.entity";
+import { getModelByPhysicalName } from "@/actions/models.actions";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import Spinner from "@/components/ui/spinner";
 
-export default function AdvancedFields({ form, field }: { form: UseFormReturn<FieldSchemaType>; field: FieldType }) {
+export default function AdvancedFields({
+  form,
+  models,
+  field,
+}: {
+  form: UseFormReturn<FieldSchemaType>;
+  models: Array<Model>;
+  field: FieldType;
+}) {
+  const params = useParams<{ project: string; model: string }>();
+  const [model, setModel] = useState<Model | undefined>(undefined);
+  const [pendingModelFetch, setPendingModelFetch] = useState(false);
+
   switch (field) {
     case FieldType.TEXT:
     case FieldType.RICH_TEXT:
@@ -103,16 +122,28 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Model</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select
+                    onValueChange={async (value) => {
+                      setPendingModelFetch(true);
+                      field.onChange(value);
+
+                      const response = await getModelByPhysicalName(params.project, value);
+                      setModel(response.data);
+                      setPendingModelFetch(false);
+                    }}
+                    defaultValue={field.value}
+                  >
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a relation model" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="m@example.com">m@example.com</SelectItem>
-                      <SelectItem value="m@google.com">m@google.com</SelectItem>
-                      <SelectItem value="m@support.com">m@support.com</SelectItem>
+                      {models.map((model) => (
+                        <SelectItem key={model.id} value={model.physicalName}>
+                          {model.logicalName}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
@@ -129,16 +160,19 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Display Field</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!model}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a display field" />
+                        <SelectValue placeholder={!!model ? "Select a display field" : "Select a model first"} />
+                        {pendingModelFetch && <Spinner variant="secondary" />}
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="m@example.com">m@example.com</SelectItem>
-                      <SelectItem value="m@google.com">m@google.com</SelectItem>
-                      <SelectItem value="m@support.com">m@support.com</SelectItem>
+                      {model?.fields?.map((field) => (
+                        <SelectItem key={field.id} value={field.physicalName}>
+                          {field.logicalName}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>

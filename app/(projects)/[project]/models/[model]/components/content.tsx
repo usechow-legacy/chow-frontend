@@ -1,6 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -19,8 +17,15 @@ import { Model } from "@/lib/entities/model.entity";
 import ModelDescription from "./model-description";
 import ContentForm from "./content-form";
 import FieldCard from "./field-card";
+import { getModels } from "@/actions/models.actions";
 
-export default function Content({ model }: { model: Model }) {
+export default async function Content({ model, project }: { model: Model; project: string }) {
+  const models = await getModels(project);
+
+  if (!models || !models.success || !models.data) {
+    throw new Error("Failed to fetch models data, add error handlers here");
+  }
+
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -88,7 +93,7 @@ export default function Content({ model }: { model: Model }) {
           <h3 className="text-xs font-semibold">FIELDS</h3>
 
           <SelectFieldType>
-            <FieldCard />
+            <FieldCard models={models.data} />
           </SelectFieldType>
         </div>
 

@@ -7,6 +7,36 @@ import { ServiceResponse } from "@/lib/types/service-response.type";
 import { filterObjectUndefinedValues, getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
 
+export async function getModels(project: string): Promise<ServiceResponse<Array<Model>>> {
+  try {
+    const session = await getSession();
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/models`), {
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        project,
+      },
+      cache: "no-store",
+      next: { tags: ["models"] },
+    });
+
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch models");
+    }
+
+    const data = (body as Array<ModelRaw>).map((model) => ModelEntity.fromJson(model));
+
+    return { success: true, data };
+  } catch (error) {
+    return { success: false };
+  }
+}
+
 export async function getModelByPhysicalName(project: string, model: string): Promise<ServiceResponse<Model>> {
   try {
     const session = await getSession();

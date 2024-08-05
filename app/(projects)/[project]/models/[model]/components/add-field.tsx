@@ -26,6 +26,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import AdvancedFields from "./advanced-fields";
 import { RelationType } from "@/lib/enums/relation-type.enum";
+import { Model } from "@/lib/entities/model.entity";
 
 const formSchema = z.object({
   logicalName: z
@@ -54,9 +55,11 @@ export type FieldSchemaType = z.infer<typeof formSchema>;
 
 export default function AddField({
   children,
+  models,
   field,
 }: {
   children: React.ReactNode;
+  models: Array<Model>;
   field: {
     id: FieldType;
     label: string;
@@ -181,7 +184,7 @@ export default function AddField({
             </div>
 
             <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
-              <AdvancedFields form={form} field={field.id} />
+              <AdvancedFields form={form} field={field.id} models={models} />
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">
