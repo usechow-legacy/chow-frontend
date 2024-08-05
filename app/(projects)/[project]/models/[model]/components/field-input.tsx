@@ -89,6 +89,22 @@ export default function FieldInput({
       );
     }
 
+    case FieldType.BOOLEAN: {
+      return <div>To be implemented</div>;
+    }
+
+    case FieldType.DATE: {
+      return <div>To be implemented</div>;
+    }
+
+    case FieldType.MEDIA: {
+      return <div>To be implemented</div>;
+    }
+
+    case FieldType.RELATION: {
+      return <div>To be implemented</div>;
+    }
+
     default: {
       return null;
     }
