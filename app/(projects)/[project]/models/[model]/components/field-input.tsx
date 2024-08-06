@@ -1,5 +1,6 @@
 import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import RichText from "@/components/ui/rich-text";
 import { Field } from "@/lib/entities/field.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { UseFormReturn } from "react-hook-form";
@@ -32,7 +33,24 @@ export default function FieldInput({
     }
 
     case FieldType.RICH_TEXT: {
-      return <div>To be implemented</div>;
+      const content = form.watch(current.physicalName);
+      console.log(content);
+
+      return (
+        <FormField
+          control={form.control}
+          name={current.physicalName}
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>{current.logicalName}</FormLabel>
+              <FormControl>
+                <RichText placeholder={current.placeholder} content={field.value as string} onChange={field.onChange} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      );
     }
 
     case FieldType.EMAIL: {
