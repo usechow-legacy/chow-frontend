@@ -6,7 +6,6 @@ import { Media } from "@/lib/entities/media.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import dayjs from "dayjs";
-import Image from "next/image";
 
 export const getColumns: (fields: Array<Field>) => ColumnDef<unknown>[] = (fields) => {
   const columns = fields.map((field) => ({
@@ -49,7 +48,7 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
         </div>
       );
 
-    case FieldType.FORMATTED_TEXT:
+    case FieldType.RICH_TEXT:
       return <div className="col-span-2">Unsupported field</div>;
 
     case FieldType.EMAIL: {
@@ -111,7 +110,7 @@ const getRelationValue = (values: Array<{ [key: string]: unknown }>, displayFiel
   if (!values || values.length === 0) {
     return (
       <div className="flex flex-row items-center bg-error-50 text-error-600 w-min text-nowrap py-0.5 px-2 rounded">
-        <p className="text-xs font-medium">Empty</p>;
+        <p className="text-xs font-medium">Empty</p>
       </div>
     );
   }
