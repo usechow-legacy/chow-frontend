@@ -41,7 +41,7 @@ export default function ContentForm({ model }: { model: Model }) {
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
         <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
-          <div className="pb-4">
+          <div className="pb-4 space-y-4">
             {model.fields?.map((field) => (
               <FieldInput key={field.physicalName} form={form} current={field} />
             ))}

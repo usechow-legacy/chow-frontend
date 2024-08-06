@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/lib/entities/field.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { UseFormReturn } from "react-hook-form";
+import RelationCombobox from "./relation-combobox";
 
 export default function FieldInput({
   form,
@@ -102,7 +103,7 @@ export default function FieldInput({
     }
 
     case FieldType.RELATION: {
-      return <div>To be implemented</div>;
+      return <RelationCombobox form={form} current={current} />;
     }
 
     default: {
