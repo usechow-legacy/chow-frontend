@@ -18,12 +18,18 @@ import ContentForm from "./content-form";
 import FieldCard from "./field-card";
 import ModelDescription from "./model-description";
 import SelectFieldType from "./select-field-type";
+import { getMedia } from "@/actions/media.actions";
 
 export default async function Content({ model, project }: { model: Model; project: string }) {
   const models = await getModels(project);
+  const media = await getMedia(project);
 
   if (!models || !models.success || !models.data) {
     throw new Error("Failed to fetch models data, add error handlers here");
+  }
+
+  if (!media || !media.success || !media.data) {
+    throw new Error("Failed to fetch media data, add error handlers here");
   }
 
   return (
@@ -97,7 +103,7 @@ export default async function Content({ model, project }: { model: Model; projec
           </SelectFieldType>
         </div>
 
-        <ContentForm model={model} />
+        <ContentForm model={model} media={media.data} />
       </SheetContent>
     </Sheet>
   );

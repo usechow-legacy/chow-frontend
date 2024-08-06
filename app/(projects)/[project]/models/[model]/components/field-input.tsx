@@ -11,13 +11,17 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { CalendarIcon } from "@radix-ui/react-icons";
 import { Calendar } from "@/components/ui/calendar";
+import SelectMedia from "../../../components/select-media";
+import { Media } from "@/lib/entities/media.entity";
 
 export default function FieldInput({
   form,
   current,
+  media,
 }: {
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
+  media: Array<Media>;
 }) {
   switch (current.type) {
     case FieldType.TEXT: {
@@ -39,9 +43,6 @@ export default function FieldInput({
     }
 
     case FieldType.RICH_TEXT: {
-      const content = form.watch(current.physicalName);
-      console.log(content);
-
       return (
         <FormField
           control={form.control}
@@ -126,7 +127,7 @@ export default function FieldInput({
       return (
         <FormField
           control={form.control}
-          name="dob"
+          name={current.physicalName}
           render={({ field }) => (
             <FormItem className="flex flex-col">
               <FormLabel>{current.logicalName}</FormLabel>
@@ -159,7 +160,13 @@ export default function FieldInput({
     }
 
     case FieldType.MEDIA: {
-      return <div>To be implemented</div>;
+      return (
+        <SelectMedia
+          media={media}
+          current={current}
+          onChange={(selected) => form.setValue(current.physicalName, selected.join(","))}
+        />
+      );
     }
 
     case FieldType.RELATION: {

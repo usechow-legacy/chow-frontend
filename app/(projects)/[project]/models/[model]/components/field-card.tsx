@@ -3,6 +3,7 @@
 import { fieldData } from "@/lib/enums/field-type.enum";
 import AddField from "./add-field";
 import { Model } from "@/lib/entities/model.entity";
+import { Media } from "@/lib/entities/media.entity";
 
 export default function FieldCard({ models }: { models: Array<Model> }) {
   return (
