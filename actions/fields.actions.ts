@@ -7,7 +7,7 @@ import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl } from "@/lib/utils";
 
-export default async function addField({
+export async function addField({
   project,
   model,
   type,
@@ -80,6 +80,35 @@ export default async function addField({
     if (!response.ok) {
       console.log(body);
       throw new Error("Failed to add field");
+    }
+
+    return { success: true };
+  } catch (error) {
+    return { success: false, errors: [{ field: "root", message: "An error has occured, please try again" }] };
+  }
+}
+
+export async function deleteField(project: string, model: string, field: string): Promise<MutationResponse<"root">> {
+  try {
+    const session = await getSession();
+    if (!session) {
+      throw new Error();
+    }
+
+    const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+        project,
+      },
+    });
+
+    const body = await response.json();
+
+    if (!response.ok) {
+      console.log(body);
+      throw new Error("Failed to delete field");
     }
 
     return { success: true };

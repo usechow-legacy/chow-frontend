@@ -7,6 +7,7 @@ import { Field } from "@/lib/entities/field.entity";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
+import FieldSettings from "./field-settings";
 
 export default function RelationCombobox({
   form,
@@ -32,7 +33,9 @@ export default function RelationCombobox({
       name={current.physicalName}
       render={({ field }) => (
         <FormItem>
-          <FormLabel>{current.logicalName}</FormLabel>
+          <FieldSettings field={current}>
+            <FormLabel>{current.logicalName}</FormLabel>
+          </FieldSettings>
           <Select onValueChange={field.onChange}>
             <FormControl>
               <SelectTrigger>

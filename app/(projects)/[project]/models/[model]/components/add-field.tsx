@@ -1,6 +1,6 @@
 "use client";
 
-import addField from "@/actions/fields.actions";
+import { addField } from "@/actions/fields.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

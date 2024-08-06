@@ -19,6 +19,7 @@ import { CheckIcon, ImageIcon } from "@radix-ui/react-icons";
 import MediaCard from "../media/components/media-card";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import FieldSettings from "../models/[model]/components/field-settings";
 
 export default function SelectMedia({
   current,
@@ -49,7 +50,9 @@ export default function SelectMedia({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="w-full flex flex-col items-start space-y-2">
-        <Label>{current.logicalName}</Label>
+        <FieldSettings field={current}>
+          <Label>{current.logicalName}</Label>
+        </FieldSettings>
         <div className="w-full border border-gray-200 rounded-md text-sm py-2 flex flex-row items-start px-4 text-gray-500">
           <span>{selected.length === 0 ? "Select media" : `${selected.length} media selected`}</span>
         </div>
