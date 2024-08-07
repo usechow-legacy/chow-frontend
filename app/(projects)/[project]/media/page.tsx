@@ -1,8 +1,7 @@
 import { getMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CaretSortIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-icons";
-import EditMedia from "./components/edit-media";
+import { CaretSortIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
 import MediaCard from "./components/media-card";
 import AddMedia from "./components/add-media";
 

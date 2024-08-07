@@ -10,6 +10,34 @@ import { getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+export const getProject: (project: string) => Promise<ServiceResponse<Project>> = async (project) => {
+  try {
+    const session = await getSession();
+
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/projects/${project}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      cache: "no-store",
+      next: { tags: ["project"] },
+    });
+
+    const body = (await response.json()) as ProjectRaw;
+
+    return {
+      success: true,
+      data: ProjectEntity.fromJson(body),
+    };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
 export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async () => {
   const session = await getSession();
 
@@ -130,4 +158,39 @@ export const addProject: (
 
   revalidateTag("projects");
   redirect(`/${physicalName}/models`);
+};
+
+export const updateProject: (project: string, logicalName: string) => Promise<MutationResponse<"root">> = async (
+  project,
+  logicalName
+) => {
+  try {
+    const session = await getSession();
+
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/projects/${project}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      body: JSON.stringify({ logical_name: logicalName }),
+    });
+
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new Error("Failed to update project");
+    }
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
 };
