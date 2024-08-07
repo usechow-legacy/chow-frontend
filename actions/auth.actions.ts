@@ -51,11 +51,9 @@ export async function login({ email, password }: { email: string; password: stri
   }
 
   redirect("/");
-
-  return { success: true, data };
 }
 
 export async function logout(): Promise<void> {
   cookies().delete("session");
-  redirect("/");
+  redirect("/auth/login");
 }
