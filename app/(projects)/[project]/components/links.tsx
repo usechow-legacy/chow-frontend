@@ -5,9 +5,10 @@ import { FileTextIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import SettingsDropdown from "./settings-dropdown";
+import { Project } from "@/lib/entities/project.entity";
 
-export default function Links({ project }: { project: string }) {
+export default function Links({ projects, current }: { projects: Array<Project>; current: string }) {
   const pathname = usePathname();
 
   return (
@@ -18,31 +19,31 @@ export default function Links({ project }: { project: string }) {
         </Link>
 
         <div className="flex flex-col py-8 space-y-6">
-          <Link href={`/${project}/models`} passHref legacyBehavior>
+          <Link href={`/${current}/models`} passHref legacyBehavior>
             <Button
               variant="ghost"
               size="icon"
-              className={`size-8 ${pathname.includes(`/${project}/models`) && "bg-gray-50"}`}
+              className={`size-8 ${pathname.includes(`/${current}/models`) && "bg-gray-50"}`}
             >
               <StackIcon className="size-4" />
             </Button>
           </Link>
 
-          <Link href={`/${project}/pages`} passHref legacyBehavior>
+          <Link href={`/${current}/pages`} passHref legacyBehavior>
             <Button
               variant="ghost"
               size="icon"
-              className={`size-8 ${pathname === `/${project}/pages` && "bg-gray-50"}`}
+              className={`size-8 ${pathname === `/${current}/pages` && "bg-gray-50"}`}
             >
               <FileTextIcon className="size-4" />
             </Button>
           </Link>
 
-          <Link href={`/${project}/media`} passHref legacyBehavior>
+          <Link href={`/${current}/media`} passHref legacyBehavior>
             <Button
               variant="ghost"
               size="icon"
-              className={`size-8 ${pathname === `/${project}/media` && "bg-gray-50"}`}
+              className={`size-8 ${pathname === `/${current}/media` && "bg-gray-50"}`}
             >
               <ImageIcon className="size-4" />
             </Button>
@@ -51,17 +52,8 @@ export default function Links({ project }: { project: string }) {
       </div>
 
       <div>
-        <Link href={`/${project}/settings`} passHref legacyBehavior>
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`size-8 ${pathname === `/${project}/settings` && "bg-gray-50"}`}
-          >
-            <Avatar>
-              <AvatarImage src="" />
-              <AvatarFallback>JD</AvatarFallback>
-            </Avatar>
-          </Button>
+        <Link href={`/${current}/settings`} passHref legacyBehavior>
+          <SettingsDropdown pathname={pathname} projects={projects} current={current} />
         </Link>
       </div>
     </div>

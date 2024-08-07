@@ -1,0 +1,98 @@
+"use client";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Project } from "@/lib/entities/project.entity";
+import { cn } from "@/lib/utils";
+import { ExitIcon, GearIcon, PersonIcon } from "@radix-ui/react-icons";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+
+export default function SettingsDropdown({
+  pathname,
+  projects,
+  current,
+}: {
+  pathname: string;
+  projects: Array<Project>;
+  current: string;
+}) {
+  const router = useRouter();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className={`size-8 ${pathname === `/${current}/settings` && "bg-gray-50"}`}>
+          <Avatar>
+            <AvatarImage src="" />
+            <AvatarFallback>JD</AvatarFallback>
+          </Avatar>
+        </Button>
+      </DropdownMenuTrigger>
+
+      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900 font-medium">
+        <DropdownMenuLabel className="text-xs uppercase text-gray-500">SWITCH PROJECT</DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          className="flex flex-col space-y-2"
+          onValueChange={(value) => router.push(`/${value}/models`)}
+        >
+          {projects.map((project) => (
+            <DropdownMenuRadioItem
+              key={project.id}
+              value={project.physicalName}
+              className={cn(
+                "py-2 px-2 flex flex-row items-center space-x-3 cursor-pointer focus:text-gray-900 focus:bg-gray-50",
+                current === project.physicalName && "bg-gray-50"
+              )}
+            >
+              <div className="size-8 relative">
+                <Image src={project.logo.path} alt={`${project.logicalName} Logo`} fill className="object-contain" />
+              </div>
+
+              <div className="flex flex-col w-full">
+                <div className="flex flex-row items-center justify-between w-full">
+                  <h3>{project.logicalName}</h3>
+                  <div
+                    className={cn(
+                      "size-3 rounded-full border border-gray-300 transition-all",
+                      current === project.physicalName && "border-4 border-gray-900"
+                    )}
+                  />
+                </div>
+                <p className="text-xs text-gray-500">#{project.physicalName}</p>
+              </div>
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-xs uppercase text-gray-500">SETTINGS</DropdownMenuLabel>
+
+        <DropdownMenuItem className="flex flex-row space-x-3">
+          <GearIcon />
+          <span>Project Settings</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem className="flex flex-row space-x-3">
+          <PersonIcon />
+          <span>Account Settings</span>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem className="flex flex-row space-x-3">
+          <ExitIcon />
+          <span>Sign Out</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
