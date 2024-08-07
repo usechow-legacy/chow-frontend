@@ -1,9 +1,12 @@
+import FieldEntity, { Field, FieldRaw } from "./field.entity";
+
 export type ModelRaw = {
   id: number;
   logical_name: string;
   physical_name: string;
   description: string;
   section_id: number;
+  fields?: Array<FieldRaw> | null;
   created_at: string;
   updated_at: string;
 };
@@ -14,6 +17,7 @@ export type Model = {
   physicalName: string;
   description: string;
   sectionId: number;
+  fields?: Array<Field> | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -24,6 +28,7 @@ export default class ModelEntity {
   readonly physicalName: string;
   readonly description: string;
   readonly sectionId: number;
+  fields?: Array<Field> | null;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -33,6 +38,7 @@ export default class ModelEntity {
     this.physicalName = entity.physicalName;
     this.description = entity.description;
     this.sectionId = entity.sectionId;
+    this.fields = entity.fields;
     this.createdAt = new Date(entity.createdAt);
     this.updatedAt = new Date(entity.updatedAt);
   }
@@ -44,6 +50,7 @@ export default class ModelEntity {
       physicalName: entity.physical_name,
       description: entity.description,
       sectionId: entity.section_id,
+      fields: entity.fields?.map((field) => FieldEntity.fromJson(field)),
       createdAt: new Date(entity.created_at),
       updatedAt: new Date(entity.updated_at),
     };
@@ -56,6 +63,7 @@ export default class ModelEntity {
       physical_name: entity.physicalName,
       description: entity.description,
       section_id: entity.sectionId,
+      fields: entity.fields?.map((field) => FieldEntity.toJson(field)),
       created_at: entity.createdAt.toISOString(),
       updated_at: entity.updatedAt.toISOString(),
     };

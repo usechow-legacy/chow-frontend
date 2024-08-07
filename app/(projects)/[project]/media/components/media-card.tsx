@@ -1,21 +1,39 @@
+import { Separator } from "@/components/ui/separator";
 import { Media } from "@/lib/entities/media.entity";
+import { cn } from "@/lib/utils";
+import { DotsVerticalIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import { filesize } from "filesize";
+import Image from "next/image";
 
 // TODO: Add Dialog on click to view media info
-export default function MediaCard({ media }: { media: Media }) {
+export default function MediaCard({ media, className = "" }: { media: Media; className?: string }) {
   return (
-    <div className="relative flex flex-col transition-colors duration-200 border rounded-lg cursor-pointer group border-muted h-min overflow-clip hover:bg-gray-94">
-      <div className="flex flex-row items-center justify-center w-full bg-muted/50">
-        <img src={media.url} alt={media.description} className="object-contain w-full aspect-video" />
+    <div className="flex flex-col space-y-2">
+      <div
+        className={cn(
+          "border border-transparent relative w-full rounded-lg bg-gray-50 aspect-video transition-colors",
+          className,
+        )}
+      >
+        <Image src={media.url} alt={media.description} fill className="object-contain p-6" />
       </div>
 
-      <div className="flex flex-col p-4">
-        <p>{media.name}</p>
+      <div className="flex flex-col space-y-0.5">
+        <div className="flex flex-row items-center justify-between w-full">
+          <h2>{media.name}</h2>
 
-        <div className="flex flex-row items-center justify-between">
-          <p className="text-muted-foreground">{dayjs(media.createdAt).format("DD MMM YYYY")}</p>
-          <p className="text-muted-foreground">{filesize(parseInt(media.size))}</p>
+          <DotsVerticalIcon className="size-3" />
+        </div>
+
+        <div className="flex flex-row space-x-2 text-sm text-gray-500">
+          <p>{filesize(media.size)}</p>
+
+          <div className="py-1.5">
+            <Separator orientation="vertical" />
+          </div>
+
+          <p>{dayjs(media.createdAt).format("ddd DD, MMMM YYYY")}</p>
         </div>
       </div>
     </div>

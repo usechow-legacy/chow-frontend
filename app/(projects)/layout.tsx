@@ -6,10 +6,5 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: Readonly<React.ReactNode> }) {
-  return (
-    <div className="flex-1 flex flex-col h-full">
-      <Statusbar />
-      {children}
-    </div>
-  );
+  return <div className="flex-1 flex flex-col h-full">{children}</div>;
 }

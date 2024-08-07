@@ -10,6 +10,34 @@ import { getApiUrl } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+export const getProject: (project: string) => Promise<ServiceResponse<Project>> = async (project) => {
+  try {
+    const session = await getSession();
+
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/projects/${project}`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+      cache: "no-store",
+      next: { tags: ["project"] },
+    });
+
+    const body = (await response.json()) as ProjectRaw;
+
+    return {
+      success: true,
+      data: ProjectEntity.fromJson(body),
+    };
+  } catch (error) {
+    return { success: false, message: Errors.SERVER_ERROR };
+  }
+};
+
 export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async () => {
   const session = await getSession();
 
@@ -132,123 +160,37 @@ export const addProject: (
   redirect(`/${physicalName}/models`);
 };
 
-export const getProjectByPhysicalName: (physicalName: string) => Promise<ServiceResponse<Project>> = async (
-  physicalName: string
+export const updateProject: (project: string, logicalName: string) => Promise<MutationResponse<"root">> = async (
+  project,
+  logicalName
 ) => {
-  const session = await getSession();
-
-  if (!session) {
-    throw new Error("User not authenticated");
-  }
-
   try {
-    const response = await fetch(getApiUrl(`/projects/${physicalName}`), {
-      method: "GET",
+    const session = await getSession();
+
+    if (!session) {
+      throw new Error("User not authenticated");
+    }
+
+    const response = await fetch(getApiUrl(`/projects/${project}`), {
+      method: "PATCH",
       headers: {
+        "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
       },
+      body: JSON.stringify({ logical_name: logicalName }),
     });
 
-    const body = (await response.json()) as ProjectRaw;
+    const body = await response.json();
 
+    if (!response.ok) {
+      throw new Error("Failed to update project");
+    }
+
+    return { success: true };
+  } catch (error) {
     return {
-      success: true,
-      data: ProjectEntity.fromJson(body),
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
     };
-  } catch (error) {
-    return { success: false, message: Errors.SERVER_ERROR };
-  }
-};
-
-export const updateProject: (
-  projectPhysicalName: string,
-  projectLogicalName: string
-) => Promise<MutationResponse<"root" | "logicalName">> = async (
-  projectPhysicalName: string,
-  projectLogicalName: string
-) => {
-  const session = await getSession();
-
-  if (!session) {
-    throw new Error("User not authenticated");
-  }
-
-  try {
-    const response = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      body: JSON.stringify({
-        logical_name: projectLogicalName,
-      }),
-    });
-
-    if (response.status === 200) {
-      revalidateTag("settings");
-      return { success: true, data: undefined };
-    }
-
-    return { success: false, message: Errors.SERVER_ERROR };
-  } catch (error) {
-    return { success: false, message: Errors.SERVER_ERROR };
-  }
-};
-
-export const updateLogo: (
-  projectPhysicalName: string,
-  FormData: FormData
-) => Promise<MutationResponse<"root" | "logo">> = async (projectPhysicalName: string, formData: FormData) => {
-  const session = await getSession();
-
-  if (!session) {
-    throw new Error("User not authenticated");
-  }
-
-  try {
-    const presignedUrlResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}/logo`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-    });
-
-    const { filename, url } = await presignedUrlResponse.json();
-
-    if (!filename || !url) {
-      throw new Error("An error occurred while updating project logo, please try again");
-    }
-
-    const logo = formData.get("logo") as File;
-
-    const fileResponse = await fetch(url, {
-      method: "PUT",
-      body: logo,
-    });
-
-    if (!fileResponse || fileResponse.status !== 200) {
-      throw new Error("An error occurred while updating project logo, please try again");
-    }
-
-    const response = await fetch(getApiUrl(`/projects/${projectPhysicalName}/logo`), {
-      method: "PATCH",
-      body: JSON.stringify({
-        filename,
-      }),
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    if (response.status === 204) {
-      revalidateTag("settings");
-      return { success: true, data: undefined };
-    }
-
-    throw new Error("Unexpected error during logo update");
-  } catch (error) {
-    return { success: false, message: Errors.SERVER_ERROR };
   }
 };

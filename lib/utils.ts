@@ -1,4 +1,5 @@
 import { type ClassValue, clsx } from "clsx";
+import slugify from "slugify";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
@@ -7,4 +8,19 @@ export function cn(...inputs: ClassValue[]) {
 
 export function getApiUrl(path: string): string {
   return `${process.env.API_URL}/v1${path}`;
+}
+
+export function getValueSlug(value: string): string {
+  if (!value || value === "") {
+    return "";
+  }
+
+  return slugify(value.replaceAll(" ", "_").toLowerCase(), {
+    remove: /[^a-z0-9_]/g,
+    trim: true,
+  });
+}
+
+export function filterObjectUndefinedValues(input: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(input).filter(([k, v]) => v));
 }

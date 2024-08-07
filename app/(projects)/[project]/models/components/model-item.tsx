@@ -11,8 +11,8 @@ export default function ModelItem({ item }: { item: Model }) {
     <Link href={`/${params.project}/models/${item.physicalName}`}>
       <div
         className={twMerge(
-          "text-sm px-4 py-2 rounded transition-colors cursor-pointer w-full mt-1",
-          params.model === item.id.toString() ? "bg-zinc-100" : "hover:bg-zinc-100 hover:bg-opacity-50"
+          "text-sm px-3 py-2 rounded-lg transition-colors cursor-pointer w-full",
+          params.model === item.physicalName.toString() ? "bg-gray-50" : "hover:bg-gray-100 hover:bg-opacity-50"
         )}
       >
         {item.logicalName}

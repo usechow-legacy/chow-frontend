@@ -5,7 +5,7 @@ export type SectionRaw = {
   logical_name: string;
   physical_name: string;
   section_for: string;
-  content: Array<ModelRaw>;
+  content?: Array<ModelRaw>;
   created_at: string;
   updated_at: string;
 };
@@ -15,7 +15,7 @@ export type Section = {
   logicalName: string;
   physicalName: string;
   sectionFor: string;
-  content: Array<Model>;
+  content?: Array<Model>;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -25,7 +25,7 @@ export default class SectionEntity {
   readonly logicalName: string;
   readonly physicalName: string;
   readonly sectionFor: string;
-  readonly content: Array<Model>;
+  readonly content?: Array<Model>;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -45,7 +45,7 @@ export default class SectionEntity {
       logicalName: entity.logical_name,
       physicalName: entity.physical_name,
       sectionFor: entity.section_for,
-      content: entity.content.map((model) => ModelEntity.fromJson(model)),
+      content: entity.content?.map((model) => ModelEntity.fromJson(model)),
       createdAt: new Date(entity.created_at),
       updatedAt: new Date(entity.updated_at),
     };
@@ -57,7 +57,7 @@ export default class SectionEntity {
       logical_name: entity.logicalName,
       physical_name: entity.physicalName,
       section_for: entity.sectionFor,
-      content: entity.content.map((model) => ModelEntity.toJson(model)),
+      content: entity.content?.map((model) => ModelEntity.toJson(model)),
       created_at: entity.createdAt.toISOString(),
       updated_at: entity.updatedAt.toISOString(),
     };

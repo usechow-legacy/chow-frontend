@@ -1,30 +1,93 @@
-import { getProjectByPhysicalName } from "@/actions/projects.actions";
-import { getApiKeys } from "@/actions/settings.actions";
-import Heading from "@/components/ui/heading";
-import { Separator } from "@/components/ui/separator";
-import { ApiKey } from "@/lib/entities/api-key.entity";
-import { Project } from "@/lib/entities/project.entity";
-import { LogoSettings } from "./components/logo-settings";
-import { SettingsForm } from "./components/settings-form";
-import { ApiKeyTable } from "./components/api-key-table";
-import { columns } from "./components/api-key-columns";
+import { getProject } from "@/actions/projects.actions";
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import ProjectName from "./components/project-name";
+import { columns, Payment } from "./components/api-key/columns";
+import { DataTable } from "./components/api-key/table";
 
-export default async function Settings({ params }: { params: { project: string } }) {
-  const project = (await getProjectByPhysicalName(params.project)).data as Project;
-  const apiKeys = (await getApiKeys(project.physicalName)).data as Array<ApiKey>;
+async function getData(): Promise<Payment[]> {
+  // Fetch data from your API here.
+  return [
+    {
+      id: "728ed52f",
+      amount: 100,
+      status: "pending",
+      email: "m@example.com",
+    },
+    // ...
+  ];
+}
+
+export default async function Page({ params }: { params: { project: string } }) {
+  const project = await getProject(params.project);
+  const data = await getData();
+
+  if (!project || !project.success || !project.data) {
+    return <div>Error loading project.</div>;
+  }
 
   return (
-    <div className="flex flex-col items-center w-full h-full py-4">
-      <div className="w-[576px] space-y-8">
-        <Heading>Project Settings</Heading>
-        <LogoSettings project={project} />
-        <SettingsForm project={project} />
+    <div className="flex flex-col w-full h-full">
+      <div className="flex flex-row items-center justify-between p-4 border-b border-b-gray-200">
+        <div className="flex flex-row items-baseline space-x-1.5">
+          <h2 className="font-medium cursor-pointer select-none">Project Settings</h2>
+        </div>
 
-        <Separator />
+        <div className="flex flex-row space-x-2">
+          <Button size="sm">Upgrade</Button>
+        </div>
+      </div>
 
-        <div className="space-y-4">
-          <Heading>API Keys</Heading>
-          <ApiKeyTable columns={columns} data={apiKeys as unknown as Array<ApiKey>} />
+      {/* LOGO */}
+      <div className="w-full">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200">
+          <div className="">
+            <h2 className="font-medium">Project Logo</h2>
+            <p className="text-sm text-gray-700">Update or remove your projects logo.</p>
+          </div>
+
+          <div className="flex flex-col w-min space-y-2">
+            <div className="w-64 aspect-video relative bg-gray-50 rounded-lg">
+              <Image src={project.data.logo.path} alt={project.data.logicalName} fill className="object-contain p-4" />
+            </div>
+
+            <div className="flex flex-row items-center justify-end">
+              <Button variant="ghost" size="sm">
+                Remove
+              </Button>
+
+              <Button variant="ghost" size="sm" className="text-primary-600 hover:text-primary-600 hover:bg-primary-50">
+                Update
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* INFO */}
+      <div className="w-full">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200 items-center">
+          <div className="">
+            <h2 className="font-medium">Project Name</h2>
+            <p className="text-sm text-gray-700">Update the project display name.</p>
+          </div>
+
+          <div className="flex flex-col w-min">
+            <ProjectName name={project.data.logicalName} />
+            <p className="text-sm text-gray-700">#{project.data.physicalName}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* API KEYS */}
+      <div className="w-full">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200">
+          <div className="">
+            <h2 className="font-medium">API Keys</h2>
+            <p className="text-sm text-gray-700">Manage your project&apos;s API Keys.</p>
+          </div>
+
+          <DataTable columns={columns} data={data} />
         </div>
       </div>
     </div>

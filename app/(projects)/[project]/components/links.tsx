@@ -1,45 +1,58 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { GearIcon, GridIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
+import { Project } from "@/lib/entities/project.entity";
+import { FileTextIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import SettingsDropdown from "./settings-dropdown";
 
-export default function Links({ project }: { project: string }) {
+export default function Links({ projects, current }: { projects: Array<Project>; current: string }) {
   const pathname = usePathname();
 
   return (
-    <div className="h-full flex flex-col justify-between border-r border-muted px-4 py-6">
-      <div className="space-y-6 flex flex-col">
-        <Link href={`/${project}/models`} passHref legacyBehavior>
-          <Button
-            variant="ghost"
-            size="icon"
-            className={`${pathname.includes(`/${project}/models`) ? "bg-muted" : ""}`}
-          >
-            <GridIcon className="w-5 h-5" />
-          </Button>
+    <div className="flex flex-col justify-between h-full px-4 py-4 border-r border-200">
+      <div className="flex flex-col items-center justify-center">
+        <Link href="/" passHref legacyBehavior>
+          <Image src="/logo.jpg" alt="Project Cover" width={32} height={32} className="cursor-pointer" />
         </Link>
 
-        <Link href={`/${project}/pages`} passHref legacyBehavior>
-          <Button variant="ghost" size="icon" className={`${pathname === `/${project}/pages` ? "bg-muted" : ""}`}>
-            <StackIcon className="w-[22px] h-[22px]" />
-          </Button>
-        </Link>
+        <div className="flex flex-col py-8 space-y-6">
+          <Link href={`/${current}/models`} passHref legacyBehavior>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`size-8 ${pathname.includes(`/${current}/models`) && "bg-gray-50"}`}
+            >
+              <StackIcon className="size-4" />
+            </Button>
+          </Link>
 
-        <Link href={`/${project}/media`} passHref legacyBehavior>
-          <Button variant="ghost" size="icon" className={`${pathname === `/${project}/media` ? "bg-muted" : ""}`}>
-            <ImageIcon className="w-5 h-5" />
-          </Button>
-        </Link>
+          <Link href={`/${current}/pages`} passHref legacyBehavior>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`size-8 ${pathname === `/${current}/pages` && "bg-gray-50"}`}
+            >
+              <FileTextIcon className="size-4" />
+            </Button>
+          </Link>
+
+          <Link href={`/${current}/media`} passHref legacyBehavior>
+            <Button
+              variant="ghost"
+              size="icon"
+              className={`size-8 ${pathname === `/${current}/media` && "bg-gray-50"}`}
+            >
+              <ImageIcon className="size-4" />
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <div>
-        <Link href={`/${project}/settings`} passHref legacyBehavior>
-          <Button variant="ghost" size="icon" className={`${pathname === `/${project}/settings` ? "bg-muted" : ""}`}>
-            <GearIcon className="w-5 h-5" />
-          </Button>
-        </Link>
+        <SettingsDropdown pathname={pathname} projects={projects} current={current} />
       </div>
     </div>
   );
