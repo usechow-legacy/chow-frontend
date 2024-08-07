@@ -1,12 +1,12 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Project } from "@/lib/entities/project.entity";
 import { FileTextIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SettingsDropdown from "./settings-dropdown";
-import { Project } from "@/lib/entities/project.entity";
 
 export default function Links({ projects, current }: { projects: Array<Project>; current: string }) {
   const pathname = usePathname();
@@ -52,9 +52,7 @@ export default function Links({ projects, current }: { projects: Array<Project>;
       </div>
 
       <div>
-        <Link href={`/${current}/settings`} passHref legacyBehavior>
-          <SettingsDropdown pathname={pathname} projects={projects} current={current} />
-        </Link>
+        <SettingsDropdown pathname={pathname} projects={projects} current={current} />
       </div>
     </div>
   );

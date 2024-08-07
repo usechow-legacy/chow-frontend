@@ -16,6 +16,7 @@ import { Project } from "@/lib/entities/project.entity";
 import { cn } from "@/lib/utils";
 import { ExitIcon, GearIcon, PersonIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function SettingsDropdown({
@@ -40,7 +41,7 @@ export default function SettingsDropdown({
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900 font-medium">
+      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900">
         <DropdownMenuLabel className="text-xs uppercase text-gray-500">SWITCH PROJECT</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           className="flex flex-col space-y-2"
@@ -61,7 +62,7 @@ export default function SettingsDropdown({
 
               <div className="flex flex-col w-full">
                 <div className="flex flex-row items-center justify-between w-full">
-                  <h3>{project.logicalName}</h3>
+                  <h3 className="font-medium">{project.logicalName}</h3>
                   <div
                     className={cn(
                       "size-3 rounded-full border border-gray-300 transition-all",
@@ -78,20 +79,26 @@ export default function SettingsDropdown({
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs uppercase text-gray-500">SETTINGS</DropdownMenuLabel>
 
-        <DropdownMenuItem className="flex flex-row space-x-3">
-          <GearIcon />
-          <span>Project Settings</span>
-        </DropdownMenuItem>
+        <div className="flex flex-col space-y-1">
+          <Link href={`/${current}/settings`} passHref legacyBehavior>
+            <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer">
+              <GearIcon />
+              <span>Project Settings</span>
+            </DropdownMenuItem>
+          </Link>
 
-        <DropdownMenuItem className="flex flex-row space-x-3">
-          <PersonIcon />
-          <span>Account Settings</span>
-        </DropdownMenuItem>
+          <Link href="">
+            <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer">
+              <PersonIcon />
+              <span>Account Settings</span>
+            </DropdownMenuItem>
+          </Link>
 
-        <DropdownMenuItem className="flex flex-row space-x-3">
-          <ExitIcon />
-          <span>Sign Out</span>
-        </DropdownMenuItem>
+          <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer">
+            <ExitIcon />
+            <span>Sign Out</span>
+          </DropdownMenuItem>
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
   );
