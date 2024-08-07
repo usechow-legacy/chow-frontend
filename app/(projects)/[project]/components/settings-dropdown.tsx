@@ -1,5 +1,6 @@
 "use client";
 
+import { logout } from "@/actions/auth.actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -94,7 +95,7 @@ export default function SettingsDropdown({
             </DropdownMenuItem>
           </Link>
 
-          <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer">
+          <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer" onClick={() => logout()}>
             <ExitIcon />
             <span>Sign Out</span>
           </DropdownMenuItem>

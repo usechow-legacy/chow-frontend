@@ -50,7 +50,6 @@ export const getSession = async (): Promise<{
     return null;
   }
 
-  // TODO: refresh token
   if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
     const res = NextResponse.next();
     try {
