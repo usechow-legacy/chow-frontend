@@ -1,11 +1,26 @@
 import { getProject } from "@/actions/projects.actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import ProjectName from "./components/project-name";
+import { columns, Payment } from "./components/api-key/columns";
+import { DataTable } from "./components/api-key/table";
+
+async function getData(): Promise<Payment[]> {
+  // Fetch data from your API here.
+  return [
+    {
+      id: "728ed52f",
+      amount: 100,
+      status: "pending",
+      email: "m@example.com",
+    },
+    // ...
+  ];
+}
 
 export default async function Page({ params }: { params: { project: string } }) {
   const project = await getProject(params.project);
+  const data = await getData();
 
   if (!project || !project.success || !project.data) {
     return <div>Error loading project.</div>;
@@ -72,21 +87,7 @@ export default async function Page({ params }: { params: { project: string } }) 
             <p className="text-sm text-gray-700">Manage your project&apos;s API Keys.</p>
           </div>
 
-          <div className="flex flex-col w-min space-y-2">
-            <div className="w-64 aspect-video relative bg-gray-50 rounded-lg">
-              <Image src={project.data.logo.path} alt={project.data.logicalName} fill className="object-contain p-4" />
-            </div>
-
-            <div className="flex flex-row items-center justify-end">
-              <Button variant="ghost" size="sm">
-                Remove
-              </Button>
-
-              <Button variant="ghost" size="sm" className="text-primary-600 hover:text-primary-600 hover:bg-primary-50">
-                Update
-              </Button>
-            </div>
-          </div>
+          <DataTable columns={columns} data={data} />
         </div>
       </div>
     </div>
