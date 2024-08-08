@@ -12,6 +12,7 @@ const nextConfig = {
   eslint: {
     dirs: ["actions", "app", "components", "lib"],
   },
+  output: "standalone",
 };
 
 export default nextConfig;
