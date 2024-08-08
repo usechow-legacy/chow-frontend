@@ -1,29 +1,21 @@
 import { getProject } from "@/actions/projects.actions";
+import { getApiKeys } from "@/actions/settings.actions";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import ProjectName from "./components/project-name";
-import { columns, Payment } from "./components/api-key/columns";
+import { columns } from "./components/api-key/columns";
 import { DataTable } from "./components/api-key/table";
-
-async function getData(): Promise<Payment[]> {
-  // Fetch data from your API here.
-  return [
-    {
-      id: "728ed52f",
-      amount: 100,
-      status: "pending",
-      email: "m@example.com",
-    },
-    // ...
-  ];
-}
+import ProjectName from "./components/project-name";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const project = await getProject(params.project);
-  const data = await getData();
+  const apiKeys = await getApiKeys(params.project);
 
   if (!project || !project.success || !project.data) {
     return <div>Error loading project.</div>;
+  }
+
+  if (!apiKeys || !apiKeys.success || !apiKeys.data) {
+    return <div>Error loading keys.</div>;
   }
 
   return (
@@ -35,6 +27,21 @@ export default async function Page({ params }: { params: { project: string } }) 
 
         <div className="flex flex-row space-x-2">
           <Button size="sm">Upgrade</Button>
+        </div>
+      </div>
+
+      {/* INFO */}
+      <div className="w-full">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200 items-center">
+          <div className="">
+            <h2 className="font-medium">Project Name</h2>
+            <p className="text-sm text-gray-700">Update the project display name.</p>
+          </div>
+
+          <div className="flex flex-col w-min">
+            <ProjectName name={project.data.logicalName} />
+            <p className="text-sm text-gray-700">#{project.data.physicalName}</p>
+          </div>
         </div>
       </div>
 
@@ -64,21 +71,6 @@ export default async function Page({ params }: { params: { project: string } }) 
         </div>
       </div>
 
-      {/* INFO */}
-      <div className="w-full">
-        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200 items-center">
-          <div className="">
-            <h2 className="font-medium">Project Name</h2>
-            <p className="text-sm text-gray-700">Update the project display name.</p>
-          </div>
-
-          <div className="flex flex-col w-min">
-            <ProjectName name={project.data.logicalName} />
-            <p className="text-sm text-gray-700">#{project.data.physicalName}</p>
-          </div>
-        </div>
-      </div>
-
       {/* API KEYS */}
       <div className="w-full">
         <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200">
@@ -87,7 +79,7 @@ export default async function Page({ params }: { params: { project: string } }) 
             <p className="text-sm text-gray-700">Manage your project&apos;s API Keys.</p>
           </div>
 
-          <DataTable columns={columns} data={data} />
+          <DataTable columns={columns} data={apiKeys.data} />
         </div>
       </div>
     </div>

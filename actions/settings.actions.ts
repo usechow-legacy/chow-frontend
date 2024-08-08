@@ -8,9 +8,7 @@ import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl } from "@/lib/utils";
 import { revalidatePath, revalidateTag } from "next/cache";
 
-export const getApiKeys: (projectPhysicalName: string) => Promise<ServiceResponse<Array<ApiKey>>> = async (
-  projectPhysicalName: string
-) => {
+export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiKey>>> = async (project: string) => {
   const session = await getSession();
 
   if (!session) {
@@ -18,16 +16,20 @@ export const getApiKeys: (projectPhysicalName: string) => Promise<ServiceRespons
   }
 
   try {
-    const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}`), {
+    const response = await fetch(getApiUrl(`/settings/api-keys/${project}`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
       },
     });
 
-    const body = (await response.json()) as Array<ApiKeyRaw>;
+    const body = await response.json();
 
-    return { success: true, data: body.map(ApiKeyEntity.fromJson) };
+    if (!response.ok) {
+      throw new Error("Failed to fetch API keys");
+    }
+
+    return { success: true, data: (body as Array<ApiKeyRaw>).map(ApiKeyEntity.fromJson) };
   } catch {
     return { success: false, message: Errors.SERVER_ERROR };
   }
