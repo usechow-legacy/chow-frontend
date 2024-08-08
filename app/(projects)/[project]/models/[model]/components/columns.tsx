@@ -7,8 +7,8 @@ import { FieldType } from "@/lib/enums/field-type.enum";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import dayjs from "dayjs";
 
-export const getColumns: (fields: Array<Field>) => ColumnDef<unknown>[] = (fields) => {
-  const columns = fields.map((field) => ({
+export const getColumns: (fields: Array<Field>) => Array<ColumnDef<unknown>> = (fields) => {
+  const columns: Array<ColumnDef<unknown>> = fields.map((field) => ({
     accessorKey: field.physicalName,
     header: field.logicalName,
     cell: ({ row }: { row: Row<unknown> }) => getCellValue(row, field),
