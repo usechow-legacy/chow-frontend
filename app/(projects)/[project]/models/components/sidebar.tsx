@@ -41,8 +41,8 @@ export default async function Sidebar({ project }: { project: string }) {
               <DeleteSectionAlert id={section.id} />
             </div>
 
-            {section && section.content ? (
-              section.content.map((model) => <ModelItem key={model.physicalName} item={model} />)
+            {section && section.models ? (
+              section.models.map((model) => <ModelItem key={model.physicalName} item={model} />)
             ) : (
               <p className="text-xs text-gray-500 py-1 flex flex-col items-center justify-center w-full rounded font-medium">
                 Empty Section
