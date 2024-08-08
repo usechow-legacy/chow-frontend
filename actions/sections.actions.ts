@@ -16,11 +16,10 @@ export const getSections: (project: string) => Promise<ServiceResponse<Array<Sec
       throw new Error("User not authenticated");
     }
 
-    const response = await fetch(getApiUrl(`/sections`), {
+    const response = await fetch(getApiUrl(`/sections/${project}`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
       cache: "no-store",
       next: { tags: ["sections", "models"] },
@@ -88,15 +87,16 @@ export const updateSection: (
       throw new Error("User not authenticated");
     }
 
-    const response = await fetch(getApiUrl(`/sections/${id}`), {
+    const response = await fetch(getApiUrl(`/sections/${project}/${id}`), {
       method: "PATCH",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         "Content-Type": "application/json",
-        project,
       },
       body: JSON.stringify({ logical_name: name }),
     });
+
+    const body = await response.json();
 
     if (!response.ok) {
       throw new Error("Failed to update section");
@@ -119,13 +119,15 @@ export const deleteSection: (project: string, id: number) => Promise<MutationRes
       throw new Error("User not authenticated");
     }
 
-    const response = await fetch(getApiUrl(`/sections/${id}`), {
+    const response = await fetch(getApiUrl(`/sections/${project}/${id}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
     });
+
+    const body = await response.json();
+    console.log(body);
 
     if (!response.ok) {
       throw new Error("Failed to delete section");
