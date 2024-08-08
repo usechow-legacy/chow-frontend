@@ -103,7 +103,7 @@ export default async function Content({ model, project }: { model: Model; projec
           </SelectFieldType>
         </div>
 
-        <ContentForm model={model} media={media.data} />
+        <ContentForm project={project} model={model} media={media.data} />
       </SheetContent>
     </Sheet>
   );
