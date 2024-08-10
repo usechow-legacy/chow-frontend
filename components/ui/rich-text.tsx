@@ -31,7 +31,7 @@ export default function RichText({
     content,
     editorProps: {
       attributes: {
-        class: "min-h-32 p-4 text-sm",
+        class: "min-h-32 p-4 pt-2 text-sm focus:ring-0 focus:outline-none",
       },
     },
     onUpdate: ({ editor }) => {
@@ -40,7 +40,7 @@ export default function RichText({
   });
 
   return (
-    <div className="border border-gray-200 rounded-md">
+    <div className="border border-gray-200 rounded-md focus-within:border-gray-900 transition-colors">
       <ToolBar editor={editor} />
       <EditorContent editor={editor} />
     </div>

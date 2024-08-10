@@ -20,7 +20,7 @@ export default function ToolBar({ editor }: { editor: Editor | null }) {
   }
 
   return (
-    <div className="border-b border-b-gray-200 flex flex-row space-x-2 p-1 rounded-md">
+    <div className="flex flex-row space-x-2 p-1 rounded-md">
       <Select>
         <SelectTrigger className="h-8 w-[120px] flex flex-row space-x-1.5 items-center border-none shadow-none hover:bg-gray-50">
           <SelectValue placeholder="Text" className="text-xs" />
