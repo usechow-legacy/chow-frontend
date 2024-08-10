@@ -1,19 +1,19 @@
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import RichText from "@/components/ui/rich-text";
 import { Field } from "@/lib/entities/field.entity";
-import { FieldType } from "@/lib/enums/field-type.enum";
-import { UseFormReturn } from "react-hook-form";
-import RelationCombobox from "./relation-combobox";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import { CalendarIcon } from "@radix-ui/react-icons";
-import { Calendar } from "@/components/ui/calendar";
-import SelectMedia from "../../../components/select-media";
 import { Media } from "@/lib/entities/media.entity";
+import { FieldType } from "@/lib/enums/field-type.enum";
+import { cn } from "@/lib/utils";
+import { CalendarIcon } from "@radix-ui/react-icons";
+import { format } from "date-fns";
+import { UseFormReturn } from "react-hook-form";
+import SelectMedia from "../../../components/select-media";
 import FieldSettings from "./field-settings";
+import RelationCombobox from "./relation-combobox";
 
 export default function FieldInput({
   form,
@@ -52,7 +52,7 @@ export default function FieldInput({
           control={form.control}
           name={current.physicalName}
           render={({ field }) => (
-            <FormItem>
+            <FormItem className="col-span-2">
               <FieldSettings field={current}>
                 <FormLabel>{current.logicalName}</FormLabel>
               </FieldSettings>
