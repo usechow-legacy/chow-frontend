@@ -7,6 +7,14 @@ import Underline from "@tiptap/extension-underline";
 import TextAlign from "@tiptap/extension-text-align";
 import ToolBar from "./toolbar";
 
+type Levels = 1 | 2 | 3;
+
+const classes: Record<Levels, string> = {
+  1: "text-4xl",
+  2: "text-3xl",
+  3: "text-2xl",
+};
+
 export default function RichText({
   content,
   onChange,
@@ -18,7 +26,11 @@ export default function RichText({
 }) {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({
+        heading: {
+          levels: [1, 2, 3],
+        },
+      }),
       Placeholder.configure({
         placeholder,
         emptyEditorClass: "is-editor-empty",
@@ -31,7 +43,7 @@ export default function RichText({
     content,
     editorProps: {
       attributes: {
-        class: "min-h-32 p-4 pt-2 text-sm focus:ring-0 focus:outline-none",
+        class: "min-h-32 p-4 pt-2 text-sm focus:ring-0 focus:outline-none rich-text",
       },
     },
     onUpdate: ({ editor }) => {
