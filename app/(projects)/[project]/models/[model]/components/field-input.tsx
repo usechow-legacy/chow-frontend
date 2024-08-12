@@ -3,7 +3,7 @@ import { Input } from "@/components/ui/input";
 import RichText from "@/components/ui/rich-text";
 import { Field } from "@/lib/entities/field.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
-import { UseFormReturn } from "react-hook-form";
+import { Form, UseFormReturn } from "react-hook-form";
 import RelationCombobox from "./relation-combobox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,7 @@ import { Calendar } from "@/components/ui/calendar";
 import SelectMedia from "../../../components/select-media";
 import { Media } from "@/lib/entities/media.entity";
 import FieldSettings from "./field-settings";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function FieldInput({
   form,
@@ -132,7 +133,19 @@ export default function FieldInput({
     }
 
     case FieldType.BOOLEAN: {
-      return <div>To be implemented</div>;
+      return (
+        <FormField
+          control={form.control}
+          name={current.physicalName}
+          render={({ field }) => (
+            <FormItem>
+              <Checkbox {...field} checked={field.value as any} onCheckedChange={field.onChange} />
+              <FormLabel>{current.logicalName}</FormLabel>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      );
     }
 
     case FieldType.DATE: {
