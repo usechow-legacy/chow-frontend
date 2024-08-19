@@ -54,7 +54,7 @@ export async function login({ email, password }: { email: string; password: stri
 
     setSession(data.access_token, data.refresh_token);
   } catch (error) {
-    logger.error({ context: "auth.actions, login", data: { error } }, "Failed to login");
+    logger.error({ context: "auth.actions, login", data: { error: JSON.stringify(error) } }, "Failed to login");
     return {
       success: false,
       message: Errors.SERVER_ERROR,
