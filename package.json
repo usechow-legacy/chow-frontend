@@ -1,6 +1,6 @@
 {
   "name": "chow-frontend",
-  "version": "0.7.4-3",
+  "version": "0.7.4",
   "private": true,
   "scripts": {
     "dev": "doppler run --command=\"next dev --turbo\"",
