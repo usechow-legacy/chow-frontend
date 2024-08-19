@@ -1,6 +1,7 @@
 "use server";
 
 import { Errors } from "@/lib/enums/errors.enum";
+import { logger } from "@/lib/logger";
 import { setSession } from "@/lib/session";
 import { getApiUrl } from "@/lib/utils";
 import { cookies } from "next/headers";
@@ -12,37 +13,48 @@ export async function login({ email, password }: { email: string; password: stri
   data?: { accessToken: string; refreshToken: string };
   errors?: { root: string };
 }> {
-  const response = await fetch(getApiUrl("/auth/login"), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email, password }),
-  });
-
-  const data = await response.json();
-
-  if (response.status === 401) {
-    return {
-      success: false,
-      message: Errors.WRONG_CREDENTIALS,
-      errors: {
-        root: "Incorrect email or password.",
-      },
-    };
-  }
-
-  if (!response.ok) {
-    return {
-      success: false,
-      message: Errors.SERVER_ERROR,
-      errors: { root: "An error has occured, try again later." },
-    };
-  }
-
   try {
+    logger.info({ context: "auth.actions, login" }, "Logging action");
+
+    const response = await fetch(getApiUrl("/auth/login"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await response.json();
+
+    if (response.status === 401) {
+      logger.info(
+        { context: "auth.actions, login", data: { status: response.status, body: data } },
+        "Invalid credentials"
+      );
+      return {
+        success: false,
+        message: Errors.WRONG_CREDENTIALS,
+        errors: {
+          root: "Incorrect email or password.",
+        },
+      };
+    }
+
+    if (!response.ok) {
+      logger.error(
+        { context: "auth.actions, login", data: { status: response.status, body: data } },
+        "Failed to login"
+      );
+      return {
+        success: false,
+        message: Errors.SERVER_ERROR,
+        errors: { root: "An error has occured, try again later." },
+      };
+    }
+
     setSession(data.access_token, data.refresh_token);
   } catch (error) {
+    logger.error({ context: "auth.actions, login", data: { error } }, "Failed to login");
     return {
       success: false,
       message: Errors.SERVER_ERROR,
@@ -54,6 +66,7 @@ export async function login({ email, password }: { email: string; password: stri
 }
 
 export async function logout(): Promise<void> {
+  logger.info({ context: "auth.actions, logout" }, "Logging out");
   cookies().delete("session");
   redirect("/auth/login");
 }
