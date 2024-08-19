@@ -40,7 +40,6 @@ const formSchema = z.object({
     .string({
       message: "Description must be a valid string.",
     })
-    .min(1, "Description must be at least 1 character long.")
     .max(255, "Description must be at most 255 characters long."),
 });
 

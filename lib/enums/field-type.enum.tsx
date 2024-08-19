@@ -1,5 +1,6 @@
 import {
   CalendarIcon,
+  CheckboxIcon,
   EnvelopeOpenIcon,
   FontRomanIcon,
   ImageIcon,
@@ -60,5 +61,10 @@ export const fieldData: {
     id: FieldType.RELATION,
     label: "Relation",
     getIcon: (className) => <WidthIcon className={className} />,
+  },
+  [FieldType.BOOLEAN]: {
+    id: FieldType.BOOLEAN,
+    label: "Boolean",
+    getIcon: (className) => <CheckboxIcon className={className} />,
   },
 };

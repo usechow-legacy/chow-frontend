@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -132,7 +133,19 @@ export default function FieldInput({
     }
 
     case FieldType.BOOLEAN: {
-      return <div>To be implemented</div>;
+      return (
+        <FormField
+          control={form.control}
+          name={current.physicalName}
+          render={({ field }) => (
+            <FormItem>
+              <Checkbox {...field} checked={field.value as any} onCheckedChange={field.onChange} />
+              <FormLabel>{current.logicalName}</FormLabel>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      );
     }
 
     case FieldType.DATE: {
