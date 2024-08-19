@@ -3,9 +3,10 @@
 import ModelEntity from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
+import { logger } from "@/lib/logger";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
-import { getApiUrl } from "@/lib/utils";
+import { getApiUrl, getErrorData } from "@/lib/utils";
 
 export async function addField({
   project,
@@ -36,9 +37,6 @@ export async function addField({
 }): Promise<MutationResponse<"root">> {
   try {
     const session = await getSession();
-    if (!session) {
-      throw new Error("User not authenticated");
-    }
 
     const modelResponse = await fetch(getApiUrl(`/models/${model}`), {
       headers: {
@@ -52,6 +50,27 @@ export async function addField({
     }
 
     const modelBody = ModelEntity.fromJson(await modelResponse.json());
+
+    logger.info(
+      {
+        context: "fields.actions, addField",
+        data: {
+          project,
+          model,
+          type,
+          logicalName,
+          physicalName,
+          description,
+          placeholder,
+          isDecimal,
+          isMultiple,
+          destinationModel,
+          displayField,
+          relationType,
+        },
+      },
+      "Adding field"
+    );
 
     const response = await fetch(getApiUrl("/models/fields"), {
       method: "POST",
@@ -78,12 +97,17 @@ export async function addField({
     const body = await response.json();
 
     if (!response.ok) {
-      console.log(body);
+      logger.error(
+        { context: "fields.actions, addField", data: { status: response.status, body } },
+        "Failed to add field"
+      );
       throw new Error("Failed to add field");
     }
 
+    logger.info({ context: "fields.actions, addField", data: { body } }, "Field added successfully");
     return { success: true };
   } catch (error) {
+    logger.error({ context: "fields.actions, addField", error: getErrorData(error) }, "Error adding field");
     return { success: false, errors: [{ field: "root", message: "An error has occured, please try again" }] };
   }
 }
@@ -91,10 +115,14 @@ export async function addField({
 export async function deleteField(project: string, model: string, field: string): Promise<MutationResponse<"root">> {
   try {
     const session = await getSession();
-    if (!session) {
-      throw new Error();
-    }
 
+    logger.info(
+      {
+        context: "fields.actions, deleteField",
+        data: { project, model, field },
+      },
+      "Deleting field"
+    );
     const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
       method: "DELETE",
       headers: {
@@ -107,12 +135,17 @@ export async function deleteField(project: string, model: string, field: string)
     const body = await response.json();
 
     if (!response.ok) {
-      console.log(body);
+      logger.error(
+        { context: "fields.actions, deleteField", data: { status: response.status, body } },
+        "Failed to delete field"
+      );
       throw new Error("Failed to delete field");
     }
 
+    logger.info({ context: "fields.actions, deleteField", data: { body } }, "Field deleted successfully");
     return { success: true };
   } catch (error) {
+    logger.error({ context: "fields.actions, deleteField", error: getErrorData(error) }, "Error deleting field");
     return { success: false, errors: [{ field: "root", message: "An error has occured, please try again" }] };
   }
 }
