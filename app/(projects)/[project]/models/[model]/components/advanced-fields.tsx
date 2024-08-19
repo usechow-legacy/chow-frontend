@@ -33,7 +33,8 @@ export default function AdvancedFields({
     case FieldType.RICH_TEXT:
     case FieldType.EMAIL:
     case FieldType.HIDDEN_TEXT:
-    case FieldType.DATE: {
+    case FieldType.DATE:
+    case FieldType.BOOLEAN: {
       return (
         <FormField
           control={form.control}

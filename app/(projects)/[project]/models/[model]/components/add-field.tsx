@@ -21,12 +21,13 @@ import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import AdvancedFields from "./advanced-fields";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { Model } from "@/lib/entities/model.entity";
+import slugify from "slugify";
 
 const formSchema = z.object({
   logicalName: z
@@ -103,6 +104,15 @@ export default function AddField({
 
     setPending(false);
   }
+
+  const logicalName = form.watch("logicalName");
+
+  useEffect(() => {
+    if (logicalName) {
+      form.setValue("physicalName", getValueSlug(logicalName));
+      form.trigger("physicalName");
+    }
+  }, [form, logicalName]);
 
   return (
     <Dialog>
