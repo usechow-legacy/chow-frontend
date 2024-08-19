@@ -85,23 +85,43 @@ export async function signup({
   lastname: string;
   code: string;
 }): Promise<MutationResponse<"root" | "email" | "password" | "firstname" | "lastname" | "code">> {
-  const response = await fetch(getApiUrl("/auth/signup"), {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ email, password, firstname, lastname, code }),
-  });
+  try {
+    logger.info({ context: "auth.actions, signup" }, "Signing up action");
+    const response = await fetch(getApiUrl("/auth/signup"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, password, firstname, lastname, code }),
+    });
 
-  if (response.status !== 204) {
     const data = await response.json();
+    if (response.status !== 204) {
+      logger.error(
+        { context: "auth.actions, signup", data: { status: response.status, body: data } },
+        "Failed to signup"
+      );
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    logger.info({ context: "auth.actions, signup", data: { body: data } }, "User signed up successfully");
+    redirect("/auth/login");
+  } catch (error) {
+    logger.error(
+      {
+        context: "auth.actions, signup",
+        error: getErrorData(error),
+      },
+      "Failed to signup"
+    );
     return {
       success: false,
-      errors: data.errors,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
     };
   }
-
-  redirect("/auth/login");
 }
 
 export async function logout(): Promise<void> {
