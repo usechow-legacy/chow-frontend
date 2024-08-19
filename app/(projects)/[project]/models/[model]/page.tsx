@@ -19,6 +19,7 @@ import Content from "./components/content";
 import { DataTable } from "./components/data-table";
 import DeleteModelAlert from "./components/delete-model-alert";
 import Editor from "./components/editor";
+import EditModel from "./components/edit-model";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const sections = await getSections(project);
@@ -65,9 +66,11 @@ export default async function Page({ params: { project, model } }: { params: { p
           </div>
 
           <div className="flex flex-row space-x-2">
-            <Editor action={Action.UPDATE_MODEL} sections={sections.data} model={body.data}>
+            {/* <Editor action={Action.UPDATE_MODEL} sections={sections.data} model={body.data}>
               <DeleteModelAlert />
-            </Editor>
+            </Editor> */}
+            <EditModel />
+
             <Content model={body.data} project={project} />
           </div>
         </div>
