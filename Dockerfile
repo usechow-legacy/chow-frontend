@@ -50,4 +50,5 @@ EXPOSE 3000
 
 ENV PORT=3000
 
+ENTRYPOINT ["doppler", "run", "--"]
 CMD ["node", "server.js"]
