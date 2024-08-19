@@ -118,6 +118,7 @@ export const addProject: (
 
   try {
     const session = await getSession();
+
     logger.info(
       {
         context: "projects.actions, addProject",
