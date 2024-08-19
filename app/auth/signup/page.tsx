@@ -10,6 +10,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import { z } from "zod";
 import { Separator } from "@/components/ui/separator";
+import { signup } from "@/actions/auth.actions";
 
 const formSchema = z.object({
   code: z.string().length(6),
@@ -28,24 +29,23 @@ export default function Signup() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values);
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    const response = await signup({
+      email: values.email,
+      password: values.password,
+      firstname: values.firstname,
+      lastname: values.lastname,
+      code: values.code,
+    });
+    console.log(response);
   }
 
   return (
-    <div className="flex flex-row items-center justify-center w-full h-screen">
-      <Card className="w-full max-w-md">
+    <div className="flex flex-row items-center justify-center w-full h-screen gap-x-2">
+      <Card className="w-full max-w-md p-2">
         <CardHeader>
           <CardTitle className="text-2xl font-medium">Sign Up</CardTitle>
-          <CardDescription className="w-4/5">
-            Chow is currently in closed beta, sign up with your invite code. To get early access{" "}
-            <Link href={"https://usechow.com"} className="underline transition-colors hover:text-black">
-              click here
-            </Link>
-            .
-          </CardDescription>
+          <CardDescription className="w-4/5 font-normal">Hello! Please create an account to continue.</CardDescription>
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
@@ -55,10 +55,10 @@ export default function Signup() {
                 name="code"
                 render={({ field }) => (
                   <FormItem className="">
-                    <FormLabel>invite Code</FormLabel>
+                    <FormLabel>Invite Code</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="6 digit code"
+                        placeholder="000000"
                         type="text"
                         {...field}
                         onChange={(event) => {
@@ -71,14 +71,10 @@ export default function Signup() {
                         }}
                       />
                     </FormControl>
-
-                    <FormDescription>Please enter your invite code.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-
-              <Separator />
 
               <div className="flex flex-row space-x-2">
                 <FormField
