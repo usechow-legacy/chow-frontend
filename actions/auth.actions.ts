@@ -3,7 +3,7 @@
 import { Errors } from "@/lib/enums/errors.enum";
 import { logger } from "@/lib/logger";
 import { setSession } from "@/lib/session";
-import { getApiUrl } from "@/lib/utils";
+import { getApiUrl, getErrorData } from "@/lib/utils";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
@@ -54,7 +54,14 @@ export async function login({ email, password }: { email: string; password: stri
 
     setSession(data.access_token, data.refresh_token);
   } catch (error) {
-    logger.error({ context: "auth.actions, login", data: { error: JSON.stringify(error) } }, "Failed to login");
+    console.log(typeof error);
+    logger.error(
+      {
+        context: "auth.actions, login",
+        error: getErrorData(error),
+      },
+      "Failed to login"
+    );
     return {
       success: false,
       message: Errors.SERVER_ERROR,
