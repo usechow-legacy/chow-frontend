@@ -12,10 +12,16 @@ export type JWTPayload = {
   exp: number;
 };
 
-export const decodeJWT = (token: string): JWTPayload | null => {
+export const decodeJWT = (token: string): JWTPayload => {
   try {
-    const payload = jwtDecode<JWTPayload>(token);
-    return { ...payload, id: (payload as any).sub };
+    logger.info({ context: "session.ts, decodeJWT", data: { token } }, "Decoding JWT payload");
+
+    const data = jwtDecode<JWTPayload>(token);
+    const payload = { ...data, id: (data as any).sub };
+
+    logger.info({ context: "session.ts, decodeJWT", data: { payload } }, "Decoded JWT payload");
+
+    return payload;
   } catch (error) {
     logger.error({ context: "session.ts, decodeJWT", data: { token } }, "Invalid JWT token");
     throw new Error("Invalid JWT token");
@@ -23,16 +29,20 @@ export const decodeJWT = (token: string): JWTPayload | null => {
 };
 
 export const setSession = (accessToken: string, refreshToken: string) => {
-  const payload = decodeJWT(refreshToken);
+  try {
+    logger.info({ context: "session.ts, setSession", data: { accessToken, refreshToken } }, "Setting session");
+    const payload = decodeJWT(refreshToken);
 
-  if (!payload) {
-    throw new Error("Invalid JWT token");
+    cookies().set("session", JSON.stringify({ access_token: accessToken, refresh_token: refreshToken }), {
+      expires: new Date(payload.exp * 1000),
+      httpOnly: true,
+    });
+
+    logger.info({ context: "session.ts, setSession", data: { user: payload } }, "Session set");
+  } catch (error) {
+    logger.error({ context: "session.ts, setSession", data: { error } }, "Failed to set session");
+    throw new Error("Failed to set session");
   }
-
-  cookies().set("session", JSON.stringify({ access_token: accessToken, refresh_token: refreshToken }), {
-    expires: new Date(payload.exp * 1000),
-    httpOnly: true,
-  });
 };
 
 export const getSession = async (): Promise<{
@@ -43,18 +53,21 @@ export const getSession = async (): Promise<{
     const session = cookies().get("session")?.value;
 
     if (!session) {
+      logger.warn({ context: "session.ts, getSession", data: {} }, "No session found");
       throw new Error("No session found");
     }
 
     const parsedSession = JSON.parse(session);
     const payload = decodeJWT(parsedSession.access_token);
 
-    if (!payload) {
-      logger.error({ context: "session.ts, getSession", data: { payload } }, "Invalid JWT token");
-      throw new Error("Invalid JWT token");
-    }
-
     if (!parsedSession.refresh_token || isExpired(parsedSession.refresh_token)) {
+      logger.info(
+        {
+          context: "session.ts, getSession",
+          data: { refreshToken: parsedSession.refresh_token, accessToken: parsedSession.access_token },
+        },
+        "Session expired"
+      );
       const res = NextResponse.next();
       res.cookies.delete("session");
       throw new Error("Session expired");
@@ -63,6 +76,13 @@ export const getSession = async (): Promise<{
     if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
       const res = NextResponse.next();
       try {
+        logger.info(
+          {
+            context: "session.ts, getSession",
+            data: { refreshToken: parsedSession.refresh_token, accessToken: parsedSession.access_token },
+          },
+          "Refreshing session"
+        );
         const response = await fetch(getApiUrl("/auth/refresh"), {
           method: "POST",
           headers: {
@@ -70,10 +90,28 @@ export const getSession = async (): Promise<{
           },
         });
         const data = await response.json();
-        const payload = decodeJWT(data.refresh_token);
-        if (!payload) {
-          throw new Error("Invalid JWT token");
+
+        if (!response.ok) {
+          logger.error(
+            {
+              context: "session.ts, getSession",
+              data: { status: response.status, body: data },
+            },
+            "Failed to refresh session"
+          );
+          throw new Error("Failed to refresh session");
         }
+
+        const payload = decodeJWT(data.refresh_token);
+
+        logger.info(
+          {
+            context: "session.ts, getSession",
+            data: { user: payload.id },
+          },
+          "Refreshed session"
+        );
+
         res.cookies.set({
           name: "session",
           value: JSON.stringify({
@@ -86,6 +124,13 @@ export const getSession = async (): Promise<{
 
         return { accessToken: data.access_token, user: payload };
       } catch (error) {
+        logger.error(
+          {
+            context: "session.ts, getSession",
+            data: { error },
+          },
+          "Failed to refresh session"
+        );
         res.cookies.delete("session");
         throw new Error("Failed to refresh session");
       }
