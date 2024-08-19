@@ -42,10 +42,10 @@ export default function SettingsDropdown({
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900">
-        <DropdownMenuLabel className="text-xs uppercase text-gray-500">SWITCH PROJECT</DropdownMenuLabel>
+      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900 ">
+        <DropdownMenuLabel className="text-xs text-gray-500 uppercase">SWITCH PROJECT</DropdownMenuLabel>
         <DropdownMenuRadioGroup
-          className="flex flex-col space-y-2"
+          className="flex flex-col space-y-2 overflow-scroll max-h-80 no-scrollbar"
           onValueChange={(value) => router.push(`/${value}/models`)}
         >
           {projects.map((project) => (
@@ -57,8 +57,12 @@ export default function SettingsDropdown({
                 current === project.physicalName && "bg-gray-50"
               )}
             >
-              <div className="size-8 relative">
-                <Image src={project.logo.path} alt={`${project.logicalName} Logo`} fill className="object-contain" />
+              <div className="relative flex items-center justify-center size-8 bg-gray-50">
+                {project.logo ? (
+                  <Image src={project.logo.path} alt={`${project.logicalName} Logo`} fill className="object-contain" />
+                ) : (
+                  <span>{project.logicalName.charAt(0).toUpperCase()}</span>
+                )}
               </div>
 
               <div className="flex flex-col w-full">
@@ -78,7 +82,7 @@ export default function SettingsDropdown({
         </DropdownMenuRadioGroup>
 
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-xs uppercase text-gray-500">SETTINGS</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-gray-500 uppercase">SETTINGS</DropdownMenuLabel>
 
         <div className="flex flex-col space-y-1">
           <Link href={`/${current}/settings`} passHref legacyBehavior>
