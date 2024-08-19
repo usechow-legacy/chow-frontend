@@ -7,7 +7,7 @@ import { logger } from "@/lib/logger";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
-import { getApiUrl } from "@/lib/utils";
+import { getApiUrl, getErrorData } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -41,7 +41,10 @@ export const getProject: (project: string) => Promise<ServiceResponse<Project>> 
       data: ProjectEntity.fromJson(body),
     };
   } catch (error) {
-    logger.error({ context: "projects.actions, getProject", data: { project, error } }, "Failed to fetch project");
+    logger.error(
+      { context: "projects.actions, getProject", data: { project }, error: getErrorData(error) },
+      "Failed to fetch project"
+    );
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
@@ -72,7 +75,7 @@ export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async
       data: (body as Array<ProjectRaw>).map(ProjectEntity.fromJson),
     };
   } catch (error) {
-    logger.error({ context: "projects.actions, getProjects", data: { error } }, "Failed to fetch projects");
+    logger.error({ context: "projects.actions, getProjects", error: getErrorData(error) }, "Failed to fetch projects");
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
@@ -101,7 +104,7 @@ export const getPlans: () => Promise<ServiceResponse<Array<Plan>>> = async () =>
       data: body.map(PlanEntity.fromJson),
     };
   } catch (error) {
-    logger.error({ context: "projects.actions, getPlans", data: { error } }, "Failed to fetch plans");
+    logger.error({ context: "projects.actions, getPlans", error: getErrorData(error) }, "Failed to fetch plans");
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
@@ -202,7 +205,7 @@ export const addProject: (
     revalidateTag("projects");
     redirect(`/${physicalName}/models`);
   } catch (error) {
-    logger.error({ context: "projects.actions, addProject", data: { error } }, "Failed to add project");
+    logger.error({ context: "projects.actions, addProject", error: getErrorData(error) }, "Failed to add project");
 
     return {
       success: false,
@@ -249,7 +252,10 @@ export const updateProject: (project: string, logicalName: string) => Promise<Mu
     );
     return { success: true };
   } catch (error) {
-    logger.error({ context: "projects.actions, updateProject", data: { error } }, "Failed to update project");
+    logger.error(
+      { context: "projects.actions, updateProject", error: getErrorData(error) },
+      "Failed to update project"
+    );
     return {
       success: false,
       errors: [{ field: "root", message: "An error has occurred, try again later." }],

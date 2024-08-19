@@ -1,7 +1,7 @@
 import { jwtDecode } from "jwt-decode";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getApiUrl } from "./utils";
+import { getApiUrl, getErrorData } from "./utils";
 import { logger } from "./logger";
 
 export type JWTPayload = {
@@ -40,7 +40,7 @@ export const setSession = (accessToken: string, refreshToken: string) => {
 
     logger.debug({ context: "session.ts, setSession", data: { user: payload } }, "Session set");
   } catch (error) {
-    logger.error({ context: "session.ts, setSession", data: { error } }, "Failed to set session");
+    logger.error({ context: "session.ts, setSession", error: getErrorData(error) }, "Failed to set session");
     throw new Error("Failed to set session");
   }
 };
@@ -141,7 +141,7 @@ export const getSession = async (): Promise<{
       user: payload,
     };
   } catch (error) {
-    logger.error({ context: "session.ts, getSession", data: { error } }, "Error getting session");
+    logger.error({ context: "session.ts, getSession", error: getErrorData(error) }, "Error getting session");
     throw new Error("Error getting session");
   }
 };
