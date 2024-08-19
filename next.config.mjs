@@ -13,6 +13,9 @@ const nextConfig = {
     dirs: ["actions", "app", "components", "lib"],
   },
   output: "standalone",
+  experimental: {
+    serverComponentsExternalPackages: ["pino", "pino-pretty"],
+  },
 };
 
 export default nextConfig;
