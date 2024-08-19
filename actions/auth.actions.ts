@@ -12,6 +12,7 @@ export async function login({ email, password }: { email: string; password: stri
   data?: { accessToken: string; refreshToken: string };
   errors?: { root: string };
 }> {
+  console.log(process.env.NODE_ENV, process.env.API_URL, getApiUrl("/auth/login"));
   const response = await fetch(getApiUrl("/auth/login"), {
     method: "POST",
     headers: {

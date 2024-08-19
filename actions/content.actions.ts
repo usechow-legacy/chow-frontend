@@ -106,6 +106,7 @@ export async function addContent(
     });
 
     const apiKey = (await projResponse.json()).api_key;
+    console.log(values);
 
     const response = await fetch(getApiUrl(`/content/${model}`), {
       method: "POST",
@@ -121,6 +122,7 @@ export async function addContent(
     const body = await response.json();
 
     if (!response.ok) {
+      console.log(body);
       throw new Error("Failed to fetch relation content");
     }
 

@@ -1,9 +1,6 @@
-import { Toggle } from "@/components/ui/toggle";
-import { Editor } from "@tiptap/react";
 import { Separator } from "@/components/ui/separator";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Toggle } from "@/components/ui/toggle";
 import {
-  ChevronDownIcon,
   FontBoldIcon,
   FontItalicIcon,
   StrikethroughIcon,
@@ -13,6 +10,8 @@ import {
   TextAlignRightIcon,
   UnderlineIcon,
 } from "@radix-ui/react-icons";
+import { Editor } from "@tiptap/react";
+import { Heading1, Heading2, Heading3 } from "lucide-react";
 
 export default function ToolBar({ editor }: { editor: Editor | null }) {
   if (!editor) {
@@ -20,21 +19,36 @@ export default function ToolBar({ editor }: { editor: Editor | null }) {
   }
 
   return (
-    <div className="border-b border-b-gray-200 flex flex-row space-x-2 p-1 rounded-md">
-      <Select>
-        <SelectTrigger className="h-8 w-[120px] flex flex-row space-x-1.5 items-center border-none shadow-none hover:bg-gray-50">
-          <SelectValue placeholder="Text" className="text-xs" />
-          <ChevronDownIcon />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="1">Heading 1</SelectItem>
-          <SelectItem value="2">Heading 2</SelectItem>
-          <SelectItem value="3">Heading 3</SelectItem>
-          <SelectItem value="4">Heading 4</SelectItem>
-          <SelectItem value="5">Heading 5</SelectItem>
-          <SelectItem value="6">Heading 6</SelectItem>
-        </SelectContent>
-      </Select>
+    <div className="flex flex-row space-x-2 p-1 rounded-md">
+      <Toggle
+        size="sm"
+        pressed={editor.isActive("heading", { level: 1 })}
+        onPressedChange={() => {
+          editor.chain().focus().setHeading({ level: 1 }).run();
+        }}
+      >
+        <Heading1 size={16} />
+      </Toggle>
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive("heading", { level: 2 })}
+        onPressedChange={() => {
+          editor.chain().focus().setHeading({ level: 2 }).run();
+        }}
+      >
+        <Heading2 size={16} />
+      </Toggle>
+
+      <Toggle
+        size="sm"
+        pressed={editor.isActive("heading", { level: 3 })}
+        onPressedChange={() => {
+          editor.chain().focus().setHeading({ level: 3 }).run();
+        }}
+      >
+        <Heading3 size={16} />
+      </Toggle>
 
       <div className="py-2">
         <Separator orientation="vertical" />
