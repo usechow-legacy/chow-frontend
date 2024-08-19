@@ -54,7 +54,6 @@ export async function login({ email, password }: { email: string; password: stri
 
     setSession(data.access_token, data.refresh_token);
   } catch (error) {
-    console.log(typeof error);
     logger.error(
       {
         context: "auth.actions, login",
