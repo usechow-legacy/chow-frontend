@@ -1,3 +1,4 @@
+import { getMedia } from "@/actions/media.actions";
 import { getModels } from "@/actions/models.actions";
 import ModelName from "@/app/(projects)/[project]/models/[model]/components/model-name";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,6 @@ import ContentForm from "./content-form";
 import FieldCard from "./field-card";
 import ModelDescription from "./model-description";
 import SelectFieldType from "./select-field-type";
-import { getMedia } from "@/actions/media.actions";
 
 export default async function Content({ model, project }: { model: Model; project: string }) {
   const models = await getModels(project);
