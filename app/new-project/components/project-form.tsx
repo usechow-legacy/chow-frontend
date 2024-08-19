@@ -1,8 +1,10 @@
 "use client";
 
+import { addProject } from "@/actions/projects.actions";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import Spinner from "@/components/ui/spinner";
 import { regex } from "@/lib/constants";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -40,6 +42,7 @@ const formSchema = z.object({
 
 export default function ProjectForm() {
   const [logo, setLogo] = useState<{ file: File | undefined; preview: string }>({ file: undefined, preview: "" });
+  const [pending, setPending] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -49,8 +52,27 @@ export default function ProjectForm() {
     },
   });
 
-  function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof formSchema>) {
     console.log(values, logo.file);
+    setPending(true);
+    const formData = new FormData();
+    formData.append("name", values.name);
+    formData.append("identifier", values.identifier);
+    if (logo.file) {
+      formData.append("logo", logo.file);
+    }
+
+    const response = await addProject(formData);
+
+    if (!!response && !response.success && Array.isArray(response.errors)) {
+      response.errors.forEach((error) => {
+        form.setError(error.field, {
+          message: error.message,
+        });
+      });
+    }
+
+    setPending(false);
   }
 
   const name = form.watch("name");
@@ -65,7 +87,7 @@ export default function ProjectForm() {
         <div className="flex flex-col items-center space-y-3">
           <Dropzone
             onDrop={(acceptedFiles) =>
-              setLogo((prevState) => ({ file: acceptedFiles[0], preview: URL.createObjectURL(acceptedFiles[0]) }))
+              setLogo({ file: acceptedFiles[0], preview: URL.createObjectURL(acceptedFiles[0]) })
             }
             multiple={false}
             accept={{
@@ -129,14 +151,19 @@ export default function ProjectForm() {
                     onChange={(event) => field.onChange(getValueSlug(event.target.value))}
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage>{form.formState.errors.root?.message}</FormMessage>
               </FormItem>
             )}
           />
         </div>
 
-        <Button type="submit" className="flex flex-row items-center justify-center w-full space-x-1.5">
-          <RocketIcon />
+        <Button
+          type="submit"
+          className="flex flex-row items-center justify-center w-full space-x-1.5"
+          size="sm"
+          disabled={pending}
+        >
+          {pending ? <Spinner /> : <RocketIcon className="size-3" />}
           <span>Create Project</span>
         </Button>
       </form>
