@@ -20,6 +20,10 @@ export default function SectionName({ section }: { section: Section }) {
     }
   }, [editing]);
 
+  if (section.id === 0) {
+    return <div className="font-semibold text-xs uppercase text-gray-700 p-0 m-0 select-none text-nowrap">{value}</div>;
+  }
+
   return (
     <TooltipProvider delayDuration={100}>
       <form
@@ -44,7 +48,7 @@ export default function SectionName({ section }: { section: Section }) {
         ) : (
           <Tooltip>
             <TooltipTrigger className="flex flex-row w-min items-center justify-start">
-              <div className="font-semibold text-xs uppercase text-gray-700 p-0 m-0 select-none cursor-pointer">
+              <div className="font-semibold text-xs uppercase text-gray-700 p-0 m-0 select-none cursor-pointer text-nowrap">
                 {value}
               </div>
             </TooltipTrigger>
