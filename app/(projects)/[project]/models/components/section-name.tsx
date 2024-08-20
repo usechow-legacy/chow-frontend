@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Section } from "@/lib/entities/section.entity";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export default function SectionName({ section }: { section: Section }) {
   const params = useParams<{ project: string }>();
@@ -20,8 +21,16 @@ export default function SectionName({ section }: { section: Section }) {
     }
   }, [editing]);
 
+  const handleSubmit = async () => {
+    if (value !== section.logicalName) {
+      setEditing(false);
+      await updateSection(params.project, section.id, value);
+      toast("Updated!", { description: "Section name has been updated." });
+    }
+  };
+
   if (section.id === 0) {
-    return <div className="font-semibold text-xs uppercase text-gray-700 p-0 m-0 select-none text-nowrap">{value}</div>;
+    return <div className="p-0 m-0 text-xs font-semibold text-gray-700 uppercase select-none text-nowrap">{value}</div>;
   }
 
   return (
@@ -30,25 +39,23 @@ export default function SectionName({ section }: { section: Section }) {
         onDoubleClick={() => setEditing(true)}
         onSubmit={async (event) => {
           event.preventDefault();
-          setEditing(false);
-          await updateSection(params.project, section.id, value);
+          await handleSubmit();
         }}
       >
         {editing ? (
           <Input
-            className="font-semibold text-xs uppercase px-0 py-0 m-0 text-gray-900 h-min border-none shadow-none"
+            className="px-0 py-0 m-0 text-xs font-semibold text-gray-900 uppercase border-none shadow-none h-min"
             value={value}
             ref={ref}
             onBlur={async () => {
-              setEditing(false);
-              await updateSection(params.project, section.id, value);
+              await handleSubmit();
             }}
             onChange={(event) => setValue(event.target.value)}
           />
         ) : (
           <Tooltip>
-            <TooltipTrigger className="flex flex-row w-min items-center justify-start">
-              <div className="font-semibold text-xs uppercase text-gray-700 p-0 m-0 select-none cursor-pointer text-nowrap">
+            <TooltipTrigger className="flex flex-row items-center justify-start w-min">
+              <div className="p-0 m-0 text-xs font-semibold text-gray-700 uppercase cursor-pointer select-none text-nowrap">
                 {value}
               </div>
             </TooltipTrigger>

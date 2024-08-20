@@ -2,10 +2,10 @@
 
 import { updateModel } from "@/actions/models.actions";
 import { Textarea } from "@/components/ui/textarea";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import useAutosizeTextArea from "@/lib/hooks/autosize-text-area";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export default function ModelDescription({ description, identifier }: { description: string; identifier: string }) {
   const params = useParams<{ project: string }>();
@@ -22,8 +22,11 @@ export default function ModelDescription({ description, identifier }: { descript
   }, [editing]);
 
   const handleSubmit = async () => {
-    setEditing(false);
-    await updateModel(params.project, identifier, { description: value });
+    if (value !== description) {
+      setEditing(false);
+      await updateModel(params.project, identifier, { description: value });
+      toast("Updated!", { description: "Model description has been updated." });
+    }
   };
 
   return (
