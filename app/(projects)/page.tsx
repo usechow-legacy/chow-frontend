@@ -17,6 +17,7 @@ export default async function Page() {
     redirect(`/${projects.data[0].physicalName}/models`);
   } else {
     redirect("/new-project");
+  }
 
   return (
     <div className="flex w-full h-full items-center justify-center">
