@@ -29,8 +29,10 @@ export default async function Sidebar({ project }: { project: string }) {
   }
 
   const grouped = Object.groupBy(models.data, (item) => (!!item.sectionId ? item.sectionId : "no-section"));
-  const formattedSections: Array<Section> = [
-    {
+  const formattedSections: Array<Section> = [];
+
+  if (grouped["no-section"]) {
+    formattedSections.push({
       id: 0,
       logicalName: "No Section",
       physicalName: "no-section",
@@ -38,8 +40,8 @@ export default async function Sidebar({ project }: { project: string }) {
       sectionFor: "models",
       createdAt: new Date(),
       updatedAt: new Date(),
-    },
-  ];
+    });
+  }
   delete grouped["no-section"];
 
   sections.data.forEach((section) => {
