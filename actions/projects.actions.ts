@@ -109,15 +109,13 @@ export const getPlans: () => Promise<ServiceResponse<Array<Plan>>> = async () =>
   }
 };
 
-export const addProject: (
-  data: FormData
-) => Promise<MutationResponse<"root" | "physicalName" | "logicalName" | "product" | "logo">> = async (
+export const addProject: (data: FormData) => Promise<MutationResponse<"root" | "identifier" | "name">> = async (
   data: FormData
 ) => {
-  const physicalName = data.get("physical_name") as string;
-  const logicalName = data.get("logical_name") as string;
+  const physicalName = data.get("identifier") as string;
+  const logicalName = data.get("name") as string;
   const logo = data.get("logo") as File;
-  const product = data.get("product") as string;
+  const product = (data.get("product") as string) || "free";
 
   try {
     const session = await getSession();
@@ -139,7 +137,7 @@ export const addProject: (
       body: JSON.stringify({
         physical_name: physicalName,
         logical_name: logicalName,
-        file_name: logo.name,
+        file_name: logo && logo.name,
         product: product,
       }),
     });
@@ -155,7 +153,7 @@ export const addProject: (
         success: false,
         errors: [
           {
-            field: "physicalName",
+            field: "identifier",
             message: "This identifier is already in use.",
           },
         ],
@@ -175,35 +173,33 @@ export const addProject: (
       "Project added successfully"
     );
 
-    const upload = await fetch(body.logo_url, {
-      method: "PUT",
-      body: logo,
-    });
-    const uploadBody = await upload.json();
+    if (logo) {
+      const upload = await fetch(body.logo_url, {
+        method: "PUT",
+        body: logo,
+      });
 
-    // TODO: delete project if logo upload fails
-    if (!upload.ok) {
-      logger.error(
+      // TODO: delete project if logo upload fails
+      if (!upload.ok) {
+        logger.error(
+          {
+            context: "projects.actions, addProject",
+            data: { user: session.user.id, status: upload.status },
+          },
+          "Failed to upload project logo"
+        );
+
+        throw new Error("Failed to upload logo");
+      }
+
+      logger.info(
         {
           context: "projects.actions, addProject",
-          data: { user: session.user.id, status: upload.status, body: uploadBody },
+          data: { user: session.user.id, status: upload.status, body },
         },
-        "Failed to upload project logo"
+        "Project logo uploaded successfully"
       );
-
-      throw new Error("Failed to upload logo");
     }
-
-    logger.info(
-      {
-        context: "projects.actions, addProject",
-        data: { user: session.user.id, status: upload.status, body: uploadBody },
-      },
-      "Project logo uploaded successfully"
-    );
-
-    revalidateTag("projects");
-    redirect(`/${physicalName}/models`);
   } catch (error) {
     logger.error({ context: "projects.actions, addProject", error: getErrorData(error) }, "Failed to add project");
 
@@ -212,6 +208,9 @@ export const addProject: (
       errors: [{ field: "root", message: "An error has occurred, try again later." }],
     };
   }
+
+  revalidateTag("projects");
+  redirect(`/${physicalName}/models`);
 };
 
 export const updateProject: (project: string, logicalName: string) => Promise<MutationResponse<"root">> = async (

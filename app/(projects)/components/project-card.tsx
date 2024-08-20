@@ -15,7 +15,7 @@ export default function ProjectCard({ project }: { project: Project }) {
           <CardTitle className="w-16">
             <AspectRatio ratio={16 / 9}>
               <Image
-                src={project.logo.path}
+                src={project?.logo?.path}
                 alt={project.logicalName}
                 fill
                 sizes="100%"

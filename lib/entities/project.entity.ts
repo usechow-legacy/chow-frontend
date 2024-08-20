@@ -3,7 +3,7 @@ export type ProjectRaw = {
   logical_name: string;
   physical_name: string;
   active: boolean;
-  logo: {
+  logo?: {
     id: number;
     name: string;
     path: string;
@@ -21,7 +21,7 @@ export type Project = {
   logicalName: string;
   physicalName: string;
   active: boolean;
-  logo: {
+  logo?: {
     id: number;
     name: string;
     path: string;
@@ -39,7 +39,7 @@ export default class ProjectEntity {
   readonly logicalName: string;
   readonly physicalName: string;
   readonly active: boolean;
-  readonly logo: {
+  readonly logo?: {
     id: number;
     name: string;
     path: string;
@@ -66,7 +66,7 @@ export default class ProjectEntity {
       logicalName: entity.logical_name,
       physicalName: entity.physical_name,
       active: entity.active,
-      logo: {
+      logo: entity.logo && {
         id: entity.logo.id,
         name: entity.logo.name,
         path: entity.logo.path,
@@ -86,7 +86,7 @@ export default class ProjectEntity {
       logical_name: entity.logicalName,
       physical_name: entity.physicalName,
       active: entity.active,
-      logo: {
+      logo: entity.logo && {
         id: entity.logo.id,
         name: entity.logo.name,
         path: entity.logo.path,
