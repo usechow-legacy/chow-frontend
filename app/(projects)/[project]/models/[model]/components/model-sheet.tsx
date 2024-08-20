@@ -18,6 +18,7 @@ import ModelName from "./model-name";
 import { fieldData } from "@/lib/enums/field-type.enum";
 import { Textarea } from "@/components/ui/textarea";
 import ModelDescription from "./model-description";
+import DeleteModelAlert from "./delete-model-alert";
 
 export default async function ModelSheet({ project, model }: { project: string; model: string }) {
   const models = await getModels(project);
@@ -40,10 +41,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
       </SheetTrigger>
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-gray-200">
-          <Button size="sm" variant="destructive" className="h-6 space-x-1 bg-white hover:bg-error-50 text-error-600">
-            <TrashIcon />
-            <span>Delete Model</span>
-          </Button>
+          <DeleteModelAlert />
 
           <SheetClose className="m-0 mt-0">
             <Cross2Icon />
@@ -99,7 +97,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
         </div>
 
         <div className="flex flex-col px-4 space-y-6">
-          {current.data.fields &&
+          {current.data.fields && current.data.fields.length > 0 ? (
             current.data.fields.map((field) => (
               <div key={field.physicalName} className="flex flex-row items-center justify-between w-full">
                 <div className="flex flex-row items-center space-x-4">
@@ -118,7 +116,10 @@ export default async function ModelSheet({ project, model }: { project: string; 
 
                 <span className="px-2 py-0.5 text-xs bg-gray-50 rounded-sm">{fieldData[field.type].label}</span>
               </div>
-            ))}
+            ))
+          ) : (
+            <p className="w-full py-4 text-sm text-center text-gray-700">No fields found.</p>
+          )}
         </div>
       </SheetContent>
     </Sheet>
