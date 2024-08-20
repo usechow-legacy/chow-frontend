@@ -1,5 +1,4 @@
 import { getProjects } from "@/actions/projects.actions";
-import Spinner from "@/components/ui/spinner";
 import { redirect } from "next/navigation";
 
 export default async function Page() {
