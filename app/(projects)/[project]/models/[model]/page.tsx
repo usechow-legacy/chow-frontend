@@ -13,13 +13,10 @@ import {
 } from "@/components/ui/pagination";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import Action from "@/lib/actions";
 import { CardStackIcon, LayoutIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
 import Content from "./components/content";
 import { DataTable } from "./components/data-table";
-import DeleteModelAlert from "./components/delete-model-alert";
-import Editor from "./components/editor";
-import EditModel from "./components/edit-model";
+import ModelSheet from "./components/model-sheet";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const sections = await getSections(project);
@@ -66,10 +63,7 @@ export default async function Page({ params: { project, model } }: { params: { p
           </div>
 
           <div className="flex flex-row space-x-2">
-            {/* <Editor action={Action.UPDATE_MODEL} sections={sections.data} model={body.data}>
-              <DeleteModelAlert />
-            </Editor> */}
-            <EditModel />
+            <ModelSheet project={project} model={model} />
 
             <Content model={body.data} project={project} />
           </div>

@@ -97,10 +97,6 @@ export default async function Content({ model, project }: { model: Model; projec
 
         <div className="flex flex-row items-center justify-between w-full px-4">
           <h3 className="text-xs font-semibold">FIELDS</h3>
-
-          <SelectFieldType>
-            <FieldCard models={models.data} />
-          </SelectFieldType>
         </div>
 
         <ContentForm project={project} model={model} media={media.data} />
