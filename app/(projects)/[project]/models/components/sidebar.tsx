@@ -1,12 +1,11 @@
+import { getModels } from "@/actions/models.actions";
 import { getSections } from "@/actions/sections.actions";
 import ModelItem from "@/app/(projects)/[project]/models/components/model-item";
-import { Input } from "@/components/ui/input";
-import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
-import SectionName from "./section-name";
-import DeleteSectionAlert from "./delete-section-alert";
-import AddModel from "./add-model";
-import { getModels } from "@/actions/models.actions";
 import { Section } from "@/lib/entities/section.entity";
+import AddModel from "./add-model";
+import DeleteSectionAlert from "./delete-section-alert";
+import SearchModels from "./search-models";
+import SectionName from "./section-name";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
@@ -14,7 +13,7 @@ export default async function Sidebar({ project }: { project: string }) {
 
   if (!models.success || !models.data) {
     return (
-      <div className="w-full h-full flex flex-row items-center justify-center">
+      <div className="flex flex-row items-center justify-center w-full h-full">
         Error occured loading models, try again later.
       </div>
     );
@@ -22,7 +21,7 @@ export default async function Sidebar({ project }: { project: string }) {
 
   if (!sections.success || !sections.data) {
     return (
-      <div className="w-full h-full flex flex-row items-center justify-center">
+      <div className="flex flex-row items-center justify-center w-full h-full">
         Error occured loading models, try again later.
       </div>
     );
@@ -49,36 +48,39 @@ export default async function Sidebar({ project }: { project: string }) {
   });
 
   return (
-    <div className="pt-4 px-4 border-r border-gray-200 flex flex-col space-y-6">
+    <div className="flex flex-col px-4 pt-4 space-y-6 border-r border-gray-200">
       <div className="flex flex-col space-y-2">
-        <div className="flex flex-row space-x-2 h-8 items-center justify-between">
+        <div className="flex flex-row items-center justify-between h-8 space-x-2">
           <h2 className="font-medium">Models</h2>
 
           <AddModel sections={sections.data} />
         </div>
-        <div className="relative">
-          <MagnifyingGlassIcon className="absolute top-2 left-2 text-gray-500" />
-          <Input className="px-7 h-8 text-sm w-64" placeholder="Search models" />
-        </div>
+        <SearchModels models={models.data} />
       </div>
 
       <div className="flex flex-col space-y-4">
-        {formattedSections.map((section) => (
-          <div key={section.id} className="text-gray-700 space-y-2 flex flex-col group">
-            <div className="flex flex-row items-center justify-between">
-              <SectionName section={section} />
-              <DeleteSectionAlert id={section.id} />
-            </div>
+        {formattedSections.length > 0 ? (
+          formattedSections.map((section) => (
+            <div key={section.id} className="flex flex-col space-y-2 text-gray-700 group">
+              <div className="flex flex-row items-center justify-between">
+                <SectionName section={section} />
+                <DeleteSectionAlert id={section.id} />
+              </div>
 
-            {section && section.models ? (
-              section.models.map((model) => <ModelItem key={model.physicalName} item={model} />)
-            ) : (
-              <p className="text-xs text-gray-500 py-1 flex flex-col items-center justify-center w-full rounded font-medium">
-                Empty Section
-              </p>
-            )}
-          </div>
-        ))}
+              {section && section.models ? (
+                section.models.map((model) => <ModelItem key={model.physicalName} item={model} />)
+              ) : (
+                <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-gray-500 rounded">
+                  Empty Section
+                </p>
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-gray-500 rounded">
+            No models found
+          </p>
+        )}
       </div>
     </div>
   );
