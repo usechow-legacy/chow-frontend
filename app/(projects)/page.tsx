@@ -18,10 +18,4 @@ export default async function Page() {
   } else {
     redirect("/new-project");
   }
-
-  return (
-    <div className="flex w-full h-full items-center justify-center">
-      <Spinner />
-    </div>
-  );
 }
