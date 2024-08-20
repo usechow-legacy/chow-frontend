@@ -1,15 +1,24 @@
 import { getSections } from "@/actions/sections.actions";
 import ModelItem from "@/app/(projects)/[project]/models/components/model-item";
 import { Input } from "@/components/ui/input";
-import Action from "@/lib/actions";
-import { MagnifyingGlassIcon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
-import Editor from "../[model]/components/editor";
+import { MagnifyingGlassIcon } from "@radix-ui/react-icons";
 import SectionName from "./section-name";
 import DeleteSectionAlert from "./delete-section-alert";
 import AddModel from "./add-model";
+import { getModels } from "@/actions/models.actions";
+import { Section } from "@/lib/entities/section.entity";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
+  const models = await getModels(project);
+
+  if (!models.success || !models.data) {
+    return (
+      <div className="w-full h-full flex flex-row items-center justify-center">
+        Error occured loading models, try again later.
+      </div>
+    );
+  }
 
   if (!sections.success || !sections.data) {
     return (
@@ -18,6 +27,24 @@ export default async function Sidebar({ project }: { project: string }) {
       </div>
     );
   }
+
+  const grouped = Object.groupBy(models.data, (item) => (!!item.sectionId ? item.sectionId : "no-section"));
+  const formattedSections: Array<Section> = [
+    {
+      id: 0,
+      logicalName: "No Section",
+      physicalName: "no-section",
+      models: grouped["no-section"] || [],
+      sectionFor: "models",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+  ];
+  delete grouped["no-section"];
+
+  sections.data.forEach((section) => {
+    formattedSections.push({ ...section, models: grouped[section.id] || [] });
+  });
 
   return (
     <div className="pt-4 px-4 border-r border-gray-200 flex flex-col space-y-6">
@@ -34,7 +61,7 @@ export default async function Sidebar({ project }: { project: string }) {
       </div>
 
       <div className="flex flex-col space-y-4">
-        {sections.data.map((section) => (
+        {formattedSections.map((section) => (
           <div key={section.id} className="text-gray-700 space-y-2 flex flex-col group">
             <div className="flex flex-row items-center justify-between">
               <SectionName section={section} />
