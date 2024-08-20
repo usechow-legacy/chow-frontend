@@ -13,9 +13,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Project } from "@/lib/entities/project.entity";
 import { cn } from "@/lib/utils";
-import { ExitIcon, GearIcon, PersonIcon } from "@radix-ui/react-icons";
+import { ExitIcon, GearIcon, PersonIcon, PlusIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,10 +43,22 @@ export default function SettingsDropdown({
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900 ">
-        <DropdownMenuLabel className="text-xs text-gray-500 uppercase">SWITCH PROJECT</DropdownMenuLabel>
+      <DropdownMenuContent side="right" align="end" className="w-64 text-sm text-gray-900">
+        <DropdownMenuLabel className="flex flex-row items-center justify-between text-xs text-gray-500">
+          <p>Your Projects</p>
+          <TooltipProvider delayDuration={100}>
+            <Tooltip>
+              <TooltipTrigger>
+                <PlusIcon className="cursor-pointer size-3" onClick={() => router.push("/new-project")} />
+              </TooltipTrigger>
+              <TooltipContent side="right" align="center">
+                New Project
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </DropdownMenuLabel>
         <DropdownMenuRadioGroup
-          className="flex flex-col space-y-2 overflow-scroll max-h-80 no-scrollbar"
+          className="flex flex-col py-1 space-y-2 overflow-scroll max-h-36 no-scrollbar"
           onValueChange={(value) => router.push(`/${value}/models`)}
         >
           {projects.map((project) => (
@@ -82,7 +95,7 @@ export default function SettingsDropdown({
         </DropdownMenuRadioGroup>
 
         <DropdownMenuSeparator />
-        <DropdownMenuLabel className="text-xs text-gray-500 uppercase">SETTINGS</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-gray-500">Settings</DropdownMenuLabel>
 
         <div className="flex flex-col space-y-1">
           <Link href={`/${current}/settings`} passHref legacyBehavior>
