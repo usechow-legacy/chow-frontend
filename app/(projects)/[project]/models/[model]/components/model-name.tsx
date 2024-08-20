@@ -36,7 +36,7 @@ export default function ModelName({ name, identifier }: { name: string; identifi
       >
         {editing ? (
           <Input
-            className="w-full px-0 py-0 m-0 text-base font-medium text-gray-900 border-none shadow-none h-min text-nowrap"
+            className="w-full px-0 py-0 m-0 text-sm font-medium text-gray-900 border-none shadow-none h-min text-nowrap"
             value={value}
             ref={ref}
             onBlur={handleSubmit}
@@ -48,7 +48,7 @@ export default function ModelName({ name, identifier }: { name: string; identifi
             <TooltipTrigger className="flex flex-row items-center justify-start cursor-pointer w-min">
               <h2 className="font-medium cursor-pointer select-none text-nowrap">{value}</h2>
             </TooltipTrigger>
-            <TooltipContent side="left" align="center">
+            <TooltipContent side="right" align="center">
               <p>Double Click to edit</p>
             </TooltipContent>
           </Tooltip>

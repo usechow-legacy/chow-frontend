@@ -60,11 +60,12 @@ export default async function Content({ model, project }: { model: Model; projec
 
         <div className="flex flex-col px-4 space-y-4">
           <div className="flex flex-col space-y-1">
-            <SheetTitle>
-              <ModelName name={model.logicalName} identifier={model.physicalName} />
+            <SheetTitle className="flex flex-row items-baseline space-x-2">
+              <h2>{model.logicalName}</h2>
+              <span className="text-sm text-gray-500">#{model.physicalName}</span>
             </SheetTitle>
             <SheetDescription className="w-full">
-              <ModelDescription description={model.description} identifier={model.physicalName} />
+              <p>{model.description}</p>
             </SheetDescription>
           </div>
 
@@ -97,10 +98,6 @@ export default async function Content({ model, project }: { model: Model; projec
 
         <div className="flex flex-row items-center justify-between w-full px-4">
           <h3 className="text-xs font-semibold">FIELDS</h3>
-
-          <SelectFieldType>
-            <FieldCard models={models.data} />
-          </SelectFieldType>
         </div>
 
         <ContentForm project={project} model={model} media={media.data} />
