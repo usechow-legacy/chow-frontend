@@ -129,3 +129,30 @@ export async function logout(): Promise<void> {
   cookies().delete("session");
   redirect("/auth/login");
 }
+
+export async function forgotPassword({ email }: { email: string }): Promise<MutationResponse<"root" | "email">> {
+  try {
+    const response = await fetch(getApiUrl("/auth/forgot-password"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json();
+    if (response.status !== 204) {
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    redirect("/auth/login");
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
+}
