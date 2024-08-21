@@ -129,3 +129,126 @@ export async function logout(): Promise<void> {
   cookies().delete("session");
   redirect("/auth/login");
 }
+
+export async function forgotPassword({ email }: { email: string }): Promise<MutationResponse<"root" | "email">> {
+  try {
+    const response = await fetch(getApiUrl("/auth/forgot-password"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json();
+    if (response.status !== 204) {
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    redirect("/auth/login");
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
+}
+
+export async function verifyEmail({
+  email,
+  code,
+}: {
+  email: string;
+  code: string;
+}): Promise<MutationResponse<"root" | "email" | "code">> {
+  try {
+    const response = await fetch(getApiUrl("/auth/verify-email"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email, code }),
+    });
+
+    const data = await response.json();
+    if (response.status !== 200) {
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    setSession(data.access_token, data.refresh_token);
+    redirect("/");
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
+}
+
+export async function sendVerifyEmail({ email }: { email: string }): Promise<MutationResponse<"root" | "email">> {
+  try {
+    const response = await fetch(getApiUrl("/auth/send-verification-email"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json();
+    if (response.status !== 200) {
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    return { success: true };
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
+}
+
+export async function resetPassword({
+  code,
+  password,
+  passwordConfirmation,
+}: {
+  code: string;
+  password: string;
+  passwordConfirmation: string;
+}): Promise<MutationResponse<"root" | "code" | "password">> {
+  try {
+    const response = await fetch(getApiUrl("/auth/reset-password"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ code, password, passwordConfirmation }),
+    });
+
+    const data = await response.json();
+    if (response.status !== 204) {
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    redirect("/auth/login");
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
+}
