@@ -217,3 +217,38 @@ export async function sendVerifyEmail({ email }: { email: string }): Promise<Mut
     };
   }
 }
+
+export async function resetPassword({
+  code,
+  password,
+  passwordConfirmation,
+}: {
+  code: string;
+  password: string;
+  passwordConfirmation: string;
+}): Promise<MutationResponse<"root" | "code" | "password">> {
+  try {
+    const response = await fetch(getApiUrl("/auth/reset-password"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ code, password, passwordConfirmation }),
+    });
+
+    const data = await response.json();
+    if (response.status !== 204) {
+      return {
+        success: false,
+        errors: data.errors,
+      };
+    }
+
+    redirect("/auth/login");
+  } catch (error) {
+    return {
+      success: false,
+      errors: [{ field: "root", message: "An error has occurred, try again later." }],
+    };
+  }
+}
