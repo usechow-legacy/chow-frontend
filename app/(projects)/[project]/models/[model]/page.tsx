@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/pagination";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
+import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, StackIcon } from "@radix-ui/react-icons";
 import Content from "./components/content";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
@@ -74,7 +74,10 @@ export default async function Page({ params: { project, model } }: { params: { p
         {!!body.data.fields && body.data.fields.length > 0 ? (
           <DataTable fields={body.data.fields} data={content.data} />
         ) : (
-          "No models found"
+          <div className="flex flex-col items-center justify-center w-full h-full pt-8">
+            <h2 className="text-sm font-medium">No fields found</h2>
+            <p className="text-sm text-center text-gray-700">Add a new field from the model editor.</p>
+          </div>
         )}
       </ScrollArea>
 
