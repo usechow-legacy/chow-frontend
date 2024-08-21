@@ -9,18 +9,20 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Cross2Icon, DotsHorizontalIcon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
+import { Cross2Icon, Pencil1Icon } from "@radix-ui/react-icons";
 import SelectFieldType from "./select-field-type";
 import FieldCard from "./field-card";
 import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
 import dayjs from "dayjs";
 import ModelName from "./model-name";
 import { fieldData } from "@/lib/enums/field-type.enum";
-import { Textarea } from "@/components/ui/textarea";
 import ModelDescription from "./model-description";
 import DeleteModelAlert from "./delete-model-alert";
+import SectionSelect from "./section-select";
+import { getSections } from "@/actions/sections.actions";
 
 export default async function ModelSheet({ project, model }: { project: string; model: string }) {
+  const sections = await getSections(project);
   const models = await getModels(project);
   const current = await getModelByPhysicalName(project, model);
 
@@ -63,6 +65,11 @@ export default async function ModelSheet({ project, model }: { project: string; 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Identifier</p>
               <h2 className="font-medium text-gray-500">#{current.data.physicalName}</h2>
+            </div>
+
+            <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="font-medium text-gray-500">Section</p>
+              <SectionSelect sections={sections.data || []} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full">

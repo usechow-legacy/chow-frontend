@@ -2,11 +2,13 @@
 
 import ModelEntity, { Model, ModelRaw } from "@/lib/entities/model.entity";
 import { logger } from "@/lib/logger";
+import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { filterObjectUndefinedValues, getApiUrl, getErrorData } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
+import { z } from "zod";
 
 export async function getModels(project: string): Promise<ServiceResponse<Array<Model>>> {
   try {
@@ -217,3 +219,27 @@ export async function deleteModel(project: string, model: string): Promise<Mutat
     return { success: false };
   }
 }
+
+export const updateModelSection = authActionClient
+  .metadata({ actionName: "updateModelSection", message: "Updating model section" })
+  .schema(z.object({ project: z.string(), model: z.string(), section: z.number() }))
+  .action(async ({ parsedInput: { project, model, section }, ctx: { token } }) => {
+    const response = await fetch(getApiUrl(`/models/${model}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+        project,
+      },
+      body: JSON.stringify({ section_id: section }),
+    });
+
+    const body = await response.json();
+
+    if (response.status !== 200) {
+      throw new ActionError("Failed to update model section", body);
+    }
+
+    revalidateTag("sections");
+    return body;
+  });

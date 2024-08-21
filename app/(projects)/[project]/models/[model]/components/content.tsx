@@ -1,6 +1,5 @@
 import { getMedia } from "@/actions/media.actions";
 import { getModels } from "@/actions/models.actions";
-import ModelName from "@/app/(projects)/[project]/models/[model]/components/model-name";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -16,9 +15,6 @@ import { Switch } from "@/components/ui/switch";
 import { Model } from "@/lib/entities/model.entity";
 import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import ContentForm from "./content-form";
-import FieldCard from "./field-card";
-import ModelDescription from "./model-description";
-import SelectFieldType from "./select-field-type";
 
 export default async function Content({ model, project }: { model: Model; project: string }) {
   const models = await getModels(project);

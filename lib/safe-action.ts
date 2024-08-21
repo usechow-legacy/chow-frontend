@@ -1,0 +1,64 @@
+import { createSafeActionClient, DEFAULT_SERVER_ERROR_MESSAGE } from "next-safe-action";
+import { z } from "zod";
+import { getSession } from "./session";
+import { logger } from "./logger";
+import { v4 } from "uuid";
+
+export class ActionError extends Error {
+  readonly data: Record<string, unknown> | undefined;
+
+  constructor(message: string, data?: Record<string, unknown>) {
+    super(message);
+    this.data = data;
+  }
+}
+
+export const actionClient = createSafeActionClient({
+  handleReturnedServerError(e) {
+    if (e instanceof ActionError) {
+      return { message: e.message, data: e.data || undefined };
+    }
+
+    return DEFAULT_SERVER_ERROR_MESSAGE;
+  },
+  defineMetadataSchema() {
+    return z.object({
+      actionName: z.string(),
+      message: z.string(),
+    });
+  },
+  handleServerErrorLog() {},
+})
+  .use(async ({ next }) => {
+    const reqId = v4();
+
+    return next({ ctx: { reqId } });
+  })
+  .use(async ({ next, clientInput, metadata, ctx }) => {
+    logger.info({ reqId: ctx.reqId, context: metadata.actionName, data: clientInput }, metadata.message);
+
+    const result = await next();
+
+    if (!result.success) {
+      logger.error(
+        { reqId: ctx.reqId, context: metadata.actionName, data: result.serverError },
+        `${metadata.message} error`
+      );
+      const error = new ActionError(`Failed to execute action: ${metadata.actionName}. See logs for more details.`);
+      error.name = metadata.actionName;
+      throw error;
+    }
+
+    logger.info(
+      { reqId: ctx.reqId, context: metadata.actionName, data: result.data },
+      `${metadata.message} executed successfully`
+    );
+
+    return result;
+  });
+
+export const authActionClient = actionClient.use(async ({ next, ctx }) => {
+  const session = await getSession();
+
+  return next({ ctx: { ...ctx, token: session.accessToken, user: session.user } });
+});
