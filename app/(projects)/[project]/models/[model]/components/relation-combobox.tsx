@@ -33,9 +33,7 @@ export default function RelationCombobox({
       name={current.physicalName}
       render={({ field }) => (
         <FormItem>
-          <FieldSettings field={current}>
-            <FormLabel>{current.logicalName}</FormLabel>
-          </FieldSettings>
+          <FormLabel>{current.logicalName}</FormLabel>
           <Select onValueChange={field.onChange}>
             <FormControl>
               <SelectTrigger>

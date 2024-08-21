@@ -13,7 +13,6 @@ import { CalendarIcon } from "@radix-ui/react-icons";
 import { format } from "date-fns";
 import { UseFormReturn } from "react-hook-form";
 import SelectMedia from "../../../components/select-media";
-import FieldSettings from "./field-settings";
 import RelationCombobox from "./relation-combobox";
 
 export default function FieldInput({
@@ -33,9 +32,7 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FieldSettings field={current}>
-                <FormLabel>{current.logicalName}</FormLabel>
-              </FieldSettings>
+              <FormLabel>{current.logicalName}</FormLabel>
 
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} />
@@ -54,9 +51,7 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem className="col-span-2">
-              <FieldSettings field={current}>
-                <FormLabel>{current.logicalName}</FormLabel>
-              </FieldSettings>
+              <FormLabel>{current.logicalName}</FormLabel>
               <FormControl>
                 <RichText
                   placeholder={current.placeholder || undefined}
@@ -78,9 +73,7 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FieldSettings field={current}>
-                <FormLabel>{current.logicalName}</FormLabel>
-              </FieldSettings>
+              <FormLabel>{current.logicalName}</FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="email" />
               </FormControl>
@@ -98,9 +91,7 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FieldSettings field={current}>
-                <FormLabel>{current.logicalName}</FormLabel>
-              </FieldSettings>
+              <FormLabel>{current.logicalName}</FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="password" />
               </FormControl>
@@ -119,9 +110,7 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FieldSettings field={current}>
-                <FormLabel>{current.logicalName}</FormLabel>
-              </FieldSettings>
+              <FormLabel>{current.logicalName}</FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="number" />
               </FormControl>
@@ -155,9 +144,7 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FieldSettings field={current}>
-                <FormLabel>{current.logicalName}</FormLabel>
-              </FieldSettings>
+              <FormLabel>{current.logicalName}</FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>

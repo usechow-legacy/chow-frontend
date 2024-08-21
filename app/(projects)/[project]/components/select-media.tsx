@@ -50,9 +50,7 @@ export default function SelectMedia({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="w-full flex flex-col items-start space-y-2">
-        <FieldSettings field={current}>
-          <Label>{current.logicalName}</Label>
-        </FieldSettings>
+        <Label>{current.logicalName}</Label>
         <div className="w-full border border-gray-200 rounded-md text-sm py-2 flex flex-row items-start px-4 text-gray-500">
           <span>{selected.length === 0 ? "Select media" : `${selected.length} media selected`}</span>
         </div>
