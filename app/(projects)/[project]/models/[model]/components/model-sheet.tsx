@@ -19,8 +19,10 @@ import { fieldData } from "@/lib/enums/field-type.enum";
 import ModelDescription from "./model-description";
 import DeleteModelAlert from "./delete-model-alert";
 import SectionSelect from "./section-select";
+import { getSections } from "@/actions/sections.actions";
 
 export default async function ModelSheet({ project, model }: { project: string; model: string }) {
+  const sections = await getSections(project);
   const models = await getModels(project);
   const current = await getModelByPhysicalName(project, model);
 
@@ -67,7 +69,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
 
             <div className="grid grid-cols-[128px_1fr] w-full">
               <p className="font-medium text-gray-500">Description</p>
-              <SectionSelect project={project} />
+              <SectionSelect sections={sections.data || []} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full">

@@ -1,18 +1,26 @@
-import { getSections } from "@/actions/sections.actions";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+"use client";
 
-export default async function SectionSelect({ project }: { project: string }) {
-  const sections = await getSections(project);
+import { useAction } from "next-safe-action/hooks";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Section } from "@/lib/entities/section.entity";
+import { updateModelSection } from "@/actions/models.actions";
+import { useParams } from "next/navigation";
+
+export default function SectionSelect({ sections }: { sections: Array<Section> }) {
+  const { project, model } = useParams<{ project: string; model: string }>();
+  const { execute } = useAction(updateModelSection);
 
   return (
-    <Select>
+    <Select onValueChange={(value) => execute({ project, model, section: Number.parseInt(value) })}>
       <SelectTrigger className="w-[180px]">
         <SelectValue placeholder="Theme" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="light">Light</SelectItem>
-        <SelectItem value="dark">Dark</SelectItem>
-        <SelectItem value="system">System</SelectItem>
+        {sections.map((section) => (
+          <SelectItem key={section.id} value={section.id.toString()}>
+            {section.logicalName}
+          </SelectItem>
+        ))}
       </SelectContent>
     </Select>
   );
