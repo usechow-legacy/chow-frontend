@@ -6,6 +6,7 @@ import AddModel from "./add-model";
 import DeleteSectionAlert from "./delete-section-alert";
 import SearchModels from "./search-models";
 import SectionName from "./section-name";
+import { PlusIcon } from "@radix-ui/react-icons";
 
 export default async function Sidebar({ project }: { project: string }) {
   const sections = await getSections(project);
@@ -53,7 +54,12 @@ export default async function Sidebar({ project }: { project: string }) {
         <div className="flex flex-row items-center justify-between h-8 space-x-2">
           <h2 className="font-medium">Models</h2>
 
-          <AddModel sections={sections.data} />
+          <AddModel sections={sections.data}>
+            <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
+              <PlusIcon className="size-3.5" />
+              <p className="text-xs">New Model</p>
+            </div>
+          </AddModel>
         </div>
         <SearchModels models={models.data} />
       </div>

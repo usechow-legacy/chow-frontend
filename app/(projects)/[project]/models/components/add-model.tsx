@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/lib/entities/section.entity";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
+import { CheckIcon, StackIcon } from "@radix-ui/react-icons";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
