@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Section } from "@/lib/entities/section.entity";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
+import { CheckIcon, StackIcon } from "@radix-ui/react-icons";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -43,7 +43,7 @@ const formSchema = z.object({
     .max(255, "Description must be at most 255 characters long."),
 });
 
-export default function AddModel({ sections }: { sections: Array<Section> }) {
+export default function AddModel({ children, sections }: { children: React.ReactNode; sections: Array<Section> }) {
   const params = useParams<{ project: string }>();
   const router = useRouter();
 
@@ -103,18 +103,13 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
         form.reset();
       }}
     >
-      <DialogTrigger>
-        <div className="flex flex-row space-x-1 justify-center items-center text-gray-700 hover:text-gray-900 hover:bg-gray-50 rounded py-1 px-1.5 cursor-pointer transition-colors">
-          <PlusIcon className="size-3.5" />
-          <p className="text-xs">New Model</p>
-        </div>
-      </DialogTrigger>
+      <DialogTrigger>{children}</DialogTrigger>
 
       <DialogContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
-            <DialogHeader className="flex flex-row p-4 items-center space-x-4 border-b border-b-gray-200">
-              <div className="size-9 flex items-center justify-center border border-gray-300 shadow-sm rounded-md">
+            <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
+              <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
                 <StackIcon className="size-5" />
               </div>
 
@@ -131,7 +126,7 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Name</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
                       <FormControl>
                         <Input placeholder="Name" className="w-full" {...field} />
                       </FormControl>
@@ -147,7 +142,7 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Identifier</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Identifier</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="Identifier"
@@ -157,7 +152,7 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                         />
                       </FormControl>
                     </div>
-                    <FormDescription className="col-start-2 text-xs text-gray-600 pt-1">
+                    <FormDescription className="col-start-2 pt-1 text-xs text-gray-600">
                       Must be unique and cannot be changed
                     </FormDescription>
                     <FormMessage className="col-start-2" />
@@ -171,7 +166,7 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Section</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Section</FormLabel>
                       <FormControl>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
@@ -200,7 +195,7 @@ export default function AddModel({ sections }: { sections: Array<Section> }) {
                 render={({ field }) => (
                   <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-gray-500 font-medium text-sm">Description</FormLabel>
+                      <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
                       <FormControl>
                         <Textarea placeholder="Description" className="w-full resize-none" {...field} />
                       </FormControl>

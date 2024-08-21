@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export default function ModelName({ name, identifier }: { name: string; identifier: string }) {
   const params = useParams<{ project: string }>();
@@ -20,8 +21,11 @@ export default function ModelName({ name, identifier }: { name: string; identifi
   }, [editing]);
 
   const handleSubmit = async () => {
-    setEditing(false);
-    await updateModel(params.project, identifier, { name: value });
+    if (value !== name) {
+      setEditing(false);
+      await updateModel(params.project, identifier, { name: value });
+      toast("Updated!", { description: "Model name has been updated." });
+    }
   };
 
   return (
