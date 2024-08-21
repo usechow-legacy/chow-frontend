@@ -70,7 +70,7 @@ export default async function Sidebar({ project }: { project: string }) {
             <div key={section.id} className="flex flex-col space-y-2 text-gray-700 group">
               <div className="flex flex-row items-center justify-between">
                 <SectionName section={section} />
-                <DeleteSectionAlert id={section.id} />
+                {section.id !== 0 && <DeleteSectionAlert id={section.id} />}
               </div>
 
               {section && section.models ? (
