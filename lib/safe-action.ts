@@ -19,7 +19,7 @@ export const actionClient = createSafeActionClient({
       return { message: e.message, data: e.data || undefined };
     }
 
-    return DEFAULT_SERVER_ERROR_MESSAGE;
+    return { message: DEFAULT_SERVER_ERROR_MESSAGE };
   },
   defineMetadataSchema() {
     return z.object({
@@ -44,7 +44,11 @@ export const actionClient = createSafeActionClient({
         { reqId: ctx.reqId, context: metadata.actionName, data: result.serverError },
         `${metadata.message} error`
       );
-      const error = new ActionError(`Failed to execute action: ${metadata.actionName}. See logs for more details.`);
+
+      const errorMessage =
+        result.serverError?.message || `Failed to execute action: ${metadata.actionName}. See logs for more details.`;
+
+      const error = new ActionError(errorMessage);
       error.name = metadata.actionName;
       throw error;
     }

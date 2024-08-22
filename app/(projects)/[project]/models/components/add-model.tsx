@@ -25,6 +25,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import SectionSelect from "../[model]/components/section-select";
 
 const formSchema = z.object({
   logicalName: z
@@ -35,7 +36,7 @@ const formSchema = z.object({
     .string({ message: "Identifier must be a valid string." })
     .min(2, "Identifier must be at least 2 characters long.")
     .max(50, "Identifier must be at most 50 characters long."),
-  section: z.string({ message: "Select a valid section" }),
+  section: z.number({ message: "Select a valid section" }),
   description: z
     .string({
       message: "Description must be a valid string.",
@@ -55,7 +56,7 @@ export default function AddModel({ children, sections }: { children: React.React
     defaultValues: {
       logicalName: "",
       physicalName: "",
-      section: "",
+      section: 0,
       description: "",
     },
   });
@@ -72,7 +73,7 @@ export default function AddModel({ children, sections }: { children: React.React
       project: params.project,
       logicalName: values.logicalName,
       physicalName: values.physicalName,
-      section: Number.parseInt(values.section),
+      section: values.section,
       description: values.description,
     });
 
@@ -168,20 +169,10 @@ export default function AddModel({ children, sections }: { children: React.React
                     <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                       <FormLabel className="text-sm font-medium text-gray-500">Section</FormLabel>
                       <FormControl>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select a section" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {sections.map((section) => (
-                              <SelectItem key={section.id} value={section.id.toString()}>
-                                {section.logicalName}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <SectionSelect
+                          sections={sections}
+                          setSelectionValue={(value) => form.setValue("section", value)}
+                        />
                       </FormControl>
                     </div>
                     <FormMessage className="col-start-2" />
