@@ -69,7 +69,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Section</p>
-              <SectionSelect sections={sections.data || []} />
+              <SectionSelect sections={sections.data || []} update />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full">

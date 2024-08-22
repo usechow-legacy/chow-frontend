@@ -12,7 +12,15 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export default function SectionSelect({ sections }: { sections: Array<Section> }) {
+export default function SectionSelect({
+  sections,
+  update = false,
+  setSelectionValue,
+}: {
+  sections: Array<Section>;
+  update?: boolean;
+  setSelectionValue?: (value: number) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<number>(0);
   const [query, setQuery] = useState("");
@@ -33,6 +41,11 @@ export default function SectionSelect({ sections }: { sections: Array<Section> }
     onSuccess: (data) => {
       setOpen(false);
       setValue(data.data?.id || 0);
+
+      if (setSelectionValue) {
+        setSelectionValue(data.data?.id || 0);
+      }
+
       toast("Created!", { description: "New section has been created." });
     },
     onError: (data) => {
@@ -46,8 +59,14 @@ export default function SectionSelect({ sections }: { sections: Array<Section> }
     setValue(Number.parseInt(current));
     setOpen(false);
 
-    // INFO: no-section will throw error because backend doesn't support it yet
-    updateModelSectionAction.execute({ project, model, section: Number.parseInt(current) });
+    if (setSelectionValue) {
+      setSelectionValue(Number.parseInt(current));
+    }
+
+    if (update) {
+      // INFO: no-section will throw error because backend doesn't support it yet
+      updateModelSectionAction.execute({ project, model, section: Number.parseInt(current) });
+    }
   };
 
   return (
