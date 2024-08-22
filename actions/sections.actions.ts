@@ -3,11 +3,13 @@
 import SectionEntity, { Section, SectionRaw } from "@/lib/entities/section.entity";
 import { Errors } from "@/lib/enums/errors.enum";
 import { logger } from "@/lib/logger";
+import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
 import { revalidateTag } from "next/cache";
+import { z } from "zod";
 
 export const getSections: (project: string) => Promise<ServiceResponse<Array<Section>>> = async (project) => {
   try {
@@ -164,3 +166,40 @@ export const deleteSection: (project: string, id: number) => Promise<MutationRes
     return { success: false };
   }
 };
+
+export const createSection = authActionClient
+  .metadata({
+    actionName: "createSection",
+    message: "Create section",
+  })
+  .schema(
+    z.object({
+      project: z.string(),
+      logicalName: z.string(),
+      physicalName: z.string(),
+      sectionFor: z.union([z.literal("model"), z.literal("page")]),
+    })
+  )
+  .action(async ({ parsedInput: { project, logicalName, physicalName, sectionFor }, ctx: { token } }) => {
+    const response = await fetch(getApiUrl(`/sections/${project}`), {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ logical_name: logicalName, physical_name: physicalName, section_for: sectionFor }),
+    });
+
+    const body = await response.json();
+
+    if (response.status === 409) {
+      throw new ActionError("A section with this name already exists", body);
+    }
+
+    if (response.status !== 201) {
+      throw new ActionError("Failed to create section", body);
+    }
+
+    revalidateTag("sections");
+    return SectionEntity.fromJson(body as SectionRaw);
+  });

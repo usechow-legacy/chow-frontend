@@ -1,21 +1,24 @@
 "use client";
 
-import { useAction } from "next-safe-action/hooks";
-import { Section } from "@/lib/entities/section.entity";
 import { updateModelSection } from "@/actions/models.actions";
-import { useParams } from "next/navigation";
-import { toast } from "sonner";
-import { useState } from "react";
+import { createSection } from "@/actions/sections.actions";
+import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Button } from "@/components/ui/button";
+import { Section } from "@/lib/entities/section.entity";
+import { getValueSlug } from "@/lib/utils";
+import { useAction } from "next-safe-action/hooks";
+import { useParams } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export default function SectionSelect({ sections }: { sections: Array<Section> }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState<number>(0);
+  const [query, setQuery] = useState("");
 
   const { project, model } = useParams<{ project: string; model: string }>();
-  const { execute } = useAction(updateModelSection, {
+  const updateModelSectionAction = useAction(updateModelSection, {
     onSuccess: () => {
       toast("Updated!", { description: "Model has been moved to the selected section." });
     },
@@ -26,12 +29,25 @@ export default function SectionSelect({ sections }: { sections: Array<Section> }
     },
   });
 
+  const createSectionAction = useAction(createSection, {
+    onSuccess: (data) => {
+      setOpen(false);
+      setValue(data.data?.id || 0);
+      toast("Created!", { description: "New section has been created." });
+    },
+    onError: (data) => {
+      toast("Failed to create", {
+        description: data.error.serverError?.message || "An error occured, please try again later.",
+      });
+    },
+  });
+
   const handleSelect = (current: string) => {
     setValue(Number.parseInt(current));
     setOpen(false);
 
     // INFO: no-section will throw error because backend doesn't support it yet
-    execute({ project, model, section: Number.parseInt(current) });
+    updateModelSectionAction.execute({ project, model, section: Number.parseInt(current) });
   };
 
   return (
@@ -41,7 +57,7 @@ export default function SectionSelect({ sections }: { sections: Array<Section> }
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full p-0 border-none shadow-none h-min hover:bg-gray-50 flex flex-row justify-start"
+          className="flex flex-row justify-start w-full p-0 border-none shadow-none h-min hover:bg-gray-50"
         >
           {sections.find((section) => section.id === value)?.logicalName ? (
             <span className="px-2 py-0.5 text-xs rounded text-primary-600 bg-primary-50 font-medium">
@@ -54,9 +70,28 @@ export default function SectionSelect({ sections }: { sections: Array<Section> }
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
         <Command onValueChange={(current) => console.log(current)}>
-          <CommandInput placeholder="Search section" />
+          <CommandInput
+            placeholder="Search section"
+            value={query}
+            onValueChange={(currentValue) => setQuery(currentValue)}
+          />
           <CommandList>
-            <CommandEmpty>No section found.</CommandEmpty>
+            <CommandEmpty
+              className="flex flex-row items-center px-4 py-2 space-x-2 text-sm cursor-pointer hover:bg-gray-50"
+              onClick={() =>
+                createSectionAction.execute({
+                  project,
+                  logicalName: query,
+                  physicalName: getValueSlug(query),
+                  sectionFor: "model",
+                })
+              }
+            >
+              <span>create</span>
+              <span className="bg-primary-50 py-0.5 px-2 rounded-sm font-medium text-xs capitalize text-primary-600">
+                {query}
+              </span>
+            </CommandEmpty>
             <CommandGroup>
               <CommandItem value="0" onSelect={handleSelect}>
                 No Section
