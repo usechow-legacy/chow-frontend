@@ -14,15 +14,17 @@ import { toast } from "sonner";
 
 export default function SectionSelect({
   sections,
+  defaultValue = 0,
   update = false,
   setSelectionValue,
 }: {
   sections: Array<Section>;
+  defaultValue?: number;
   update?: boolean;
   setSelectionValue?: (value: number) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState<number>(0);
+  const [value, setValue] = useState<number>(defaultValue);
   const [query, setQuery] = useState("");
 
   const { project, model } = useParams<{ project: string; model: string }>();

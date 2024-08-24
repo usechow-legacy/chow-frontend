@@ -9,7 +9,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Cross2Icon, Pencil1Icon } from "@radix-ui/react-icons";
+import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
 import SelectFieldType from "./select-field-type";
 import FieldCard from "./field-card";
 import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
@@ -69,7 +69,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Section</p>
-              <SectionSelect sections={sections.data || []} update />
+              <SectionSelect sections={sections.data || []} defaultValue={current.data.sectionId} update />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full">
@@ -103,7 +103,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
           </SelectFieldType>
         </div>
 
-        <div className="flex flex-col px-4 space-y-6">
+        <div className="flex flex-col px-4 space-y-6 h-full">
           {current.data.fields && current.data.fields.length > 0 ? (
             current.data.fields.map((field) => (
               <div key={field.physicalName} className="flex flex-row items-center justify-between w-full">
@@ -125,7 +125,18 @@ export default async function ModelSheet({ project, model }: { project: string; 
               </div>
             ))
           ) : (
-            <p className="w-full py-4 text-sm text-center text-gray-700">No fields found.</p>
+            <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
+              <div className="p-3 border border-gray-200 rounded-lg">
+                <StackIcon className="text-gray-600 size-4" />
+              </div>
+
+              <div className="flex flex-col items-center justify-center">
+                <h2 className="font-medium">No fields found</h2>
+                <p className="text-sm text-center text-gray-700">
+                  Create a new one clicking <br /> on the new field button.
+                </p>
+              </div>
+            </div>
           )}
         </div>
       </SheetContent>
