@@ -16,7 +16,9 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { Model } from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
+import { RelationType } from "@/lib/enums/relation-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon } from "@radix-ui/react-icons";
@@ -25,9 +27,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import AdvancedFields from "./advanced-fields";
-import { RelationType } from "@/lib/enums/relation-type.enum";
-import { Model } from "@/lib/entities/model.entity";
-import slugify from "slugify";
 
 const formSchema = z.object({
   logicalName: z
@@ -88,7 +87,7 @@ export default function AddField({
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setPending(true);
-    const response = await addField({
+    await addField({
       project: params.project,
       model: params.model,
       type: field.id,

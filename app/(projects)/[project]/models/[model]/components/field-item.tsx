@@ -1,0 +1,28 @@
+import { Field } from "@/lib/entities/field.entity";
+import AddField from "./add-field";
+import { Model } from "@/lib/entities/model.entity";
+import { fieldData } from "@/lib/enums/field-type.enum";
+
+export default function FieldItem({ models, field }: { models: Array<Model>; field: Field }) {
+  return (
+    <AddField key={field.physicalName} models={models || []} field={fieldData[field.type]}>
+      <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
+        <div className="flex flex-row items-center space-x-4">
+          <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">
+            {fieldData[field.type].getIcon("size-4")}
+          </div>
+
+          <div>
+            <div className="flex flex-row items-baseline space-x-1">
+              <h2 className="text-sm font-medium">{field.logicalName}</h2>
+              <p className="text-sm text-gray-500">#{field.physicalName}</p>
+            </div>
+            <p className="text-sm text-gray-700">{field.description}</p>
+          </div>
+        </div>
+
+        <span className="px-2 py-0.5 text-xs bg-gray-50 rounded-sm">{fieldData[field.type].label}</span>
+      </div>
+    </AddField>
+  );
+}
