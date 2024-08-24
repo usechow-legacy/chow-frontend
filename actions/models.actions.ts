@@ -57,6 +57,9 @@ export async function getModelByPhysicalName(project: string, model: string): Pr
         Authorization: `Bearer ${session.accessToken}`,
         project,
       },
+      next: {
+        tags: ["models"],
+      },
     });
     const body = (await response.json()) as ModelRaw;
 

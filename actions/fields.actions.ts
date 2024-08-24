@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
+import { revalidateTag } from "next/cache";
 
 export async function addField({
   project,
@@ -105,6 +106,8 @@ export async function addField({
     }
 
     logger.info({ context: "fields.actions, addField", data: { body } }, "Field added successfully");
+
+    revalidateTag("models");
     return { success: true };
   } catch (error) {
     logger.error({ context: "fields.actions, addField", error: getErrorData(error) }, "Error adding field");

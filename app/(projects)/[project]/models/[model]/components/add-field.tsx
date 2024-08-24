@@ -69,6 +69,7 @@ export default function AddField({
 }) {
   const params = useParams<{ project: string; model: string }>();
   const [pending, setPending] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -102,6 +103,7 @@ export default function AddField({
       relationType: values.type as RelationType,
     });
 
+    setOpen(false);
     setPending(false);
   }
 
@@ -115,7 +117,7 @@ export default function AddField({
   }, [form, logicalName]);
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="text-start">{children}</DialogTrigger>
       <DialogContent>
         <Form {...form}>
