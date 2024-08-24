@@ -1,6 +1,6 @@
+import { getSections } from "@/actions/sections.actions";
 import { StackIcon } from "@radix-ui/react-icons";
 import AddModel from "./components/add-model";
-import { getSections } from "@/actions/sections.actions";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const sections = await getSections(params.project);

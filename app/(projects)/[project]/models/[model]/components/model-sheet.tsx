@@ -1,3 +1,5 @@
+import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
+import { getSections } from "@/actions/sections.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -9,17 +11,15 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
-import SelectFieldType from "./select-field-type";
-import FieldCard from "./field-card";
-import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
-import dayjs from "dayjs";
-import ModelName from "./model-name";
 import { fieldData } from "@/lib/enums/field-type.enum";
-import ModelDescription from "./model-description";
+import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
+import dayjs from "dayjs";
 import DeleteModelAlert from "./delete-model-alert";
+import FieldCard from "./field-card";
+import ModelDescription from "./model-description";
+import ModelName from "./model-name";
 import SectionSelect from "./section-select";
-import { getSections } from "@/actions/sections.actions";
+import SelectFieldType from "./select-field-type";
 
 export default async function ModelSheet({ project, model }: { project: string; model: string }) {
   const sections = await getSections(project);
@@ -103,7 +103,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
           </SelectFieldType>
         </div>
 
-        <div className="flex flex-col px-4 space-y-6 h-full">
+        <div className="flex flex-col h-full px-4 space-y-6">
           {current.data.fields && current.data.fields.length > 0 ? (
             current.data.fields.map((field) => (
               <div key={field.physicalName} className="flex flex-row items-center justify-between w-full">

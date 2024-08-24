@@ -1,13 +1,12 @@
 "use client";
 
+import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
 import AddField from "./add-field";
-import { Model } from "@/lib/entities/model.entity";
-import { Media } from "@/lib/entities/media.entity";
 
 export default function FieldCard({ models }: { models: Array<Model> }) {
   return (
-    <div className="grid w-full grid-cols-2 p-4 py-6 gap-4">
+    <div className="grid w-full grid-cols-2 gap-4 p-4 py-6">
       {Object.values(fieldData).map((value) => (
         <AddField key={value.id} field={value} models={models}>
           <div className="flex items-center w-full p-2 space-x-3 transition-colors border border-gray-200 rounded-lg hover:border-gray-900">
