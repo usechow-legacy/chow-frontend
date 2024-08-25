@@ -1,3 +1,4 @@
+"use client";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -19,19 +20,9 @@ import { fieldData } from "@/lib/enums/field-type.enum";
 import { Textarea } from "@/components/ui/textarea";
 import ModelDescription from "./model-description";
 import DeleteModelAlert from "./delete-model-alert";
+import { Model } from "@/lib/entities/model.entity";
 
-export default async function ModelSheet({ project, model }: { project: string; model: string }) {
-  const models = await getModels(project);
-  const current = await getModelByPhysicalName(project, model);
-
-  if (!models || !models.success || !models.data) {
-    throw new Error("Failed to fetch models data, add error handlers here");
-  }
-
-  if (!current || !current.success || !current.data) {
-    throw new Error("Failed to fetch model data, add error handlers here");
-  }
-
+export default function ModelSheet({ model, models }: { model: Model; models: Model[] }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -57,30 +48,30 @@ export default async function ModelSheet({ project, model }: { project: string; 
           <div className="flex flex-col w-full space-y-4 text-sm">
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Name</p>
-              <ModelName identifier={current.data.physicalName} name={current.data.logicalName} />
+              <ModelName identifier={model.physicalName} name={model.logicalName} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Identifier</p>
-              <h2 className="font-medium text-gray-500">#{current.data.physicalName}</h2>
+              <h2 className="font-medium text-gray-500">#{model.physicalName}</h2>
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full">
               <p className="font-medium text-gray-500">Description</p>
-              <ModelDescription identifier={current.data.physicalName} description={current.data.description} />
+              <ModelDescription identifier={model.physicalName} description={model.description} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Updated At</p>
               <h2 className="font-medium text-gray-500">
-                {dayjs(new Date(current.data.updatedAt)).format("HH:mm, ddd DD, MMMM")}
+                {dayjs(new Date(model.updatedAt)).format("HH:mm, ddd DD, MMMM")}
               </h2>
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p className="font-medium text-gray-500">Created At</p>
               <h2 className="font-medium text-gray-500">
-                {dayjs(new Date(current.data.createdAt)).format("HH:mm, ddd DD, MMMM")}
+                {dayjs(new Date(model.createdAt)).format("HH:mm, ddd DD, MMMM")}
               </h2>
             </div>
           </div>
@@ -92,13 +83,13 @@ export default async function ModelSheet({ project, model }: { project: string; 
           <h3 className="text-xs font-semibold">FIELDS</h3>
 
           <SelectFieldType>
-            <FieldCard models={models.data} />
+            <FieldCard models={models} />
           </SelectFieldType>
         </div>
 
         <div className="flex flex-col px-4 space-y-6">
-          {current.data.fields && current.data.fields.length > 0 ? (
-            current.data.fields.map((field) => (
+          {model.fields && model.fields.length > 0 ? (
+            model.fields.map((field) => (
               <div key={field.physicalName} className="flex flex-row items-center justify-between w-full">
                 <div className="flex flex-row items-center space-x-4">
                   <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">

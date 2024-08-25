@@ -1,25 +1,9 @@
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Field } from "@/lib/entities/field.entity";
-import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
-import { getColumns } from "./columns";
+import { flexRender, Table as TableType } from "@tanstack/react-table";
 
-export function DataTable<TData, TValue>({
-  fields,
-  data,
-}: {
-  fields: Array<Field>;
-  data: Array<Record<string, unknown>>;
-}) {
-  const columns = getColumns(fields) as any;
-
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-  });
-
+export function DataTable<TData, TValue>({ table }: { table: TableType<Record<string, unknown>> }) {
   return (
     <div>
       <Table>
@@ -47,7 +31,7 @@ export function DataTable<TData, TValue>({
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
+              <TableCell colSpan={table.getAllColumns().length} className="h-24 text-center">
                 No results.
               </TableCell>
             </TableRow>

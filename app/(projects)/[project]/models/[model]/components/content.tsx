@@ -1,6 +1,4 @@
-import { getMedia } from "@/actions/media.actions";
-import { getModels } from "@/actions/models.actions";
-import ModelName from "@/app/(projects)/[project]/models/[model]/components/model-name";
+"use client";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -16,22 +14,9 @@ import { Switch } from "@/components/ui/switch";
 import { Model } from "@/lib/entities/model.entity";
 import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import ContentForm from "./content-form";
-import FieldCard from "./field-card";
-import ModelDescription from "./model-description";
-import SelectFieldType from "./select-field-type";
+import { Media } from "@/lib/entities/media.entity";
 
-export default async function Content({ model, project }: { model: Model; project: string }) {
-  const models = await getModels(project);
-  const media = await getMedia(project);
-
-  if (!models || !models.success || !models.data) {
-    throw new Error("Failed to fetch models data, add error handlers here");
-  }
-
-  if (!media || !media.success || !media.data) {
-    throw new Error("Failed to fetch media data, add error handlers here");
-  }
-
+export default function Content({ model, media, project }: { model: Model; media: Media[]; project: string }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -100,7 +85,7 @@ export default async function Content({ model, project }: { model: Model; projec
           <h3 className="text-xs font-semibold">FIELDS</h3>
         </div>
 
-        <ContentForm project={project} model={model} media={media.data} />
+        <ContentForm project={project} model={model} media={media} />
       </SheetContent>
     </Sheet>
   );

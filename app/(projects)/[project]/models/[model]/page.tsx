@@ -1,26 +1,14 @@
 import { getContent } from "@/actions/content.actions";
-import { getModelByPhysicalName } from "@/actions/models.actions";
+import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
 import { getSections } from "@/actions/sections.actions";
-import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
-import Content from "./components/content";
-import { DataTable } from "./components/data-table";
-import ModelSheet from "./components/model-sheet";
+import { ContentPage } from "./components/content-page";
+import { getMedia } from "@/actions/media.actions";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const sections = await getSections(project);
   const body = await getModelByPhysicalName(project, model);
+  const models = await getModels(project);
+  const media = await getMedia(project);
   const content = await getContent(project, model);
 
   if (!sections || !sections.success || !sections.data) {
@@ -35,65 +23,21 @@ export default async function Page({ params: { project, model } }: { params: { p
     throw new Error("Failed to fetch content data, add error handlers here");
   }
 
+  if (!models || !models.success || !models.data) {
+    throw new Error("Failed to fetch models data, add error handlers here");
+  }
+
+  if (!media || !media.success || !media.data) {
+    throw new Error("Failed to fetch media data, add error handlers here");
+  }
+
   return (
-    <div className="flex flex-col w-full h-full py-4">
-      <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
-        <div className="flex flex-row items-baseline space-x-1.5">
-          <h2 className="font-medium cursor-pointer select-none">{body.data.logicalName}</h2>
-          <p className="text-xs text-gray-600">#{body.data.physicalName}</p>
-        </div>
-
-        <div className="flex flex-row h-full">
-          <div className="flex flex-row space-x-2 text-gray-700">
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-              <LayoutIcon className="size-3.5" /> <span>Columns</span>
-            </Button>
-
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-              <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
-            </Button>
-
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-              <CardStackIcon className="size-3.5" /> <span>Import/Export</span>
-            </Button>
-          </div>
-
-          <div className="py-1.5 pl-3 pr-6">
-            <Separator orientation="vertical" />
-          </div>
-
-          <div className="flex flex-row space-x-2">
-            <ModelSheet project={project} model={model} />
-
-            <Content model={body.data} project={project} />
-          </div>
-        </div>
-      </div>
-
-      <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
-        {!!body.data.fields && body.data.fields.length > 0 ? (
-          <DataTable fields={body.data.fields} data={content.data} />
-        ) : (
-          "No models found"
-        )}
-      </ScrollArea>
-
-      <Pagination>
-        <PaginationContent className="flex justify-end w-full px-4 pt-4 text-gray-500">
-          <PaginationItem>
-            <PaginationPrevious href="#" />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#">1</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationNext href="#" />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
-    </div>
+    <ContentPage
+      projectPhysicalName={project}
+      model={body.data}
+      content={content.data}
+      models={models.data}
+      media={media.data}
+    />
   );
 }
