@@ -1,4 +1,5 @@
 "use client";
+export const dynamic = "force-dynamic";
 
 import { sendVerifyEmail, verifyEmail } from "@/actions/auth.actions";
 import { Button } from "@/components/ui/button";
@@ -96,7 +97,7 @@ export default function VerifyEmail() {
                 Need a new code?{" "}
                 <p
                   onClick={() => sendVerificationEmail()}
-                  className="inline cursor-pointer underline transition-colors hover:text-black"
+                  className="inline underline transition-colors cursor-pointer hover:text-black"
                 >
                   Resend email
                 </p>

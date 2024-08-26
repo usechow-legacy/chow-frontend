@@ -6,9 +6,10 @@ import { actionClient, ActionError } from "@/lib/safe-action";
 import { setSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
-import { forgotPasswordSchema } from "@/schemas/auth.schemas";
+import { forgotPasswordSchema, resetPasswordSchema } from "@/schemas/auth.schemas";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 
 export async function login({ email, password }: { email: string; password: string }): Promise<{
   success: boolean;
@@ -124,24 +125,6 @@ export async function logout(): Promise<void> {
   redirect("/auth/login");
 }
 
-export const forgotPassword = actionClient
-  .metadata({ actionName: "forgotPassword", message: "Forgot Password" })
-  .schema(forgotPasswordSchema)
-  .action(async ({ parsedInput: { email } }) => {
-    const response = await fetch(getApiUrl("/auth/forgot-password"), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email }),
-    });
-
-    if (response.status !== 204) {
-      const body = await response.json();
-      throw new ActionError("Failed to send password reset email.", { status: response.status, body });
-    }
-  });
-
 export async function verifyEmail({
   email,
   code,
@@ -203,16 +186,29 @@ export async function sendVerifyEmail({ email }: { email: string }): Promise<Mut
   }
 }
 
-export async function resetPassword({
-  code,
-  password,
-  passwordConfirmation,
-}: {
-  code: string;
-  password: string;
-  passwordConfirmation: string;
-}): Promise<MutationResponse<"root" | "code" | "password">> {
-  try {
+export const forgotPassword = actionClient
+  .metadata({ actionName: "forgotPassword", message: "Forgot Password" })
+  .schema(forgotPasswordSchema)
+  .action(async ({ parsedInput: { email } }) => {
+    const response = await fetch(getApiUrl("/auth/forgot-password"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    if (response.status !== 204) {
+      const body = await response.json();
+      throw new ActionError("Failed to send password reset email.", { status: response.status, body });
+    }
+  });
+
+export const resetPassword = actionClient
+  .metadata({ actionName: "resetPassword", message: "Reset Password" })
+  .schema(resetPasswordSchema)
+  .bindArgsSchemas<[code: z.ZodString]>([z.string()])
+  .action(async ({ parsedInput: { password, passwordConfirmation }, bindArgsParsedInputs: [code] }) => {
     const response = await fetch(getApiUrl("/auth/reset-password"), {
       method: "POST",
       headers: {
@@ -221,19 +217,8 @@ export async function resetPassword({
       body: JSON.stringify({ code, password, passwordConfirmation }),
     });
 
-    const data = await response.json();
     if (response.status !== 204) {
-      return {
-        success: false,
-        errors: data.errors,
-      };
+      const body = await response.json();
+      throw new ActionError("Failed to send password reset email.", { status: response.status, body });
     }
-
-    redirect("/auth/login");
-  } catch (error) {
-    return {
-      success: false,
-      errors: [{ field: "root", message: "An error has occurred, try again later." }],
-    };
-  }
-}
+  });
