@@ -17,10 +17,11 @@ import {
 } from "@/components/ui/pagination";
 import { getColumns } from "./columns";
 import { getCoreRowModel, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Media } from "@/lib/entities/media.entity";
 import ModelSheet from "./model-sheet";
 import Content from "./content";
+import { useLocalStorage } from "@/lib/hooks/useLocalStorage";
 
 export function ContentPage({
   projectPhysicalName,
@@ -35,9 +36,15 @@ export function ContentPage({
   models: Model[];
   media: Media[];
 }) {
-  const columns = getColumns(model.fields || []) as any;
+  const { getItem, setItem } = useLocalStorage(`${projectPhysicalName}-${model.physicalName}-columnshiding`);
 
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>(getItem() || {});
+
+  useEffect(() => {
+    setItem(columnVisibility);
+  }, [columnVisibility]);
+
+  const columns = getColumns(model.fields || []) as any;
 
   const table = useReactTable({
     data: content,
