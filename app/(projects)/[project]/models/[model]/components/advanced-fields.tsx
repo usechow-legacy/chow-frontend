@@ -56,7 +56,8 @@ export default function AdvancedFields({
       );
     }
 
-    case FieldType.NUMBER: {
+    case FieldType.NUMBER:
+    case FieldType.DECIMAL_NUMBER: {
       return (
         <>
           <FormField
