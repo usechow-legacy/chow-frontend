@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/lib/entities/field.entity";
-import { fieldData } from "@/lib/enums/field-type.enum";
+import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -63,21 +63,22 @@ export default function FieldDialog({
   field?: Field;
 }) {
   const params = useParams<{ project: string; model: string }>();
+  const isUpdate = !!field;
   const [pending, setPending] = useState(false);
   const [open, setOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      logicalName: "",
-      physicalName: "",
-      description: "",
-      placeholder: undefined,
-      isDecimal: false,
-      isMultiple: false,
-      destinationModel: "",
-      displayField: "",
-      type: "",
+      logicalName: field?.logicalName || "",
+      physicalName: field?.physicalName || "",
+      description: field?.description || "",
+      placeholder: field?.placeholder || "",
+      isDecimal: field?.type === FieldType.DECIMAL_NUMBER,
+      isMultiple: field?.multipleValues || false,
+      destinationModel: field?.relation?.destinationModel || "",
+      displayField: field?.relation?.displayField || "",
+      type: field?.relation?.relationType || "",
     },
   });
 
@@ -157,6 +158,7 @@ export default function FieldDialog({
                           placeholder="Identifier"
                           className="w-full"
                           {...field}
+                          disabled={isUpdate}
                           onChange={(event) => field.onChange(getValueSlug(event.target.value))}
                         />
                       </FormControl>
