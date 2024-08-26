@@ -7,7 +7,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { UseFormReturn } from "react-hook-form";
-import { FieldSchemaType } from "./field-dialog";
 import { Model } from "@/lib/entities/model.entity";
 import { getModelByPhysicalName } from "@/actions/models.actions";
 import { useParams } from "next/navigation";
@@ -15,6 +14,8 @@ import { useState } from "react";
 import Spinner from "@/components/ui/spinner";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { useEditorContext } from "@/contexts/editor.context";
+import { createFieldSchema } from "@/schemas/field.schemas";
+import { z } from "zod";
 
 export default function AdvancedFields({
   isUpdate,
@@ -22,7 +23,7 @@ export default function AdvancedFields({
   field,
 }: {
   isUpdate: boolean;
-  form: UseFormReturn<FieldSchemaType>;
+  form: UseFormReturn<z.infer<typeof createFieldSchema>>;
   field: FieldType;
 }) {
   const params = useParams<{ project: string; model: string }>();
@@ -190,7 +191,7 @@ export default function AdvancedFields({
 
           <FormField
             control={form.control}
-            name="type"
+            name="relationType"
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">

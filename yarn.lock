@@ -418,6 +418,20 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@next-safe-action/adapter-react-hook-form@npm:^1.0.12":
+  version: 1.0.12
+  resolution: "@next-safe-action/adapter-react-hook-form@npm:1.0.12"
+  peerDependencies:
+    "@hookform/resolvers": ">= 3.0.0"
+    next: ">= 14.0.0"
+    next-safe-action: ">= 7.6.0"
+    react: ">= 18.2.0"
+    react-dom: ">= 18.2.0"
+    react-hook-form: ">= 7.0.0"
+  checksum: 10c0/8f3590155dca82e541895dbcd65efc6a4324bcd61f679fb731e844c96e38d9313184daa1a271367476c45c4df3b0a672a084321031f36a2d958f0db6111f34fe
+  languageName: node
+  linkType: hard
+
 "@next/env@npm:14.2.5":
   version: 14.2.5
   resolution: "@next/env@npm:14.2.5"
@@ -3043,6 +3057,7 @@ __metadata:
   resolution: "chow-frontend@workspace:."
   dependencies:
     "@hookform/resolvers": "npm:^3.9.0"
+    "@next-safe-action/adapter-react-hook-form": "npm:^1.0.12"
     "@radix-ui/react-alert-dialog": "npm:^1.1.1"
     "@radix-ui/react-aspect-ratio": "npm:^1.1.0"
     "@radix-ui/react-avatar": "npm:^1.1.0"
@@ -3094,7 +3109,7 @@ __metadata:
     react-day-picker: "npm:8.10.1"
     react-dom: "npm:^18"
     react-dropzone: "npm:^14.2.3"
-    react-hook-form: "npm:^7.52.1"
+    react-hook-form: "npm:^7.53.0"
     release-it: "npm:^17.6.0"
     sharp: "npm:^0.33.4"
     slugify: "npm:^1.6.6"
@@ -7307,12 +7322,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-hook-form@npm:^7.52.1":
-  version: 7.52.2
-  resolution: "react-hook-form@npm:7.52.2"
+"react-hook-form@npm:^7.53.0":
+  version: 7.53.0
+  resolution: "react-hook-form@npm:7.53.0"
   peerDependencies:
     react: ^16.8.0 || ^17 || ^18 || ^19
-  checksum: 10c0/2b8d37239d40f4326a24609c1bf5b4ba2cf66bc4a988213ccd7eb92a254dd5bf9c4b94caa353bce4b1d6d8a9ecd2ea3103e25c6d2d72d53f7be26f09053a8b2f
+  checksum: 10c0/6d62b150618a833c17d59e669b707661499e2bb516a8d340ca37699f99eb448bbba7b5b78324938c8948014e21efaa32e3510c2ba246fd5e97a96fca0cfa7c98
   languageName: node
   linkType: hard
 
