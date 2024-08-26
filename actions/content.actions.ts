@@ -23,8 +23,6 @@ export async function getContent(
 
     const apiKey = (await projResponse.json()).api_key;
 
-    logger.info({ context: "content.actions, getContent", data: { project, model } }, "Fetching content");
-
     const response = await fetch(getApiUrl(`/content/${model}`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -40,8 +38,6 @@ export async function getContent(
       );
       throw new Error("Failed to fetch content");
     }
-
-    logger.info({ context: "content.actions, getContent", data: { body } }, "Fetched content");
 
     return { success: true, data: body.data };
   } catch (error) {
@@ -67,10 +63,6 @@ export async function getRelationContent(
 
     const apiKey = (await projResponse.json()).api_key;
 
-    logger.info(
-      { context: "content.actions, getRelationContent", data: { project, field } },
-      "Fetching relation content"
-    );
     const response = await fetch(getApiUrl(`/content/relation/${field}`), {
       method: "GET",
       headers: {
@@ -90,7 +82,6 @@ export async function getRelationContent(
       throw new Error("Failed to fetch relation content");
     }
 
-    logger.info({ context: "content.actions, getRelationContent", data: { body } }, "Fetched relation content");
     return {
       success: true,
       data: body.data,
@@ -122,8 +113,6 @@ export async function addContent(
 
     const apiKey = (await projResponse.json()).api_key;
 
-    logger.info({ context: "content.actions, addContent", data: { project, model, values } }, "Adding content");
-
     const response = await fetch(getApiUrl(`/content/${model}`), {
       method: "POST",
       headers: {
@@ -144,8 +133,6 @@ export async function addContent(
       );
       throw new Error("Failed to fetch relation content");
     }
-
-    logger.info({ context: "content.actions, addContent", data: { body } }, "Added content");
 
     return {
       success: true,

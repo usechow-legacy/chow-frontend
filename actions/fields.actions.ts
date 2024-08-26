@@ -52,27 +52,6 @@ export async function addField({
 
     const modelBody = ModelEntity.fromJson(await modelResponse.json());
 
-    logger.info(
-      {
-        context: "fields.actions, addField",
-        data: {
-          project,
-          model,
-          type,
-          logicalName,
-          physicalName,
-          description,
-          placeholder,
-          isDecimal,
-          isMultiple,
-          destinationModel,
-          displayField,
-          relationType,
-        },
-      },
-      "Adding field"
-    );
-
     const response = await fetch(getApiUrl("/models/fields"), {
       method: "POST",
       headers: {
@@ -105,8 +84,6 @@ export async function addField({
       throw new Error("Failed to add field");
     }
 
-    logger.info({ context: "fields.actions, addField", data: { body } }, "Field added successfully");
-
     revalidateTag("models");
     return { success: true };
   } catch (error) {
@@ -119,13 +96,6 @@ export async function deleteField(project: string, model: string, field: string)
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "fields.actions, deleteField",
-        data: { project, model, field },
-      },
-      "Deleting field"
-    );
     const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
       method: "DELETE",
       headers: {
@@ -145,7 +115,6 @@ export async function deleteField(project: string, model: string, field: string)
       throw new Error("Failed to delete field");
     }
 
-    logger.info({ context: "fields.actions, deleteField", data: { body } }, "Field deleted successfully");
     return { success: true };
   } catch (error) {
     logger.error({ context: "fields.actions, deleteField", error: getErrorData(error) }, "Error deleting field");

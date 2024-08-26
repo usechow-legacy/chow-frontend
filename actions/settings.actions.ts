@@ -13,13 +13,6 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "settings.actions, getApiKeys",
-        data: { project },
-      },
-      "Fetching API keys"
-    );
     const response = await fetch(getApiUrl(`/settings/api-keys/${project}`), {
       method: "GET",
       headers: {
@@ -39,14 +32,6 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
       );
       throw new Error("Failed to fetch API keys");
     }
-
-    logger.info(
-      {
-        context: "settings.actions, getApiKeys",
-        data: { body },
-      },
-      "Fetched API keys"
-    );
 
     return { success: true, data: (body as Array<ApiKeyRaw>).map(ApiKeyEntity.fromJson) };
   } catch (error) {
@@ -73,13 +58,6 @@ export const createApiKey: (
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "settings.actions, createApiKey",
-        data: { projectPhysicalName, apiKeyName, apiKeyDescription },
-      },
-      "Creating API key"
-    );
     const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}`), {
       method: "POST",
       headers: {
@@ -92,13 +70,6 @@ export const createApiKey: (
     const data: ApiKeyRaw | unknown = await response.json();
 
     if (response.status === 201) {
-      logger.info(
-        {
-          context: "settings.actions, createApiKey",
-          data: { status: response.status, body: data },
-        },
-        "Created API key"
-      );
       revalidateTag("settings");
       return { success: true, data: ApiKeyEntity.fromJson(data as ApiKeyRaw) };
     }
@@ -130,13 +101,6 @@ export const deleteApiKey: (
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "settings.actions, deleteApiKey",
-        data: { projectPhysicalName, apiKeyId },
-      },
-      "Deleting API key"
-    );
     const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}/${apiKeyId}`), {
       method: "DELETE",
       headers: {
@@ -145,13 +109,6 @@ export const deleteApiKey: (
     });
 
     if (response.status === 204) {
-      logger.info(
-        {
-          context: "settings.actions, deleteApiKey",
-          data: { status: response.status },
-        },
-        "Deleted API key"
-      );
       revalidatePath(`/${projectPhysicalName}/settings`);
       return { success: true, data: undefined };
     }
@@ -190,13 +147,6 @@ export const updateApiKey: (
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "settings.actions, updateApiKey",
-        data: { projectPhysicalName, apiKeyId, apiKeyName, apiKeyDescription },
-      },
-      "Updating API key"
-    );
     const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}/${apiKeyId}`), {
       method: "PATCH",
       headers: {
@@ -209,13 +159,6 @@ export const updateApiKey: (
     const data: ApiKeyRaw | unknown = await response.json();
 
     if (response.status === 200) {
-      logger.info(
-        {
-          context: "settings.actions, updateApiKey",
-          data: { status: response.status, body: data },
-        },
-        "Updated API key"
-      );
       revalidateTag("media");
       return { success: true, data: ApiKeyEntity.fromJson(data as ApiKeyRaw) };
     }

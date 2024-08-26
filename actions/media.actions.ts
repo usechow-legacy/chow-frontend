@@ -25,10 +25,6 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
 
     const apiKey = (await projResponse.json()).api_key;
 
-    logger.info(
-      { context: "content.actions, getMedia", data: { projectPhysicalName, user: session.user.id } },
-      "Fetching media"
-    );
     const response = await fetch(getApiUrl("/media"), {
       method: "GET",
       headers: {
@@ -49,7 +45,6 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
       throw new Error("Failed to fetch media");
     }
 
-    logger.info({ context: "content.actions, getMedia", data: { body } }, "Fetched media");
     return {
       success: true,
       data: body.map(MediaEntity.fromJson),
@@ -84,13 +79,6 @@ export const addMedia: (
     const name = data.get("name") as string;
     const description = data.get("description") as string;
 
-    logger.info(
-      {
-        context: "content.actions, addMedia",
-        data: { user: session.user.id, projectPhysicalName, file, name, description },
-      },
-      "Adding media"
-    );
     const response = await fetch(getApiUrl("/media/internal"), {
       method: "POST",
       headers: {
@@ -116,7 +104,6 @@ export const addMedia: (
       throw new Error("Failed to add media");
     }
 
-    logger.info({ context: "content.actions, addMedia", data: { body, file } }, "Uploading media");
     const upload = await fetch(body.url, {
       method: "PUT",
       body: file,
@@ -129,8 +116,6 @@ export const addMedia: (
       );
       throw new Error("Failed to upload file");
     }
-
-    logger.info({ context: "content.actions, addMedia", data: { upload } }, "Uploaded media");
 
     revalidateTag("media");
     return { success: true, errors: [] };
@@ -166,13 +151,6 @@ export const updateMedia: (
 
     const apiKey = (await projResponse.json()).api_key;
 
-    logger.info(
-      {
-        context: "content.actions, updateMedia",
-        data: { user: session.user.id, projectPhysicalName, mediaId, name, description },
-      },
-      "Updating media"
-    );
     const response = await fetch(getApiUrl(`/media/${mediaId}`), {
       method: "PATCH",
       headers: {
@@ -195,7 +173,6 @@ export const updateMedia: (
       throw new Error("Failed to update media");
     }
 
-    logger.info({ context: "content.actions, updateMedia", data: { body } }, "Updated media");
     revalidateTag("media");
     return { success: true };
   } catch (error) {
@@ -224,11 +201,6 @@ export const deleteMedia: (projectPhysicalName: string, mediaId: number) => Prom
 
     const apiKey = (await projResponse.json()).api_key;
 
-    logger.info(
-      { context: "content.actions, deleteMedia", data: { user: session.user.id, projectPhysicalName, mediaId } },
-      "Deleting media"
-    );
-
     const response = await fetch(getApiUrl(`/media/${mediaId}`), {
       method: "DELETE",
       headers: {
@@ -245,7 +217,6 @@ export const deleteMedia: (projectPhysicalName: string, mediaId: number) => Prom
       throw new Error("Failed to delete media");
     }
 
-    logger.info({ context: "content.actions, deleteMedia" }, "Deleted media");
     revalidateTag("media");
     return { success: true };
   } catch (error) {
