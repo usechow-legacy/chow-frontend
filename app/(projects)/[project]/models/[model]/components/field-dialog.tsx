@@ -16,8 +16,9 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
+import { Field } from "@/lib/entities/field.entity";
 import { Model } from "@/lib/entities/model.entity";
-import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
+import { fieldData } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,7 +28,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import AdvancedFields from "./advanced-fields";
-import { Field } from "@/lib/entities/field.entity";
 
 const formSchema = z.object({
   logicalName: z
@@ -54,7 +54,7 @@ const formSchema = z.object({
 
 export type FieldSchemaType = z.infer<typeof formSchema>;
 
-export default function AddField({
+export default function FieldDialog({
   children,
   models,
   type,

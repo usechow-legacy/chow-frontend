@@ -11,17 +11,16 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { fieldData } from "@/lib/enums/field-type.enum";
+import EditorContextProvider from "@/contexts/editor.context";
 import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import DeleteModelAlert from "./delete-model-alert";
 import FieldCard from "./field-card";
+import FieldItem from "./field-item";
 import ModelDescription from "./model-description";
 import ModelName from "./model-name";
 import SectionSelect from "./section-select";
 import SelectFieldType from "./select-field-type";
-import AddField from "./add-field";
-import EditorContextProvider from "@/contexts/editor.context";
 
 export default async function ModelSheet({ project, model }: { project: string; model: string }) {
   const sections = await getSections(project);
@@ -109,27 +108,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
 
           <div className="flex flex-col h-full px-4 space-y-6">
             {current.data.fields && current.data.fields.length > 0 ? (
-              current.data.fields.map((field) => (
-                <AddField key={field.physicalName} models={models.data || []} type={field.type} field={field}>
-                  <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
-                    <div className="flex flex-row items-center space-x-4">
-                      <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">
-                        {fieldData[field.type].getIcon("size-4")}
-                      </div>
-
-                      <div>
-                        <div className="flex flex-row items-baseline space-x-1">
-                          <h2 className="text-sm font-medium">{field.logicalName}</h2>
-                          <p className="text-sm text-gray-500">#{field.physicalName}</p>
-                        </div>
-                        <p className="text-sm text-gray-700">{field.description}</p>
-                      </div>
-                    </div>
-
-                    <span className="px-2 py-0.5 text-xs bg-gray-50 rounded-sm">{fieldData[field.type].label}</span>
-                  </div>
-                </AddField>
-              ))
+              current.data.fields.map((field) => <FieldItem key={field.id} models={models.data || []} field={field} />)
             ) : (
               <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
                 <div className="p-3 border border-gray-200 rounded-lg">

@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { UseFormReturn } from "react-hook-form";
-import { FieldSchemaType } from "./add-field";
+import { FieldSchemaType } from "./field-dialog";
 import { Model } from "@/lib/entities/model.entity";
 import { getModelByPhysicalName } from "@/actions/models.actions";
 import { useParams } from "next/navigation";

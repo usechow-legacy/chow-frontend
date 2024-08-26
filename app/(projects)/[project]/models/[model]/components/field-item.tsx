@@ -1,11 +1,11 @@
 import { Field } from "@/lib/entities/field.entity";
-import AddField from "./add-field";
+import FieldDialog from "./field-dialog";
 import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
 
 export default function FieldItem({ models, field }: { models: Array<Model>; field: Field }) {
   return (
-    <AddField key={field.physicalName} models={models || []} field={fieldData[field.type]}>
+    <FieldDialog key={field.physicalName} models={models || []} type={field.type} field={field}>
       <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
         <div className="flex flex-row items-center space-x-4">
           <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">
@@ -23,6 +23,6 @@ export default function FieldItem({ models, field }: { models: Array<Model>; fie
 
         <span className="px-2 py-0.5 text-xs bg-gray-50 rounded-sm">{fieldData[field.type].label}</span>
       </div>
-    </AddField>
+    </FieldDialog>
   );
 }
