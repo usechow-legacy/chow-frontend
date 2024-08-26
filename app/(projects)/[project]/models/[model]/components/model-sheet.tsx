@@ -20,6 +20,7 @@ import ModelDescription from "./model-description";
 import ModelName from "./model-name";
 import SectionSelect from "./section-select";
 import SelectFieldType from "./select-field-type";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default async function ModelSheet({ project, model }: { project: string; model: string }) {
   const sections = await getSections(project);
@@ -103,24 +104,26 @@ export default async function ModelSheet({ project, model }: { project: string; 
             <SelectFieldType />
           </div>
 
-          <div className="flex flex-col h-full px-4 space-y-6">
-            {current.data.fields && current.data.fields.length > 0 ? (
-              current.data.fields.map((field) => <FieldItem key={field.id} field={field} />)
-            ) : (
-              <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
-                <div className="p-3 border border-gray-200 rounded-lg">
-                  <StackIcon className="text-gray-600 size-4" />
-                </div>
+          <ScrollArea>
+            <div className="flex flex-col h-full px-4 space-y-6">
+              {current.data.fields && current.data.fields.length > 0 ? (
+                current.data.fields.map((field) => <FieldItem key={field.id} field={field} />)
+              ) : (
+                <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
+                  <div className="p-3 border border-gray-200 rounded-lg">
+                    <StackIcon className="text-gray-600 size-4" />
+                  </div>
 
-                <div className="flex flex-col items-center justify-center">
-                  <h2 className="font-medium">No fields found</h2>
-                  <p className="text-sm text-center text-gray-700">
-                    Create a new one clicking <br /> on the new field button.
-                  </p>
+                  <div className="flex flex-col items-center justify-center">
+                    <h2 className="font-medium">No fields found</h2>
+                    <p className="text-sm text-center text-gray-700">
+                      Create a new one clicking <br /> on the new field button.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          </ScrollArea>
         </SheetContent>
       </EditorContextProvider>
     </Sheet>
