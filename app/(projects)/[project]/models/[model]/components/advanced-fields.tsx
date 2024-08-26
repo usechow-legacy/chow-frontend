@@ -197,15 +197,11 @@ export default function AdvancedFields({
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Type</FormLabel>
                   <FormControl>
-                    <RadioGroup
-                      disabled={isUpdate}
-                      onValueChange={field.onChange}
-                      defaultValue={field.value}
-                      className="flex flex-row"
-                    >
+                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-row">
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
+                            disabled={isUpdate}
                             value={RelationType.ONE_TO_ONE}
                             className="w-full text-opacity-0 rounded-md aspect-auto h-9"
                           />
@@ -218,6 +214,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
+                            disabled={isUpdate}
                             value={RelationType.ONE_TO_MANY}
                             className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />
@@ -230,6 +227,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
+                            disabled={isUpdate}
                             value={RelationType.MANY_TO_MANY}
                             className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />

@@ -49,6 +49,17 @@ export default function FieldDialog({
   } = useHookFormAction(createField.bind(null, params.project, params.model, type), zodResolver(createFieldSchema), {
     formProps: {
       mode: "onSubmit",
+      defaultValues: {
+        logicalName: field?.logicalName || "",
+        physicalName: field?.physicalName || "",
+        description: field?.description || "",
+        placeholder: field?.placeholder || "",
+        isDecimal: field?.type === FieldType.DECIMAL_NUMBER,
+        isMultiple: field?.multipleValues || false,
+        destinationModel: field?.relation?.destinationModel || "",
+        displayField: field?.relation?.displayField || "",
+        relationType: field?.relation?.relationType || undefined,
+      },
     },
     actionProps: {
       onSuccess: () => {
