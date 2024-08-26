@@ -110,7 +110,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
           <div className="flex flex-col h-full px-4 space-y-6">
             {current.data.fields && current.data.fields.length > 0 ? (
               current.data.fields.map((field) => (
-                <AddField key={field.physicalName} models={models.data || []} field={fieldData[field.type]}>
+                <AddField key={field.physicalName} models={models.data || []} type={field.type} field={field}>
                   <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
                     <div className="flex flex-row items-center space-x-4">
                       <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">

@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Model } from "@/lib/entities/model.entity";
-import { FieldType } from "@/lib/enums/field-type.enum";
+import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -27,6 +27,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import AdvancedFields from "./advanced-fields";
+import { Field } from "@/lib/entities/field.entity";
 
 const formSchema = z.object({
   logicalName: z
@@ -56,15 +57,13 @@ export type FieldSchemaType = z.infer<typeof formSchema>;
 export default function AddField({
   children,
   models,
+  type,
   field,
 }: {
   children: React.ReactNode;
   models: Array<Model>;
-  field: {
-    id: FieldType;
-    label: string;
-    getIcon: (className?: string) => React.ReactNode;
-  };
+  type: number;
+  field?: Field;
 }) {
   const params = useParams<{ project: string; model: string }>();
   const [pending, setPending] = useState(false);
@@ -90,7 +89,7 @@ export default function AddField({
     await addField({
       project: params.project,
       model: params.model,
-      type: field.id,
+      type: type,
       logicalName: values.logicalName,
       physicalName: values.physicalName,
       description: values.description,
@@ -123,11 +122,11 @@ export default function AddField({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
             <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
               <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
-                {field.getIcon("size-5")}
+                {fieldData[type].getIcon("size-5")}
               </div>
 
               <div>
-                <DialogTitle>{`Add ${field.label.toLowerCase()} field`}</DialogTitle>
+                <DialogTitle>{`Add ${fieldData[type].label.toLowerCase()} field`}</DialogTitle>
                 <DialogDescription className="text-xs">Fill the form to add new field in this model</DialogDescription>
               </div>
             </DialogHeader>
@@ -193,7 +192,7 @@ export default function AddField({
             </div>
 
             <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
-              <AdvancedFields form={form} field={field.id} models={models} />
+              <AdvancedFields form={form} field={type} models={models} />
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">
