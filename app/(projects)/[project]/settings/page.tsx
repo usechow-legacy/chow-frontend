@@ -53,9 +53,16 @@ export default async function Page({ params }: { params: { project: string } }) 
             <p className="text-sm text-gray-700">Update or remove your projects logo.</p>
           </div>
 
-          <div className="flex flex-col w-min space-y-2">
-            <div className="w-64 aspect-video relative bg-gray-50 rounded-lg">
-              <Image src={project.data.logo.path} alt={project.data.logicalName} fill className="object-contain p-4" />
+          <div className="flex flex-col space-y-2 w-min">
+            <div className="relative w-64 rounded-lg aspect-video bg-gray-50">
+              {project.data.logo && (
+                <Image
+                  src={project.data.logo.path}
+                  alt={project.data.logicalName}
+                  fill
+                  className="object-contain p-4"
+                />
+              )}
             </div>
 
             <div className="flex flex-row items-center justify-end">

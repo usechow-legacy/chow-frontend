@@ -15,6 +15,7 @@ const nextConfig = {
   output: "standalone",
   experimental: {
     serverComponentsExternalPackages: ["pino", "pino-pretty"],
+    missingSuspenseWithCSRBailout: false, // TODO: fix this issue and remove this line
   },
 };
 

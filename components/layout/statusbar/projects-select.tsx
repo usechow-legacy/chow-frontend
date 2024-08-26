@@ -34,7 +34,7 @@ export default function ProjectsSelect({ projects }: { projects: Array<Project> 
         {projects.map((project) => (
           <SelectItem key={project.physicalName} value={project.physicalName}>
             <div className="flex flex-row items-center justify-center space-x-2">
-              <img src={project.logo.path} alt={project.logicalName} className="object-contain h-4 aspect-video" />
+              <img src={project?.logo?.path} alt={project.logicalName} className="object-contain h-4 aspect-video" />
               <span>{project.logicalName}</span>
             </div>
           </SelectItem>
