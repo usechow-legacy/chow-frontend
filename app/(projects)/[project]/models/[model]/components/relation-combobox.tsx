@@ -7,7 +7,6 @@ import { Field } from "@/lib/entities/field.entity";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
-import FieldSettings from "./field-settings";
 
 export default function RelationCombobox({
   form,

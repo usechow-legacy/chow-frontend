@@ -74,9 +74,15 @@ export default async function Page({ params: { project, model } }: { params: { p
         {!!body.data.fields && body.data.fields.length > 0 ? (
           <DataTable fields={body.data.fields} data={content.data} />
         ) : (
-          <div className="flex flex-col items-center justify-center w-full h-full pt-8">
-            <h2 className="text-sm font-medium">No fields found</h2>
-            <p className="text-sm text-center text-gray-700">Add a new field from the model editor.</p>
+          <div className="flex flex-col items-center justify-center w-full h-full mt-16 space-y-4">
+            <div className="p-3 border border-gray-200 rounded-lg">
+              <StackIcon className="text-gray-600 size-4" />
+            </div>
+
+            <div className="flex flex-col items-center justify-center">
+              <h2 className="font-medium">No fields found</h2>
+              <p className="text-sm text-center text-gray-700">Create a new one from the editor.</p>
+            </div>
           </div>
         )}
       </ScrollArea>

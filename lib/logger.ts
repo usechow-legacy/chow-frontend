@@ -26,5 +26,5 @@ export const logger: Logger =
             colorize: true,
           },
         },
-        level: "info",
+        level: "debug",
       });

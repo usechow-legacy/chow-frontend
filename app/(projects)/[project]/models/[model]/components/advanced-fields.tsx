@@ -7,24 +7,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { UseFormReturn } from "react-hook-form";
-import { FieldSchemaType } from "./add-field";
 import { Model } from "@/lib/entities/model.entity";
 import { getModelByPhysicalName } from "@/actions/models.actions";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import Spinner from "@/components/ui/spinner";
 import { RelationType } from "@/lib/enums/relation-type.enum";
+import { useEditorContext } from "@/contexts/editor.context";
+import { createFieldSchema } from "@/schemas/field.schemas";
+import { z } from "zod";
 
 export default function AdvancedFields({
+  isUpdate,
   form,
-  models,
   field,
 }: {
-  form: UseFormReturn<FieldSchemaType>;
-  models: Array<Model>;
+  isUpdate: boolean;
+  form: UseFormReturn<z.infer<typeof createFieldSchema>>;
   field: FieldType;
 }) {
   const params = useParams<{ project: string; model: string }>();
+  const context = useEditorContext();
   const [model, setModel] = useState<Model | undefined>(undefined);
   const [pendingModelFetch, setPendingModelFetch] = useState(false);
 
@@ -54,7 +57,8 @@ export default function AdvancedFields({
       );
     }
 
-    case FieldType.NUMBER: {
+    case FieldType.NUMBER:
+    case FieldType.DECIMAL_NUMBER: {
       return (
         <>
           <FormField
@@ -83,7 +87,7 @@ export default function AdvancedFields({
                     This field can have decimal numbers
                   </FormLabel>
                   <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </div>
                 <FormMessage className="col-start-2" />
@@ -104,7 +108,7 @@ export default function AdvancedFields({
               <div className="flex flex-row items-center justify-between w-full col-span-2 space-y-0">
                 <FormLabel className="text-sm font-medium text-gray-500">This field can have multiple files</FormLabel>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
               </div>
               <FormMessage className="col-start-2" />
@@ -125,6 +129,7 @@ export default function AdvancedFields({
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Model</FormLabel>
                   <Select
+                    disabled={isUpdate}
                     onValueChange={async (value) => {
                       setPendingModelFetch(true);
                       field.onChange(value);
@@ -141,7 +146,7 @@ export default function AdvancedFields({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {models.map((model) => (
+                      {context.models.map((model) => (
                         <SelectItem key={model.id} value={model.physicalName}>
                           {model.logicalName}
                         </SelectItem>
@@ -162,7 +167,7 @@ export default function AdvancedFields({
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Display Field</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!model}>
+                  <Select disabled={isUpdate || !model} onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={!!model ? "Select a display field" : "Select a model first"} />
@@ -186,7 +191,7 @@ export default function AdvancedFields({
 
           <FormField
             control={form.control}
-            name="type"
+            name="relationType"
             render={({ field }) => (
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
@@ -196,6 +201,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
+                            disabled={isUpdate}
                             value={RelationType.ONE_TO_ONE}
                             className="w-full text-opacity-0 rounded-md aspect-auto h-9"
                           />
@@ -208,6 +214,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
+                            disabled={isUpdate}
                             value={RelationType.ONE_TO_MANY}
                             className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />
@@ -220,6 +227,7 @@ export default function AdvancedFields({
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
+                            disabled={isUpdate}
                             value={RelationType.MANY_TO_MANY}
                             className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
                           />

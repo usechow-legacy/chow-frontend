@@ -1,128 +1,76 @@
 "use server";
 
-import ModelEntity from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
-import { RelationType } from "@/lib/enums/relation-type.enum";
 import { logger } from "@/lib/logger";
+import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
+import { createFieldSchema } from "@/schemas/field.schemas";
+import { returnValidationErrors } from "next-safe-action";
+import { revalidateTag } from "next/cache";
+import { z } from "zod";
+import { getModelByPhysicalName } from "./models.actions";
 
-export async function addField({
-  project,
-  model,
-  type,
-  logicalName,
-  physicalName,
-  description,
-  placeholder,
-  isDecimal,
-  isMultiple,
-  destinationModel,
-  displayField,
-  relationType,
-}: {
-  project: string;
-  model: string;
-  type: FieldType;
-  logicalName: string;
-  physicalName: string;
-  description: string;
-  placeholder?: string | null;
-  isDecimal?: boolean;
-  isMultiple?: boolean;
-  destinationModel?: string | null;
-  displayField?: string | null;
-  relationType?: RelationType | null;
-}): Promise<MutationResponse<"root">> {
-  try {
+export const createField = authActionClient
+  .metadata({ actionName: "createField", message: "Create new field" })
+  .schema(createFieldSchema)
+  .bindArgsSchemas<[project: z.ZodString, model: z.ZodString, type: z.ZodNumber]>([z.string(), z.string(), z.number()])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, fieldType] }) => {
     const session = await getSession();
 
-    const modelResponse = await fetch(getApiUrl(`/models/${model}`), {
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-        project,
-      },
-    });
-
-    if (!modelResponse.ok) {
-      throw new Error("Failed to fetch model");
+    const currentModel = await getModelByPhysicalName(project, model);
+    if (!currentModel.success || !currentModel.data) {
+      throw new ActionError("Error while getting model by physical name", { project, model });
     }
-
-    const modelBody = ModelEntity.fromJson(await modelResponse.json());
-
-    logger.info(
-      {
-        context: "fields.actions, addField",
-        data: {
-          project,
-          model,
-          type,
-          logicalName,
-          physicalName,
-          description,
-          placeholder,
-          isDecimal,
-          isMultiple,
-          destinationModel,
-          displayField,
-          relationType,
-        },
-      },
-      "Adding field"
-    );
 
     const response = await fetch(getApiUrl("/models/fields"), {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
+        "Content-Type": "application/json",
         project,
       },
       body: JSON.stringify({
-        model_id: modelBody.id,
-        type_id: isDecimal ? FieldType.DECIMAL_NUMBER : type,
-        logical_name: logicalName,
-        physical_name: physicalName,
-        description,
-        placeholder,
+        model_id: currentModel.data.id,
+        type_id: parsedInput.isDecimal ? FieldType.DECIMAL_NUMBER : fieldType,
+        logical_name: parsedInput.logicalName,
+        physical_name: parsedInput.physicalName,
+        description: parsedInput.description,
+        placeholder: parsedInput.placeholder,
         required: true,
-        multiple_values: isMultiple,
-        destination_model: destinationModel,
-        display_field: displayField,
-        relation_type: relationType,
+        multiple_values: parsedInput.isMultiple,
+        destination_model: parsedInput.destinationModel,
+        display_field: parsedInput.displayField,
+        relation_type: parsedInput.relationType,
       }),
     });
 
     const body = await response.json();
 
-    if (!response.ok) {
-      logger.error(
-        { context: "fields.actions, addField", data: { status: response.status, body } },
-        "Failed to add field"
-      );
-      throw new Error("Failed to add field");
+    if (response.status === 409) {
+      returnValidationErrors(createFieldSchema, {
+        physicalName: {
+          _errors: ["Field with this physical name already exists."],
+        },
+      });
     }
 
-    logger.info({ context: "fields.actions, addField", data: { body } }, "Field added successfully");
+    if (!response.ok) {
+      throw new ActionError("Error while creating field", {
+        input: parsedInput,
+        response: { status: response.status, body },
+      });
+    }
+
+    revalidateTag("models");
     return { success: true };
-  } catch (error) {
-    logger.error({ context: "fields.actions, addField", error: getErrorData(error) }, "Error adding field");
-    return { success: false, errors: [{ field: "root", message: "An error has occured, please try again" }] };
-  }
-}
+  });
 
 export async function deleteField(project: string, model: string, field: string): Promise<MutationResponse<"root">> {
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "fields.actions, deleteField",
-        data: { project, model, field },
-      },
-      "Deleting field"
-    );
     const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
       method: "DELETE",
       headers: {
@@ -142,7 +90,6 @@ export async function deleteField(project: string, model: string, field: string)
       throw new Error("Failed to delete field");
     }
 
-    logger.info({ context: "fields.actions, deleteField", data: { body } }, "Field deleted successfully");
     return { success: true };
   } catch (error) {
     logger.error({ context: "fields.actions, deleteField", error: getErrorData(error) }, "Error deleting field");

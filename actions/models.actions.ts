@@ -14,7 +14,6 @@ export async function getModels(project: string): Promise<ServiceResponse<Array<
   try {
     const session = await getSession();
 
-    logger.info({ context: "content.actions, getModels", data: { project } }, "Fetching models");
     const response = await fetch(getApiUrl(`/models`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -36,7 +35,6 @@ export async function getModels(project: string): Promise<ServiceResponse<Array<
 
     const data = (body as Array<ModelRaw>).map((model) => ModelEntity.fromJson(model));
 
-    logger.info({ context: "content.actions, getModels", data }, "Fetched models");
     return { success: true, data };
   } catch (error) {
     logger.error({ context: "content.actions, getModels", error: getErrorData(error) }, "Error fetching models");
@@ -48,14 +46,13 @@ export async function getModelByPhysicalName(project: string, model: string): Pr
   try {
     const session = await getSession();
 
-    logger.info(
-      { context: "content.actions, getModelByPhysicalName", data: { project, model } },
-      "Fetching model by physical name"
-    );
     const response = await fetch(getApiUrl(`/models/${model}`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         project,
+      },
+      next: {
+        tags: ["models"],
       },
     });
     const body = (await response.json()) as ModelRaw;
@@ -68,10 +65,6 @@ export async function getModelByPhysicalName(project: string, model: string): Pr
       throw new Error("Failed to fetch model");
     }
 
-    logger.info(
-      { context: "content.actions, getModelByPhysicalName", data: { body } },
-      "Fetched model by physical name"
-    );
     return { success: true, data: ModelEntity.fromJson(body) };
   } catch (error) {
     return { success: false };
@@ -151,10 +144,6 @@ export async function updateModel(
   try {
     const session = await getSession();
 
-    logger.info(
-      { context: "content.actions, updateModel", data: { project, model, name, description, section } },
-      "Updating model"
-    );
     const response = await fetch(getApiUrl(`/models/${model}`), {
       method: "PATCH",
       headers: {
@@ -180,7 +169,6 @@ export async function updateModel(
       throw new Error("Failed to update model");
     }
 
-    logger.info({ context: "content.actions, updateModel", data: { body } }, "Updated model");
     revalidateTag("models");
     return { success: true };
   } catch (error) {

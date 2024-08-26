@@ -15,11 +15,6 @@ export const getProject: (project: string) => Promise<ServiceResponse<Project>> 
   try {
     const session = await getSession();
 
-    logger.info(
-      { context: "projects.actions, getProject", data: { user: session.user.id, project } },
-      "Fetching project"
-    );
-
     const response = await fetch(getApiUrl(`/projects/${project}`), {
       method: "GET",
       headers: {
@@ -30,11 +25,6 @@ export const getProject: (project: string) => Promise<ServiceResponse<Project>> 
     });
 
     const body = (await response.json()) as ProjectRaw;
-
-    logger.info(
-      { context: "projects.actions, getProject", data: { user: session.user.id, status: response.status, body } },
-      "Fetched project response"
-    );
 
     return {
       success: true,
@@ -52,7 +42,6 @@ export const getProject: (project: string) => Promise<ServiceResponse<Project>> 
 export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async () => {
   try {
     const session = await getSession();
-    logger.info({ context: "projects.actions, getProjects", data: { user: session.user.id } }, "Fetching projects");
 
     const response = await fetch(getApiUrl("/projects"), {
       method: "GET",
@@ -64,11 +53,6 @@ export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async
     });
 
     const body = await response.json();
-
-    logger.info(
-      { context: "projects.actions, getProjects", data: { user: session.user.id, status: response.status, body } },
-      "Fetched projects response"
-    );
 
     return {
       success: true,
@@ -83,7 +67,6 @@ export const getProjects: () => Promise<ServiceResponse<Array<Project>>> = async
 export const getPlans: () => Promise<ServiceResponse<Array<Plan>>> = async () => {
   try {
     const session = await getSession();
-    logger.info({ context: "projects.actions, getPlans", data: { user: session.user.id } }, "Fetching plans");
 
     const response = await fetch(getApiUrl("/payments/plans"), {
       method: "GET",
@@ -93,11 +76,6 @@ export const getPlans: () => Promise<ServiceResponse<Array<Plan>>> = async () =>
     });
 
     const body = (await response.json()) as Array<PlanRaw>;
-
-    logger.info(
-      { context: "projects.actions, getPlans", data: { user: session.user.id, status: response.status, body } },
-      "Fetched plans response"
-    );
 
     return {
       success: true,
@@ -120,14 +98,6 @@ export const addProject: (data: FormData) => Promise<MutationResponse<"root" | "
   try {
     const session = await getSession();
 
-    logger.info(
-      {
-        context: "projects.actions, addProject",
-        data: { user: session.user.id, project: { physicalName, logicalName, logo, product } },
-      },
-      "Adding project"
-    );
-
     const response = await fetch(getApiUrl("/projects"), {
       method: "POST",
       headers: {
@@ -145,10 +115,6 @@ export const addProject: (data: FormData) => Promise<MutationResponse<"root" | "
     const body = (await response.json()) as { logo_url: string };
 
     if (response.status === 409) {
-      logger.info(
-        { context: "projects.actions, addProject", data: { user: session.user.id, status: response.status } },
-        "Conflict while adding project"
-      );
       return {
         success: false,
         errors: [
@@ -168,11 +134,6 @@ export const addProject: (data: FormData) => Promise<MutationResponse<"root" | "
       throw new Error("Failed to create project");
     }
 
-    logger.info(
-      { context: "projects.actions, addProject", data: { user: session.user.id, status: response.status, body } },
-      "Project added successfully"
-    );
-
     if (logo) {
       const upload = await fetch(body.logo_url, {
         method: "PUT",
@@ -191,14 +152,6 @@ export const addProject: (data: FormData) => Promise<MutationResponse<"root" | "
 
         throw new Error("Failed to upload logo");
       }
-
-      logger.info(
-        {
-          context: "projects.actions, addProject",
-          data: { user: session.user.id, status: upload.status, body },
-        },
-        "Project logo uploaded successfully"
-      );
     }
   } catch (error) {
     logger.error({ context: "projects.actions, addProject", error: getErrorData(error) }, "Failed to add project");
@@ -219,13 +172,6 @@ export const updateProject: (project: string, logicalName: string) => Promise<Mu
 ) => {
   try {
     const session = await getSession();
-    logger.info(
-      {
-        context: "projects.actions, updateProject",
-        data: { user: session.user.id, project, logicalName },
-      },
-      "Updating project"
-    );
 
     const response = await fetch(getApiUrl(`/projects/${project}`), {
       method: "PATCH",
@@ -245,10 +191,6 @@ export const updateProject: (project: string, logicalName: string) => Promise<Mu
       throw new Error("Failed to update project");
     }
 
-    logger.info(
-      { context: "projects.actions, updateProject", data: { user: session.user.id, status: response.status, body } },
-      "Project updated successfully"
-    );
     return { success: true };
   } catch (error) {
     logger.error(

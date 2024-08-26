@@ -15,7 +15,6 @@ export const getSections: (project: string) => Promise<ServiceResponse<Array<Sec
   try {
     const session = await getSession();
 
-    logger.info({ context: "content.actions, getSections", data: { project } }, "Fetching sections");
     const response = await fetch(getApiUrl(`/sections/${project}`), {
       method: "GET",
       headers: {
@@ -36,7 +35,6 @@ export const getSections: (project: string) => Promise<ServiceResponse<Array<Sec
 
     const data = (body as Array<SectionRaw>).map((section) => SectionEntity.fromJson(section));
 
-    logger.info({ context: "content.actions, getSections", data }, "Fetched sections");
     return {
       success: true,
       data,
@@ -92,10 +90,6 @@ export const updateSection: (project: string, id: number, name: string) => Promi
   try {
     const session = await getSession();
 
-    logger.info(
-      { context: "content.actions, updateSection", data: { user: session.user.id, project, id, name } },
-      "Updating section"
-    );
     const response = await fetch(getApiUrl(`/sections/${project}/${id}`), {
       method: "PATCH",
       headers: {
@@ -115,7 +109,6 @@ export const updateSection: (project: string, id: number, name: string) => Promi
       throw new Error("Failed to update section");
     }
 
-    logger.info({ context: "content.actions, updateSection", data: { body } }, "Section updated successfully");
     revalidateTag("sections");
     return { success: true };
   } catch (error) {
@@ -131,10 +124,6 @@ export const deleteSection: (project: string, id: number) => Promise<MutationRes
   try {
     const session = await getSession();
 
-    logger.info(
-      { context: "content.actions, deleteSection", data: { user: session.user.id, project, id } },
-      "Deleting section"
-    );
     const response = await fetch(getApiUrl(`/sections/${project}/${id}`), {
       method: "DELETE",
       headers: {

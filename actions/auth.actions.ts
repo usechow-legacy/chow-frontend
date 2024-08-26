@@ -15,8 +15,6 @@ export async function login({ email, password }: { email: string; password: stri
   errors?: { root: string };
 }> {
   try {
-    logger.info({ context: "auth.actions, login" }, "Logging action");
-
     const response = await fetch(getApiUrl("/auth/login"), {
       method: "POST",
       headers: {
@@ -28,10 +26,6 @@ export async function login({ email, password }: { email: string; password: stri
     const data = await response.json();
 
     if (response.status === 401) {
-      logger.info(
-        { context: "auth.actions, login", data: { status: response.status, body: data } },
-        "Invalid credentials"
-      );
       return {
         success: false,
         message: Errors.WRONG_CREDENTIALS,
@@ -86,7 +80,6 @@ export async function signup({
   code: string;
 }): Promise<MutationResponse<"root" | "email" | "password" | "firstname" | "lastname" | "code">> {
   try {
-    logger.info({ context: "auth.actions, signup" }, "Signing up action");
     const response = await fetch(getApiUrl("/auth/signup"), {
       method: "POST",
       headers: {
@@ -107,7 +100,6 @@ export async function signup({
       };
     }
 
-    logger.info({ context: "auth.actions, signup", data: { body: data } }, "User signed up successfully");
     redirect("/auth/login");
   } catch (error) {
     logger.error(
