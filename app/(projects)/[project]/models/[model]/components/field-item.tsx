@@ -1,6 +1,6 @@
 import { Field } from "@/lib/entities/field.entity";
 import FieldDialog from "./field-dialog";
-import { fieldData } from "@/lib/enums/field-type.enum";
+import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 
 export default function FieldItem({ field }: { field: Field }) {
   return (
@@ -8,7 +8,7 @@ export default function FieldItem({ field }: { field: Field }) {
       <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
         <div className="flex flex-row items-center space-x-4">
           <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">
-            {fieldData[field.type].getIcon("size-4")}
+            {fieldData[field.type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : field.type].getIcon("size-4")}
           </div>
 
           <div>
@@ -20,7 +20,9 @@ export default function FieldItem({ field }: { field: Field }) {
           </div>
         </div>
 
-        <span className="px-2 py-0.5 text-xs bg-gray-50 rounded-sm">{fieldData[field.type].label}</span>
+        <span className="px-2 py-0.5 text-xs bg-gray-50 rounded-sm">
+          {fieldData[field.type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : field.type].label}
+        </span>
       </div>
     </FieldDialog>
   );

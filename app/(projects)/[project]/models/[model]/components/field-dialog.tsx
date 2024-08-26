@@ -120,11 +120,13 @@ export default function FieldDialog({
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
             <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
               <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
-                {fieldData[type].getIcon("size-5")}
+                {fieldData[type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : type].getIcon("size-5")}
               </div>
 
               <div>
-                <DialogTitle>{`Add ${fieldData[type].label.toLowerCase()} field`}</DialogTitle>
+                <DialogTitle>{`Add ${fieldData[
+                  type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : type
+                ].label.toLowerCase()} field`}</DialogTitle>
                 <DialogDescription className="text-xs">Fill the form to add new field in this model</DialogDescription>
               </div>
             </DialogHeader>
@@ -191,7 +193,7 @@ export default function FieldDialog({
             </div>
 
             <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
-              <AdvancedFields form={form} field={type} />
+              <AdvancedFields isUpdate={isUpdate} form={form} field={type} />
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">

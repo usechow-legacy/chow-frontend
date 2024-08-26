@@ -16,7 +16,15 @@ import Spinner from "@/components/ui/spinner";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { useEditorContext } from "@/contexts/editor.context";
 
-export default function AdvancedFields({ form, field }: { form: UseFormReturn<FieldSchemaType>; field: FieldType }) {
+export default function AdvancedFields({
+  isUpdate,
+  form,
+  field,
+}: {
+  isUpdate: boolean;
+  form: UseFormReturn<FieldSchemaType>;
+  field: FieldType;
+}) {
   const params = useParams<{ project: string; model: string }>();
   const context = useEditorContext();
   const [model, setModel] = useState<Model | undefined>(undefined);
@@ -77,7 +85,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
                     This field can have decimal numbers
                   </FormLabel>
                   <FormControl>
-                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                    <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
                   </FormControl>
                 </div>
                 <FormMessage className="col-start-2" />
@@ -98,7 +106,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
               <div className="flex flex-row items-center justify-between w-full col-span-2 space-y-0">
                 <FormLabel className="text-sm font-medium text-gray-500">This field can have multiple files</FormLabel>
                 <FormControl>
-                  <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
                 </FormControl>
               </div>
               <FormMessage className="col-start-2" />
@@ -119,6 +127,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Model</FormLabel>
                   <Select
+                    disabled={isUpdate}
                     onValueChange={async (value) => {
                       setPendingModelFetch(true);
                       field.onChange(value);
@@ -156,7 +165,7 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
               <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Display Field</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!model}>
+                  <Select disabled={isUpdate || !model} onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={!!model ? "Select a display field" : "Select a model first"} />
@@ -186,7 +195,12 @@ export default function AdvancedFields({ form, field }: { form: UseFormReturn<Fi
                 <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
                   <FormLabel className="text-sm font-medium text-gray-500">Type</FormLabel>
                   <FormControl>
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-row">
+                    <RadioGroup
+                      disabled={isUpdate}
+                      onValueChange={field.onChange}
+                      defaultValue={field.value}
+                      className="flex flex-row"
+                    >
                       <FormItem className="relative flex items-center w-full space-y-0">
                         <FormControl className="w-full">
                           <RadioGroupItem
