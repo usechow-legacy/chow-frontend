@@ -17,7 +17,6 @@ import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/lib/entities/field.entity";
-import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { getValueSlug } from "@/lib/utils";
@@ -56,12 +55,10 @@ export type FieldSchemaType = z.infer<typeof formSchema>;
 
 export default function FieldDialog({
   children,
-  models,
   type,
   field,
 }: {
   children: React.ReactNode;
-  models: Array<Model>;
   type: number;
   field?: Field;
 }) {
@@ -192,7 +189,7 @@ export default function FieldDialog({
             </div>
 
             <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
-              <AdvancedFields form={form} field={type} models={models} />
+              <AdvancedFields form={form} field={type} />
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">

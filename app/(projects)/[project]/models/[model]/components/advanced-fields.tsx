@@ -14,17 +14,11 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import Spinner from "@/components/ui/spinner";
 import { RelationType } from "@/lib/enums/relation-type.enum";
+import { useEditorContext } from "@/contexts/editor.context";
 
-export default function AdvancedFields({
-  form,
-  models,
-  field,
-}: {
-  form: UseFormReturn<FieldSchemaType>;
-  models: Array<Model>;
-  field: FieldType;
-}) {
+export default function AdvancedFields({ form, field }: { form: UseFormReturn<FieldSchemaType>; field: FieldType }) {
   const params = useParams<{ project: string; model: string }>();
+  const context = useEditorContext();
   const [model, setModel] = useState<Model | undefined>(undefined);
   const [pendingModelFetch, setPendingModelFetch] = useState(false);
 
@@ -141,7 +135,7 @@ export default function AdvancedFields({
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {models.map((model) => (
+                      {context.models.map((model) => (
                         <SelectItem key={model.id} value={model.physicalName}>
                           {model.logicalName}
                         </SelectItem>

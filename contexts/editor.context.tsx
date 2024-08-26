@@ -1,5 +1,6 @@
 "use client";
 
+import { Model } from "@/lib/entities/model.entity";
 import { createContext, useContext } from "react";
 
 type EditorState = {
@@ -7,6 +8,7 @@ type EditorState = {
     selectFieldType: boolean;
     field: boolean;
   };
+  models: Array<Model>;
 };
 
 const defaultState: EditorState = {
@@ -14,12 +16,19 @@ const defaultState: EditorState = {
     selectFieldType: false,
     field: false,
   },
+  models: [],
 };
 
 export const EditorContext = createContext<EditorState>(defaultState);
 
-export default function EditorContextProvider({ children }: { children: React.ReactNode }) {
-  return <EditorContext.Provider value={defaultState}>{children}</EditorContext.Provider>;
+export default function EditorContextProvider({
+  children,
+  value = defaultState,
+}: {
+  children: React.ReactNode;
+  value?: EditorState;
+}) {
+  return <EditorContext.Provider value={value}>{children}</EditorContext.Provider>;
 }
 
-export const useEditorContent = () => useContext(EditorContext);
+export const useEditorContext = () => useContext(EditorContext);

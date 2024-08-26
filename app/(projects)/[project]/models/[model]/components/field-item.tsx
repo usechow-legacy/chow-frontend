@@ -1,11 +1,10 @@
 import { Field } from "@/lib/entities/field.entity";
 import FieldDialog from "./field-dialog";
-import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
 
-export default function FieldItem({ models, field }: { models: Array<Model>; field: Field }) {
+export default function FieldItem({ field }: { field: Field }) {
   return (
-    <FieldDialog key={field.physicalName} models={models || []} type={field.type} field={field}>
+    <FieldDialog key={field.physicalName} type={field.type} field={field}>
       <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
         <div className="flex flex-row items-center space-x-4">
           <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">

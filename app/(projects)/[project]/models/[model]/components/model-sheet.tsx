@@ -15,7 +15,6 @@ import EditorContextProvider from "@/contexts/editor.context";
 import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import DeleteModelAlert from "./delete-model-alert";
-import FieldCard from "./field-card";
 import FieldItem from "./field-item";
 import ModelDescription from "./model-description";
 import ModelName from "./model-name";
@@ -43,7 +42,7 @@ export default async function ModelSheet({ project, model }: { project: string; 
         </Button>
       </SheetTrigger>
 
-      <EditorContextProvider>
+      <EditorContextProvider value={{ dialogs: { selectFieldType: false, field: false }, models: models.data }}>
         <SheetContent className="flex flex-col h-full">
           <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-gray-200">
             <DeleteModelAlert />
@@ -101,14 +100,12 @@ export default async function ModelSheet({ project, model }: { project: string; 
           <div className="flex flex-row items-center justify-between w-full px-4">
             <h3 className="text-xs font-semibold">FIELDS</h3>
 
-            <SelectFieldType>
-              <FieldCard models={models.data} />
-            </SelectFieldType>
+            <SelectFieldType />
           </div>
 
           <div className="flex flex-col h-full px-4 space-y-6">
             {current.data.fields && current.data.fields.length > 0 ? (
-              current.data.fields.map((field) => <FieldItem key={field.id} models={models.data || []} field={field} />)
+              current.data.fields.map((field) => <FieldItem key={field.id} field={field} />)
             ) : (
               <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
                 <div className="p-3 border border-gray-200 rounded-lg">

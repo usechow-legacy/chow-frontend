@@ -1,14 +1,11 @@
-"use client";
-
-import { Model } from "@/lib/entities/model.entity";
 import { fieldData } from "@/lib/enums/field-type.enum";
 import FieldDialog from "./field-dialog";
 
-export default function FieldCard({ models }: { models: Array<Model> }) {
+export default function FieldCard() {
   return (
     <div className="grid w-full grid-cols-2 gap-4 p-4 py-6">
       {Object.values(fieldData).map((value) => (
-        <FieldDialog key={value.id} type={value.id} models={models}>
+        <FieldDialog key={value.id} type={value.id}>
           <div className="flex items-center w-full p-2 space-x-3 transition-colors border border-gray-200 rounded-lg hover:border-gray-900">
             <div className="flex items-center justify-center rounded-lg size-10 bg-gray-50">
               {value.getIcon("size-4 text-gray-900")}
