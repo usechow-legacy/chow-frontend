@@ -6,37 +6,36 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
+import { forgotPasswordSchema } from "@/schemas/auth.schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { ArrowLeftIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-
-const formSchema = z.object({
-  email: z.string().email(),
-});
+import { toast } from "sonner";
 
 export default function ForgotPassword() {
-  const [pending, setPending] = useState(false);
-
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
+  const {
+    form,
+    handleSubmitWithAction,
+    action: { isExecuting },
+  } = useHookFormAction(forgotPassword, zodResolver(forgotPasswordSchema), {
+    formProps: {
+      mode: "onSubmit",
+      defaultValues: {
+        email: "",
+      },
+    },
+    actionProps: {
+      onSuccess: () => {
+        toast("Email sent!", { description: "Check your inbox for the password reset link." });
+      },
+      onError: () => {
+        toast("Failed to send email", {
+          description: "An error occurred, please try again later.",
+        });
+      },
     },
   });
-
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setPending(true);
-    const response = await forgotPassword({ email: values.email });
-    if (response && !response.success) {
-      form.setError("root", {
-        message: "An error has occured, try again later.",
-      });
-    }
-    setPending(false);
-  }
 
   return (
     <div className="flex flex-row items-center justify-center w-full h-screen">
@@ -47,7 +46,7 @@ export default function ForgotPassword() {
         </CardHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={handleSubmitWithAction}>
             <CardContent className="space-y-4">
               <FormField
                 control={form.control}
@@ -64,10 +63,10 @@ export default function ForgotPassword() {
               />
             </CardContent>
             <CardFooter className="flex flex-col space-y-4">
-              <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={pending}>
-                {pending ? <Spinner /> : "Send Email"}
+              <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={isExecuting}>
+                {isExecuting ? <Spinner /> : "Send Email"}
               </Button>
-              <Link href="/auth/login" className="transition-colors hover:text-black text-gray-500">
+              <Link href="/auth/login" className="text-gray-500 transition-colors hover:text-black">
                 <ArrowLeftIcon className="inline" /> Back to login
               </Link>
             </CardFooter>
