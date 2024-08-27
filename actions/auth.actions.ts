@@ -150,40 +150,6 @@ export const verifyEmail = actionClient
     setSession(body.access_token, body.refresh_token);
   });
 
-// export async function verifyEmail({
-//   email,
-//   code,
-// }: {
-//   email: string;
-//   code: string;
-// }): Promise<MutationResponse<"root" | "email" | "code">> {
-//   try {
-//     const response = await fetch(getApiUrl("/auth/verify-email"), {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({ email, code }),
-//     });
-
-//     const data = await response.json();
-//     if (response.status !== 200) {
-//       return {
-//         success: false,
-//         errors: data.errors,
-//       };
-//     }
-
-//     setSession(data.access_token, data.refresh_token);
-//     redirect("/");
-//   } catch (error) {
-//     return {
-//       success: false,
-//       errors: [{ field: "root", message: "An error has occurred, try again later." }],
-//     };
-//   }
-// }
-
 export const sendVerificationEmail = actionClient
   .metadata({ actionName: "sendVerificationEmail", message: "Sending verification email" })
   .schema(sendVerificationEmailSchema)
@@ -201,33 +167,6 @@ export const sendVerificationEmail = actionClient
       throw new ActionError("Failed to send verification email", { status: response.status, body });
     }
   });
-
-export async function sendVerifyEmail({ email }: { email: string }): Promise<MutationResponse<"root" | "email">> {
-  try {
-    const response = await fetch(getApiUrl("/auth/send-verify-email"), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ email }),
-    });
-
-    const data = await response.json();
-    if (response.status !== 200) {
-      return {
-        success: false,
-        errors: data.errors,
-      };
-    }
-
-    return { success: true };
-  } catch (error) {
-    return {
-      success: false,
-      errors: [{ field: "root", message: "An error has occurred, try again later." }],
-    };
-  }
-}
 
 export const forgotPassword = actionClient
   .metadata({ actionName: "forgotPassword", message: "Forgot Password" })
