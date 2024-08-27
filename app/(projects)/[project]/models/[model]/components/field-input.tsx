@@ -32,7 +32,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
 
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} />

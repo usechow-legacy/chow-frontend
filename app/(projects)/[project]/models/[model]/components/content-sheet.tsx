@@ -14,7 +14,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Model } from "@/lib/entities/model.entity";
 import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
-import ContentForm from "./content-form";
+import CreateContentForm from "./create-content-form";
 
 export default async function ContentSheet({ model, project }: { model: Model; project: string }) {
   const models = await getModels(project);
@@ -96,7 +96,7 @@ export default async function ContentSheet({ model, project }: { model: Model; p
           <h3 className="text-xs font-semibold">FIELDS</h3>
         </div>
 
-        <ContentForm project={project} model={model} media={media.data} />
+        <CreateContentForm project={project} model={model} media={media.data} />
       </SheetContent>
     </Sheet>
   );

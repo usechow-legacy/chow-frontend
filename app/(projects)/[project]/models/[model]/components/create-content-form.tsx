@@ -1,19 +1,26 @@
 "use client";
 
+import { addContent } from "@/actions/content.actions";
+import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { SheetFooter } from "@/components/ui/sheet";
+import { Media } from "@/lib/entities/media.entity";
 import { Model } from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
+import { CheckIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
 import FieldInput from "./field-input";
-import { SheetFooter } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { CheckIcon } from "@radix-ui/react-icons";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Media } from "@/lib/entities/media.entity";
-import { useEffect } from "react";
-import { addContent } from "@/actions/content.actions";
 
-export default function ContentForm({ project, model, media }: { project: string; model: Model; media: Array<Media> }) {
+export default function CreateContentForm({
+  project,
+  model,
+  media,
+}: {
+  project: string;
+  model: Model;
+  media: Array<Media>;
+}) {
   const form = useForm({
     defaultValues: model.fields?.reduce((acc, field) => {
       if (
