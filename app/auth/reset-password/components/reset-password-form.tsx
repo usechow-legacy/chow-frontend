@@ -1,0 +1,83 @@
+"use client";
+
+import { resetPassword } from "@/actions/auth.actions";
+import { Button } from "@/components/ui/button";
+import { CardContent, CardFooter } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import Spinner from "@/components/ui/spinner";
+import { resetPasswordSchema } from "@/schemas/auth.schemas";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
+import { ArrowLeftIcon } from "@radix-ui/react-icons";
+import Link from "next/link";
+import { toast } from "sonner";
+
+export default function ResetPasswordForm({ code }: { code?: string }) {
+  const {
+    form,
+    handleSubmitWithAction,
+    action: { isExecuting },
+  } = useHookFormAction(resetPassword.bind(null, code || ""), zodResolver(resetPasswordSchema), {
+    formProps: {
+      mode: "onSubmit",
+      defaultValues: {
+        password: "",
+        passwordConfirmation: "",
+      },
+    },
+    actionProps: {
+      onSuccess: () => {
+        toast("Password updated", { description: "You can now log in with your new password." });
+      },
+      onError: () => {
+        toast("Failed to reset password", {
+          description: "There was an error resetting your password. Your link may have expired or been used already.",
+        });
+      },
+    },
+  });
+
+  return (
+    <Form {...form}>
+      <form onSubmit={handleSubmitWithAction}>
+        <CardContent className="space-y-4">
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem className="">
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input placeholder="password" type="password" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="passwordConfirmation"
+            render={({ field }) => (
+              <FormItem className="">
+                <FormLabel>Confirm password</FormLabel>
+                <FormControl>
+                  <Input placeholder="password" type="password" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </CardContent>
+        <CardFooter className="flex flex-col space-y-4">
+          <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : "Reset Password"}
+          </Button>
+          <Link href="/auth/login" className="text-gray-500 transition-colors hover:text-black">
+            <ArrowLeftIcon className="inline" /> Back to login
+          </Link>
+        </CardFooter>
+      </form>
+    </Form>
+  );
+}
