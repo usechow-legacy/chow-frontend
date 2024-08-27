@@ -16,7 +16,7 @@ import { Model } from "@/lib/entities/model.entity";
 import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import ContentForm from "./content-form";
 
-export default async function Content({ model, project }: { model: Model; project: string }) {
+export default async function ContentSheet({ model, project }: { model: Model; project: string }) {
   const models = await getModels(project);
   const media = await getMedia(project);
 

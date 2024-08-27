@@ -14,7 +14,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, StackIcon } from "@radix-ui/react-icons";
-import Content from "./components/content";
+import ContentSheet from "./components/content-sheet";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
 
@@ -65,7 +65,7 @@ export default async function Page({ params: { project, model } }: { params: { p
           <div className="flex flex-row space-x-2">
             <ModelSheet project={project} model={model} />
 
-            <Content model={body.data} project={project} />
+            <ContentSheet model={body.data} project={project} />
           </div>
         </div>
       </div>
