@@ -64,10 +64,7 @@ export const actionClient = createSafeActionClient({
       throw error;
     }
 
-    logger.info(
-      { reqId: ctx.reqId, context: metadata.actionName, data: result.data },
-      `${metadata.message} executed successfully`
-    );
+    logger.info({ reqId: ctx.reqId, context: metadata.actionName, data: result.data }, `${metadata.message} response`);
 
     return result;
   });

@@ -1,52 +1,60 @@
 "use client";
 
-import { login } from "@/actions/auth.actions";
+import { login, sendVerificationEmail } from "@/actions/auth.actions";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardFooter } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
+import { Errors } from "@/lib/enums/errors.enum";
+import { loginSchema } from "@/schemas/auth.schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import Link from "next/link";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-
-const formSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
-});
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 export default function LoginForm() {
-  const [pending, setPending] = useState(false);
+  const router = useRouter();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      email: "",
-      password: "",
+  const {
+    form,
+    handleSubmitWithAction,
+    action: { isExecuting },
+  } = useHookFormAction(login, zodResolver(loginSchema), {
+    formProps: {
+      mode: "onSubmit",
+      defaultValues: {
+        email: "",
+        password: "",
+      },
+    },
+    actionProps: {
+      onSuccess: ({ data, input }) => {
+        if (data && !data.success) {
+          if (data.message === Errors.WRONG_CREDENTIALS) {
+            form.setError("password", { message: "Email or password is incorrect." });
+          }
+
+          if (data.message === Errors.ACCOUNT_NOT_VERIFIED) {
+            toast("Account not verified", {
+              description: "Plaease verify your email before loggin in, check your inbox for the verification link.",
+            });
+            sendVerificationEmail({ email: input.email });
+          }
+        }
+
+        router.push("/");
+      },
+      onError: () => {
+        toast("Error occurred", { description: "An error has occured, try again later." });
+      },
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setPending(true);
-    const response = await login({
-      email: values.email,
-      password: values.password,
-    });
-
-    if (response && !response.success) {
-      form.setError("root", {
-        message: response.errors?.root || "An error has occured, try again later.",
-      });
-    }
-
-    setPending(false);
-  }
-
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form onSubmit={handleSubmitWithAction}>
         <CardContent className="space-y-2">
           <FormField
             control={form.control}
@@ -88,8 +96,8 @@ export default function LoginForm() {
           {form?.formState?.errors?.root?.message && <FormMessage>{form.formState.errors.root?.message}</FormMessage>}
         </CardContent>
         <CardFooter className="flex flex-col space-y-4">
-          <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={pending}>
-            {pending ? <Spinner /> : "Log In"}
+          <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : "Log In"}
           </Button>
 
           <p className="text-sm text-muted-foreground">
