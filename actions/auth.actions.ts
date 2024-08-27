@@ -8,6 +8,7 @@ import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
 import {
   forgotPasswordSchema,
+  loginSchema,
   resetPasswordSchema,
   sendVerificationEmailSchema,
   verifyEmailSchema,
@@ -16,63 +17,38 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-export async function login({ email, password }: { email: string; password: string }): Promise<{
-  success: boolean;
-  message?: Errors;
-  data?: { accessToken: string; refreshToken: string };
-  errors?: { root: string };
-}> {
-  try {
+export const login = actionClient
+  .metadata({ actionName: "login", message: "Logging in" })
+  .schema(loginSchema)
+  .action(async ({ parsedInput }) => {
     const response = await fetch(getApiUrl("/auth/login"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: parsedInput.email, password: parsedInput.password }),
     });
 
-    const data = await response.json();
+    const body = await response.json();
 
     if (response.status === 401) {
       return {
         success: false,
-        message: Errors.WRONG_CREDENTIALS,
-        errors: {
-          root: "Incorrect email or password.",
-        },
+        message: body.message,
       };
     }
 
     if (!response.ok) {
-      logger.error(
-        { context: "auth.actions, login", data: { status: response.status, body: data } },
-        "Failed to login"
-      );
-      return {
-        success: false,
-        message: Errors.SERVER_ERROR,
-        errors: { root: "An error has occured, try again later." },
-      };
+      throw new ActionError("Failed to login", { status: response.status, body });
     }
 
-    setSession(data.access_token, data.refresh_token);
-  } catch (error) {
-    logger.error(
-      {
-        context: "auth.actions, login",
-        error: getErrorData(error),
-      },
-      "Failed to login"
-    );
-    return {
-      success: false,
-      message: Errors.SERVER_ERROR,
-      errors: { root: "An error has occured, try again later." },
-    };
-  }
+    setSession(body.access_token, body.refresh_token);
 
-  redirect("/");
-}
+    return {
+      success: true,
+      message: "Logged in successfully",
+    };
+  });
 
 export async function signup({
   email,
