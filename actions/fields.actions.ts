@@ -6,7 +6,7 @@ import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
-import { createFieldSchema } from "@/schemas/field.schemas";
+import { createFieldSchema, updateFieldSchema } from "@/schemas/field.schemas";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -65,6 +65,39 @@ export const createField = authActionClient
 
     revalidateTag("models");
     return { success: true };
+  });
+
+export const updateField = authActionClient
+  .metadata({ actionName: "updateField", message: "Update field" })
+  .schema(updateFieldSchema)
+  .bindArgsSchemas<[project: z.ZodString, model: z.ZodString, field: z.ZodString]>([z.string(), z.string(), z.string()])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, field] }) => {
+    const session = await getSession();
+
+    const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.accessToken}`,
+        project,
+      },
+      body: JSON.stringify({
+        logical_name: parsedInput.logicalName,
+        description: parsedInput.description,
+        placeholder: parsedInput.placeholder,
+      }),
+    });
+
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new ActionError("Error while updating field", {
+        input: parsedInput,
+        response: { status: response.status, body },
+      });
+    }
+
+    revalidateTag("models");
   });
 
 export async function deleteField(project: string, model: string, field: string): Promise<MutationResponse<"root">> {

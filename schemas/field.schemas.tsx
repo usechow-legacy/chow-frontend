@@ -23,3 +23,5 @@ export const createFieldSchema = z.object({
   displayField: z.string().optional(),
   relationType: z.nativeEnum(RelationType).optional(),
 });
+
+export const updateFieldSchema = createFieldSchema;

@@ -1,12 +1,13 @@
+import { Toaster } from "@/components/ui/sonner";
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
-import "./globals.css";
 import { twMerge } from "tailwind-merge";
-import { Toaster } from "@/components/ui/sonner";
+import "./globals.css";
 
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://app.usechow.com"),
   title: "Chow",
   description: "Chow is a BaaS platform.",
 };
