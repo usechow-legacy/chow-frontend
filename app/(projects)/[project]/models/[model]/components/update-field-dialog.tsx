@@ -1,6 +1,6 @@
 "use client";
 
-import { createField } from "@/actions/fields.actions";
+import { updateField } from "@/actions/fields.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,26 +19,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/lib/entities/field.entity";
 import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 import { getValueSlug } from "@/lib/utils";
-import { createFieldSchema } from "@/schemas/field.schemas";
+import { updateFieldSchema } from "@/schemas/field.schemas";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
-import { CheckIcon } from "@radix-ui/react-icons";
+import { Pencil1Icon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import AdvancedFields from "./advanced-fields";
 
-export default function FieldDialog({
-  children,
-  type,
-  field,
-}: {
-  children: React.ReactNode;
-  type: number;
-  field?: Field;
-}) {
+export default function UpdateFieldDialog({ children, field }: { children: React.ReactNode; field: Field }) {
   const params = useParams<{ project: string; model: string }>();
-  const isUpdate = !!field;
   const [open, setOpen] = useState(false);
 
   const {
@@ -46,43 +37,38 @@ export default function FieldDialog({
     handleSubmitWithAction,
     resetFormAndAction,
     action: { isExecuting },
-  } = useHookFormAction(createField.bind(null, params.project, params.model, type), zodResolver(createFieldSchema), {
-    formProps: {
-      mode: "onSubmit",
-      defaultValues: {
-        logicalName: field?.logicalName || "",
-        physicalName: field?.physicalName || "",
-        description: field?.description || "",
-        placeholder: field?.placeholder || "",
-        isDecimal: field?.type === FieldType.DECIMAL_NUMBER,
-        isMultiple: field?.multipleValues || false,
-        destinationModel: field?.relation?.destinationModel || "",
-        displayField: field?.relation?.displayField || "",
-        relationType: field?.relation?.relationType || undefined,
+  } = useHookFormAction(
+    updateField.bind(null, params.project, params.model, field.physicalName),
+    zodResolver(updateFieldSchema),
+    {
+      formProps: {
+        mode: "onSubmit",
+        defaultValues: {
+          logicalName: field?.logicalName || "",
+          physicalName: field?.physicalName || "",
+          description: field?.description || "",
+          placeholder: field?.placeholder || "",
+          isDecimal: field?.type === FieldType.DECIMAL_NUMBER,
+          isMultiple: field?.multipleValues || false,
+          destinationModel: field?.relation?.destinationModel || "",
+          displayField: field?.relation?.displayField || "",
+          relationType: field?.relation?.relationType || undefined,
+        },
       },
-    },
-    actionProps: {
-      onSuccess: () => {
-        toast("Added!", { description: "Field added successfully." });
+      actionProps: {
+        onSuccess: () => {
+          toast("Updated!", { description: "Field updated successfully." });
+        },
+        onError: (data) => {
+          if (!data.error.validationErrors && data.error.serverError) {
+            toast("Error occured", {
+              description: "An error occurred while updating the field. Please try again later.",
+            });
+          }
+        },
       },
-      onError: (data) => {
-        if (!data.error.validationErrors && data.error.serverError) {
-          toast("Error occured", {
-            description: "An error occurred while creating the field. Please try again later.",
-          });
-        }
-      },
-    },
-  });
-
-  const logicalName = form.watch("logicalName");
-
-  useEffect(() => {
-    if (logicalName) {
-      form.setValue("physicalName", getValueSlug(logicalName));
-      form.trigger("physicalName");
     }
-  }, [form, logicalName]);
+  );
 
   return (
     <Dialog
@@ -98,14 +84,12 @@ export default function FieldDialog({
           <form onSubmit={handleSubmitWithAction} className="space-y-2">
             <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
               <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
-                {fieldData[type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : type].getIcon("size-5")}
+                {fieldData[field.type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : field.type].getIcon("size-5")}
               </div>
 
               <div>
-                <DialogTitle>{`Add ${fieldData[
-                  type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : type
-                ].label.toLowerCase()} field`}</DialogTitle>
-                <DialogDescription className="text-xs">Fill the form to add new field in this model</DialogDescription>
+                <DialogTitle>{`Update ${field.logicalName.toLowerCase()}`}</DialogTitle>
+                <DialogDescription className="text-xs">Fill the form to update the field</DialogDescription>
               </div>
             </DialogHeader>
 
@@ -138,8 +122,8 @@ export default function FieldDialog({
                           placeholder="Identifier"
                           className="w-full"
                           {...field}
-                          disabled={isUpdate}
                           onChange={(event) => field.onChange(getValueSlug(event.target.value))}
+                          disabled
                         />
                       </FormControl>
                     </div>
@@ -171,7 +155,7 @@ export default function FieldDialog({
             </div>
 
             <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
-              <AdvancedFields isUpdate={isUpdate} form={form} field={type} />
+              <AdvancedFields isUpdate form={form} field={field.type} />
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">
@@ -182,8 +166,8 @@ export default function FieldDialog({
               </DialogClose>
 
               <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
-                {isExecuting ? <Spinner /> : <CheckIcon />}
-                <span>Add Field</span>
+                {isExecuting ? <Spinner /> : <Pencil1Icon />}
+                <span>Update Field</span>
               </Button>
             </DialogFooter>
           </form>

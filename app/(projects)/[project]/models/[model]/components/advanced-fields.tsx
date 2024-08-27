@@ -18,11 +18,11 @@ import { createFieldSchema } from "@/schemas/field.schemas";
 import { z } from "zod";
 
 export default function AdvancedFields({
-  isUpdate,
+  isUpdate = false,
   form,
   field,
 }: {
-  isUpdate: boolean;
+  isUpdate?: boolean;
   form: UseFormReturn<z.infer<typeof createFieldSchema>>;
   field: FieldType;
 }) {

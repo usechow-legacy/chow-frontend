@@ -1,10 +1,10 @@
 import { Field } from "@/lib/entities/field.entity";
-import FieldDialog from "./field-dialog";
 import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
+import UpdateFieldDialog from "./update-field-dialog";
 
 export default function FieldItem({ field }: { field: Field }) {
   return (
-    <FieldDialog key={field.physicalName} type={field.type} field={field}>
+    <UpdateFieldDialog key={field.physicalName} type={field.type} field={field}>
       <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
         <div className="flex flex-row items-center space-x-4">
           <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">
@@ -24,6 +24,6 @@ export default function FieldItem({ field }: { field: Field }) {
           {fieldData[field.type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : field.type].label}
         </span>
       </div>
-    </FieldDialog>
+    </UpdateFieldDialog>
   );
 }
