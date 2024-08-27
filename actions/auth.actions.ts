@@ -6,7 +6,12 @@ import { actionClient, ActionError } from "@/lib/safe-action";
 import { setSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
-import { forgotPasswordSchema, resetPasswordSchema } from "@/schemas/auth.schemas";
+import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  sendVerificationEmailSchema,
+  verifyEmailSchema,
+} from "@/schemas/auth.schemas";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -125,14 +130,10 @@ export async function logout(): Promise<void> {
   redirect("/auth/login");
 }
 
-export async function verifyEmail({
-  email,
-  code,
-}: {
-  email: string;
-  code: string;
-}): Promise<MutationResponse<"root" | "email" | "code">> {
-  try {
+export const verifyEmail = actionClient
+  .metadata({ actionName: "verifyEmail", message: "Verifying email" })
+  .schema(verifyEmailSchema)
+  .action(async ({ parsedInput: { email, code } }) => {
     const response = await fetch(getApiUrl("/auth/verify-email"), {
       method: "POST",
       headers: {
@@ -140,28 +141,70 @@ export async function verifyEmail({
       },
       body: JSON.stringify({ email, code }),
     });
+    const body = await response.json();
 
-    const data = await response.json();
-    if (response.status !== 200) {
-      return {
-        success: false,
-        errors: data.errors,
-      };
+    if (!response.ok) {
+      throw new ActionError("Failed to verify email", { status: response.status, body });
     }
 
-    setSession(data.access_token, data.refresh_token);
-    redirect("/");
-  } catch (error) {
-    return {
-      success: false,
-      errors: [{ field: "root", message: "An error has occurred, try again later." }],
-    };
-  }
-}
+    setSession(body.access_token, body.refresh_token);
+  });
+
+// export async function verifyEmail({
+//   email,
+//   code,
+// }: {
+//   email: string;
+//   code: string;
+// }): Promise<MutationResponse<"root" | "email" | "code">> {
+//   try {
+//     const response = await fetch(getApiUrl("/auth/verify-email"), {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({ email, code }),
+//     });
+
+//     const data = await response.json();
+//     if (response.status !== 200) {
+//       return {
+//         success: false,
+//         errors: data.errors,
+//       };
+//     }
+
+//     setSession(data.access_token, data.refresh_token);
+//     redirect("/");
+//   } catch (error) {
+//     return {
+//       success: false,
+//       errors: [{ field: "root", message: "An error has occurred, try again later." }],
+//     };
+//   }
+// }
+
+export const sendVerificationEmail = actionClient
+  .metadata({ actionName: "sendVerificationEmail", message: "Sending verification email" })
+  .schema(sendVerificationEmailSchema)
+  .action(async ({ parsedInput: { email } }) => {
+    const response = await fetch(getApiUrl("/auth/send-verify-email"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    if (!response.ok) {
+      const body = await response.json();
+      throw new ActionError("Failed to send verification email", { status: response.status, body });
+    }
+  });
 
 export async function sendVerifyEmail({ email }: { email: string }): Promise<MutationResponse<"root" | "email">> {
   try {
-    const response = await fetch(getApiUrl("/auth/send-verification-email"), {
+    const response = await fetch(getApiUrl("/auth/send-verify-email"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

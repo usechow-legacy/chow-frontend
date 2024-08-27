@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+export const sendVerificationEmailSchema = z.object({
+  email: z.string().email(),
+});
+
+export const verifyEmailSchema = z.object({
+  code: z.string(),
+  email: z.string().email(),
+});
+
 export const forgotPasswordSchema = z.object({
   email: z.string().email(),
 });
