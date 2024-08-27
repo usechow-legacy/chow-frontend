@@ -94,7 +94,7 @@ export const getSession = async (): Promise<{
 
         return { accessToken: data.access_token, user: payload };
       } catch (error) {
-        logger.error(
+        logger.warn(
           {
             context: "session.ts, getSession",
             data: { error },
