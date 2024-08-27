@@ -1,24 +1,24 @@
 "use server";
 
-import { Errors } from "@/lib/enums/errors.enum";
 import { logger } from "@/lib/logger";
 import { actionClient, ActionError } from "@/lib/safe-action";
 import { setSession } from "@/lib/session";
-import { MutationResponse } from "@/lib/types/mutation-response.type";
-import { getApiUrl, getErrorData } from "@/lib/utils";
+import { getApiUrl } from "@/lib/utils";
 import {
   forgotPasswordSchema,
   loginSchema,
   resetPasswordSchema,
   sendVerificationEmailSchema,
+  signupSchema,
   verifyEmailSchema,
 } from "@/schemas/auth.schemas";
+import { returnValidationErrors } from "next-safe-action";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
 export const login = actionClient
-  .metadata({ actionName: "login", message: "Logging in" })
+  .metadata({ actionName: "login", message: "Log in" })
   .schema(loginSchema)
   .action(async ({ parsedInput }) => {
     const response = await fetch(getApiUrl("/auth/login"), {
@@ -50,55 +50,47 @@ export const login = actionClient
     };
   });
 
-export async function signup({
-  email,
-  password,
-  firstname,
-  lastname,
-  code,
-}: {
-  email: string;
-  password: string;
-  firstname: string;
-  lastname: string;
-  code: string;
-}): Promise<MutationResponse<"root" | "email" | "password" | "firstname" | "lastname" | "code">> {
-  try {
+export const signup = actionClient
+  .metadata({ actionName: "signup", message: "Sign up" })
+  .schema(signupSchema)
+  .action(async ({ parsedInput }) => {
     const response = await fetch(getApiUrl("/auth/signup"), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ email, password, firstname, lastname, code }),
+      body: JSON.stringify({
+        code: parsedInput.code,
+        email: parsedInput.email,
+        password: parsedInput.password,
+        firstname: parsedInput.firstname,
+        lastname: parsedInput.lastname,
+      }),
     });
 
-    const data = await response.json();
-    if (response.status !== 204) {
-      logger.error(
-        { context: "auth.actions, signup", data: { status: response.status, body: data } },
-        "Failed to signup"
-      );
-      return {
-        success: false,
-        errors: data.errors,
-      };
+    if (response.status === 404) {
+      returnValidationErrors(signupSchema, {
+        code: {
+          _errors: ["Invalid verification code."],
+        },
+      });
     }
 
-    redirect("/auth/login");
-  } catch (error) {
-    logger.error(
-      {
-        context: "auth.actions, signup",
-        error: getErrorData(error),
-      },
-      "Failed to signup"
-    );
-    return {
-      success: false,
-      errors: [{ field: "root", message: "An error has occurred, try again later." }],
-    };
-  }
-}
+    if (response.status === 409) {
+      returnValidationErrors(signupSchema, {
+        email: {
+          _errors: ["Email already exists."],
+        },
+      });
+    }
+
+    if (!response.ok) {
+      const body = await response.json();
+      throw new ActionError("Failed to signup", { status: response.status, body });
+    }
+
+    return { success: true, message: "Signed up successfully" };
+  });
 
 export async function logout(): Promise<void> {
   logger.info({ context: "auth.actions, logout" }, "Logging out");
