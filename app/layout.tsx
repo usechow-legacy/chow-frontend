@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://acme.com"),
+  metadataBase: new URL("https://app.usechow.com"),
   title: "Chow",
   description: "Chow is a BaaS platform.",
 };
