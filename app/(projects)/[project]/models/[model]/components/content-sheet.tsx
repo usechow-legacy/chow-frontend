@@ -57,12 +57,10 @@ export default async function ContentSheet({ model, project }: { model: Model; p
         <div className="flex flex-col px-4 space-y-4">
           <div className="flex flex-col space-y-1">
             <SheetTitle className="flex flex-row items-baseline space-x-2">
-              <h2>{model.logicalName}</h2>
+              <span>{model.logicalName}</span>
               <span className="text-sm text-gray-500">#{model.physicalName}</span>
             </SheetTitle>
-            <SheetDescription className="w-full">
-              <p>{model.description}</p>
-            </SheetDescription>
+            <SheetDescription className="w-full">{model.description}</SheetDescription>
           </div>
 
           <div className="flex flex-col w-full space-y-4 text-sm">
