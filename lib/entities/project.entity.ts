@@ -3,6 +3,7 @@ export type ProjectRaw = {
   logical_name: string;
   physical_name: string;
   active: boolean;
+  api_key: string;
   logo?: {
     id: number;
     name: string;
@@ -21,6 +22,7 @@ export type Project = {
   logicalName: string;
   physicalName: string;
   active: boolean;
+  apiKey: string;
   logo?: {
     id: number;
     name: string;
@@ -39,6 +41,7 @@ export default class ProjectEntity {
   readonly logicalName: string;
   readonly physicalName: string;
   readonly active: boolean;
+  readonly apiKey: string;
   readonly logo?: {
     id: number;
     name: string;
@@ -56,6 +59,7 @@ export default class ProjectEntity {
     this.logicalName = entity.logicalName;
     this.physicalName = entity.physicalName;
     this.active = entity.active;
+    this.apiKey = entity.apiKey;
     this.logo = entity.logo;
     this.admins = entity.admins;
   }
@@ -66,6 +70,7 @@ export default class ProjectEntity {
       logicalName: entity.logical_name,
       physicalName: entity.physical_name,
       active: entity.active,
+      apiKey: entity.api_key,
       logo: entity.logo && {
         id: entity.logo.id,
         name: entity.logo.name,
@@ -86,6 +91,7 @@ export default class ProjectEntity {
       logical_name: entity.logicalName,
       physical_name: entity.physicalName,
       active: entity.active,
+      api_key: entity.apiKey,
       logo: entity.logo && {
         id: entity.logo.id,
         name: entity.logo.name,

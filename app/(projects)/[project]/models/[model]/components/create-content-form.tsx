@@ -14,6 +14,7 @@ import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { CheckIcon } from "@radix-ui/react-icons";
 import FieldInput from "./field-input";
+import { toast } from "sonner";
 
 export default function CreateContentForm({
   project,
@@ -27,6 +28,7 @@ export default function CreateContentForm({
   const {
     form,
     handleSubmitWithAction,
+    resetFormAndAction,
     action: { isExecuting },
   } = useHookFormAction(
     createContent.bind(null, project, model.physicalName),
@@ -53,10 +55,13 @@ export default function CreateContentForm({
       },
       actionProps: {
         onSuccess: () => {
-          console.log("Content created successfully.");
+          resetFormAndAction();
+          toast.success("Item added!", { description: `An item has been added in ${model.logicalName.toLowerCase()}` });
         },
         onError: (data) => {
-          console.log(data);
+          toast.error("Failed to add.", {
+            description: "An error occurred, please try again later.",
+          });
         },
       },
     }

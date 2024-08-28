@@ -1,12 +1,12 @@
 "use server";
 
 import { logger } from "@/lib/logger";
-import { valibotActionClient } from "@/lib/safe-action";
+import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
-import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
 import * as v from "valibot";
+import { getProject } from "./projects.actions";
 
 export async function getContent(
   project: string,
@@ -97,7 +97,7 @@ export async function getRelationContent(
   }
 }
 
-export const createContent = valibotActionClient
+export const createContent = authActionClient
   .metadata({ actionName: "createContent", message: "Create content" })
   .schema(v.any())
   .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>]>([
@@ -105,54 +105,32 @@ export const createContent = valibotActionClient
     v.string("Must provide a model physical name."),
   ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
-    console.log({ parsedInput, project, model });
-  });
-
-export async function addContent(
-  project: string,
-  model: string,
-  values: Record<string, string | number | Array<number>>
-): Promise<MutationResponse<string>> {
-  try {
     const session = await getSession();
+    const { success, data } = await getProject(project);
 
-    const projResponse = await fetch(getApiUrl(`/projects/${project}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-    });
-
-    const apiKey = (await projResponse.json()).api_key;
+    if (!success || !data || !data.apiKey) {
+      throw new ActionError("Failed to fetch project");
+    }
 
     const response = await fetch(getApiUrl(`/content/${model}`), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         "Content-Type": "application/json",
-        "x-api-key": apiKey,
+        "x-api-key": data.apiKey,
       },
-      body: JSON.stringify(values),
+      body: JSON.stringify(parsedInput),
       cache: "no-store",
     });
-
     const body = await response.json();
 
     if (!response.ok) {
-      logger.error(
-        { context: "content.actions, addContent", data: { status: response.status, body } },
-        "Failed to add content"
-      );
-      throw new Error("Failed to fetch relation content");
+      throw new ActionError("Failed to create content", {
+        success: false,
+        request: { body: parsedInput },
+        response: { status: response.status, body },
+      });
     }
 
-    return {
-      success: true,
-      data: body.data,
-    };
-  } catch (error) {
-    logger.error({ context: "content.actions, addContent", error: getErrorData(error) }, "Error adding content");
-    return { success: false };
-  }
-}
+    return { success: true, response: { status: response.status, body } };
+  });
