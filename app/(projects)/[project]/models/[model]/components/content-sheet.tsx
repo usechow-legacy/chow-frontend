@@ -1,5 +1,3 @@
-import { getMedia } from "@/actions/media.actions";
-import { getModels } from "@/actions/models.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -16,18 +14,7 @@ import { Model } from "@/lib/entities/model.entity";
 import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import CreateContentForm from "./create-content-form";
 
-export default async function ContentSheet({ model, project }: { model: Model; project: string }) {
-  const models = await getModels(project);
-  const media = await getMedia(project);
-
-  if (!models || !models.success || !models.data) {
-    throw new Error("Failed to fetch models data, add error handlers here");
-  }
-
-  if (!media || !media.success || !media.data) {
-    throw new Error("Failed to fetch media data, add error handlers here");
-  }
-
+export default async function ContentSheet({ model }: { model: Model }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -94,7 +81,7 @@ export default async function ContentSheet({ model, project }: { model: Model; p
           <h3 className="text-xs font-semibold">FIELDS</h3>
         </div>
 
-        <CreateContentForm project={project} model={model} media={media.data} />
+        <CreateContentForm />
       </SheetContent>
     </Sheet>
   );

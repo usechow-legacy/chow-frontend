@@ -6,37 +6,30 @@ import { Form } from "@/components/ui/form";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SheetFooter } from "@/components/ui/sheet";
 import Spinner from "@/components/ui/spinner";
-import { Media } from "@/lib/entities/media.entity";
-import { Model } from "@/lib/entities/model.entity";
+import { useModelContext } from "@/contexts/model.context";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { getContentValidator } from "@/lib/utils";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { CheckIcon } from "@radix-ui/react-icons";
-import FieldInput from "./field-input";
 import { toast } from "sonner";
+import FieldInput from "./field-input";
 
-export default function CreateContentForm({
-  project,
-  model,
-  media,
-}: {
-  project: string;
-  model: Model;
-  media: Array<Media>;
-}) {
+export default function CreateContentForm() {
+  const context = useModelContext();
+
   const {
     form,
     handleSubmitWithAction,
     resetFormAndAction,
     action: { isExecuting },
   } = useHookFormAction(
-    createContent.bind(null, project, model.physicalName),
-    valibotResolver(getContentValidator(model.fields || [])),
+    createContent.bind(null, context.project!, context.model!.physicalName),
+    valibotResolver(getContentValidator(context.model!.fields || [])),
     {
       formProps: {
         mode: "onSubmit",
-        defaultValues: model.fields?.reduce((acc, field) => {
+        defaultValues: context.model!.fields?.reduce((acc, field) => {
           if (
             field.type === FieldType.TEXT ||
             field.type === FieldType.EMAIL ||
@@ -56,7 +49,9 @@ export default function CreateContentForm({
       actionProps: {
         onSuccess: () => {
           resetFormAndAction();
-          toast.success("Item added!", { description: `An item has been added in ${model.logicalName.toLowerCase()}` });
+          toast.success("Item added!", {
+            description: `An item has been added in ${context.model!.logicalName.toLowerCase()}`,
+          });
         },
         onError: (data) => {
           toast.error("Failed to add.", {
@@ -72,8 +67,8 @@ export default function CreateContentForm({
       <form onSubmit={handleSubmitWithAction} className="flex flex-col h-full overflow-hidden">
         <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
           <div className="pb-4 gap-4 grid grid-cols-2">
-            {model.fields?.map((field) => (
-              <FieldInput key={field.physicalName} form={form} current={field} media={media} />
+            {context.model!.fields?.map((field) => (
+              <FieldInput key={field.physicalName} form={form} current={field} media={context.media} />
             ))}
           </div>
         </ScrollArea>
