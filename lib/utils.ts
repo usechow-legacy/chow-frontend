@@ -44,11 +44,8 @@ export function getErrorData(error: unknown): Record<string, unknown> {
 }
 
 const getFieldFormatter = (field: Field) => {
-  let formatter = fieldSchemas[field.type](field.logicalName);
-
-  if (field.required) {
-    return v.optional(formatter, `${field.logicalName} is required.`);
-  }
+  let formatter = fieldSchemas[field.type]({ name: field.logicalName, required: field.required });
+  return formatter;
 };
 
 export const getContentValidator = (fields: Array<Field>) => {
@@ -61,22 +58,4 @@ export const getContentValidator = (fields: Array<Field>) => {
   });
 
   return schema;
-};
-
-export const validateContentInput = (fields: Array<Field>, values: Record<string, unknown>) => {
-  let schema = v.object({});
-  fields?.forEach((field) => {
-    schema = v.object({
-      ...schema.entries,
-      [field.physicalName]: getFieldFormatter(field),
-    });
-  });
-
-  const result = v.safeParse(schema, values);
-
-  if (result.issues) {
-    return { ...result, issues: v.flatten(result.issues) };
-  }
-
-  return result;
 };
