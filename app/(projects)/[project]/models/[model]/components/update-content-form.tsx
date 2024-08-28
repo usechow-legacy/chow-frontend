@@ -6,7 +6,6 @@ import { Form } from "@/components/ui/form";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SheetFooter } from "@/components/ui/sheet";
 import { useModelContext } from "@/contexts/model.context";
-import { FieldType } from "@/lib/enums/field-type.enum";
 import { getContentValidator } from "@/lib/utils";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
@@ -15,40 +14,23 @@ import { toast } from "sonner";
 import FieldInput from "./field-input";
 import Spinner from "@/components/ui/spinner";
 
-export default function UpdateContentForm() {
+export default function UpdateContentForm({ row }: { row: Record<string, unknown> }) {
   const context = useModelContext();
 
   const {
     form,
     handleSubmitWithAction,
-    resetFormAndAction,
     action: { isExecuting },
   } = useHookFormAction(
-    updateContent.bind(null, context.project!, context.model!.physicalName, 0),
+    updateContent.bind(null, context.project!, context.model!.physicalName, row.id as number),
     valibotResolver(getContentValidator(context.model!.fields || [])),
     {
       formProps: {
         mode: "onSubmit",
-        defaultValues: context.model!.fields?.reduce((acc, field) => {
-          if (
-            field.type === FieldType.TEXT ||
-            field.type === FieldType.EMAIL ||
-            field.type === FieldType.HIDDEN_TEXT ||
-            field.type === FieldType.DATE ||
-            field.type === FieldType.RICH_TEXT ||
-            field.type === FieldType.MEDIA ||
-            field.type === FieldType.RELATION
-          ) {
-            acc[field.physicalName as string] = "";
-          } else if (field.type === FieldType.NUMBER || field.type === FieldType.DECIMAL_NUMBER) {
-            acc[field.physicalName as string] = 0;
-          }
-          return acc;
-        }, {} as Record<string, string | number>),
+        defaultValues: row,
       },
       actionProps: {
         onSuccess: () => {
-          resetFormAndAction();
           toast.success("Item updated!", {
             description: `An item has been update in ${context.model!.logicalName.toLowerCase()}`,
           });
@@ -80,7 +62,7 @@ export default function UpdateContentForm() {
 
           <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
             {isExecuting ? <Spinner /> : <CheckIcon />}
-            <span>Save</span>
+            <span>Update</span>
           </Button>
         </SheetFooter>
       </form>

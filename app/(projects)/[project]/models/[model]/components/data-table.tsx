@@ -1,18 +1,13 @@
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Field } from "@/lib/entities/field.entity";
 import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { getColumns } from "./columns";
+import ContentSheet from "./content-sheet";
+import { Model } from "@/lib/entities/model.entity";
 
-export function DataTable<TData, TValue>({
-  fields,
-  data,
-}: {
-  fields: Array<Field>;
-  data: Array<Record<string, unknown>>;
-}) {
-  const columns = getColumns(fields) as any;
+export function DataTable<TData, TValue>({ model, data }: { model: Model; data: Array<Record<string, unknown>> }) {
+  const columns = getColumns(model.fields!) as any;
 
   const table = useReactTable({
     data,
@@ -39,11 +34,13 @@ export function DataTable<TData, TValue>({
         <TableBody className="text-sm text-gray-700">
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
-                ))}
-              </TableRow>
+              <ContentSheet key={row.id} model={model} content={row.original}>
+                <TableRow key={row.id} data-state={row.getIsSelected() && "selected"} className="cursor-pointer">
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                  ))}
+                </TableRow>
+              </ContentSheet>
             ))
           ) : (
             <TableRow>

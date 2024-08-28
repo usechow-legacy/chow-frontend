@@ -47,6 +47,9 @@ export default function RichText({
         class: "min-h-32 p-4 pt-2 text-sm focus:ring-0 focus:outline-none rich-text",
       },
     },
+    onCreate: ({ editor }) => {
+      onChange(JSON.stringify(editor.getJSON()));
+    },
     onUpdate: ({ editor }) => {
       onChange(JSON.stringify(editor.getJSON()));
     },

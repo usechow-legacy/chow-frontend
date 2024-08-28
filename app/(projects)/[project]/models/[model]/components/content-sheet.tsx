@@ -11,17 +11,23 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Model } from "@/lib/entities/model.entity";
-import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { Cross2Icon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
+import React from "react";
 import CreateContentForm from "./create-content-form";
+import UpdateContentForm from "./update-content-form";
 
-export default async function ContentSheet({ model }: { model: Model }) {
+export default async function ContentSheet({
+  children,
+  model,
+  content,
+}: {
+  children: React.ReactNode;
+  model: Model;
+  content?: Record<string, unknown>;
+}) {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button size="sm" className="flex flex-row space-x-1.5">
-          <PlusIcon className="size-3.5" /> <span>New Item</span>
-        </Button>
-      </SheetTrigger>
+      <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-gray-200">
           <div className="flex flex-row">
@@ -81,7 +87,7 @@ export default async function ContentSheet({ model }: { model: Model }) {
           <h3 className="text-xs font-semibold">FIELDS</h3>
         </div>
 
-        <CreateContentForm />
+        {!!content ? <UpdateContentForm row={content} /> : <CreateContentForm />}
       </SheetContent>
     </Sheet>
   );

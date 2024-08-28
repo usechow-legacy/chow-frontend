@@ -21,7 +21,8 @@ export const fieldSchemas = {
   },
   [FieldType.RICH_TEXT]: (config: FieldSchemaInput) => {
     const schema = v.pipe(
-      v.string(`${config.name} must be a valid string.`),
+      // v.string(`${config.name} must be a valid string.`),
+      v.any(),
       v.trim(),
       v.nonEmpty(`${config.name} cannot be empty.`)
     );

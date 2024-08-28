@@ -7,6 +7,7 @@ import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
 import * as v from "valibot";
 import { getProject } from "./projects.actions";
+import { revalidateTag } from "next/cache";
 
 export async function getContent(
   project: string,
@@ -21,6 +22,7 @@ export async function getContent(
         Authorization: `Bearer ${session.accessToken}`,
       },
       cache: "no-store",
+      next: { tags: ["content"] },
     });
 
     const apiKey = (await projResponse.json()).api_key;
@@ -132,6 +134,7 @@ export const createContent = authActionClient
       });
     }
 
+    revalidateTag("content");
     return { success: true, response: { status: response.status, body } };
   });
 
@@ -171,5 +174,6 @@ export const updateContent = authActionClient
       });
     }
 
+    revalidateTag("content");
     return { success: true, response: { status: response.status, body } };
   });

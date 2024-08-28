@@ -15,7 +15,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import ModelContextProvider from "@/contexts/model.context";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, StackIcon } from "@radix-ui/react-icons";
+import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
 import ContentSheet from "./components/content-sheet";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
@@ -78,14 +78,18 @@ export default async function Page({ params: { project, model } }: { params: { p
             <div className="flex flex-row space-x-2">
               <ModelSheet project={project} model={model} />
 
-              <ContentSheet model={body.data} />
+              <ContentSheet model={body.data}>
+                <Button size="sm" className="flex flex-row space-x-1.5">
+                  <PlusIcon className="size-3.5" /> <span>New Item</span>
+                </Button>
+              </ContentSheet>
             </div>
           </div>
         </div>
 
         <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
           {!!body.data.fields && body.data.fields.length > 0 ? (
-            <DataTable fields={body.data.fields} data={content.data} />
+            <DataTable model={body.data} data={content.data} />
           ) : (
             <div className="flex flex-col items-center justify-center w-full h-full mt-16 space-y-4">
               <div className="p-3 border border-gray-200 rounded-lg">
