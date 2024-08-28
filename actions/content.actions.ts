@@ -134,3 +134,42 @@ export const createContent = authActionClient
 
     return { success: true, response: { status: response.status, body } };
   });
+
+export const updateContent = authActionClient
+  .metadata({ actionName: "updateContent", message: "Update content" })
+  .schema(v.any())
+  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>, id: v.NumberSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name."),
+    v.number("Must provide a content ID."),
+  ])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, id] }) => {
+    const session = await getSession();
+    const { success, data } = await getProject(project);
+
+    if (!success || !data || !data.apiKey) {
+      throw new ActionError("Failed to fetch project");
+    }
+
+    const response = await fetch(getApiUrl(`/content/${model}/${id}`), {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "Content-Type": "application/json",
+        "x-api-key": data.apiKey,
+      },
+      body: JSON.stringify(parsedInput),
+      cache: "no-store",
+    });
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new ActionError("Failed to update content", {
+        success: false,
+        request: { body: parsedInput },
+        response: { status: response.status, body },
+      });
+    }
+
+    return { success: true, response: { status: response.status, body } };
+  });
