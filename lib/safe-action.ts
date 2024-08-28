@@ -16,6 +16,7 @@ export class ActionError extends Error {
 }
 
 export const actionClient = createSafeActionClient({
+  validationAdapter: valibotAdapter(),
   handleReturnedServerError(e) {
     if (e instanceof ActionError) {
       return { message: e.message, data: e.data || undefined };
@@ -24,9 +25,9 @@ export const actionClient = createSafeActionClient({
     return { message: DEFAULT_SERVER_ERROR_MESSAGE };
   },
   defineMetadataSchema() {
-    return z.object({
-      actionName: z.string(),
-      message: z.string(),
+    return v.object({
+      actionName: v.string("Must provide an action name."),
+      message: v.string("Must provide a message for the action."),
     });
   },
   handleServerErrorLog() {},

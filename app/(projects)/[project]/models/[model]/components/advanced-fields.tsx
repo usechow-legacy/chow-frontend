@@ -1,21 +1,21 @@
 "use client";
 
+import { getModelByPhysicalName } from "@/actions/models.actions";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Spinner from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
-import { FieldType } from "@/lib/enums/field-type.enum";
-import { UseFormReturn } from "react-hook-form";
+import { useEditorContext } from "@/contexts/editor.context";
 import { Model } from "@/lib/entities/model.entity";
-import { getModelByPhysicalName } from "@/actions/models.actions";
+import { FieldType } from "@/lib/enums/field-type.enum";
+import { RelationType } from "@/lib/enums/relation-type.enum";
+import { createFieldSchema } from "@/schemas/field.schemas";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import Spinner from "@/components/ui/spinner";
-import { RelationType } from "@/lib/enums/relation-type.enum";
-import { useEditorContext } from "@/contexts/editor.context";
-import { createFieldSchema } from "@/schemas/field.schemas";
-import { z } from "zod";
+import { UseFormReturn } from "react-hook-form";
+import * as v from "valibot";
 
 export default function AdvancedFields({
   isUpdate = false,
@@ -23,7 +23,7 @@ export default function AdvancedFields({
   field,
 }: {
   isUpdate?: boolean;
-  form: UseFormReturn<z.infer<typeof createFieldSchema>>;
+  form: UseFormReturn<v.InferInput<typeof createFieldSchema>>;
   field: FieldType;
 }) {
   const params = useParams<{ project: string; model: string }>();

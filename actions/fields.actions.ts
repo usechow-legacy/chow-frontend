@@ -9,13 +9,17 @@ import { getApiUrl, getErrorData } from "@/lib/utils";
 import { createFieldSchema, updateFieldSchema } from "@/schemas/field.schemas";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
-import { z } from "zod";
+import * as v from "valibot";
 import { getModelByPhysicalName } from "./models.actions";
 
 export const createField = authActionClient
   .metadata({ actionName: "createField", message: "Create new field" })
   .schema(createFieldSchema)
-  .bindArgsSchemas<[project: z.ZodString, model: z.ZodString, type: z.ZodNumber]>([z.string(), z.string(), z.number()])
+  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>, type: v.NumberSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name."),
+    v.number("Must provide a field type id."),
+  ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, fieldType] }) => {
     const session = await getSession();
 
@@ -70,7 +74,11 @@ export const createField = authActionClient
 export const updateField = authActionClient
   .metadata({ actionName: "updateField", message: "Update field" })
   .schema(updateFieldSchema)
-  .bindArgsSchemas<[project: z.ZodString, model: z.ZodString, field: z.ZodString]>([z.string(), z.string(), z.string()])
+  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>, field: v.StringSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name."),
+    v.string("Must provide a field physical name."),
+  ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, field] }) => {
     const session = await getSession();
 

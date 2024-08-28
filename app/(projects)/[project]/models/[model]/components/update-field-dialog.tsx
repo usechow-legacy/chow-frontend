@@ -20,7 +20,7 @@ import { Field } from "@/lib/entities/field.entity";
 import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { updateFieldSchema } from "@/schemas/field.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { Pencil1Icon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
@@ -39,7 +39,7 @@ export default function UpdateFieldDialog({ children, field }: { children: React
     action: { isExecuting },
   } = useHookFormAction(
     updateField.bind(null, params.project, params.model, field.physicalName),
-    zodResolver(updateFieldSchema),
+    valibotResolver(updateFieldSchema),
     {
       formProps: {
         mode: "onSubmit",

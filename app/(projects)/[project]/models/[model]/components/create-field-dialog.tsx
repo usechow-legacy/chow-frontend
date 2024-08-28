@@ -19,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 import { getValueSlug } from "@/lib/utils";
 import { createFieldSchema } from "@/schemas/field.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { CheckIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
@@ -36,34 +36,38 @@ export default function CreateFieldDialog({ children, type }: { children: React.
     handleSubmitWithAction,
     resetFormAndAction,
     action: { isExecuting },
-  } = useHookFormAction(createField.bind(null, params.project, params.model, type), zodResolver(createFieldSchema), {
-    formProps: {
-      mode: "onSubmit",
-      defaultValues: {
-        logicalName: "",
-        physicalName: "",
-        description: "",
-        placeholder: "",
-        isDecimal: type === FieldType.DECIMAL_NUMBER,
-        isMultiple: false,
-        destinationModel: "",
-        displayField: "",
-        relationType: undefined,
+  } = useHookFormAction(
+    createField.bind(null, params.project, params.model, type),
+    valibotResolver(createFieldSchema),
+    {
+      formProps: {
+        mode: "onSubmit",
+        defaultValues: {
+          logicalName: "",
+          physicalName: "",
+          description: "",
+          placeholder: "",
+          isDecimal: type === FieldType.DECIMAL_NUMBER,
+          isMultiple: false,
+          destinationModel: "",
+          displayField: "",
+          relationType: undefined,
+        },
       },
-    },
-    actionProps: {
-      onSuccess: () => {
-        toast("Added!", { description: "Field added successfully." });
+      actionProps: {
+        onSuccess: () => {
+          toast("Added!", { description: "Field added successfully." });
+        },
+        onError: (data) => {
+          if (!data.error.validationErrors && data.error.serverError) {
+            toast("Error occured", {
+              description: "An error occurred while creating the field. Please try again later.",
+            });
+          }
+        },
       },
-      onError: (data) => {
-        if (!data.error.validationErrors && data.error.serverError) {
-          toast("Error occured", {
-            description: "An error occurred while creating the field. Please try again later.",
-          });
-        }
-      },
-    },
-  });
+    }
+  );
 
   const logicalName = form.watch("logicalName");
 
