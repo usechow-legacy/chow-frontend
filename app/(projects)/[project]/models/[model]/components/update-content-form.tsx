@@ -13,6 +13,7 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import { CheckIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 import FieldInput from "./field-input";
+import Spinner from "@/components/ui/spinner";
 
 export default function UpdateContentForm() {
   const context = useModelContext();
@@ -77,8 +78,8 @@ export default function UpdateContentForm() {
             Cancel
           </Button>
 
-          <Button type="submit" size="sm" className="space-x-1">
-            <CheckIcon />
+          <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : <CheckIcon />}
             <span>Save</span>
           </Button>
         </SheetFooter>
