@@ -1,5 +1,6 @@
 import { getContent } from "@/actions/content.actions";
-import { getModelByPhysicalName } from "@/actions/models.actions";
+import { getMedia } from "@/actions/media.actions";
+import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
 import { getSections } from "@/actions/sections.actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,8 +14,9 @@ import {
 } from "@/components/ui/pagination";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, StackIcon } from "@radix-ui/react-icons";
-import Content from "./components/content";
+import ModelContextProvider from "@/contexts/model.context";
+import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
+import ContentSheet from "./components/content-sheet";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
 
@@ -22,6 +24,8 @@ export default async function Page({ params: { project, model } }: { params: { p
   const sections = await getSections(project);
   const body = await getModelByPhysicalName(project, model);
   const content = await getContent(project, model);
+  const models = await getModels(project);
+  const media = await getMedia(project);
 
   if (!sections || !sections.success || !sections.data) {
     throw new Error("Failed to fetch sections data, add error handlers here");
@@ -35,74 +39,88 @@ export default async function Page({ params: { project, model } }: { params: { p
     throw new Error("Failed to fetch content data, add error handlers here");
   }
 
+  if (!models || !models.success || !models.data) {
+    throw new Error("Failed to fetch models data, add error handlers here");
+  }
+
+  if (!media || !media.success || !media.data) {
+    throw new Error("Failed to fetch media data, add error handlers here");
+  }
+
   return (
     <div className="flex flex-col w-full h-full py-4">
-      <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
-        <div className="flex flex-row items-baseline space-x-1.5">
-          <h2 className="font-medium cursor-pointer select-none">{body.data.logicalName}</h2>
-          <p className="text-xs text-gray-600">#{body.data.physicalName}</p>
-        </div>
-
-        <div className="flex flex-row h-full">
-          <div className="flex flex-row space-x-2 text-gray-700">
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-              <LayoutIcon className="size-3.5" /> <span>Columns</span>
-            </Button>
-
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-              <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
-            </Button>
-
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-              <CardStackIcon className="size-3.5" /> <span>Import/Export</span>
-            </Button>
+      <ModelContextProvider value={{ project: project, model: body.data, models: [], media: [] }}>
+        <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
+          <div className="flex flex-row items-baseline space-x-1.5">
+            <h2 className="font-medium cursor-pointer select-none">{body.data.logicalName}</h2>
+            <p className="text-xs text-gray-600">#{body.data.physicalName}</p>
           </div>
 
-          <div className="py-1.5 pl-3 pr-6">
-            <Separator orientation="vertical" />
-          </div>
+          <div className="flex flex-row h-full">
+            <div className="flex flex-row space-x-2 text-gray-700">
+              <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+                <LayoutIcon className="size-3.5" /> <span>Columns</span>
+              </Button>
 
-          <div className="flex flex-row space-x-2">
-            <ModelSheet project={project} model={model} />
+              <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+                <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
+              </Button>
 
-            <Content model={body.data} project={project} />
-          </div>
-        </div>
-      </div>
-
-      <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
-        {!!body.data.fields && body.data.fields.length > 0 ? (
-          <DataTable fields={body.data.fields} data={content.data} />
-        ) : (
-          <div className="flex flex-col items-center justify-center w-full h-full mt-16 space-y-4">
-            <div className="p-3 border border-gray-200 rounded-lg">
-              <StackIcon className="text-gray-600 size-4" />
+              <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+                <CardStackIcon className="size-3.5" /> <span>Import/Export</span>
+              </Button>
             </div>
 
-            <div className="flex flex-col items-center justify-center">
-              <h2 className="font-medium">No fields found</h2>
-              <p className="text-sm text-center text-gray-700">Create a new one from the editor.</p>
+            <div className="py-1.5 pl-3 pr-6">
+              <Separator orientation="vertical" />
+            </div>
+
+            <div className="flex flex-row space-x-2">
+              <ModelSheet project={project} model={model} />
+
+              <ContentSheet model={body.data}>
+                <Button size="sm" className="flex flex-row space-x-1.5">
+                  <PlusIcon className="size-3.5" /> <span>New Item</span>
+                </Button>
+              </ContentSheet>
             </div>
           </div>
-        )}
-      </ScrollArea>
+        </div>
 
-      <Pagination>
-        <PaginationContent className="flex justify-end w-full px-4 pt-4 text-gray-500">
-          <PaginationItem>
-            <PaginationPrevious href="#" />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationLink href="#">1</PaginationLink>
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationEllipsis />
-          </PaginationItem>
-          <PaginationItem>
-            <PaginationNext href="#" />
-          </PaginationItem>
-        </PaginationContent>
-      </Pagination>
+        <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
+          {!!body.data.fields && body.data.fields.length > 0 ? (
+            <DataTable model={body.data} data={content.data} />
+          ) : (
+            <div className="flex flex-col items-center justify-center w-full h-full mt-16 space-y-4">
+              <div className="p-3 border border-gray-200 rounded-lg">
+                <StackIcon className="text-gray-600 size-4" />
+              </div>
+
+              <div className="flex flex-col items-center justify-center">
+                <h2 className="font-medium">No fields found</h2>
+                <p className="text-sm text-center text-gray-700">Create a new one from the editor.</p>
+              </div>
+            </div>
+          )}
+        </ScrollArea>
+
+        <Pagination>
+          <PaginationContent className="flex justify-end w-full px-4 pt-4 text-gray-500">
+            <PaginationItem>
+              <PaginationPrevious href="#" />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationLink href="#">1</PaginationLink>
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationEllipsis />
+            </PaginationItem>
+            <PaginationItem>
+              <PaginationNext href="#" />
+            </PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      </ModelContextProvider>
     </div>
   );
 }

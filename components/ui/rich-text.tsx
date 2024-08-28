@@ -25,6 +25,7 @@ export default function RichText({
   placeholder?: string;
 }) {
   const editor = useEditor({
+    immediatelyRender: false,
     extensions: [
       StarterKit.configure({
         heading: {
@@ -45,6 +46,9 @@ export default function RichText({
       attributes: {
         class: "min-h-32 p-4 pt-2 text-sm focus:ring-0 focus:outline-none rich-text",
       },
+    },
+    onCreate: ({ editor }) => {
+      onChange(JSON.stringify(editor.getJSON()));
     },
     onUpdate: ({ editor }) => {
       onChange(JSON.stringify(editor.getJSON()));

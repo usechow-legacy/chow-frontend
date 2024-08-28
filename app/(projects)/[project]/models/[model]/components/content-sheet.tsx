@@ -1,5 +1,3 @@
-import { getMedia } from "@/actions/media.actions";
-import { getModels } from "@/actions/models.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -13,28 +11,23 @@ import {
 } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
 import { Model } from "@/lib/entities/model.entity";
-import { Cross2Icon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
-import ContentForm from "./content-form";
+import { Cross2Icon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
+import React from "react";
+import CreateContentForm from "./create-content-form";
+import UpdateContentForm from "./update-content-form";
 
-export default async function Content({ model, project }: { model: Model; project: string }) {
-  const models = await getModels(project);
-  const media = await getMedia(project);
-
-  if (!models || !models.success || !models.data) {
-    throw new Error("Failed to fetch models data, add error handlers here");
-  }
-
-  if (!media || !media.success || !media.data) {
-    throw new Error("Failed to fetch media data, add error handlers here");
-  }
-
+export default async function ContentSheet({
+  children,
+  model,
+  content,
+}: {
+  children: React.ReactNode;
+  model: Model;
+  content?: Record<string, unknown>;
+}) {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button size="sm" className="flex flex-row space-x-1.5">
-          <PlusIcon className="size-3.5" /> <span>New Item</span>
-        </Button>
-      </SheetTrigger>
+      <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-gray-200">
           <div className="flex flex-row">
@@ -57,12 +50,10 @@ export default async function Content({ model, project }: { model: Model; projec
         <div className="flex flex-col px-4 space-y-4">
           <div className="flex flex-col space-y-1">
             <SheetTitle className="flex flex-row items-baseline space-x-2">
-              <h2>{model.logicalName}</h2>
+              <span>{model.logicalName}</span>
               <span className="text-sm text-gray-500">#{model.physicalName}</span>
             </SheetTitle>
-            <SheetDescription className="w-full">
-              <p>{model.description}</p>
-            </SheetDescription>
+            <SheetDescription className="w-full">{model.description}</SheetDescription>
           </div>
 
           <div className="flex flex-col w-full space-y-4 text-sm">
@@ -96,7 +87,7 @@ export default async function Content({ model, project }: { model: Model; projec
           <h3 className="text-xs font-semibold">FIELDS</h3>
         </div>
 
-        <ContentForm project={project} model={model} media={media.data} />
+        {!!content ? <UpdateContentForm row={content} /> : <CreateContentForm />}
       </SheetContent>
     </Sheet>
   );

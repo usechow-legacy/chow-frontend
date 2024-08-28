@@ -3119,6 +3119,7 @@ __metadata:
     tailwindcss-animate: "npm:^1.0.7"
     typescript: "npm:^5"
     uuid: "npm:^10.0.0"
+    valibot: "npm:^0.39.0"
     zod: "npm:^3.23.8"
   languageName: unknown
   linkType: soft
@@ -8795,6 +8796,18 @@ __metadata:
   bin:
     uuid: dist/bin/uuid
   checksum: 10c0/eab18c27fe4ab9fb9709a5d5f40119b45f2ec8314f8d4cf12ce27e4c6f4ffa4a6321dc7db6c515068fa373c075b49691ba969f0010bf37f44c37ca40cd6bf7fe
+  languageName: node
+  linkType: hard
+
+"valibot@npm:^0.39.0":
+  version: 0.39.0
+  resolution: "valibot@npm:0.39.0"
+  peerDependencies:
+    typescript: ">=5"
+  peerDependenciesMeta:
+    typescript:
+      optional: true
+  checksum: 10c0/ef318b303c4eb798426b5914bb1c3b107471a6a50c445e5eaa85802db5e117098a9cc71c3649c678bc159933dfc13d9e7c1b8e63352e083031688912a3c53453
   languageName: node
   linkType: hard
 

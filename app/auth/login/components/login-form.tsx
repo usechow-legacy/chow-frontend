@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Errors } from "@/lib/enums/errors.enum";
 import { loginSchema } from "@/schemas/auth.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -21,7 +21,7 @@ export default function LoginForm() {
     form,
     handleSubmitWithAction,
     action: { isExecuting },
-  } = useHookFormAction(login, zodResolver(loginSchema), {
+  } = useHookFormAction(login, valibotResolver(loginSchema), {
     formProps: {
       mode: "onSubmit",
       defaultValues: {

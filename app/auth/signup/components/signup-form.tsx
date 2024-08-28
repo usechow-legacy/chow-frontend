@@ -7,7 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { signupSchema } from "@/schemas/auth.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -17,15 +17,15 @@ export default function SignupForm() {
     form,
     handleSubmitWithAction,
     action: { isExecuting },
-  } = useHookFormAction(signup, zodResolver(signupSchema), {
+  } = useHookFormAction(signup, valibotResolver(signupSchema), {
     formProps: {
       mode: "onSubmit",
       defaultValues: {
-        code: "123457",
-        email: "sonomandeep@gmail.com",
-        firstname: "Mandeep",
-        lastname: "Singh",
-        password: "password",
+        code: "",
+        email: "",
+        firstname: "",
+        lastname: "",
+        password: "",
       },
     },
     actionProps: {

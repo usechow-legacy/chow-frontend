@@ -1,8 +1,9 @@
 import { createSafeActionClient, DEFAULT_SERVER_ERROR_MESSAGE } from "next-safe-action";
-import { z } from "zod";
-import { getSession } from "./session";
-import { logger } from "./logger";
+import { valibotAdapter } from "next-safe-action/adapters/valibot";
 import { v4 } from "uuid";
+import * as v from "valibot";
+import { logger } from "./logger";
+import { getSession } from "./session";
 
 export class ActionError extends Error {
   readonly data: Record<string, unknown> | undefined;
@@ -14,6 +15,7 @@ export class ActionError extends Error {
 }
 
 export const actionClient = createSafeActionClient({
+  validationAdapter: valibotAdapter(),
   handleReturnedServerError(e) {
     if (e instanceof ActionError) {
       return { message: e.message, data: e.data || undefined };
@@ -22,9 +24,9 @@ export const actionClient = createSafeActionClient({
     return { message: DEFAULT_SERVER_ERROR_MESSAGE };
   },
   defineMetadataSchema() {
-    return z.object({
-      actionName: z.string(),
-      message: z.string(),
+    return v.object({
+      actionName: v.string("Must provide an action name."),
+      message: v.string("Must provide a message for the action."),
     });
   },
   handleServerErrorLog() {},

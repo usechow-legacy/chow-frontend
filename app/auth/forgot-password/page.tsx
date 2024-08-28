@@ -7,7 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { forgotPasswordSchema } from "@/schemas/auth.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { ArrowLeftIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
@@ -18,7 +18,7 @@ export default function ForgotPassword() {
     form,
     handleSubmitWithAction,
     action: { isExecuting },
-  } = useHookFormAction(forgotPassword, zodResolver(forgotPasswordSchema), {
+  } = useHookFormAction(forgotPassword, valibotResolver(forgotPasswordSchema), {
     formProps: {
       mode: "onSubmit",
       defaultValues: {
