@@ -7,7 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { resetPasswordSchema } from "@/schemas/auth.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { ArrowLeftIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
@@ -18,7 +18,7 @@ export default function ResetPasswordForm({ code }: { code?: string }) {
     form,
     handleSubmitWithAction,
     action: { isExecuting },
-  } = useHookFormAction(resetPassword.bind(null, code || ""), zodResolver(resetPasswordSchema), {
+  } = useHookFormAction(resetPassword.bind(null, code || ""), valibotResolver(resetPasswordSchema), {
     formProps: {
       mode: "onSubmit",
       defaultValues: {

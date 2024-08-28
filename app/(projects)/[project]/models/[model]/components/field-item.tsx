@@ -4,7 +4,7 @@ import UpdateFieldDialog from "./update-field-dialog";
 
 export default function FieldItem({ field }: { field: Field }) {
   return (
-    <UpdateFieldDialog key={field.physicalName} type={field.type} field={field}>
+    <UpdateFieldDialog key={field.physicalName} field={field}>
       <div className="flex flex-row items-center justify-between w-full p-1 transition-colors rounded-md cursor-pointer hover:bg-gray-50">
         <div className="flex flex-row items-center space-x-4">
           <div className="flex items-center justify-center rounded-md size-10 bg-gray-50">

@@ -15,7 +15,7 @@ import {
 import { returnValidationErrors } from "next-safe-action";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import * as v from "valibot";
 
 export const login = actionClient
   .metadata({ actionName: "login", message: "Log in" })
@@ -157,7 +157,7 @@ export const forgotPassword = actionClient
 export const resetPassword = actionClient
   .metadata({ actionName: "resetPassword", message: "Reset Password" })
   .schema(resetPasswordSchema)
-  .bindArgsSchemas<[code: z.ZodString]>([z.string()])
+  .bindArgsSchemas<[code: v.StringSchema<string>]>([v.string("Must provide a code.")])
   .action(async ({ parsedInput: { password, passwordConfirmation }, bindArgsParsedInputs: [code] }) => {
     const response = await fetch(getApiUrl("/auth/reset-password"), {
       method: "POST",

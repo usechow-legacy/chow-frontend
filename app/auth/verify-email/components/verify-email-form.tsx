@@ -7,7 +7,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { verifyEmailSchema } from "@/schemas/auth.schemas";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { useAction } from "next-safe-action/hooks";
 import { useRouter } from "next/navigation";
@@ -16,7 +16,7 @@ import { toast } from "sonner";
 export default function VerifyEmailForm({ email, code }: { email: string; code: string }) {
   const router = useRouter();
 
-  const verifyEmailAction = useHookFormAction(verifyEmail, zodResolver(verifyEmailSchema), {
+  const verifyEmailAction = useHookFormAction(verifyEmail, valibotResolver(verifyEmailSchema), {
     formProps: {
       mode: "onSubmit",
       defaultValues: {
