@@ -11,6 +11,9 @@ import { FieldType } from "@/lib/enums/field-type.enum";
 import { CheckIcon } from "@radix-ui/react-icons";
 import { useForm } from "react-hook-form";
 import FieldInput from "./field-input";
+import { fieldSchemas } from "@/schemas/content.schemas";
+import * as v from "valibot";
+import { validateContentInput } from "@/lib/utils";
 
 export default function CreateContentForm({
   project,
@@ -42,10 +45,11 @@ export default function CreateContentForm({
 
   // 2. Define a submit handler.
   async function onSubmit(values: Record<string, string | number>) {
-    // Do something with the form values.
-    // ✅ This will be type-safe and validated.
-    console.log(values);
-    await addContent(project, model.physicalName, values);
+    const validation = validateContentInput(model.fields || [], values);
+
+    console.log(validation);
+
+    // await addContent(project, model.physicalName, values);
   }
 
   return (
