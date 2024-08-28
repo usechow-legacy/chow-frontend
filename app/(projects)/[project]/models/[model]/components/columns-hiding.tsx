@@ -1,0 +1,43 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useModelContext } from "@/contexts/model.context";
+import { LayoutIcon } from "@radix-ui/react-icons";
+
+export default function ColumnsHiding() {
+  const context = useModelContext();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+          <LayoutIcon className="size-3.5" /> <span>Columns</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {context.content?.table &&
+          context.content?.table
+            .getAllColumns()
+            .filter((column) => column.getCanHide())
+            .map((column) => {
+              return (
+                <DropdownMenuCheckboxItem
+                  key={column.id}
+                  className="capitalize"
+                  checked={column.getIsVisible()}
+                  onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                >
+                  {column.columnDef.header?.toString()}
+                </DropdownMenuCheckboxItem>
+              );
+            })}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}

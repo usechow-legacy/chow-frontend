@@ -16,7 +16,7 @@ import React from "react";
 import CreateContentForm from "./create-content-form";
 import UpdateContentForm from "./update-content-form";
 
-export default async function ContentSheet({
+export default function ContentSheet({
   children,
   model,
   content,

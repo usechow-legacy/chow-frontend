@@ -19,6 +19,7 @@ import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, PlusIcon, StackIcon } f
 import ContentSheet from "./components/content-sheet";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
+import ColumnsHiding from "./components/columns-hiding";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const sections = await getSections(project);
@@ -58,9 +59,7 @@ export default async function Page({ params: { project, model } }: { params: { p
 
           <div className="flex flex-row h-full">
             <div className="flex flex-row space-x-2 text-gray-700">
-              <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-                <LayoutIcon className="size-3.5" /> <span>Columns</span>
-              </Button>
+              <ColumnsHiding />
 
               <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
                 <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
