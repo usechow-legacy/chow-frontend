@@ -1,19 +1,19 @@
 "use client";
 
-import { addContent } from "@/actions/content.actions";
+import { createContent } from "@/actions/content.actions";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SheetFooter } from "@/components/ui/sheet";
+import Spinner from "@/components/ui/spinner";
 import { Media } from "@/lib/entities/media.entity";
 import { Model } from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
+import { getContentValidator } from "@/lib/utils";
+import { valibotResolver } from "@hookform/resolvers/valibot";
+import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { CheckIcon } from "@radix-ui/react-icons";
-import { useForm } from "react-hook-form";
 import FieldInput from "./field-input";
-import { fieldSchemas } from "@/schemas/content.schemas";
-import * as v from "valibot";
-import { validateContentInput } from "@/lib/utils";
 
 export default function CreateContentForm({
   project,
@@ -24,37 +24,47 @@ export default function CreateContentForm({
   model: Model;
   media: Array<Media>;
 }) {
-  const form = useForm({
-    defaultValues: model.fields?.reduce((acc, field) => {
-      if (
-        field.type === FieldType.TEXT ||
-        field.type === FieldType.EMAIL ||
-        field.type === FieldType.HIDDEN_TEXT ||
-        field.type === FieldType.DATE ||
-        field.type === FieldType.RICH_TEXT ||
-        field.type === FieldType.MEDIA ||
-        field.type === FieldType.RELATION
-      ) {
-        acc[field.physicalName as string] = "";
-      } else if (field.type === FieldType.NUMBER || field.type === FieldType.DECIMAL_NUMBER) {
-        acc[field.physicalName as string] = 0;
-      }
-      return acc;
-    }, {} as Record<string, string | number>),
-  });
-
-  // 2. Define a submit handler.
-  async function onSubmit(values: Record<string, string | number>) {
-    const validation = validateContentInput(model.fields || [], values);
-
-    console.log(validation);
-
-    // await addContent(project, model.physicalName, values);
-  }
+  const {
+    form,
+    handleSubmitWithAction,
+    action: { isExecuting },
+  } = useHookFormAction(
+    createContent.bind(null, project, model.physicalName),
+    valibotResolver(getContentValidator(model.fields || [])),
+    {
+      formProps: {
+        mode: "onSubmit",
+        defaultValues: model.fields?.reduce((acc, field) => {
+          if (
+            field.type === FieldType.TEXT ||
+            field.type === FieldType.EMAIL ||
+            field.type === FieldType.HIDDEN_TEXT ||
+            field.type === FieldType.DATE ||
+            field.type === FieldType.RICH_TEXT ||
+            field.type === FieldType.MEDIA ||
+            field.type === FieldType.RELATION
+          ) {
+            acc[field.physicalName as string] = "";
+          } else if (field.type === FieldType.NUMBER || field.type === FieldType.DECIMAL_NUMBER) {
+            acc[field.physicalName as string] = 0;
+          }
+          return acc;
+        }, {} as Record<string, string | number>),
+      },
+      actionProps: {
+        onSuccess: () => {
+          console.log("Content created successfully.");
+        },
+        onError: (data) => {
+          console.log(data);
+        },
+      },
+    }
+  );
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full overflow-hidden">
+      <form onSubmit={handleSubmitWithAction} className="flex flex-col h-full overflow-hidden">
         <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
           <div className="pb-4 gap-4 grid grid-cols-2">
             {model.fields?.map((field) => (
@@ -68,8 +78,8 @@ export default function CreateContentForm({
             Cancel
           </Button>
 
-          <Button type="submit" size="sm" className="space-x-1">
-            <CheckIcon />
+          <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : <CheckIcon />}
             <span>Save</span>
           </Button>
         </SheetFooter>

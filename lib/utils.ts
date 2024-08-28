@@ -1,9 +1,9 @@
+import { fieldSchemas } from "@/schemas/content.schemas";
 import { type ClassValue, clsx } from "clsx";
 import slugify from "slugify";
 import { twMerge } from "tailwind-merge";
-import { Field } from "./entities/field.entity";
 import * as v from "valibot";
-import { fieldSchemas } from "@/schemas/content.schemas";
+import { Field } from "./entities/field.entity";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -51,7 +51,19 @@ const getFieldFormatter = (field: Field) => {
   }
 };
 
-export const validateContentInput = (fields: Array<Field>, values: { [fieldName: string]: unknown }) => {
+export const getContentValidator = (fields: Array<Field>) => {
+  let schema = v.object({});
+  fields?.forEach((field) => {
+    schema = v.object({
+      ...schema.entries,
+      [field.physicalName]: getFieldFormatter(field),
+    });
+  });
+
+  return schema;
+};
+
+export const validateContentInput = (fields: Array<Field>, values: Record<string, unknown>) => {
   let schema = v.object({});
   fields?.forEach((field) => {
     schema = v.object({

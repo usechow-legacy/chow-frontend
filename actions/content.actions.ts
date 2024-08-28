@@ -1,10 +1,12 @@
 "use server";
 
 import { logger } from "@/lib/logger";
+import { valibotActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
+import * as v from "valibot";
 
 export async function getContent(
   project: string,
@@ -94,6 +96,17 @@ export async function getRelationContent(
     return { success: false };
   }
 }
+
+export const createContent = valibotActionClient
+  .metadata({ actionName: "createContent", message: "Create content" })
+  .schema(v.any())
+  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name."),
+  ])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
+    console.log({ parsedInput, project, model });
+  });
 
 export async function addContent(
   project: string,
