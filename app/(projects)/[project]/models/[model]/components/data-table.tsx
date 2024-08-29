@@ -7,10 +7,13 @@ import ContentSheet from "./content-sheet";
 import { Model } from "@/lib/entities/model.entity";
 import React, { useEffect } from "react";
 import { useModelContext } from "@/contexts/model.context";
+import { useLocalStorage } from "@/lib/hooks/use-local-storage";
+import { getColumnVisibilyStorageKey } from "@/lib/constants";
 
 export function DataTable<TData, TValue>({ model, data }: { model: Model; data: Array<Record<string, unknown>> }) {
   const context = useModelContext();
   const columns = getColumns(model.fields!) as any;
+  const localstorage = useLocalStorage();
 
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const table = useReactTable({
@@ -28,6 +31,14 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
       context.content?.setTable(table);
     }
   }, [context, table]);
+
+  useEffect(() => {
+    if (localstorage && columnVisibility) {
+      setColumnVisibility(
+        localstorage.getItem(getColumnVisibilyStorageKey(context.project!, context.model?.physicalName!)) || {}
+      );
+    }
+  }, [columnVisibility, context.model?.physicalName, context.project, localstorage]);
 
   return (
     <div>

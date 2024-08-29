@@ -8,8 +8,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useModelContext } from "@/contexts/model.context";
+import { getColumnVisibilyStorageKey } from "@/lib/constants";
 import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { LayoutIcon } from "@radix-ui/react-icons";
+import { useEffect } from "react";
 
 export default function ColumnsHiding() {
   const context = useModelContext();
@@ -34,10 +36,10 @@ export default function ColumnsHiding() {
                   className="capitalize"
                   checked={column.getIsVisible()}
                   onCheckedChange={() => {
-                    localStorage.setItem(
-                      `chow-${context.project}-${context.model?.physicalName}-columns-visibility-${column.id}`,
-                      !column.getIsVisible()
-                    );
+                    const key = getColumnVisibilyStorageKey(context.project!, context.model?.physicalName!);
+                    const state = localStorage.getItem(key) || {};
+
+                    localStorage.setItem(key, { ...state, [column.id]: !column.getIsVisible() });
                     column.toggleVisibility(!column.getIsVisible());
                   }}
                 >
