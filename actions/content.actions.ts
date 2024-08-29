@@ -8,6 +8,7 @@ import { getApiUrl, getErrorData } from "@/lib/utils";
 import * as v from "valibot";
 import { getProject } from "./projects.actions";
 import { revalidateTag } from "next/cache";
+import { deleteContentSchema } from "@/schemas/content.schemas";
 
 export async function getContent(
   project: string,
@@ -168,6 +169,44 @@ export const updateContent = authActionClient
 
     if (!response.ok) {
       throw new ActionError("Failed to update content", {
+        success: false,
+        request: { body: parsedInput },
+        response: { status: response.status, body },
+      });
+    }
+
+    revalidateTag("content");
+    return { success: true, response: { status: response.status, body } };
+  });
+
+export const deleteContent = authActionClient
+  .metadata({ actionName: "deleteContent", message: "Delete content" })
+  .schema(deleteContentSchema)
+  .bindArgsSchemas<[v.StringSchema<string>, v.StringSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name"),
+  ])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
+    const session = await getSession();
+    const { success, data } = await getProject(project);
+
+    if (!success || !data || !data.apiKey) {
+      throw new ActionError("Failed to fetch project");
+    }
+
+    const response = await fetch(getApiUrl(`/content/${model}/${parsedInput.id}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "x-api-key": data.apiKey,
+      },
+      cache: "no-store",
+    });
+
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new ActionError("Failed to delete content", {
         success: false,
         request: { body: parsedInput },
         response: { status: response.status, body },
