@@ -8,10 +8,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useModelContext } from "@/contexts/model.context";
+import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { LayoutIcon } from "@radix-ui/react-icons";
 
 export default function ColumnsHiding() {
   const context = useModelContext();
+  const localStorage = useLocalStorage();
 
   return (
     <DropdownMenu>
@@ -31,7 +33,13 @@ export default function ColumnsHiding() {
                   key={column.id}
                   className="capitalize"
                   checked={column.getIsVisible()}
-                  onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                  onCheckedChange={() => {
+                    localStorage.setItem(
+                      `chow-${context.project}-${context.model?.physicalName}-columns-visibility-${column.id}`,
+                      !column.getIsVisible()
+                    );
+                    column.toggleVisibility(!column.getIsVisible());
+                  }}
                 >
                   {column.columnDef.header?.toString()}
                 </DropdownMenuCheckboxItem>

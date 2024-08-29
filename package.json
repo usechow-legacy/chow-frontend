@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "doppler run --command=\"next dev --turbo\"",
     "build": "next build",
-    "start": "next start",
+    "start": "doppler run --command=\"next start\"",
     "lint": "next lint",
     "release": "release-it"
   },

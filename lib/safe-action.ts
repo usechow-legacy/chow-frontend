@@ -21,6 +21,7 @@ export const actionClient = createSafeActionClient({
       return { message: e.message, data: e.data || undefined };
     }
 
+    logger.error(e);
     return { message: DEFAULT_SERVER_ERROR_MESSAGE };
   },
   defineMetadataSchema() {
