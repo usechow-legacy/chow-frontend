@@ -18,9 +18,11 @@ import RelationCombobox from "./relation-combobox";
 export default function FieldInput({
   form,
   current,
+  row,
 }: {
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
+  row: Record<string, unknown>;
 }) {
   switch (current.type) {
     case FieldType.TEXT: {
@@ -187,6 +189,11 @@ export default function FieldInput({
       return (
         <SelectMedia
           current={current}
+          defaultValue={
+            (row[current.physicalName] as Array<Media>)
+              ? (row[current.physicalName] as Array<Media>).map((media) => media.id)
+              : []
+          }
           onChange={(selected) => form.setValue(current.physicalName, selected.join(","))}
         />
       );

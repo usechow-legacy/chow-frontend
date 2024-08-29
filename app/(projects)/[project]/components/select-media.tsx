@@ -17,20 +17,26 @@ import { Field } from "@/lib/entities/field.entity";
 import { Media } from "@/lib/entities/media.entity";
 import { CheckIcon, ImageIcon } from "@radix-ui/react-icons";
 import MediaCard from "../media/components/media-card";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useModelContext } from "@/contexts/model.context";
 
 export default function SelectMedia({
   current,
+  defaultValue = [],
   onChange,
 }: {
   current: Field;
+  defaultValue: Array<number>;
   onChange: (selected: Array<number>) => void;
 }) {
   const context = useModelContext();
   const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState<Array<number>>([]);
+  const [selected, setSelected] = useState<Array<number>>(defaultValue);
+
+  useEffect(() => {
+    onChange(selected);
+  }, [selected]);
 
   const handleSelection = (value: number) => {
     const found = selected.indexOf(value);
@@ -99,7 +105,6 @@ export default function SelectMedia({
             className="space-x-1"
             onClick={() => {
               setOpen(false);
-              onChange(selected);
             }}
           >
             <CheckIcon />

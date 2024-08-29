@@ -50,7 +50,7 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
         <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
           <div className="grid grid-cols-2 gap-4 pb-4">
             {context.model!.fields?.map((field) => (
-              <FieldInput key={field.physicalName} form={form} current={field} />
+              <FieldInput key={field.physicalName} form={form} current={field} row={row} />
             ))}
           </div>
         </ScrollArea>
