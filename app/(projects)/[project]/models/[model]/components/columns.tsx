@@ -103,7 +103,7 @@ const getMediaValue = (media: Array<Media>) => {
   }
 
   return (
-    <div className="flex flex-row items-center bg-success-50 text-success-600 w-min text-nowrap py-0.5 px-2 rounded">
+    <div className="flex flex-row items-center bg-primary-50 text-primary-600 w-min text-nowrap py-0.5 px-2 rounded">
       <p className="text-xs font-medium">{media.length} selected</p>
     </div>
   );
@@ -127,7 +127,7 @@ const getRelationValue = (values: Array<{ [key: string]: unknown }>, displayFiel
   }
 
   return (
-    <div className="flex flex-row items-center bg-success-50 text-success-600 w-min text-nowrap py-0.5 px-2 rounded">
+    <div className="flex flex-row items-center bg-primary-50 text-primary-600 w-min text-nowrap py-0.5 px-2 rounded">
       <p className="text-xs font-medium">{values.length} selected</p>
     </div>
   );
