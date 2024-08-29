@@ -45,13 +45,16 @@ export default function Links({ projects, current }: { projects: Array<Project>;
               <Tooltip>
                 <TooltipTrigger asChild>
                   {/* <Link href={`/${current}/pages`} passHref legacyBehavior> */}
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className={`size-8 ${pathname === `/${current}/pages` && "bg-gray-50"}`}
-                  >
-                    <FileTextIcon className="size-4" />
-                  </Button>
+                  <div>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className={`size-8 ${pathname === `/${current}/pages` && "bg-gray-50"}`}
+                      disabled
+                    >
+                      <FileTextIcon className="size-4" />
+                    </Button>
+                  </div>
                   {/* </Link> */}
                 </TooltipTrigger>
                 <TooltipContent side="right" align="center">

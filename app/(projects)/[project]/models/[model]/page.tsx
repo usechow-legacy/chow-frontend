@@ -20,6 +20,7 @@ import ContentSheet from "./components/content-sheet";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
 import ColumnsHiding from "./components/columns-hiding";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
   const sections = await getSections(project);
@@ -53,37 +54,57 @@ export default async function Page({ params: { project, model } }: { params: { p
       <ModelContextProvider value={{ project: project, model: body.data, models: [], media: [] }}>
         <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
           <div className="flex flex-row items-baseline space-x-1.5">
-            <h2 className="font-medium cursor-pointer select-none">{body.data.logicalName}</h2>
+            <h2 className="font-medium">{body.data.logicalName}</h2>
             <p className="text-xs text-gray-600">#{body.data.physicalName}</p>
           </div>
 
-          <div className="flex flex-row h-full">
-            <div className="flex flex-row space-x-2 text-gray-700">
-              <ColumnsHiding />
+          <TooltipProvider delayDuration={100}>
+            <div className="flex flex-row h-full">
+              <div className="flex flex-row space-x-2 text-gray-700">
+                <ColumnsHiding />
 
-              <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-                <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
-              </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div>
+                      <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
+                        <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
+                      </Button>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="center">
+                    Filters - Coming Soon
+                  </TooltipContent>
+                </Tooltip>
 
-              <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
-                <CardStackIcon className="size-3.5" /> <span>Import/Export</span>
-              </Button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <div>
+                      <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
+                        <CardStackIcon className="size-3.5" /> <span>Import/Export</span>
+                      </Button>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" align="center">
+                    Import/Export - Coming Soon
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+
+              <div className="py-1.5 pl-3 pr-6">
+                <Separator orientation="vertical" />
+              </div>
+
+              <div className="flex flex-row space-x-2">
+                <ModelSheet project={project} model={model} />
+
+                <ContentSheet model={body.data}>
+                  <Button size="sm" className="flex flex-row space-x-1.5">
+                    <PlusIcon className="size-3.5" /> <span>New Item</span>
+                  </Button>
+                </ContentSheet>
+              </div>
             </div>
-
-            <div className="py-1.5 pl-3 pr-6">
-              <Separator orientation="vertical" />
-            </div>
-
-            <div className="flex flex-row space-x-2">
-              <ModelSheet project={project} model={model} />
-
-              <ContentSheet model={body.data}>
-                <Button size="sm" className="flex flex-row space-x-1.5">
-                  <PlusIcon className="size-3.5" /> <span>New Item</span>
-                </Button>
-              </ContentSheet>
-            </div>
-          </div>
+          </TooltipProvider>
         </div>
 
         <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
