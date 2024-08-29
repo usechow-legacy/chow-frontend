@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={twMerge(poppins.className, "h-screen text-gray-900")}>
+      <body className={twMerge(poppins.className, "h-screen text-gray-900 select-none")}>
         {children}
         <Toaster />
       </body>

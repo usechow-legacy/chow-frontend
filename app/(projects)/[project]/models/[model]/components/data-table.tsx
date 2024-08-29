@@ -1,19 +1,45 @@
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { flexRender, getCoreRowModel, useReactTable, VisibilityState } from "@tanstack/react-table";
 import { getColumns } from "./columns";
 import ContentSheet from "./content-sheet";
 import { Model } from "@/lib/entities/model.entity";
+import React, { useEffect } from "react";
+import { useModelContext } from "@/contexts/model.context";
+import { useLocalStorage } from "@/lib/hooks/use-local-storage";
+import { getColumnVisibilyStorageKey } from "@/lib/constants";
+import { useParams } from "next/navigation";
 
 export function DataTable<TData, TValue>({ model, data }: { model: Model; data: Array<Record<string, unknown>> }) {
-  const columns = getColumns(model.fields!) as any;
+  const params = useParams<{ project: string; model: string }>();
 
+  const context = useModelContext();
+  const columns = getColumns(model.fields!) as any;
+  const storage = useLocalStorage(getColumnVisibilyStorageKey(params.project, params.model));
+
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const table = useReactTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
+    onColumnVisibilityChange: setColumnVisibility,
+    state: {
+      columnVisibility,
+    },
   });
+
+  useEffect(() => {
+    if (!context.content?.table) {
+      context.content?.setTable(table);
+    }
+  }, [context, table]);
+
+  useEffect(() => {
+    if (storage && columnVisibility) {
+      setColumnVisibility(storage.getItem() || {});
+    }
+  }, []);
 
   return (
     <div>

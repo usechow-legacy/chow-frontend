@@ -8,14 +8,17 @@ import { ColumnDef, Row } from "@tanstack/react-table";
 import dayjs from "dayjs";
 
 export const getColumns: (fields: Array<Field>) => Array<ColumnDef<unknown>> = (fields) => {
-  const columns: Array<ColumnDef<unknown>> = fields.map((field) => ({
-    accessorKey: field.physicalName,
-    header: field.logicalName,
-    cell: ({ row }: { row: Row<unknown> }) => getCellValue(row, field),
-  }));
+  const columns: Array<ColumnDef<unknown>> = fields
+    .filter((field) => field.type !== FieldType.HIDDEN_TEXT && field.type !== FieldType.RICH_TEXT)
+    .map((field) => ({
+      accessorKey: field.physicalName,
+      header: field.logicalName,
+      cell: ({ row }: { row: Row<unknown> }) => getCellValue(row, field),
+    }));
 
   columns.unshift({
     accessorKey: "checkbox",
+
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
