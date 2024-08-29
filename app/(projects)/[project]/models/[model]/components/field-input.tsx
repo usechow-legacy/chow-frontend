@@ -18,11 +18,11 @@ import RelationCombobox from "./relation-combobox";
 export default function FieldInput({
   form,
   current,
-  row,
+  row = {},
 }: {
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
-  row: Record<string, unknown>;
+  row?: Record<string, unknown>;
 }) {
   switch (current.type) {
     case FieldType.TEXT: {
