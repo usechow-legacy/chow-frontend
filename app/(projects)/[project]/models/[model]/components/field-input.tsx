@@ -190,7 +190,7 @@ export default function FieldInput({
         <SelectMedia
           current={current}
           defaultValue={
-            (row[current.physicalName] as Array<Media>)
+            row && (row[current.physicalName] as Array<Media>)
               ? (row[current.physicalName] as Array<Media>).map((media) => media.id)
               : []
           }
