@@ -1,11 +1,9 @@
 "use server";
 
 import { FieldType } from "@/lib/enums/field-type.enum";
-import { logger } from "@/lib/logger";
 import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
-import { MutationResponse } from "@/lib/types/mutation-response.type";
-import { getApiUrl, getErrorData } from "@/lib/utils";
+import { getApiUrl } from "@/lib/utils";
 import { createFieldSchema, deleteFieldSchema, updateFieldSchema } from "@/schemas/field.schemas";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";

@@ -1,6 +1,5 @@
 "use client";
 
-import { deleteContent } from "@/actions/content.actions";
 import { deleteField } from "@/actions/fields.actions";
 import {
   AlertDialog,
