@@ -38,7 +38,7 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
         localstorage.getItem(getColumnVisibilyStorageKey(context.project!, context.model?.physicalName!)) || {}
       );
     }
-  }, [columnVisibility, context.model?.physicalName, context.project, localstorage]);
+  }, []);
 
   return (
     <div>
