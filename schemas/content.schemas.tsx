@@ -113,3 +113,5 @@ export const fieldSchemas = {
     return schema;
   },
 };
+
+export const deleteContentSchema = v.object({ id: v.number("Must provide a content ID.") });

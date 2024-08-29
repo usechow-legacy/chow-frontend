@@ -15,6 +15,7 @@ import { Cross2Icon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import React from "react";
 import CreateContentForm from "./create-content-form";
 import UpdateContentForm from "./update-content-form";
+import DeleteItemAlert from "./delete-item-alert";
 
 export default function ContentSheet({
   children,
@@ -30,17 +31,7 @@ export default function ContentSheet({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent className="flex flex-col h-full">
         <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-gray-200">
-          <div className="flex flex-row">
-            <Button size="sm" variant="destructive" className="h-6 space-x-1 bg-white hover:bg-error-50 text-error-600">
-              <TrashIcon />
-              <span>Delete Item</span>
-            </Button>
-
-            <Button size="sm" variant="ghost" className="h-6 space-x-1 text-gray-500">
-              <Pencil1Icon />
-              <span>Edit Model</span>
-            </Button>
-          </div>
+          <DeleteItemAlert disabled={!content} item={content!} />
 
           <SheetClose className="m-0 mt-0">
             <Cross2Icon />
