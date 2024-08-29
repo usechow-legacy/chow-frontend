@@ -9,11 +9,14 @@ import React, { useEffect } from "react";
 import { useModelContext } from "@/contexts/model.context";
 import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { getColumnVisibilyStorageKey } from "@/lib/constants";
+import { useParams } from "next/navigation";
 
 export function DataTable<TData, TValue>({ model, data }: { model: Model; data: Array<Record<string, unknown>> }) {
+  const params = useParams<{ project: string; model: string }>();
+
   const context = useModelContext();
   const columns = getColumns(model.fields!) as any;
-  const localstorage = useLocalStorage();
+  const storage = useLocalStorage(getColumnVisibilyStorageKey(params.project, params.model));
 
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
   const table = useReactTable({
@@ -33,10 +36,8 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
   }, [context, table]);
 
   useEffect(() => {
-    if (localstorage && columnVisibility) {
-      setColumnVisibility(
-        localstorage.getItem(getColumnVisibilyStorageKey(context.project!, context.model?.physicalName!)) || {}
-      );
+    if (storage && columnVisibility) {
+      setColumnVisibility(storage.getItem() || {});
     }
   }, []);
 
