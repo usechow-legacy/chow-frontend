@@ -59,7 +59,7 @@ export default async function Page({ params: { project, model } }: { params: { p
 
   return (
     <div className="flex flex-col w-full h-full py-4">
-      <ModelContextProvider value={{ project: project, model: currentModel.data, models: [], media: [] }}>
+      <ModelContextProvider value={{ project: project, model: currentModel.data, models: [], media: media.data || [] }}>
         <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
           <div className="flex flex-row items-baseline space-x-1.5">
             <h2 className="font-medium">{currentModel.data.logicalName}</h2>

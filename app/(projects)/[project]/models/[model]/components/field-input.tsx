@@ -18,11 +18,9 @@ import RelationCombobox from "./relation-combobox";
 export default function FieldInput({
   form,
   current,
-  media,
 }: {
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
-  media: Array<Media>;
 }) {
   switch (current.type) {
     case FieldType.TEXT: {
@@ -53,7 +51,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem className="col-span-2">
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <RichText
                   placeholder={current.placeholder || undefined}
@@ -75,7 +75,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="email" />
               </FormControl>
@@ -93,7 +95,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="password" />
               </FormControl>
@@ -112,7 +116,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="number" />
               </FormControl>
@@ -146,7 +152,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -155,7 +163,7 @@ export default function FieldInput({
                       className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
                     >
                       {field.value ? format(field.value, "PPP") : <span>{current.placeholder || "Pick a date"}</span>}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      <CalendarIcon className="w-4 h-4 ml-auto opacity-50" />
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
@@ -178,7 +186,6 @@ export default function FieldInput({
     case FieldType.MEDIA: {
       return (
         <SelectMedia
-          media={media}
           current={current}
           onChange={(selected) => form.setValue(current.physicalName, selected.join(","))}
         />

@@ -66,9 +66,9 @@ export default function CreateContentForm() {
     <Form {...form}>
       <form onSubmit={handleSubmitWithAction} className="flex flex-col h-full overflow-hidden">
         <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
-          <div className="pb-4 gap-4 grid grid-cols-2">
+          <div className="grid grid-cols-2 gap-4 pb-4">
             {context.model!.fields?.map((field) => (
-              <FieldInput key={field.physicalName} form={form} current={field} media={context.media} />
+              <FieldInput key={field.physicalName} form={form} current={field} />
             ))}
           </div>
         </ScrollArea>
