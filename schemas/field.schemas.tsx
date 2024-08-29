@@ -39,3 +39,5 @@ export const createFieldSchema = v.object({
 });
 
 export const updateFieldSchema = createFieldSchema;
+
+export const deleteFieldSchema = v.object({ field: v.string("Must provide a field physical name.") });

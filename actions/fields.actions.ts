@@ -6,7 +6,7 @@ import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
-import { createFieldSchema, updateFieldSchema } from "@/schemas/field.schemas";
+import { createFieldSchema, deleteFieldSchema, updateFieldSchema } from "@/schemas/field.schemas";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import * as v from "valibot";
@@ -108,11 +108,16 @@ export const updateField = authActionClient
     revalidateTag("models");
   });
 
-export async function deleteField(project: string, model: string, field: string): Promise<MutationResponse<"root">> {
-  try {
+export const deleteField = authActionClient
+  .metadata({ actionName: "deleteField", message: "Delete field" })
+  .schema(deleteFieldSchema)
+  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name."),
+  ])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
     const session = await getSession();
-
-    const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
+    const response = await fetch(getApiUrl(`/models/${model}/fields/${parsedInput.field}`), {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
@@ -121,19 +126,15 @@ export async function deleteField(project: string, model: string, field: string)
       },
     });
 
-    const body = await response.json();
-
     if (!response.ok) {
-      logger.error(
-        { context: "fields.actions, deleteField", data: { status: response.status, body } },
-        "Failed to delete field"
-      );
-      throw new Error("Failed to delete field");
+      const body = await response.json();
+      throw new ActionError("Error while deleting field", {
+        success: false,
+        request: { body: parsedInput },
+        response: { status: response.status, body },
+      });
     }
 
-    return { success: true };
-  } catch (error) {
-    logger.error({ context: "fields.actions, deleteField", error: getErrorData(error) }, "Error deleting field");
-    return { success: false, errors: [{ field: "root", message: "An error has occured, please try again" }] };
-  }
-}
+    revalidateTag("models");
+    return { success: true, response: { status: response.status } };
+  });
