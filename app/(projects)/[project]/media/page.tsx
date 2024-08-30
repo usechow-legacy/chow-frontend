@@ -1,10 +1,9 @@
 import { getMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CaretSortIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-icons";
 import MediaCard from "./components/media-card";
-import AddMedia from "./components/add-media";
-import EditMedia from "./components/edit-media";
+import MediaDialog from "./components/media-dialog";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const media = await getMedia(params.project);
@@ -31,16 +30,21 @@ export default async function Page({ params }: { params: { project: string } }) 
           </div>
 
           <div className="flex flex-row space-x-2">
-            <AddMedia />
+            <MediaDialog>
+              <Button size="sm" className="flex flex-row space-x-1.5">
+                <PlusIcon className="size-3.5" />
+                <span>Upload media</span>
+              </Button>
+            </MediaDialog>
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-5 gap-4 p-4">
         {media.data?.map((current) => (
-          <EditMedia key={current.id} media={current}>
+          <MediaDialog key={current.id} media={current}>
             <MediaCard media={current} />
-          </EditMedia>
+          </MediaDialog>
         ))}
       </div>
     </div>
