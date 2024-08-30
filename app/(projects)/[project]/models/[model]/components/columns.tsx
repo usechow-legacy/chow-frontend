@@ -88,18 +88,14 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
     }
 
     case FieldType.BOOLEAN: {
-      return (
-        <p>
-          {(value as boolean) ? (
-            <div className="flex flex-row items-center bg-primary-50 text-primary-600 w-min text-nowrap py-0.5 px-2 rounded">
-              <p className="text-xs font-medium">True</p>
-            </div>
-          ) : (
-            <div className="flex flex-row items-center bg-error-50 text-error-600 w-min text-nowrap py-0.5 px-2 rounded">
-              <p className="text-xs font-medium">False</p>
-            </div>
-          )}
-        </p>
+      return (value as boolean) ? (
+        <div className="flex flex-row items-center bg-primary-50 text-primary-600 w-min text-nowrap py-0.5 px-2 rounded">
+          <p className="text-xs font-medium">True</p>
+        </div>
+      ) : (
+        <div className="flex flex-row items-center bg-error-50 text-error-600 w-min text-nowrap py-0.5 px-2 rounded">
+          <p className="text-xs font-medium">False</p>
+        </div>
       );
     }
 

@@ -23,6 +23,11 @@ export enum FieldType {
   BOOLEAN = 9,
 }
 
+export enum BooleanType {
+  FALSE = "false",
+  TRUE = "true",
+}
+
 type FieldTypeItem = {
   id: FieldType;
   label: string;
