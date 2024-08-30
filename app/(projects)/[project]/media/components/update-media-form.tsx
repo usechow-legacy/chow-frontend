@@ -1,6 +1,6 @@
 "use client";
 
-import { updateMedia } from "@/actions/media.actions";
+import { deleteMedia, updateMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import { DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -11,7 +11,8 @@ import { Media } from "@/lib/entities/media.entity";
 import { updateMediaSchema } from "@/schemas/media.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
-import { CheckIcon } from "@radix-ui/react-icons";
+import { CheckIcon, TrashIcon } from "@radix-ui/react-icons";
+import { useAction } from "next-safe-action/hooks";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Dispatch, SetStateAction } from "react";
@@ -25,6 +26,18 @@ export default function UpdateMediaForm({
   dialogState: { open: boolean; setOpen: Dispatch<SetStateAction<boolean>> };
 }) {
   const params = useParams<{ project: string }>();
+
+  const deleteMediaAction = useAction(deleteMedia.bind(null, params.project, media.id), {
+    onSuccess: () => {
+      toast.success("Deleted!", { description: "The media has been successfully deleted." });
+      dialogState.setOpen(false);
+    },
+    onError: () => {
+      toast.error("Error occured", {
+        description: "An error occurred while deleting the media. Please try again.",
+      });
+    },
+  });
 
   const {
     form,
@@ -98,11 +111,17 @@ export default function UpdateMediaForm({
         </div>
 
         <DialogFooter className="p-4 border-t border-t-gray-200">
-          <DialogClose asChild>
-            <Button size="sm" variant="ghost">
-              Cancel
-            </Button>
-          </DialogClose>
+          <Button
+            size="sm"
+            variant="destructive"
+            type="button"
+            className="flex flex-row space-x-1 bg-transparent text-error-600 hover:bg-error-50"
+            disabled={deleteMediaAction.isExecuting}
+            onClick={() => deleteMediaAction.execute()}
+          >
+            {deleteMediaAction.isExecuting ? <Spinner /> : <TrashIcon />}
+            <span>Delete Field</span>
+          </Button>
 
           <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
             {isExecuting ? <Spinner /> : <CheckIcon />}

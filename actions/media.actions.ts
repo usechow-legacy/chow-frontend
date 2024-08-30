@@ -173,46 +173,37 @@ export const updateMedia = authActionClient
     return { success: true, response: { status: response.status, body } };
   });
 
-export const deleteMedia: (projectPhysicalName: string, mediaId: number) => Promise<MutationResponse<"root">> = async (
-  projectPhysicalName: string,
-  mediaId: number
-) => {
-  try {
+export const deleteMedia = authActionClient
+  .metadata({ actionName: "deleteMedia", message: "Delete media" })
+  .bindArgsSchemas<[project: v.StringSchema<string>, media: v.NumberSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.number("Must provide a media ID."),
+  ])
+  .action(async ({ bindArgsParsedInputs: [project, media] }) => {
     const session = await getSession();
+    const { success, data } = await getProject(project);
 
-    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-    });
+    if (!success || !data || !data.apiKey) {
+      throw new ActionError("Failed to fetch project");
+    }
 
-    const apiKey = (await projResponse.json()).api_key;
-
-    const response = await fetch(getApiUrl(`/media/${mediaId}`), {
+    const response = await fetch(getApiUrl(`/media/${media}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": apiKey,
+        "x-api-key": data.apiKey,
       },
     });
 
     if (!response.ok) {
-      logger.error(
-        { context: "content.actions, deleteMedia", data: { status: response.status } },
-        "Failed to delete media"
-      );
-      throw new Error("Failed to delete media");
+      const body = await response.json();
+      throw new ActionError("Failed to delete media", {
+        success: false,
+        request: { body: { project, media } },
+        response: { status: response.status, body },
+      });
     }
 
     revalidateTag("media");
-    return { success: true };
-  } catch (error) {
-    logger.error(
-      { context: "content.actions, deleteMedia", data: { projectPhysicalName, error: getErrorData(error) } },
-      "Error deleting media"
-    );
-    return { success: false, message: Errors.SERVER_ERROR };
-  }
-};
+    return { success: true, response: { status: response.status } };
+  });
