@@ -2,10 +2,11 @@ import { getProject } from "@/actions/projects.actions";
 import { getApiKeys } from "@/actions/settings.actions";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { columns } from "./components/api-key/columns";
 import { DataTable } from "./components/api-key/table";
 import ProjectName from "./components/project-name";
 import AddApiKey from "./components/api-key/add-api-key";
+import { PlusIcon } from "@radix-ui/react-icons";
+import { getColumns } from "./components/api-key/columns";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const project = await getProject(params.project);
@@ -82,19 +83,27 @@ export default async function Page({ params }: { params: { project: string } }) 
       {/* API KEYS */}
       <div className="w-full">
         <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200">
-          <div className="space-y-4">
-            <div>
-              <h2 className="font-medium">API Keys</h2>
-              <p className="text-sm text-gray-700">Manage your project&apos;s API Keys.</p>
+          <div>
+            <h2 className="font-medium">API Keys</h2>
+            <p className="text-sm text-gray-700">Manage your project&apos;s API Keys.</p>
+          </div>
+
+          <div className="flex flex-col items-end space-y-2">
+            <div className="w-full">
+              <DataTable data={apiKeys.data} />
             </div>
+
             <AddApiKey>
-              <Button variant="ghost" size="sm" className="text-primary-600 hover:text-primary-600 hover:bg-primary-50">
-                Add API Key
+              <Button
+                variant="ghost"
+                size="sm"
+                className="space-x-1 text-primary-600 hover:text-primary-600 hover:bg-primary-50"
+              >
+                <PlusIcon />
+                <span>Add new key</span>
               </Button>
             </AddApiKey>
           </div>
-
-          <DataTable columns={columns} data={apiKeys.data} />
         </div>
       </div>
     </div>

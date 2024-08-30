@@ -105,12 +105,12 @@ export default function SettingsDropdown({
             </DropdownMenuItem>
           </Link>
 
-          <Link href="">
-            <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer">
-              <PersonIcon />
-              <span>Account Settings</span>
-            </DropdownMenuItem>
-          </Link>
+          {/* <Link href=""> */}
+          <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer" disabled>
+            <PersonIcon />
+            <span>Account Settings</span>
+          </DropdownMenuItem>
+          {/* </Link> */}
 
           <DropdownMenuItem className="flex flex-row space-x-3 cursor-pointer" onClick={() => logout()}>
             <ExitIcon />
