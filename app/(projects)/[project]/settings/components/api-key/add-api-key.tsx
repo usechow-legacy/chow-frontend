@@ -1,5 +1,6 @@
 "use client";
-import { createApiKey, updateApiKey } from "@/actions/settings.actions";
+
+import { createApiKey } from "@/actions/settings.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,20 +12,17 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { ApiKey } from "@/lib/entities/api-key.entity";
 import { createApiKeySchema } from "@/schemas/settings.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { Component1Icon, PlusIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 
 export default function AddApiKey({ children }: { children: React.ReactNode }) {
   const { project } = useParams<{ project: string }>();
@@ -77,12 +75,14 @@ export default function AddApiKey({ children }: { children: React.ReactNode }) {
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Frontend" {...field} />
-                  </FormControl>
-                  <FormMessage />
+                <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                  <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                    <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Name" className="w-full" {...field} />
+                    </FormControl>
+                  </div>
+                  <FormMessage className="col-start-2" />
                 </FormItem>
               )}
             />
@@ -91,12 +91,14 @@ export default function AddApiKey({ children }: { children: React.ReactNode }) {
               control={form.control}
               name="description"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="API key description" className="resize-none" {...field} />
-                  </FormControl>
-                  <FormMessage />
+                <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
+                  <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
+                    <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Description" className="w-full resize-none" {...field} />
+                    </FormControl>
+                  </div>
+                  <FormMessage className="col-start-2" />
                 </FormItem>
               )}
             />
