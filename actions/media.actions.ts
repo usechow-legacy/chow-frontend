@@ -8,7 +8,7 @@ import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
-import { createMediaSchema } from "@/schemas/media.schemas";
+import { updateMediaSchema } from "@/schemas/media.schemas";
 import { revalidateTag } from "next/cache";
 import * as v from "valibot";
 
@@ -60,14 +60,6 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
-
-export const createMedia = authActionClient
-  .metadata({ actionName: "createMedia", message: "Create media" })
-  .schema(createMediaSchema)
-  .bindArgsSchemas<[project: v.StringSchema<string>]>([v.string("Must provide a project physical name.")])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project] }) => {
-    console.log(parsedInput, project);
-  });
 
 export const addMedia: (
   projectPhysicalName: string,
@@ -139,61 +131,72 @@ export const addMedia: (
   }
 };
 
-export const updateMedia: (
-  projectPhysicalName: string,
-  mediaId: number,
-  name: string,
-  description: string
-) => Promise<MutationResponse<"root" | "name" | "description">> = async (
-  projectPhysicalName: string,
-  mediaId: number,
-  name: string,
-  description: string
-) => {
-  try {
-    const session = await getSession();
-    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-    });
+export const updateMedia = authActionClient
+  .metadata({ actionName: "updateMedia", message: "Update media" })
+  .schema(updateMediaSchema)
+  .bindArgsSchemas<[project: v.StringSchema<string>, media: v.NumberSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.number("Must provide a media ID."),
+  ])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project] }) => {
+    console.log(parsedInput, project);
+  });
 
-    const apiKey = (await projResponse.json()).api_key;
+// export const updateMedia: (
+//   projectPhysicalName: string,
+//   mediaId: number,
+//   name: string,
+//   description: string
+// ) => Promise<MutationResponse<"root" | "name" | "description">> = async (
+//   projectPhysicalName: string,
+//   mediaId: number,
+//   name: string,
+//   description: string
+// ) => {
+//   try {
+//     const session = await getSession();
+//     const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
+//       method: "GET",
+//       headers: {
+//         Authorization: `Bearer ${session.accessToken}`,
+//       },
+//       cache: "no-store",
+//     });
 
-    const response = await fetch(getApiUrl(`/media/${mediaId}`), {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        name: name,
-        description: description,
-      }),
-    });
-    const body = await response.json();
+//     const apiKey = (await projResponse.json()).api_key;
 
-    if (!response.ok) {
-      logger.error(
-        { context: "content.actions, updateMedia", data: { status: response.status, body } },
-        "Failed to update media"
-      );
-      throw new Error("Failed to update media");
-    }
+//     const response = await fetch(getApiUrl(`/media/${mediaId}`), {
+//       method: "PATCH",
+//       headers: {
+//         "Content-Type": "application/json",
+//         Authorization: `Bearer ${session.accessToken}`,
+//         "x-api-key": apiKey,
+//       },
+//       body: JSON.stringify({
+//         name: name,
+//         description: description,
+//       }),
+//     });
+//     const body = await response.json();
 
-    revalidateTag("media");
-    return { success: true };
-  } catch (error) {
-    logger.error(
-      { context: "content.actions, updateMedia", data: { projectPhysicalName, error: getErrorData(error) } },
-      "Error updating media"
-    );
-    return { success: false, message: Errors.SERVER_ERROR };
-  }
-};
+//     if (!response.ok) {
+//       logger.error(
+//         { context: "content.actions, updateMedia", data: { status: response.status, body } },
+//         "Failed to update media"
+//       );
+//       throw new Error("Failed to update media");
+//     }
+
+//     revalidateTag("media");
+//     return { success: true };
+//   } catch (error) {
+//     logger.error(
+//       { context: "content.actions, updateMedia", data: { projectPhysicalName, error: getErrorData(error) } },
+//       "Error updating media"
+//     );
+//     return { success: false, message: Errors.SERVER_ERROR };
+//   }
+// };
 
 export const deleteMedia: (projectPhysicalName: string, mediaId: number) => Promise<MutationResponse<"root">> = async (
   projectPhysicalName: string,
