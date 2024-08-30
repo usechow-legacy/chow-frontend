@@ -14,6 +14,7 @@ import { format } from "date-fns";
 import { UseFormReturn } from "react-hook-form";
 import SelectMedia from "../../../components/select-media";
 import RelationCombobox from "./relation-combobox";
+import BooleanField from "./boolean-field";
 
 export default function FieldInput({
   form,
@@ -133,64 +134,10 @@ export default function FieldInput({
 
     case FieldType.BOOLEAN: {
       return (
-        <FormField
-          control={form.control}
-          name={current.physicalName}
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
-              </FormLabel>
-              <FormControl>
-                <RadioGroup onValueChange={field.onChange} className="flex flex-row">
-                  <FormItem className="relative flex items-center w-full space-y-0">
-                    <FormControl className="w-full">
-                      <RadioGroupItem
-                        value={BooleanType.FALSE}
-                        className={cn(
-                          "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                          field.value === BooleanType.FALSE &&
-                            "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                        )}
-                      />
-                    </FormControl>
-                    <FormLabel
-                      className={cn(
-                        "absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                        field.value === BooleanType.FALSE &&
-                          "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                      )}
-                    >
-                      False
-                    </FormLabel>
-                  </FormItem>
-
-                  <FormItem className="relative flex items-center w-full space-y-0">
-                    <FormControl className="w-full">
-                      <RadioGroupItem
-                        value={BooleanType.TRUE}
-                        className={cn(
-                          "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                          field.value === BooleanType.TRUE &&
-                            "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                        )}
-                      />
-                    </FormControl>
-                    <FormLabel
-                      className={cn(
-                        "absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                        field.value === BooleanType.TRUE &&
-                          "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                      )}
-                    >
-                      True
-                    </FormLabel>
-                  </FormItem>
-                </RadioGroup>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+        <BooleanField
+          form={form}
+          current={current}
+          defaultValue={row && row[current.physicalName] ? BooleanType.TRUE : BooleanType.FALSE}
         />
       );
     }
