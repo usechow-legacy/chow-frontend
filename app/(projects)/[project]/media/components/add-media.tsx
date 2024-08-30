@@ -18,13 +18,14 @@ import Spinner from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckIcon, ImageIcon, PlusIcon } from "@radix-ui/react-icons";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
+import Dropzone from "react-dropzone";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 const formSchema = z.object({
-  file: typeof window === "undefined" ? z.any() : z.instanceof(FileList),
   name: z.string().min(3).max(255),
   description: z.string().min(1).max(255),
 });
@@ -33,17 +34,20 @@ export default function AddMedia() {
   const params = useParams<{ project: string }>();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
+  const [logo, setLogo] = useState<{ file: File | undefined; preview: string }>({ file: undefined, preview: "" });
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      file: undefined,
+      name: "",
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setPending(true);
     const body = new FormData();
-    body.append("file", values.file.item(0) as File);
+    if (logo.file) {
+      body.append("file", logo.file);
+    }
     body.append("name", values.name);
     body.append("description", values.description);
 
@@ -65,8 +69,7 @@ export default function AddMedia() {
     setPending(false);
   }
 
-  const selectedFile = form.watch("file");
-  const fileRef = form.register("file");
+  const name = form.watch("name");
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -91,19 +94,47 @@ export default function AddMedia() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)}>
             <div className="px-4 py-4 space-y-4">
-              <FormField
-                control={form.control}
-                name="file"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormControl>
-                      <Input type="file" placeholder="shadcn" {...fileRef} />
-                    </FormControl>
-                    <FormMessage className="col-start-2" />
-                  </FormItem>
-                )}
-              />
+              <Dropzone
+                onDrop={(acceptedFiles) =>
+                  setLogo({ file: acceptedFiles[0], preview: URL.createObjectURL(acceptedFiles[0]) })
+                }
+                multiple={false}
+                accept={{
+                  "image/*": [],
+                }}
+              >
+                {({ getRootProps, getInputProps }) => (
+                  <section className="w-full">
+                    <div
+                      {...getRootProps()}
+                      className="relative flex items-center justify-center transition-colors rounded-lg cursor-pointer bg-gray-50 size-20 hover:bg-gray-100 w-full"
+                    >
+                      <input {...getInputProps()} />
 
+                      {logo.preview ? (
+                        <Image
+                          src={logo.preview}
+                          alt="Project Logo"
+                          className="object-contain w-full h-full p-2"
+                          fill
+                        />
+                      ) : (
+                        <span className="font-semibold text-gray-500 capitalize">{name.charAt(0) || "A"}</span>
+                      )}
+                    </div>
+                  </section>
+                )}
+              </Dropzone>
+              {logo.preview ? (
+                <p
+                  className="text-xs text-gray-500 underline cursor-pointer hover:text-gray-900"
+                  onClick={() => setLogo({ file: undefined, preview: "" })}
+                >
+                  Remove Logo
+                </p>
+              ) : (
+                <p className="text-xs text-gray-500">Upload your logo</p>
+              )}
               <div className="flex flex-col space-y-4">
                 <FormField
                   control={form.control}
