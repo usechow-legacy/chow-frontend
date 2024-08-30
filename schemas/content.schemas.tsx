@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { FieldType } from "@/lib/enums/field-type.enum";
+import { BooleanType, FieldType } from "@/lib/enums/field-type.enum";
 
 type FieldSchemaInput = {
   name: string;
@@ -105,10 +105,11 @@ export const fieldSchemas = {
     return schema;
   },
   [FieldType.BOOLEAN]: (config: FieldSchemaInput) => {
-    const schema = v.boolean(`${config.name} must be a valid boolean.`);
-    if (!config.required) {
-      return v.union([v.literal(false), schema]);
-    }
+    const schema = v.pipe(
+      v.string(`${config.name} must be a valid boolean value.`),
+      v.trim(),
+      v.transform((value) => value === BooleanType.TRUE)
+    );
 
     return schema;
   },

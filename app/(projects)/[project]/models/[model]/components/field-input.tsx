@@ -1,9 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import RichText from "@/components/ui/rich-text";
 import { Field } from "@/lib/entities/field.entity";
 import { Media } from "@/lib/entities/media.entity";
@@ -14,8 +14,6 @@ import { format } from "date-fns";
 import { UseFormReturn } from "react-hook-form";
 import SelectMedia from "../../../components/select-media";
 import RelationCombobox from "./relation-combobox";
-import { Switch } from "@/components/ui/switch";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function FieldInput({
   form,

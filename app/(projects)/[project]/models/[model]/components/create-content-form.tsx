@@ -7,7 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { SheetFooter } from "@/components/ui/sheet";
 import Spinner from "@/components/ui/spinner";
 import { useModelContext } from "@/contexts/model.context";
-import { FieldType } from "@/lib/enums/field-type.enum";
+import { BooleanType, FieldType } from "@/lib/enums/field-type.enum";
 import { getContentValidator } from "@/lib/utils";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
@@ -42,7 +42,10 @@ export default function CreateContentForm() {
             acc[field.physicalName as string] = "";
           } else if (field.type === FieldType.NUMBER || field.type === FieldType.DECIMAL_NUMBER) {
             acc[field.physicalName as string] = 0;
+          } else if (field.type === FieldType.BOOLEAN) {
+            acc[field.physicalName as string] = BooleanType.FALSE;
           }
+
           return acc;
         }, {} as Record<string, string | number>),
       },
