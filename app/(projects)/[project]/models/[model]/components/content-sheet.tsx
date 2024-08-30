@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -9,13 +8,13 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Switch } from "@/components/ui/switch";
 import { Model } from "@/lib/entities/model.entity";
-import { Cross2Icon, Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
+import { Cross2Icon } from "@radix-ui/react-icons";
 import React from "react";
 import CreateContentForm from "./create-content-form";
 import UpdateContentForm from "./update-content-form";
 import DeleteItemAlert from "./delete-item-alert";
+import dayjs from "dayjs";
 
 export default function ContentSheet({
   children,
@@ -38,36 +37,41 @@ export default function ContentSheet({
           </SheetClose>
         </SheetHeader>
 
-        <div className="flex flex-col px-4 space-y-4">
+        <div className="flex flex-col px-4 space-y-6">
           <div className="flex flex-col space-y-1">
             <SheetTitle className="flex flex-row items-baseline space-x-2">
-              <span>{model.logicalName}</span>
-              <span className="text-sm text-gray-500">#{model.physicalName}</span>
+              <span>{!!content ? `Update item in ${model.logicalName}` : `Add new item in ${model.logicalName}`}</span>
             </SheetTitle>
             <SheetDescription className="w-full">{model.description}</SheetDescription>
           </div>
 
           <div className="flex flex-col w-full space-y-4 text-sm">
-            <div className="grid grid-cols-[128px_1fr] w-full h-6">
-              <p className="font-medium text-gray-500">ID</p>
-              <h2 className="font-medium text-gray-700">1234</h2>
-            </div>
+            {!!content && (
+              <div className="grid grid-cols-[128px_1fr] w-full h-6">
+                <p className="text-gray-500">ID</p>
+                <h2 className="font-medium text-gray-700">{content.id as number}</h2>
+              </div>
+            )}
 
-            <div className="grid grid-cols-[128px_1fr] w-full h-6">
-              <p className="font-medium text-gray-500">Published</p>
+            {/* <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="text-gray-500">Published</p>
               <h2 className="font-medium text-gray-700">
                 <Switch />
+              </h2>
+            </div> */}
+
+            <div className="grid grid-cols-[128px_1fr] w-full h-6">
+              <p className="text-gray-500">Updated At</p>
+              <h2 className="text-gray-700">
+                {dayjs(!!content ? new Date(content.updated_at as string) : Date.now()).format("HH:mm, ddd DD, MMMM")}
               </h2>
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
-              <p className="font-medium text-gray-500">Updated At</p>
-              <h2 className="font-medium text-gray-700">02:45, Wed 31, July</h2>
-            </div>
-
-            <div className="grid grid-cols-[128px_1fr] w-full h-6">
-              <p className="font-medium text-gray-500">Created At</p>
-              <h2 className="font-medium text-gray-700">16:39, Mon 29, July</h2>
+              <p className="text-gray-500">Created At</p>
+              <h2 className="text-gray-700">
+                {dayjs(!!content ? new Date(content.created_at as string) : Date.now()).format("HH:mm, ddd DD, MMMM")}
+              </h2>
             </div>
           </div>
         </div>
