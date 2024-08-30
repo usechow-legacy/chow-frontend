@@ -13,7 +13,7 @@ export default function FieldCard() {
 
             <div className="flex flex-col">
               <p className="text-sm font-medium">{value.label}</p>
-              <p className="text-xs text-gray-500">Stores a single line of text</p>
+              <p className="text-xs text-gray-500">{value.description}</p>
             </div>
           </div>
         </CreateFieldDialog>

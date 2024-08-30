@@ -23,48 +23,66 @@ export enum FieldType {
   BOOLEAN = 9,
 }
 
-export const fieldData: {
-  [key: number]: { id: FieldType; label: string; getIcon: (className?: string) => React.ReactNode };
-} = {
-  [FieldType.TEXT]: { id: FieldType.TEXT, label: "Text", getIcon: (className) => <TextIcon className={className} /> },
+type FieldTypeItem = {
+  id: FieldType;
+  label: string;
+  description: string;
+  getIcon: (className?: string) => React.ReactNode;
+};
+
+export const fieldData: Record<number, FieldTypeItem> = {
+  [FieldType.TEXT]: {
+    id: FieldType.TEXT,
+    label: "Text",
+    description: "Single-line text field.",
+    getIcon: (className) => <TextIcon className={className} />,
+  },
   [FieldType.RICH_TEXT]: {
     id: FieldType.RICH_TEXT,
     label: "Rich Text",
+    description: "Rich text field with formatting options.",
     getIcon: (className) => <TextAlignLeftIcon className={className} />,
   },
   [FieldType.EMAIL]: {
     id: FieldType.EMAIL,
     label: "Email",
+    description: "Email field with validation.",
     getIcon: (className) => <EnvelopeOpenIcon className={className} />,
   },
   [FieldType.HIDDEN_TEXT]: {
     id: FieldType.HIDDEN_TEXT,
     label: "Hidden Text",
+    description: "Hidden text field.",
     getIcon: (className) => <LockClosedIcon className={className} />,
   },
   [FieldType.NUMBER]: {
     id: FieldType.NUMBER,
     label: "Number",
+    description: "Number field.",
     getIcon: (className) => <FontRomanIcon className={className} />,
   },
   [FieldType.DATE]: {
     id: FieldType.DATE,
     label: "Date",
+    description: "Formatted date field.",
     getIcon: (className) => <CalendarIcon className={className} />,
   },
   [FieldType.MEDIA]: {
     id: FieldType.MEDIA,
     label: "Media",
+    description: "File upload field.",
     getIcon: (className) => <ImageIcon className={className} />,
   },
   [FieldType.RELATION]: {
     id: FieldType.RELATION,
     label: "Relation",
+    description: "Relation across models.",
     getIcon: (className) => <WidthIcon className={className} />,
   },
   [FieldType.BOOLEAN]: {
     id: FieldType.BOOLEAN,
     label: "Boolean",
+    description: "True/False values.",
     getIcon: (className) => <CheckboxIcon className={className} />,
   },
 };
