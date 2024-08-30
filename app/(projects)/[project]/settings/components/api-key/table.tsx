@@ -2,21 +2,25 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { getColumns } from "./columns";
+import { useParams } from "next/navigation";
+import { ApiKey } from "@/lib/entities/api-key.entity";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData, TValue>) {
+export function DataTable<TData, TValue>({ data }: { data: Array<ApiKey> }) {
+  const params = useParams<{ project: string }>();
   const table = useReactTable({
     data,
-    columns,
+    columns: getColumns(params.project),
     getCoreRowModel: getCoreRowModel(),
   });
 
   return (
-    <div className="rounded-md border">
+    <div className="border rounded-md">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -42,7 +46,7 @@ export function DataTable<TData, TValue>({ columns, data }: DataTableProps<TData
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
+              <TableCell colSpan={getColumns(params.project).length} className="h-24 text-center">
                 No results.
               </TableCell>
             </TableRow>

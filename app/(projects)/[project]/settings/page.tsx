@@ -2,11 +2,11 @@ import { getProject } from "@/actions/projects.actions";
 import { getApiKeys } from "@/actions/settings.actions";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { columns } from "./components/api-key/columns";
 import { DataTable } from "./components/api-key/table";
 import ProjectName from "./components/project-name";
 import AddApiKey from "./components/api-key/add-api-key";
 import { PlusIcon } from "@radix-ui/react-icons";
+import { getColumns } from "./components/api-key/columns";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const project = await getProject(params.project);
@@ -90,7 +90,7 @@ export default async function Page({ params }: { params: { project: string } }) 
 
           <div className="flex flex-col items-end space-y-2">
             <div className="w-full">
-              <DataTable columns={columns} data={apiKeys.data} />
+              <DataTable data={apiKeys.data} />
             </div>
 
             <AddApiKey>

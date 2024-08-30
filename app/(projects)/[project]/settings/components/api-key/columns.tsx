@@ -1,7 +1,5 @@
 "use client";
 
-import { ApiKey } from "@/lib/entities/api-key.entity";
-import { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,10 +9,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ApiKey } from "@/lib/entities/api-key.entity";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
+import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 
-export const columns: ColumnDef<ApiKey>[] = [
+export const getColumns: (project: string) => ColumnDef<ApiKey>[] = (project) => [
   {
     accessorKey: "name",
     header: "Name",
@@ -52,7 +52,7 @@ export const columns: ColumnDef<ApiKey>[] = [
               Copy key
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-error-600 focus:bg-error-50 focus:text-error-600">
+            <DropdownMenuItem className="text-error-600 focus:bg-error-50 focus:text-error-600" disabled>
               Delete
             </DropdownMenuItem>
           </DropdownMenuContent>
