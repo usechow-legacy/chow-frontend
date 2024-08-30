@@ -3,11 +3,14 @@
 import MediaEntity, { Media, MediaRaw } from "@/lib/entities/media.entity";
 import { Errors } from "@/lib/enums/errors.enum";
 import { logger } from "@/lib/logger";
+import { authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
+import { createMediaSchema } from "@/schemas/media.schemas";
 import { revalidateTag } from "next/cache";
+import * as v from "valibot";
 
 export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<Array<Media>>> = async (
   projectPhysicalName: string
@@ -57,6 +60,14 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
+
+export const createMedia = authActionClient
+  .metadata({ actionName: "createMedia", message: "Create media" })
+  .schema(createMediaSchema)
+  .bindArgsSchemas<[project: v.StringSchema<string>]>([v.string("Must provide a project physical name.")])
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project] }) => {
+    console.log(parsedInput, project);
+  });
 
 export const addMedia: (
   projectPhysicalName: string,

@@ -2,9 +2,9 @@ import { getMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { CaretSortIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
-import MediaCard from "./components/media-card";
-import AddMedia from "./components/add-media";
 import EditMedia from "./components/edit-media";
+import MediaCard from "./components/media-card";
+import MediaDialog from "./components/media-dialog";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const media = await getMedia(params.project);
@@ -31,7 +31,7 @@ export default async function Page({ params }: { params: { project: string } }) 
           </div>
 
           <div className="flex flex-row space-x-2">
-            <AddMedia />
+            <MediaDialog />
           </div>
         </div>
       </div>

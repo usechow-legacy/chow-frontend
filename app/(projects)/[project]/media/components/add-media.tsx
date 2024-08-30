@@ -125,16 +125,7 @@ export default function AddMedia() {
                   </section>
                 )}
               </Dropzone>
-              {logo.preview ? (
-                <p
-                  className="text-xs text-gray-500 underline cursor-pointer hover:text-gray-900"
-                  onClick={() => setLogo({ file: undefined, preview: "" })}
-                >
-                  Remove Logo
-                </p>
-              ) : (
-                <p className="text-xs text-gray-500">Upload your logo</p>
-              )}
+
               <div className="flex flex-col space-y-4">
                 <FormField
                   control={form.control}

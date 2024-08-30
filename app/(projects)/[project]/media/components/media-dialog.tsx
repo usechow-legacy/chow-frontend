@@ -1,36 +1,19 @@
 "use client";
 
-import { addMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import Spinner from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckIcon, ImageIcon, PlusIcon } from "@radix-ui/react-icons";
-import { useParams } from "next/navigation";
+import { ImageIcon, PlusIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
 import AddMediaForm from "./add-media-form";
 
-const formSchema = z.object({
-  file: typeof window === "undefined" ? z.any() : z.instanceof(FileList),
-  name: z.string().min(3).max(255),
-  description: z.string().min(1).max(255),
-});
-
-export default function AddMedia() {
+export default function MediaDialog() {
   const [open, setOpen] = useState(false);
 
   return (
