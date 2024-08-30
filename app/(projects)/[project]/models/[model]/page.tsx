@@ -15,7 +15,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import ModelContextProvider from "@/contexts/model.context";
-import { CardStackIcon, LayoutIcon, MixerHorizontalIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
+import { CardStackIcon, MixerHorizontalIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
 import ContentSheet from "./components/content-sheet";
 import { DataTable } from "./components/data-table";
 import ModelSheet from "./components/model-sheet";
@@ -23,17 +23,25 @@ import ColumnsHiding from "./components/columns-hiding";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
-  const sections = await getSections(project);
-  const body = await getModelByPhysicalName(project, model);
-  const content = await getContent(project, model);
-  const models = await getModels(project);
-  const media = await getMedia(project);
+  const sectionsPromise = getSections(project);
+  const currentModelPromise = getModelByPhysicalName(project, model);
+  const contentPromise = getContent(project, model);
+  const modelsPromise = getModels(project);
+  const mediaPromise = getMedia(project);
+
+  const [sections, currentModel, content, models, media] = await Promise.all([
+    sectionsPromise,
+    currentModelPromise,
+    contentPromise,
+    modelsPromise,
+    mediaPromise,
+  ]);
 
   if (!sections || !sections.success || !sections.data) {
     throw new Error("Failed to fetch sections data, add error handlers here");
   }
 
-  if (!body || !body.success || !body.data) {
+  if (!currentModel || !currentModel.success || !currentModel.data) {
     throw new Error("Failed to fetch model data, add error handlers here");
   }
 
@@ -51,11 +59,11 @@ export default async function Page({ params: { project, model } }: { params: { p
 
   return (
     <div className="flex flex-col w-full h-full py-4">
-      <ModelContextProvider value={{ project: project, model: body.data, models: [], media: [] }}>
+      <ModelContextProvider value={{ project: project, model: currentModel.data, models: [], media: media.data || [] }}>
         <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
           <div className="flex flex-row items-baseline space-x-1.5">
-            <h2 className="font-medium">{body.data.logicalName}</h2>
-            <p className="text-xs text-gray-600">#{body.data.physicalName}</p>
+            <h2 className="font-medium">{currentModel.data.logicalName}</h2>
+            <p className="text-xs text-gray-600">#{currentModel.data.physicalName}</p>
           </div>
 
           <TooltipProvider delayDuration={100}>
@@ -97,7 +105,7 @@ export default async function Page({ params: { project, model } }: { params: { p
               <div className="flex flex-row space-x-2">
                 <ModelSheet project={project} model={model} />
 
-                <ContentSheet model={body.data}>
+                <ContentSheet model={currentModel.data}>
                   <Button size="sm" className="flex flex-row space-x-1.5">
                     <PlusIcon className="size-3.5" /> <span>New Item</span>
                   </Button>
@@ -108,8 +116,8 @@ export default async function Page({ params: { project, model } }: { params: { p
         </div>
 
         <ScrollArea className="flex flex-col flex-1 w-full overflow-hidden border-y border-y-gray-200">
-          {!!body.data.fields && body.data.fields.length > 0 ? (
-            <DataTable model={body.data} data={content.data} />
+          {!!currentModel.data.fields && currentModel.data.fields.length > 0 ? (
+            <DataTable model={currentModel.data} data={content.data} />
           ) : (
             <div className="flex flex-col items-center justify-center w-full h-full mt-16 space-y-4">
               <div className="p-3 border border-gray-200 rounded-lg">

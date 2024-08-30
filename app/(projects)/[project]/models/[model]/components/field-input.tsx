@@ -1,28 +1,29 @@
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Checkbox } from "@/components/ui/checkbox";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import RichText from "@/components/ui/rich-text";
 import { Field } from "@/lib/entities/field.entity";
 import { Media } from "@/lib/entities/media.entity";
-import { FieldType } from "@/lib/enums/field-type.enum";
+import { BooleanType, FieldType } from "@/lib/enums/field-type.enum";
 import { cn } from "@/lib/utils";
 import { CalendarIcon } from "@radix-ui/react-icons";
 import { format } from "date-fns";
 import { UseFormReturn } from "react-hook-form";
 import SelectMedia from "../../../components/select-media";
 import RelationCombobox from "./relation-combobox";
+import BooleanField from "./boolean-field";
 
 export default function FieldInput({
   form,
   current,
-  media,
+  row = {},
 }: {
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
-  media: Array<Media>;
+  row?: Record<string, unknown>;
 }) {
   switch (current.type) {
     case FieldType.TEXT: {
@@ -53,7 +54,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem className="col-span-2">
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <RichText
                   placeholder={current.placeholder || undefined}
@@ -75,7 +78,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="email" />
               </FormControl>
@@ -93,7 +98,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="password" />
               </FormControl>
@@ -112,7 +119,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem>
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="number" />
               </FormControl>
@@ -125,16 +134,10 @@ export default function FieldInput({
 
     case FieldType.BOOLEAN: {
       return (
-        <FormField
-          control={form.control}
-          name={current.physicalName}
-          render={({ field }) => (
-            <FormItem>
-              <Checkbox {...field} checked={field.value as any} onCheckedChange={field.onChange} />
-              <FormLabel>{current.logicalName}</FormLabel>
-              <FormMessage />
-            </FormItem>
-          )}
+        <BooleanField
+          form={form}
+          current={current}
+          defaultValue={row && row[current.physicalName] ? BooleanType.TRUE : BooleanType.FALSE}
         />
       );
     }
@@ -146,7 +149,9 @@ export default function FieldInput({
           name={current.physicalName}
           render={({ field }) => (
             <FormItem className="flex flex-col">
-              <FormLabel>{current.logicalName}</FormLabel>
+              <FormLabel>
+                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+              </FormLabel>
               <Popover>
                 <PopoverTrigger asChild>
                   <FormControl>
@@ -155,7 +160,7 @@ export default function FieldInput({
                       className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
                     >
                       {field.value ? format(field.value, "PPP") : <span>{current.placeholder || "Pick a date"}</span>}
-                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                      <CalendarIcon className="w-4 h-4 ml-auto opacity-50" />
                     </Button>
                   </FormControl>
                 </PopoverTrigger>
@@ -178,8 +183,12 @@ export default function FieldInput({
     case FieldType.MEDIA: {
       return (
         <SelectMedia
-          media={media}
           current={current}
+          defaultValue={
+            row && (row[current.physicalName] as Array<Media>)
+              ? (row[current.physicalName] as Array<Media>).map((media) => media.id)
+              : []
+          }
           onChange={(selected) => form.setValue(current.physicalName, selected.join(","))}
         />
       );

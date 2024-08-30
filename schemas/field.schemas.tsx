@@ -23,19 +23,22 @@ export const createFieldSchema = v.object({
     v.minLength(1, "Description must be at least 1 character long."),
     v.maxLength(25, "Description must be at most 25 characters long.")
   ),
-  placeholder: v.optional(
+  placeholder: v.union([
+    v.literal(""),
     v.pipe(
       v.string("Placeholder must be a valid string."),
       v.trim(),
       v.minLength(3, "Placeholder must be at least 3 characters long."),
       v.maxLength(50, "Placeholder must be at most 50 characters long.")
-    )
-  ),
+    ),
+  ]),
   isDecimal: v.optional(v.boolean()),
-  isMultiple: v.optional(v.boolean()),
+  isMultiple: v.boolean("Is multiple must be a boolean."),
   destinationModel: v.optional(v.string()),
   displayField: v.optional(v.string()),
   relationType: v.optional(v.enum(RelationType)),
 });
 
 export const updateFieldSchema = createFieldSchema;
+
+export const deleteFieldSchema = v.object({ field: v.string("Must provide a field physical name.") });

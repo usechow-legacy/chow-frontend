@@ -22,11 +22,12 @@ import { getValueSlug } from "@/lib/utils";
 import { updateFieldSchema } from "@/schemas/field.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
-import { Pencil1Icon } from "@radix-ui/react-icons";
+import { Pencil1Icon, TrashIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import AdvancedFields from "./advanced-fields";
+import DeleteFieldAlert from "./delete-field-alert";
 
 export default function UpdateFieldDialog({ children, field }: { children: React.ReactNode; field: Field }) {
   const params = useParams<{ project: string; model: string }>();
@@ -159,11 +160,7 @@ export default function UpdateFieldDialog({ children, field }: { children: React
             </div>
 
             <DialogFooter className="p-4 border-t border-t-gray-200">
-              <DialogClose asChild>
-                <Button size="sm" variant="ghost">
-                  Cancel
-                </Button>
-              </DialogClose>
+              <DeleteFieldAlert field={field.physicalName} />
 
               <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
                 {isExecuting ? <Spinner /> : <Pencil1Icon />}
