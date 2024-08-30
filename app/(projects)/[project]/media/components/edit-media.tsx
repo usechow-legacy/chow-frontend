@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Media } from "@/lib/entities/media.entity";
 import { zodResolver } from "@hookform/resolvers/zod";
+import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -69,12 +70,14 @@ export default function EditMedia({ media, children }: { media: Media; children:
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit File</DialogTitle>
+        <DialogHeader className="p-4 space-x-4">
+          <DialogTitle>Edit Media</DialogTitle>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-            <img src={media.url} alt={media.name} className="object-contain w-full rounded-lg aspect-video bg-muted" />
+          <form onSubmit={form.handleSubmit(onSubmit)} className="px-4 py-4 space-y-4">
+            <div className="relative w-full aspect-video">
+              <Image src={media.url} alt={media.name} fill className="object-contain rounded-lg bg-muted" />
+            </div>
             <FormField
               control={form.control}
               name="name"

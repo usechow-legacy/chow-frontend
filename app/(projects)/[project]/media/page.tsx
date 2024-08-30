@@ -4,6 +4,7 @@ import { Separator } from "@/components/ui/separator";
 import { CaretSortIcon, MixerHorizontalIcon } from "@radix-ui/react-icons";
 import MediaCard from "./components/media-card";
 import AddMedia from "./components/add-media";
+import EditMedia from "./components/edit-media";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const media = await getMedia(params.project);
@@ -37,7 +38,9 @@ export default async function Page({ params }: { params: { project: string } }) 
 
       <div className="grid grid-cols-5 gap-4 p-4">
         {media.data?.map((current) => (
-          <MediaCard key={current.id} media={current} />
+          <EditMedia key={current.id} media={current}>
+            <MediaCard media={current} />
+          </EditMedia>
         ))}
       </div>
     </div>
