@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "doppler run --command=\"next dev --turbo\"",
     "build": "next build",
-    "start": "doppler run --command=\"next start\"",
+    "start": "doppler run --command=\"node .next/standalone/server.js\"",
     "lint": "next lint",
     "release": "release-it"
   },
