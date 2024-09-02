@@ -10,6 +10,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function getApiUrl(path: string): string {
+  console.log({ ENV: process.env.API_URL });
   return `${process.env.API_URL}/v1${path}`.replaceAll("'", "");
 }
 
