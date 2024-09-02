@@ -1,4 +1,4 @@
-FROM node:20.11.1-alpine3.18 AS base
+FROM node:22.7.0-alpine3.19 AS base
 
 ENV NODE_ENV=production
 ENV YARN_VERSION=4.1.1
@@ -40,15 +40,8 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
-RUN wget -q -t3 'https://packages.doppler.com/public/cli/rsa.8004D9FF50437357.key' -O /etc/apk/keys/cli@doppler-8004D9FF50437357.rsa.pub && \
-  echo 'https://packages.doppler.com/public/cli/alpine/any-version/main' | tee -a /etc/apk/repositories && \
-  apk add doppler
-
-USER nextjs
-
 EXPOSE 3000
 
 ENV PORT=3000
 
-ENTRYPOINT ["doppler", "run", "--"]
 CMD ["node", "server.js"]

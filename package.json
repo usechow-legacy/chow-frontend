@@ -3,9 +3,9 @@
   "version": "0.8.0-0",
   "private": true,
   "scripts": {
-    "dev": "doppler run --command=\"next dev --turbo\"",
+    "dev": "infisical run --env=dev -- next dev --turbo",
     "build": "next build",
-    "start": "doppler run --command=\"node .next/standalone/server.js\"",
+    "start": "infisical run --env=dev -- node .next/standalone/server.js",
     "lint": "next lint",
     "release": "release-it"
   },
