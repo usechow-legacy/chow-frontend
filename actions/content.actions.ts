@@ -16,22 +16,16 @@ export async function getContent(
 ): Promise<ServiceResponse<Array<Record<string, unknown>>>> {
   try {
     const session = await getSession();
+    const { success, data } = await getProject(project);
 
-    const projResponse = await fetch(getApiUrl(`/projects/${project}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-      next: { tags: ["content"] },
-    });
-
-    const apiKey = (await projResponse.json()).api_key;
+    if (!success || !data || !data.apiKey) {
+      throw new Error("Failed to fetch project");
+    }
 
     const response = await fetch(getApiUrl(`/content/${model}`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": apiKey,
+        "x-api-key": data.apiKey,
       },
     });
     const body = await response.json();
