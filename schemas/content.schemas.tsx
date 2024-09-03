@@ -96,7 +96,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(),
       v.trim(),
-      v.transform((value) => value.split(", ").join(","))
+      v.transform((value) => value.split(",").map((id) => parseInt(id)))
     );
     if (!config.required) {
       return v.optional(schema);
