@@ -28,7 +28,7 @@ export default function SectionSelect({
   const [query, setQuery] = useState("");
 
   const { project, model } = useParams<{ project: string; model: string }>();
-  const updateModelSectionAction = useAction(updateModelSection, {
+  const updateModelSectionAction = useAction(updateModelSection.bind(null, project, model), {
     onSuccess: () => {
       toast("Updated!", { description: "Model has been moved to the selected section." });
     },
@@ -67,7 +67,7 @@ export default function SectionSelect({
 
     if (update) {
       // INFO: no-section will throw error because backend doesn't support it yet
-      updateModelSectionAction.execute({ project, model, section: Number.parseInt(current) });
+      updateModelSectionAction.execute({ section: Number.parseInt(current) });
     }
   };
 
