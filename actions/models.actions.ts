@@ -7,8 +7,9 @@ import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { filterObjectUndefinedValues, getApiUrl, getErrorData } from "@/lib/utils";
+import { updateModelSectionSchema } from "@/schemas/models.schema";
 import { revalidateTag } from "next/cache";
-import { z } from "zod";
+import * as v from "valibot";
 
 export async function getModels(project: string): Promise<ServiceResponse<Array<Model>>> {
   try {
@@ -210,8 +211,12 @@ export async function deleteModel(project: string, model: string): Promise<Mutat
 
 export const updateModelSection = authActionClient
   .metadata({ actionName: "updateModelSection", message: "Updating model section" })
-  .schema(z.object({ project: z.string(), model: z.string(), section: z.number() }))
-  .action(async ({ parsedInput: { project, model, section }, ctx: { token } }) => {
+  .schema(updateModelSectionSchema)
+  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>]>([
+    v.string("Must provide a project physical name."),
+    v.string("Must provide a model physical name."),
+  ])
+  .action(async ({ parsedInput: { section }, bindArgsParsedInputs: [project, model], ctx: { token } }) => {
     const response = await fetch(getApiUrl(`/models/${model}`), {
       method: "PATCH",
       headers: {
@@ -219,7 +224,7 @@ export const updateModelSection = authActionClient
         Authorization: `Bearer ${token}`,
         project,
       },
-      body: JSON.stringify({ section_id: section }),
+      body: JSON.stringify({ section_id: section > 0 ? section : null }),
     });
 
     const body = await response.json();

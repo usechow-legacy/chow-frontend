@@ -1,7 +1,7 @@
 import { getMedia } from "@/actions/media.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CaretSortIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, ImageIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-icons";
 import MediaCard from "./components/media-card";
 import MediaDialog from "./components/media-dialog";
 
@@ -40,13 +40,29 @@ export default async function Page({ params }: { params: { project: string } }) 
         </div>
       </div>
 
-      <div className="grid grid-cols-5 gap-4 p-4">
-        {media.data?.map((current) => (
-          <MediaDialog key={current.id} media={current}>
-            <MediaCard media={current} />
-          </MediaDialog>
-        ))}
-      </div>
+      {media && media.data && media.data.length > 0 ? (
+        <div className="grid grid-cols-5 gap-4 p-4">
+          {media.data?.map((current) => (
+            <MediaDialog key={current.id} media={current}>
+              <MediaCard media={current} />
+            </MediaDialog>
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
+          <div className="p-3 border border-gray-200 rounded-lg">
+            <ImageIcon className="text-gray-600 size-8" />
+          </div>
+
+          <div className="flex flex-col items-center justify-center space-y-1">
+            <h2 className="font-medium">No media found</h2>
+            <p className="text-sm text-center text-gray-700">
+              Upload one by clicking the <br />
+              &quot;Upload media&quot; button above.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

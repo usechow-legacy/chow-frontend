@@ -120,7 +120,7 @@ export default function UpdateMediaForm({
             onClick={() => deleteMediaAction.execute()}
           >
             {deleteMediaAction.isExecuting ? <Spinner /> : <TrashIcon />}
-            <span>Delete Field</span>
+            <span>Delete Media</span>
           </Button>
 
           <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>

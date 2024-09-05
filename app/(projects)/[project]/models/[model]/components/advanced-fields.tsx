@@ -11,6 +11,7 @@ import { useEditorContext } from "@/contexts/editor.context";
 import { Model } from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
+import { cn } from "@/lib/utils";
 import { createFieldSchema } from "@/schemas/field.schemas";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -203,10 +204,20 @@ export default function AdvancedFields({
                           <RadioGroupItem
                             disabled={isUpdate}
                             value={RelationType.ONE_TO_ONE}
-                            className="w-full text-opacity-0 rounded-md aspect-auto h-9"
+                            className={cn(
+                              "w-full text-opacity-0 rounded-md aspect-auto h-9",
+                              field.value === RelationType.ONE_TO_ONE &&
+                                "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
+                            )}
                           />
                         </FormControl>
-                        <FormLabel className="absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap">
+                        <FormLabel
+                          className={cn(
+                            "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
+                            field.value === RelationType.ONE_TO_ONE &&
+                              "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
+                          )}
+                        >
                           One to One
                         </FormLabel>
                       </FormItem>
@@ -216,10 +227,20 @@ export default function AdvancedFields({
                           <RadioGroupItem
                             disabled={isUpdate}
                             value={RelationType.ONE_TO_MANY}
-                            className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
+                            className={cn(
+                              "w-full text-opacity-0 rounded-md aspect-auto h-9",
+                              field.value === RelationType.ONE_TO_MANY &&
+                                "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
+                            )}
                           />
                         </FormControl>
-                        <FormLabel className="absolute flex items-center justify-center w-full h-full transition-colors text-nowrap hover:text-gray-900">
+                        <FormLabel
+                          className={cn(
+                            "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
+                            field.value === RelationType.ONE_TO_MANY &&
+                              "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
+                          )}
+                        >
                           One to Many
                         </FormLabel>
                       </FormItem>
@@ -229,10 +250,20 @@ export default function AdvancedFields({
                           <RadioGroupItem
                             disabled={isUpdate}
                             value={RelationType.MANY_TO_MANY}
-                            className="w-full text-opacity-0 rounded-md shadow-none aspect-auto h-9 group"
+                            className={cn(
+                              "w-full text-opacity-0 rounded-md aspect-auto h-9",
+                              field.value === RelationType.MANY_TO_MANY &&
+                                "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
+                            )}
                           />
                         </FormControl>
-                        <FormLabel className="absolute flex items-center justify-center w-full h-full transition-colors text-nowrap hover:text-gray-900 focus:text-gray-900">
+                        <FormLabel
+                          className={cn(
+                            "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
+                            field.value === RelationType.MANY_TO_MANY &&
+                              "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
+                          )}
+                        >
                           Many to Many
                         </FormLabel>
                       </FormItem>

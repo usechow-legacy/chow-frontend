@@ -28,7 +28,7 @@ export default function SectionSelect({
   const [query, setQuery] = useState("");
 
   const { project, model } = useParams<{ project: string; model: string }>();
-  const updateModelSectionAction = useAction(updateModelSection, {
+  const updateModelSectionAction = useAction(updateModelSection.bind(null, project, model), {
     onSuccess: () => {
       toast("Updated!", { description: "Model has been moved to the selected section." });
     },
@@ -39,7 +39,7 @@ export default function SectionSelect({
     },
   });
 
-  const createSectionAction = useAction(createSection, {
+  const createSectionAction = useAction(createSection.bind(null, project, "model"), {
     onSuccess: (data) => {
       setOpen(false);
       setValue(data.data?.id || 0);
@@ -66,8 +66,7 @@ export default function SectionSelect({
     }
 
     if (update) {
-      // INFO: no-section will throw error because backend doesn't support it yet
-      updateModelSectionAction.execute({ project, model, section: Number.parseInt(current) });
+      updateModelSectionAction.execute({ section: Number.parseInt(current) });
     }
   };
 
@@ -101,10 +100,8 @@ export default function SectionSelect({
               className="flex flex-row items-center px-4 py-2 space-x-2 text-sm cursor-pointer hover:bg-gray-50"
               onClick={() =>
                 createSectionAction.execute({
-                  project,
                   logicalName: query,
                   physicalName: getValueSlug(query),
-                  sectionFor: "model",
                 })
               }
             >

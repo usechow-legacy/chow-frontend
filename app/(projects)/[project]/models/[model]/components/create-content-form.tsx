@@ -11,7 +11,7 @@ import { BooleanType, FieldType } from "@/lib/enums/field-type.enum";
 import { getContentValidator } from "@/lib/utils";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
-import { CheckIcon } from "@radix-ui/react-icons";
+import { CheckIcon, StackIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 import FieldInput from "./field-input";
 
@@ -68,11 +68,26 @@ export default function CreateContentForm() {
   return (
     <Form {...form}>
       <form onSubmit={handleSubmitWithAction} className="flex flex-col h-full overflow-hidden">
-        <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden">
-          <div className="grid grid-cols-2 gap-4 pb-4">
-            {context.model!.fields?.map((field) => (
-              <FieldInput key={field.physicalName} form={form} current={field} />
-            ))}
+        <ScrollArea className="flex flex-col flex-1 w-full px-4 overflow-hidden items-center">
+          <div>
+            {context.model && context.model.fields && context.model.fields.length > 0 ? (
+              <div className="grid grid-cols-2 gap-4 pb-4 w-full">
+                {context.model.fields?.map((field) => (
+                  <FieldInput key={field.physicalName} form={form} current={field} />
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
+                <div className="p-3 border border-gray-200 rounded-lg">
+                  <StackIcon className="text-gray-600 size-4" />
+                </div>
+
+                <div className="flex flex-col items-center justify-center">
+                  <h2 className="font-medium">No fields found</h2>
+                  <p className="text-sm text-center text-gray-700">Create a new one from the model editor.</p>
+                </div>
+              </div>
+            )}
           </div>
         </ScrollArea>
 
