@@ -8,8 +8,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import SettingsDropdown from "./settings-dropdown";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Admin } from "@/lib/entities/admin.entity";
 
-export default function Links({ projects, current }: { projects: Array<Project>; current: string }) {
+export default function Links({
+  admin,
+  projects,
+  current,
+}: {
+  admin: Admin;
+  projects: Array<Project>;
+  current: string;
+}) {
   const pathname = usePathname();
 
   return (
@@ -85,7 +94,7 @@ export default function Links({ projects, current }: { projects: Array<Project>;
         </div>
 
         <div>
-          <SettingsDropdown pathname={pathname} projects={projects} current={current} />
+          <SettingsDropdown admin={admin} pathname={pathname} projects={projects} current={current} />
         </div>
       </TooltipProvider>
     </div>

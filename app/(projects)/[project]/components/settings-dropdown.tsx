@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Admin } from "@/lib/entities/admin.entity";
 import { Project } from "@/lib/entities/project.entity";
 import { cn } from "@/lib/utils";
 import { ExitIcon, GearIcon, PersonIcon, PlusIcon } from "@radix-ui/react-icons";
@@ -22,10 +23,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function SettingsDropdown({
+  admin,
   pathname,
   projects,
   current,
 }: {
+  admin: Admin;
   pathname: string;
   projects: Array<Project>;
   current: string;
@@ -38,7 +41,7 @@ export default function SettingsDropdown({
         <Button variant="ghost" size="icon" className={`size-8 ${pathname === `/${current}/settings` && "bg-gray-50"}`}>
           <Avatar>
             <AvatarImage src="" />
-            <AvatarFallback>JD</AvatarFallback>
+            <AvatarFallback>{`${admin.firstname.charAt(0)}${admin.lastname.charAt(0)}`}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

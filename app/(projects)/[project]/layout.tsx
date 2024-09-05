@@ -1,9 +1,16 @@
 import { getProjects } from "@/actions/projects.actions";
 import Links from "./components/links";
+import { getCurrentAdmin } from "@/actions/admins.actions";
 
 export default async function Layout({ params, children }: { params: { project: string }; children: React.ReactNode }) {
-  const projects = await getProjects();
+  const admin = await getCurrentAdmin();
+  if (!admin.success || !admin.data) {
+    <div className="w-full h-full flex flex-row items-center justify-center">
+      Error occured loading page, try again later.
+    </div>;
+  }
 
+  const projects = await getProjects();
   if (!projects.success || !projects.data) {
     return (
       <div className="w-full h-full flex flex-row items-center justify-center">
@@ -14,7 +21,7 @@ export default async function Layout({ params, children }: { params: { project: 
 
   return (
     <div className="flex flex-row w-full h-full overflow-hidden no-scrollbar">
-      <Links projects={projects.data} current={params.project} />
+      <Links admin={admin.data!} projects={projects.data} current={params.project} />
       {children}
     </div>
   );
