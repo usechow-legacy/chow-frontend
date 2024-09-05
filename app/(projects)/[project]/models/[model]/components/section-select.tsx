@@ -39,7 +39,7 @@ export default function SectionSelect({
     },
   });
 
-  const createSectionAction = useAction(createSection, {
+  const createSectionAction = useAction(createSection.bind(null, project, "model"), {
     onSuccess: (data) => {
       setOpen(false);
       setValue(data.data?.id || 0);
@@ -101,10 +101,8 @@ export default function SectionSelect({
               className="flex flex-row items-center px-4 py-2 space-x-2 text-sm cursor-pointer hover:bg-gray-50"
               onClick={() =>
                 createSectionAction.execute({
-                  project,
                   logicalName: query,
                   physicalName: getValueSlug(query),
-                  sectionFor: "model",
                 })
               }
             >
