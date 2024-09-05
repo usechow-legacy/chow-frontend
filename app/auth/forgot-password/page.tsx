@@ -66,8 +66,12 @@ export default function ForgotPassword() {
               <Button className="flex flex-row items-center justify-center w-full" type="submit" disabled={isExecuting}>
                 {isExecuting ? <Spinner /> : "Send Email"}
               </Button>
-              <Link href="/auth/login" className="text-gray-500 transition-colors hover:text-black">
-                <ArrowLeftIcon className="inline" /> Back to login
+              <Link
+                href="/auth/login"
+                className="text-sm text-gray-500 transition-colors hover:text-black space-x-2 flex items-center"
+              >
+                <ArrowLeftIcon className="inline" />
+                <span>Back to login</span>
               </Link>
             </CardFooter>
           </form>

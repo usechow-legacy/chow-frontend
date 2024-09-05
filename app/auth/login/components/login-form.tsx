@@ -55,7 +55,7 @@ export default function LoginForm() {
   return (
     <Form {...form}>
       <form onSubmit={handleSubmitWithAction}>
-        <CardContent className="space-y-2">
+        <CardContent className="space-y-4">
           <FormField
             control={form.control}
             name="email"
@@ -75,19 +75,19 @@ export default function LoginForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
-                <FormControl>
-                  <Input placeholder="password" type="password" {...field} />
-                </FormControl>
-
-                <div className="flex flex-row justify-end w-full">
+                <div className="flex flex-row justify-between items-center w-full">
+                  <FormLabel>Password</FormLabel>
                   <Link
                     href="/auth/forgot-password"
-                    className="text-sm underline transition-colors text-muted-foreground hover:text-black"
+                    className="text-xs underline transition-colors text-muted-foreground hover:text-black"
                   >
                     Forgot Password?
                   </Link>
                 </div>
+
+                <FormControl>
+                  <Input placeholder="password" type="password" {...field} />
+                </FormControl>
 
                 <FormMessage />
               </FormItem>
