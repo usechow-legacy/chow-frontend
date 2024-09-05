@@ -47,7 +47,7 @@ export default function BooleanField({
                 </FormControl>
                 <FormLabel
                   className={cn(
-                    "absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
+                    "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
                     field.value === BooleanType.FALSE &&
                       "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
                   )}
@@ -69,7 +69,7 @@ export default function BooleanField({
                 </FormControl>
                 <FormLabel
                   className={cn(
-                    "absolute transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
+                    "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
                     field.value === BooleanType.TRUE &&
                       "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
                   )}
