@@ -12,7 +12,7 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import Link from "next/link";
 import { toast } from "sonner";
 
-export default function SignupForm() {
+export default function SignupForm({ email = undefined, code = undefined }: { email?: string; code?: string }) {
   const {
     form,
     handleSubmitWithAction,
@@ -21,8 +21,8 @@ export default function SignupForm() {
     formProps: {
       mode: "onSubmit",
       defaultValues: {
-        code: "",
-        email: "",
+        code: code || "",
+        email: email || "",
         firstname: "",
         lastname: "",
         password: "",
@@ -54,6 +54,7 @@ export default function SignupForm() {
                   <Input
                     placeholder="000000"
                     type="text"
+                    disabled={!!code}
                     {...field}
                     onChange={(event) => {
                       const pattern = new RegExp("^[0-9]*$");
@@ -106,7 +107,7 @@ export default function SignupForm() {
               <FormItem>
                 <FormLabel>Email</FormLabel>
                 <FormControl>
-                  <Input placeholder="example@example.com" type="email" {...field} />
+                  <Input disabled={!!email} placeholder="example@example.com" type="email" {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
