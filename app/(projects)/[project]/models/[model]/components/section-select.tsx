@@ -66,7 +66,6 @@ export default function SectionSelect({
     }
 
     if (update) {
-      // INFO: no-section will throw error because backend doesn't support it yet
       updateModelSectionAction.execute({ section: Number.parseInt(current) });
     }
   };

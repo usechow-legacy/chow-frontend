@@ -224,7 +224,7 @@ export const updateModelSection = authActionClient
         Authorization: `Bearer ${token}`,
         project,
       },
-      body: JSON.stringify({ section_id: section }),
+      body: JSON.stringify({ section_id: section > 0 ? section : null }),
     });
 
     const body = await response.json();
