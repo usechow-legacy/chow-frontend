@@ -1,14 +1,6 @@
+import { getMedia } from "@/actions/media.actions";
 import { getModelByPhysicalName } from "@/actions/models.actions";
 import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Separator } from "@/components/ui/separator";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import ModelContextProvider from "@/contexts/model.context";
@@ -16,7 +8,7 @@ import { CardStackIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-ic
 import ColumnsHiding from "./components/columns-hiding";
 import ContentSheet from "./components/content-sheet";
 import ModelSheet from "./components/model-sheet";
-import { getMedia } from "@/actions/media.actions";
+import Pagination from "./components/pagination";
 
 export default async function Layout({
   children,
@@ -100,25 +92,7 @@ export default async function Layout({
 
         <div className="w-full h-full">{children}</div>
 
-        <Pagination>
-          <PaginationContent className="flex justify-end w-full px-4 pt-4 text-gray-500">
-            {page > 1 && (
-              <PaginationItem>
-                <PaginationPrevious href={`?page=${page - 1}`} />
-              </PaginationItem>
-            )}
-
-            <PaginationItem>
-              <PaginationLink href="#">1</PaginationLink>
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationEllipsis />
-            </PaginationItem>
-            <PaginationItem>
-              <PaginationNext href={`?page=${page + 1}`} />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
+        <Pagination />
       </div>
     </ModelContextProvider>
   );
