@@ -9,6 +9,7 @@ import ColumnsHiding from "./components/columns-hiding";
 import ContentSheet from "./components/content-sheet";
 import ModelSheet from "./components/model-sheet";
 import Pagination from "./components/pagination";
+import { getContent } from "@/actions/content.actions";
 
 export default async function Layout({
   children,
@@ -29,6 +30,12 @@ export default async function Layout({
 
   if (!media || !media.success || !media.data) {
     throw new Error("Failed to fetch model data, add error handlers here");
+  }
+
+  const content = await getContent(params.project, params.model, 0, 1);
+
+  if (!content || !content.success || !content.data) {
+    throw new Error("Failed to fetch content data, add error handlers here");
   }
 
   return (
@@ -91,7 +98,7 @@ export default async function Layout({
 
         <div className="w-full h-full">{children}</div>
 
-        <Pagination />
+        <Pagination total={content.data.pagination.total} />
       </div>
     </ModelContextProvider>
   );

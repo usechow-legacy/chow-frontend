@@ -8,7 +8,11 @@ export default async function Page({
   params: { project: string; model: string };
   searchParams: { page: string; limit: string };
 }) {
-  const content = await getContent(params.project, params.model, parseInt(page) || 0, parseInt(limit) || 20);
+  const { success, data } = await getContent(params.project, params.model, parseInt(page) || 0, parseInt(limit) || 20);
 
-  return <ContentTable content={content.data || []} />;
+  if (!success || !data) {
+    throw new Error("Failed to fetch content");
+  }
+
+  return <ContentTable content={data?.items || []} />;
 }

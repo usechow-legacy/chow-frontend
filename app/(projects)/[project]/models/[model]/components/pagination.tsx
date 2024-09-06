@@ -2,11 +2,12 @@
 
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CaretDownIcon } from "@radix-ui/react-icons";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
-export default function Pagination() {
+export default function Pagination({ total }: { total: number }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const currentPage = parseInt(searchParams.get("page") || "0");
@@ -29,10 +30,13 @@ export default function Pagination() {
   return (
     <div className="flex flex-row items-center justify-end px-4 pt-4 space-x-2">
       <Select onValueChange={(value) => handleQueryPush("limit", value)} defaultValue={String(currentLimit)}>
-        <SelectTrigger className="w-[128px] h-8">
-          <p className="text-xs text-gray-500">
-            <span className="font-medium text-gray-700">{currentLimit}</span> per page
-          </p>
+        <SelectTrigger className="w-[128px] h-8 border-gray-200 shadow-none">
+          <div className="flex flex-row items-center justify-between w-full">
+            <p className="text-xs text-gray-500">
+              <span className="font-medium text-gray-700">{currentLimit}</span> per page
+            </p>
+            <CaretDownIcon />
+          </div>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="10" className="text-xs text-gray-500">
@@ -53,7 +57,7 @@ export default function Pagination() {
             <span className="font-medium text-gray-700">
               {currentPage * currentLimit + 1}-{currentPage * currentLimit + currentLimit}
             </span>{" "}
-            of 25624
+            of {total}
           </p>
         </div>
 

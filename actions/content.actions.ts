@@ -3,19 +3,25 @@
 import { logger } from "@/lib/logger";
 import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
+import { Pagination } from "@/lib/types/pagination";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
+import { deleteContentSchema } from "@/schemas/content.schemas";
+import { revalidateTag } from "next/cache";
 import * as v from "valibot";
 import { getProject } from "./projects.actions";
-import { revalidateTag } from "next/cache";
-import { deleteContentSchema } from "@/schemas/content.schemas";
 
 export async function getContent(
   project: string,
   model: string,
   page: number,
   limit: number
-): Promise<ServiceResponse<Array<Record<string, unknown>>>> {
+): Promise<
+  ServiceResponse<{
+    items: Array<Record<string, unknown>>;
+    pagination: Pagination;
+  }>
+> {
   try {
     const session = await getSession();
     const { success, data } = await getProject(project);
@@ -40,7 +46,7 @@ export async function getContent(
       throw new Error("Failed to fetch content");
     }
 
-    return { success: true, data: body.data };
+    return { success: true, data: { items: body.data, pagination: body.pagination } };
   } catch (error) {
     logger.error({ context: "content.actions, getContent", error: getErrorData(error) }, "Error fetching content");
     return { success: false };
