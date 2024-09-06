@@ -40,7 +40,7 @@ export default function SearchModels({ models }: { models: Array<Model> }) {
                   onSelect={(currentValue) => {
                     setValue(currentValue === value ? "" : currentValue);
                     setOpen(false);
-                    router.push(`/${params.project}/models/${model.physicalName}`);
+                    router.push(`/${params.project}/models/${model.physicalName}/content`);
                   }}
                 >
                   {model.logicalName}

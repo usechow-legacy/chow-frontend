@@ -88,7 +88,7 @@ export default function AddModel({ children, sections }: { children: React.React
       setOpen(false);
       form.reset();
       if (response.data?.physicalName) {
-        router.push(`/${params.project}/models/${response.data?.physicalName}`);
+        router.push(`/${params.project}/models/${response.data?.physicalName}/content`);
       }
     }
 

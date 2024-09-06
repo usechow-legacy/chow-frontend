@@ -1,15 +1,15 @@
 "use client";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { flexRender, getCoreRowModel, useReactTable, VisibilityState } from "@tanstack/react-table";
-import { getColumns } from "./columns";
-import ContentSheet from "./content-sheet";
-import { Model } from "@/lib/entities/model.entity";
-import React, { useEffect } from "react";
 import { useModelContext } from "@/contexts/model.context";
-import { useLocalStorage } from "@/lib/hooks/use-local-storage";
 import { getColumnVisibilyStorageKey } from "@/lib/constants";
+import { Model } from "@/lib/entities/model.entity";
+import { useLocalStorage } from "@/lib/hooks/use-local-storage";
+import { flexRender, getCoreRowModel, useReactTable, VisibilityState } from "@tanstack/react-table";
 import { useParams } from "next/navigation";
+import React, { useEffect } from "react";
+import ContentSheet from "../../components/content-sheet";
+import { getColumns } from "./columns";
 
 export function DataTable<TData, TValue>({ model, data }: { model: Model; data: Array<Record<string, unknown>> }) {
   const params = useParams<{ project: string; model: string }>();
