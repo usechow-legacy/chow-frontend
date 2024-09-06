@@ -16,6 +16,7 @@ import { CardStackIcon, MixerHorizontalIcon, PlusIcon } from "@radix-ui/react-ic
 import ColumnsHiding from "./components/columns-hiding";
 import ContentSheet from "./components/content-sheet";
 import ModelSheet from "./components/model-sheet";
+import { getMedia } from "@/actions/media.actions";
 
 export default async function Layout({
   children,
@@ -29,9 +30,13 @@ export default async function Layout({
   const page = searchParams.page ? parseInt(searchParams.page) : 1;
   const model = await getModelByPhysicalName(params.project, params.model);
   //TODO: get media
-  const media = { data: [] };
+  const media = await getMedia(params.project);
 
   if (!model || !model.success || !model.data) {
+    throw new Error("Failed to fetch model data, add error handlers here");
+  }
+
+  if (!media || !media.success || !media.data) {
     throw new Error("Failed to fetch model data, add error handlers here");
   }
 
