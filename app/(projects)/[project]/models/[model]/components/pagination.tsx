@@ -39,14 +39,14 @@ export default function Pagination({ total }: { total: number }) {
           </div>
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="10" className="text-xs text-gray-500">
-            <span className="font-medium text-gray-700">10</span> per page
+          <SelectItem value="10" className="text-xs text-gray-500 group">
+            <span className="font-medium text-gray-700 group-hover:text-primary-600">10</span> per page
           </SelectItem>
-          <SelectItem value="20" className="text-xs text-gray-500">
-            <span className="font-medium text-gray-700">20</span> per page
+          <SelectItem value="20" className="text-xs text-gray-500 group">
+            <span className="font-medium text-gray-700 group-hover:text-primary-600">20</span> per page
           </SelectItem>
-          <SelectItem value="50" className="text-xs text-gray-500">
-            <span className="font-medium text-gray-700">50</span> per page
+          <SelectItem value="50" className="text-xs text-gray-500 group">
+            <span className="font-medium text-gray-700 group-hover:text-primary-600">50</span> per page
           </SelectItem>
         </SelectContent>
       </Select>

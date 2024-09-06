@@ -96,7 +96,7 @@ export default async function Layout({
           </TooltipProvider>
         </div>
 
-        <div className="w-full h-full">{children}</div>
+        <div className="flex-1 overflow-x-scroll border-y border-y-gray-200">{children}</div>
 
         <Pagination total={content.data.pagination.total} />
       </div>
