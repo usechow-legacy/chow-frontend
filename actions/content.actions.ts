@@ -12,7 +12,8 @@ import { deleteContentSchema } from "@/schemas/content.schemas";
 
 export async function getContent(
   project: string,
-  model: string
+  model: string,
+  page: number
 ): Promise<ServiceResponse<Array<Record<string, unknown>>>> {
   try {
     const session = await getSession();
@@ -22,7 +23,7 @@ export async function getContent(
       throw new Error("Failed to fetch project");
     }
 
-    const response = await fetch(getApiUrl(`/content/${model}`), {
+    const response = await fetch(getApiUrl(`/content/${model}?page=${page}`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         "x-api-key": data.apiKey,

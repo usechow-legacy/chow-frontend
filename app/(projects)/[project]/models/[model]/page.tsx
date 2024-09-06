@@ -1,7 +1,6 @@
 import { getContent } from "@/actions/content.actions";
 import { getMedia } from "@/actions/media.actions";
 import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
-import { getSections } from "@/actions/sections.actions";
 import { Button } from "@/components/ui/button";
 import {
   Pagination,
@@ -22,24 +21,24 @@ import ModelSheet from "./components/model-sheet";
 import ColumnsHiding from "./components/columns-hiding";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export default async function Page({ params: { project, model } }: { params: { project: string; model: string } }) {
-  const sectionsPromise = getSections(project);
+export default async function Page({
+  params: { project, model },
+  searchParams: { page = "1" },
+}: {
+  params: { project: string; model: string };
+  searchParams: { page?: string };
+}) {
   const currentModelPromise = getModelByPhysicalName(project, model);
-  const contentPromise = getContent(project, model);
+  const contentPromise = getContent(project, model, parseInt(page));
   const modelsPromise = getModels(project);
   const mediaPromise = getMedia(project);
 
-  const [sections, currentModel, content, models, media] = await Promise.all([
-    sectionsPromise,
+  const [currentModel, content, models, media] = await Promise.all([
     currentModelPromise,
     contentPromise,
     modelsPromise,
     mediaPromise,
   ]);
-
-  if (!sections || !sections.success || !sections.data) {
-    throw new Error("Failed to fetch sections data, add error handlers here");
-  }
 
   if (!currentModel || !currentModel.success || !currentModel.data) {
     throw new Error("Failed to fetch model data, add error handlers here");
@@ -134,9 +133,12 @@ export default async function Page({ params: { project, model } }: { params: { p
 
         <Pagination>
           <PaginationContent className="flex justify-end w-full px-4 pt-4 text-gray-500">
-            <PaginationItem>
-              <PaginationPrevious href="#" />
-            </PaginationItem>
+            {parseInt(page) > 1 && (
+              <PaginationItem>
+                <PaginationPrevious href={`/${project}/models/${model}?page=${parseInt(page) - 1}`} />
+              </PaginationItem>
+            )}
+
             <PaginationItem>
               <PaginationLink href="#">1</PaginationLink>
             </PaginationItem>
@@ -144,7 +146,7 @@ export default async function Page({ params: { project, model } }: { params: { p
               <PaginationEllipsis />
             </PaginationItem>
             <PaginationItem>
-              <PaginationNext href="#" />
+              <PaginationNext href={`/${project}/models/${model}?page=${parseInt(page) + 1}`} />
             </PaginationItem>
           </PaginationContent>
         </Pagination>
