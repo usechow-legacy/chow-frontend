@@ -21,7 +21,6 @@ export default async function Layout({
 }) {
   const page = searchParams.page ? parseInt(searchParams.page) : 1;
   const model = await getModelByPhysicalName(params.project, params.model);
-  //TODO: get media
   const media = await getMedia(params.project);
 
   if (!model || !model.success || !model.data) {
