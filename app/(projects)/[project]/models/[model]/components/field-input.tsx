@@ -1,20 +1,14 @@
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import RichText from "@/components/ui/rich-text";
 import { Field } from "@/lib/entities/field.entity";
 import { Media } from "@/lib/entities/media.entity";
 import { BooleanType, FieldType } from "@/lib/enums/field-type.enum";
-import { cn } from "@/lib/utils";
-import { CalendarIcon } from "@radix-ui/react-icons";
-import { format } from "date-fns";
 import { UseFormReturn } from "react-hook-form";
 import SelectMedia from "../../../components/select-media";
-import RelationCombobox from "./relation-combobox";
 import BooleanField from "./boolean-field";
+import DatePicker from "./date-picker";
+import RelationCombobox from "./relation-combobox";
 
 export default function FieldInput({
   form,
@@ -143,41 +137,7 @@ export default function FieldInput({
     }
 
     case FieldType.DATE: {
-      return (
-        <FormField
-          control={form.control}
-          name={current.physicalName}
-          render={({ field }) => (
-            <FormItem className="flex flex-col">
-              <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
-              </FormLabel>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <FormControl>
-                    <Button
-                      variant={"outline"}
-                      className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                    >
-                      {field.value ? format(field.value, "PPP") : <span>{current.placeholder || "Pick a date"}</span>}
-                      <CalendarIcon className="w-4 h-4 ml-auto opacity-50" />
-                    </Button>
-                  </FormControl>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={field.value as unknown as Date}
-                    onSelect={field.onChange}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-      );
+      return <DatePicker form={form} current={current} />;
     }
 
     case FieldType.MEDIA: {

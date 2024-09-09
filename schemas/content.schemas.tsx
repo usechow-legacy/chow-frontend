@@ -45,7 +45,12 @@ export const fieldSchemas = {
     return schema;
   },
   [FieldType.NUMBER]: (config: FieldSchemaInput) => {
-    const schema = v.number(`${config.name} must be a valid number.`);
+    const schema = v.pipe(
+      v.string(`${config.name} must be a valid number.`),
+      v.check((value) => !isNaN(parseInt(value)), `${config.name} must be a valid number.`),
+      v.nonEmpty(`${config.name} cannot be empty.`),
+      v.transform((value) => parseInt(value))
+    );
     if (!config.required) {
       return v.union([v.literal(0), schema]);
     }
@@ -53,7 +58,12 @@ export const fieldSchemas = {
     return schema;
   },
   [FieldType.DECIMAL_NUMBER]: (config: FieldSchemaInput) => {
-    const schema = v.number(`${config.name} must be a valid number.`);
+    const schema = v.pipe(
+      v.string(`${config.name} must be a valid number.`),
+      v.check((value) => !isNaN(parseInt(value)), `${config.name} must be a valid number.`),
+      v.nonEmpty(`${config.name} cannot be empty.`),
+      v.transform((value) => parseInt(value))
+    );
     if (!config.required) {
       return v.union([v.literal(0), schema]);
     }
@@ -61,7 +71,7 @@ export const fieldSchemas = {
     return schema;
   },
   [FieldType.DATE]: (config: FieldSchemaInput) => {
-    const schema = v.date(`${config.name} must be a valid date.`);
+    const schema = v.string(`${config.name} must be a valid date.`);
     if (!config.required) {
       return v.optional(schema);
     }
