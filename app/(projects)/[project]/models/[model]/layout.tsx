@@ -14,13 +14,10 @@ import { getContent } from "@/actions/content.actions";
 export default async function Layout({
   children,
   params,
-  searchParams = { page: "1" },
-}: {
+}: Readonly<{
   children: React.ReactNode;
   params: { project: string; model: string };
-  searchParams?: { page?: string };
-}) {
-  const page = searchParams.page ? parseInt(searchParams.page) : 1;
+}>) {
   const model = await getModelByPhysicalName(params.project, params.model);
   const media = await getMedia(params.project);
 
