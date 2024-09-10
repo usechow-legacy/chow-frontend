@@ -16,7 +16,10 @@ export default function ContentTable({ content = [] }: { content: Array<Record<s
 
         <div className="flex flex-col items-center justify-center">
           <h2 className="font-medium">No fields found</h2>
-          <p className="text-sm text-center text-gray-700">Create a new one from the editor.</p>
+          <p className="text-sm text-center text-gray-700">
+            Create a new one from the editor <br />
+            clicking the Update Model button.
+          </p>
         </div>
       </div>
     );
