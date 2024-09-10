@@ -6,7 +6,6 @@ import { DataTable } from "./components/api-key/table";
 import ProjectName from "./components/project-name";
 import AddApiKey from "./components/api-key/add-api-key";
 import { PlusIcon } from "@radix-ui/react-icons";
-import { getColumns } from "./components/api-key/columns";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const project = await getProject(params.project);
@@ -57,13 +56,17 @@ export default async function Page({ params }: { params: { project: string } }) 
 
           <div className="flex flex-col space-y-2 w-min">
             <div className="relative w-64 rounded-lg aspect-video bg-gray-50">
-              {project.data.logo && (
+              {project.data.logo ? (
                 <Image
                   src={project.data.logo.path}
                   alt={project.data.logicalName}
                   fill
                   className="object-contain p-4"
                 />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <p className="font-semibold text-gray-500 capitalize">{project.data.physicalName}</p>
+                </div>
               )}
             </div>
 

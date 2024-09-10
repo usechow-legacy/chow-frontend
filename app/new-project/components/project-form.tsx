@@ -53,7 +53,6 @@ export default function ProjectForm() {
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values, logo.file);
     setPending(true);
     const formData = new FormData();
     formData.append("name", values.name);

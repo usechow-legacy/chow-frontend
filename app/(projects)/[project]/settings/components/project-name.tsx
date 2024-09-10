@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export default function ProjectName({ name }: { name: string }) {
   const params = useParams<{ project: string }>();
@@ -23,7 +24,12 @@ export default function ProjectName({ name }: { name: string }) {
     setEditing(false);
     if (value.trim() === name) return;
 
-    await updateProject(params.project, value);
+    const response = await updateProject(params.project, value);
+    if (response.success) {
+      toast.success("Updated!", { description: "Project name updated successfully." });
+    } else {
+      toast.error("Error!", { description: "Failed to update project name, please try again later." });
+    }
   };
 
   return (
