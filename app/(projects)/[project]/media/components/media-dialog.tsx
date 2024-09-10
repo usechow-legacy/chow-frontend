@@ -29,7 +29,7 @@ export default function MediaDialog({ children, media = undefined }: { children:
           </div>
 
           <div>
-            <DialogTitle>{!!media ? "Upload new file" : "Update file"}</DialogTitle>
+            <DialogTitle>{!!media ? "Upload new media" : "Update media"}</DialogTitle>
             <DialogDescription>Add your files here. Max file size is 50 MB.</DialogDescription>
           </div>
         </DialogHeader>
