@@ -16,11 +16,11 @@ export default async function Page({ params }: { params: { project: string } }) 
 
         <div className="flex flex-row h-full">
           <div className="flex flex-row space-x-2 text-gray-700">
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
               <CaretSortIcon className="size-3.5" /> <span>Sort</span>
             </Button>
 
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal">
+            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
               <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
             </Button>
           </div>
