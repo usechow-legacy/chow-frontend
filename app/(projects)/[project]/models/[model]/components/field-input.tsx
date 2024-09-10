@@ -155,7 +155,7 @@ export default function FieldInput({
     }
 
     case FieldType.RELATION: {
-      return <RelationCombobox form={form} current={current} />;
+      return <RelationCombobox form={form} current={current} defaultValue={getRelationValues(row, current)} />;
     }
 
     default: {
@@ -163,3 +163,15 @@ export default function FieldInput({
     }
   }
 }
+
+const getRelationValues = (row: Record<string, unknown>, field: Field): Array<{ id: number; label: string }> => {
+  if (!row || !row[field.physicalName]) {
+    return [];
+  }
+  const relationContent = row[field.physicalName] as { display_field: string; values: Array<Record<string, unknown>> };
+
+  return relationContent.values.map((item) => ({
+    id: item.id as number,
+    label: item[relationContent.display_field] as string,
+  }));
+};

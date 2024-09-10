@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Field } from "@/lib/entities/field.entity";
 import { RelationType } from "@/lib/enums/relation-type.enum";
 import { cn } from "@/lib/utils";
-import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
+import { CaretSortIcon, CheckIcon, MinusIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
@@ -16,14 +17,19 @@ import { UseFormReturn } from "react-hook-form";
 export default function RelationCombobox({
   form,
   current,
+  defaultValue = [],
 }: {
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
+  defaultValue?: Array<{
+    id: number;
+    label: string;
+  }>;
 }) {
   const isManyToMany = current.relation?.relationType === RelationType.MANY_TO_MANY;
   const params = useParams<{ project: string }>();
   const [relationContent, setRelationContent] = useState<Array<Record<string, unknown>>>([]);
-  const [selected, setSelected] = useState<Array<{ id: number; label: string }>>([]);
+  const [selected, setSelected] = useState<Array<{ id: number; label: string }>>(defaultValue);
   const [open, setOpen] = useState(false);
 
   const handleSelection = (value: string) => {
@@ -83,7 +89,7 @@ export default function RelationCombobox({
                   role="combobox"
                   className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
                 >
-                  {isManyToMany ? "Select items" : <SelectedItem item={selected[0]} />}
+                  {isManyToMany ? "Select items" : <ComboboxLabel item={selected[0]} />}
                   <CaretSortIcon className="w-4 h-4 ml-2 opacity-50 shrink-0" />
                 </Button>
               </FormControl>
@@ -114,11 +120,17 @@ export default function RelationCombobox({
           </Popover>
 
           {isManyToMany && (
-            <div className="flex flex-col">
+            <ScrollArea className="flex flex-col space-y-1 max-h-24">
               {selected.map((item) => (
-                <span key={item.id}>{item.label}</span>
+                <SelectedItem
+                  key={item.id}
+                  item={item}
+                  handleRemove={() =>
+                    setSelected((prevState) => prevState.filter((stateItem) => stateItem.id !== item.id))
+                  }
+                />
               ))}
-            </div>
+            </ScrollArea>
           )}
           <FormMessage />
         </FormItem>
@@ -127,10 +139,21 @@ export default function RelationCombobox({
   );
 }
 
-function SelectedItem({ item = undefined }: { item?: { id: number; label: string } }) {
+function ComboboxLabel({ item = undefined }: { item?: { id: number; label: string } }) {
   if (!item) {
     return <span>Select an item</span>;
   }
 
   return <span>{item.label as string}</span>;
+}
+
+function SelectedItem({ item, handleRemove }: { item: { id: number; label: string }; handleRemove: () => void }) {
+  return (
+    <div className="flex items-center justify-between px-2 py-0.5 text-sm text-gray-600">
+      {item.label}
+      <button type="button" className="ml-2 text-sm text-gray-400 hover:text-gray-500" onClick={handleRemove}>
+        <MinusIcon />
+      </button>
+    </div>
+  );
 }
