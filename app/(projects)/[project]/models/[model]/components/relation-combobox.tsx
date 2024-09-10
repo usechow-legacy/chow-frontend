@@ -6,8 +6,10 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import Spinner from "@/components/ui/spinner";
 import { Field } from "@/lib/entities/field.entity";
 import { RelationType } from "@/lib/enums/relation-type.enum";
+import { useDebounce } from "@/lib/hooks/use-debounce";
 import { cn } from "@/lib/utils";
 import { CaretSortIcon, CheckIcon, MinusIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
@@ -31,6 +33,9 @@ export default function RelationCombobox({
   const [relationContent, setRelationContent] = useState<Array<Record<string, unknown>>>([]);
   const [selected, setSelected] = useState<Array<{ id: number; label: string }>>(defaultValue);
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const debouncedQuery = useDebounce(query, 300);
 
   const handleSelection = (value: string) => {
     const found = relationContent.find((item) => item.id === parseInt(value));
@@ -59,12 +64,19 @@ export default function RelationCombobox({
   };
 
   useEffect(() => {
-    getRelationContent(params.project, current.physicalName).then((response) => {
-      if (response.success && !!response.data) {
-        setRelationContent(response.data);
+    getRelationContent(params.project, current.physicalName, current.relation?.displayField!, query).then(
+      (response) => {
+        setLoading(false);
+        if (response.success && !!response.data) {
+          setRelationContent(response.data);
+        }
       }
-    });
-  }, []);
+    );
+  }, [debouncedQuery]);
+
+  useEffect(() => {
+    setLoading(true);
+  }, [query]);
 
   useEffect(() => {
     if (form && current) {
@@ -95,25 +107,33 @@ export default function RelationCombobox({
               </FormControl>
             </PopoverTrigger>
             <PopoverContent className="w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height] p-0">
-              <Command>
-                <CommandInput placeholder="Search item..." />
+              <Command filter={() => 1}>
+                <CommandInput placeholder="Search item..." value={query} onValueChange={(value) => setQuery(value)} />
                 <CommandList>
-                  <CommandEmpty>No items found.</CommandEmpty>
-                  <CommandGroup>
-                    {relationContent?.map((item) => (
-                      <CommandItem value={String(item.id)} key={item.id as number} onSelect={handleSelection}>
-                        <CheckIcon
-                          className={cn(
-                            "mr-2 h-4 w-4",
-                            selected.find((selectedItem) => (item.id as number) === selectedItem.id)
-                              ? "opacity-100"
-                              : "opacity-0"
-                          )}
-                        />
-                        {item[current.relation?.displayField!] as string}
-                      </CommandItem>
-                    ))}
-                  </CommandGroup>
+                  {loading ? (
+                    <div className="flex flex-row items-center justify-center py-6 text-center text-sm">
+                      <Spinner />
+                    </div>
+                  ) : (
+                    <>
+                      <CommandEmpty>No items found.</CommandEmpty>
+                      <CommandGroup>
+                        {relationContent.map((item) => (
+                          <CommandItem value={String(item.id)} key={item.id as number} onSelect={handleSelection}>
+                            <CheckIcon
+                              className={cn(
+                                "mr-2 h-4 w-4",
+                                selected.find((selectedItem) => (item.id as number) === selectedItem.id)
+                                  ? "opacity-100"
+                                  : "opacity-0"
+                              )}
+                            />
+                            {item[current.relation?.displayField!] as string}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </>
+                  )}
                 </CommandList>
               </Command>
             </PopoverContent>
