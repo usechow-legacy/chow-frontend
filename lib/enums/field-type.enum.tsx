@@ -45,7 +45,7 @@ export const fieldData: Record<number, FieldTypeItem> = {
   [FieldType.RICH_TEXT]: {
     id: FieldType.RICH_TEXT,
     label: "Rich Text",
-    description: "Rich text field with formatting options.",
+    description: "WYSIWYG editor for rich text.",
     getIcon: (className) => <TextAlignLeftIcon className={className} />,
   },
   [FieldType.EMAIL]: {
