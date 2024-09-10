@@ -9,7 +9,7 @@ export default function ContentTable({ content = [] }: { content: Array<Record<s
 
   if (!model || !model.fields || model.fields.length < 1) {
     return (
-      <div className="flex flex-col items-center justify-center w-full h-full mt-16 space-y-4">
+      <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
         <div className="p-3 border border-gray-200 rounded-lg">
           <StackIcon className="text-gray-600 size-4" />
         </div>
