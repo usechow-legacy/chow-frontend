@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field } from "@/lib/entities/field.entity";
+import { RelationType } from "@/lib/enums/relation-type.enum";
 import { cn } from "@/lib/utils";
 import { CaretSortIcon, CheckIcon } from "@radix-ui/react-icons";
 import { useParams } from "next/navigation";
@@ -20,8 +20,37 @@ export default function RelationCombobox({
   form: UseFormReturn<Record<string, string | number>>;
   current: Field;
 }) {
+  const isManyToMany = current.relation?.relationType === RelationType.MANY_TO_MANY;
   const params = useParams<{ project: string }>();
   const [relationContent, setRelationContent] = useState<Array<Record<string, unknown>>>([]);
+  const [selected, setSelected] = useState<Array<{ id: number; label: string }>>([]);
+  const [open, setOpen] = useState(false);
+
+  const handleSelection = (value: string) => {
+    const found = relationContent.find((item) => item.id === parseInt(value));
+
+    if (!found) return;
+
+    if (isManyToMany) {
+      if (selected.find((item) => item.id === parseInt(value))) {
+        setSelected((prevState) => prevState.filter((stateValue) => stateValue.id !== parseInt(value)));
+      } else {
+        setSelected((prevState) => [
+          ...prevState,
+          { id: parseInt(value), label: found[current.relation?.displayField!] as string },
+        ]);
+      }
+
+      return;
+    }
+
+    if (selected[0]?.id === parseInt(value)) {
+      setSelected([]);
+    } else {
+      setSelected([{ id: parseInt(value), label: found[current.relation?.displayField!] as string }]);
+    }
+    setOpen(false);
+  };
 
   useEffect(() => {
     getRelationContent(params.project, current.physicalName).then((response) => {
@@ -30,6 +59,12 @@ export default function RelationCombobox({
       }
     });
   }, []);
+
+  useEffect(() => {
+    if (form && current) {
+      form.setValue(current.physicalName, selected.map((item) => item.id).join(","));
+    }
+  }, [form, current, selected]);
 
   return (
     <FormField
@@ -40,7 +75,7 @@ export default function RelationCombobox({
           <FormLabel>
             {current.logicalName} {current.required && <span className="text-error-600">*</span>}
           </FormLabel>
-          <Popover>
+          <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <FormControl>
                 <Button
@@ -48,11 +83,8 @@ export default function RelationCombobox({
                   role="combobox"
                   className={cn("w-full justify-between", !field.value && "text-muted-foreground")}
                 >
-                  <SelectedItem
-                    item={relationContent.find((item) => item.id === field.value)}
-                    displayField={current.relation?.displayField!}
-                  />
-                  <CaretSortIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  {isManyToMany ? "Select items" : <SelectedItem item={selected[0]} />}
+                  <CaretSortIcon className="w-4 h-4 ml-2 opacity-50 shrink-0" />
                 </Button>
               </FormControl>
             </PopoverTrigger>
@@ -63,15 +95,14 @@ export default function RelationCombobox({
                   <CommandEmpty>No items found.</CommandEmpty>
                   <CommandGroup>
                     {relationContent?.map((item) => (
-                      <CommandItem
-                        value={String(item.id)}
-                        key={item.id as number}
-                        onSelect={() => {
-                          form.setValue(current.physicalName, item.id as string);
-                        }}
-                      >
+                      <CommandItem value={String(item.id)} key={item.id as number} onSelect={handleSelection}>
                         <CheckIcon
-                          className={cn("mr-2 h-4 w-4", item.value === field.value ? "opacity-100" : "opacity-0")}
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            selected.find((selectedItem) => (item.id as number) === selectedItem.id)
+                              ? "opacity-100"
+                              : "opacity-0"
+                          )}
                         />
                         {item[current.relation?.displayField!] as string}
                       </CommandItem>
@@ -81,6 +112,14 @@ export default function RelationCombobox({
               </Command>
             </PopoverContent>
           </Popover>
+
+          {isManyToMany && (
+            <div className="flex flex-col">
+              {selected.map((item) => (
+                <span key={item.id}>{item.label}</span>
+              ))}
+            </div>
+          )}
           <FormMessage />
         </FormItem>
       )}
@@ -88,10 +127,10 @@ export default function RelationCombobox({
   );
 }
 
-function SelectedItem({ item = undefined, displayField }: { item?: Record<string, unknown>; displayField: string }) {
-  if (!item || !displayField) {
+function SelectedItem({ item = undefined }: { item?: { id: number; label: string } }) {
+  if (!item) {
     return <span>Select an item</span>;
   }
 
-  return <span>{item[displayField] as string}</span>;
+  return <span>{item.label as string}</span>;
 }
