@@ -55,7 +55,9 @@ export async function getContent(
 
 export async function getRelationContent(
   project: string,
-  field: string
+  field: string,
+  displayField: string,
+  query: string
 ): Promise<ServiceResponse<Array<Record<string, unknown>>>> {
   try {
     const session = await getSession();
@@ -70,7 +72,7 @@ export async function getRelationContent(
 
     const apiKey = (await projResponse.json()).api_key;
 
-    const response = await fetch(getApiUrl(`/content/relation/${field}`), {
+    const response = await fetch(getApiUrl(`/content/relation/${field}?${displayField}[co]=${query}`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
