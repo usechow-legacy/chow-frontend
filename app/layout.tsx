@@ -28,7 +28,7 @@ export default function RootLayout({
           <div className="flex flex-col items-center justify-center text-center">
             <h2 className="font-medium">Mobile device detected</h2>
             <p>
-              Currently we doesn&apos;t support mobile devices, <br /> please visit Chow from a desktop browser.
+              Currently, we don&apos;t support mobile devices. <br /> Please visit Chow from a desktop browser.
             </p>
           </div>
         </div>
