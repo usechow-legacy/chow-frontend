@@ -18,9 +18,8 @@ export default function StatusBar({ project, admin, projects = [] }: Props) {
         <Image src={"/logo.png"} alt="Chow logo" width={24} height={24} />
 
         <Select defaultValue={project}>
-          <SelectTrigger className="border-none space-x-2">
+          <SelectTrigger className="bg-transparent border-none space-x-2">
             <SelectValue placeholder="Project" />
-            <CaretSortIcon className="h-4 w-4 text-dark-gray" />
           </SelectTrigger>
           <SelectContent>
             {projects.map((project) => (
