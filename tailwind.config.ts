@@ -15,31 +15,12 @@ const config = {
     colors: {
       transparent: "transparent",
       white: "#FFFFFF",
-      black: "#000000",
-      primary: {
-        50: "#EFF4FF",
-        500: "#2970FF",
-        600: "#155EEF",
-      },
-      gray: {
-        50: "#F7F7F7",
-        100: "#F5F5F5",
-        200: "#E5E5E5",
-        300: "#D6D6D6",
-        500: "#737373",
-        600: "#525252",
-        700: "#424242",
-        900: "#141414",
-      },
-      error: {
-        50: "#FEF3F2",
-        500: "#F04438",
-        600: "#D92D20",
-      },
-      success: {
-        50: "#ECFDF3",
-        600: "#079455",
-      },
+      primary: "#0A0A0A",
+      secondary: "#171717",
+      tertiary: "#262626",
+      "dark-gray": "#A3A3A3",
+      gray: "#E5E5E5",
+      error: "#DC2626",
     },
     extend: {
       borderRadius: {
