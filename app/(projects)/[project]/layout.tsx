@@ -22,7 +22,7 @@ export default async function Layout({ params, children }: { params: { project: 
 
   return (
     <div className="flex flex-col w-full h-full overflow-hidden no-scrollbar">
-      <StatusBar admin={admin.data!} />
+      <StatusBar project={params.project} admin={admin.data!} projects={projects.data} />
 
       <div className="flex flex-row w-full h-full">
         <Links admin={admin.data!} projects={projects.data} current={params.project} />
