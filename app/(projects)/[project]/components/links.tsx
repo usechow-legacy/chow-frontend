@@ -80,12 +80,12 @@ export default function Links({ current }: { current: string }) {
         <div>
           <div>
             <Tooltip>
-              <Link href={`/${current}/media`} passHref legacyBehavior>
+              <Link href={`/${current}/settings`} passHref legacyBehavior>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`size-8 ${pathname === `/${current}/settings` && "text-white bg-tertiary"}`}
+                    className={`text-dark-gray hover:text-white size-8 ${pathname === `/${current}/settings` && "text-white bg-tertiary"}`}
                   >
                     <GearIcon className="size-4" />
                   </Button>
