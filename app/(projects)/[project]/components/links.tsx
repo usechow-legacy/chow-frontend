@@ -1,35 +1,19 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Project } from "@/lib/entities/project.entity";
-import { FileTextIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
-import Image from "next/image";
+import { FileTextIcon, GearIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import SettingsDropdown from "./settings-dropdown";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { Admin } from "@/lib/entities/admin.entity";
 
-export default function Links({
-  admin,
-  projects,
-  current,
-}: {
-  admin: Admin;
-  projects: Array<Project>;
-  current: string;
-}) {
+export default function Links({ current }: { current: string }) {
   const pathname = usePathname();
 
   return (
-    <div className="flex flex-col justify-between h-full px-4 py-4 border-r border-200">
+    <div className="flex flex-col justify-between h-full px-4 py-4 border-r border-r-tertiary">
       <TooltipProvider delayDuration={100}>
         <div className="flex flex-col items-center justify-center">
-          <Link href="/" passHref legacyBehavior>
-            <Image src="/logo.jpg" alt="Project Cover" width={32} height={32} className="cursor-pointer" />
-          </Link>
-
-          <div className="flex flex-col py-8 space-y-6">
+          <div className="flex flex-col space-y-6 text-dark-gray">
             <div>
               <Tooltip>
                 <Link href={`/${current}/models`} passHref legacyBehavior>
@@ -37,7 +21,7 @@ export default function Links({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`size-8 ${pathname.includes(`/${current}/models`) && "bg-gray-50"}`}
+                      className={`size-8 ${pathname.includes(`/${current}/models`) && "text-white bg-tertiary"}`}
                     >
                       <StackIcon className="size-4" />
                     </Button>
@@ -58,7 +42,7 @@ export default function Links({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`size-8 ${pathname === `/${current}/pages` && "bg-gray-50"}`}
+                      className={`size-8 ${pathname === `/${current}/pages` && "text-white bg-tertiary"}`}
                       disabled
                     >
                       <FileTextIcon className="size-4" />
@@ -79,7 +63,7 @@ export default function Links({
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`size-8 ${pathname === `/${current}/media` && "bg-gray-50"}`}
+                      className={`size-8 ${pathname === `/${current}/media` && "text-white bg-tertiary"}`}
                     >
                       <ImageIcon className="size-4" />
                     </Button>
@@ -94,7 +78,24 @@ export default function Links({
         </div>
 
         <div>
-          <SettingsDropdown admin={admin} pathname={pathname} projects={projects} current={current} />
+          <div>
+            <Tooltip>
+              <Link href={`/${current}/media`} passHref legacyBehavior>
+                <TooltipTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className={`size-8 ${pathname === `/${current}/settings` && "text-white bg-tertiary"}`}
+                  >
+                    <GearIcon className="size-4" />
+                  </Button>
+                </TooltipTrigger>
+              </Link>
+              <TooltipContent side="right" align="center">
+                Project settings
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
       </TooltipProvider>
     </div>
