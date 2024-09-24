@@ -48,7 +48,7 @@ export default function SectionName({ section }: { section: Section }) {
           await handleSubmit();
         }}
       >
-        <div className="-mx-4 flex flex-row h-8 px-1.5 space-x-3">
+        <div className="-mx-4 flex flex-row items-center h-8 px-1.5 space-x-3">
           <ChevronDown className="size-4" />
 
           {editing ? (

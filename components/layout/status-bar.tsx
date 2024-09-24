@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Admin } from "@/lib/entities/admin.entity";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CaretSortIcon } from "@radix-ui/react-icons";
 import { Project } from "@/lib/entities/project.entity";
 
 type Props = {

@@ -49,7 +49,7 @@ export default async function Sidebar({ project }: { project: string }) {
   });
 
   return (
-    <div className="flex flex-col px-4 pt-4 space-y-6 border-r border-r-tertiary">
+    <div className="flex flex-col px-4 pt-4 space-y-4 border-r border-r-tertiary">
       <div className="flex flex-col space-y-2">
         <div className="flex flex-row items-center justify-between h-8 space-x-2">
           <h2 className="font-medium">Models</h2>
@@ -62,7 +62,7 @@ export default async function Sidebar({ project }: { project: string }) {
         <SearchModels models={models.data} />
       </div>
 
-      <div className="flex flex-col space-y-4">
+      <div className="flex flex-col">
         {formattedSections.length > 0 ? (
           formattedSections.map((section) => (
             <div key={section.id} className="flex flex-col text-dark-gray group">
