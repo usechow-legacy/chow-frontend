@@ -1,6 +1,7 @@
 import { getProjects } from "@/actions/projects.actions";
 import Links from "./components/links";
 import { getCurrentAdmin } from "@/actions/admins.actions";
+import StatusBar from "@/components/layout/status-bar";
 
 export default async function Layout({ params, children }: { params: { project: string }; children: React.ReactNode }) {
   const admin = await getCurrentAdmin();
@@ -20,9 +21,13 @@ export default async function Layout({ params, children }: { params: { project: 
   }
 
   return (
-    <div className="flex flex-row w-full h-full overflow-hidden no-scrollbar">
-      <Links admin={admin.data!} projects={projects.data} current={params.project} />
-      {children}
+    <div className="flex flex-col w-full h-full overflow-hidden no-scrollbar">
+      <StatusBar admin={admin.data!} />
+
+      <div className="flex flex-row w-full h-full">
+        <Links admin={admin.data!} projects={projects.data} current={params.project} />
+        {children}
+      </div>
     </div>
   );
 }
