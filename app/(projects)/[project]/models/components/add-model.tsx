@@ -24,7 +24,9 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import SectionSelect from "../[model]/components/section-select";
+// TODO: reimpostare il componente per la creazione delle sections
+// import SectionSelect from "../[model]/components/section-select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const formSchema = z.object({
   logicalName: z
@@ -108,30 +110,28 @@ export default function AddModel({ children, sections }: { children: React.React
       <DialogContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
-            <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
-              <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
+            <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-tertiary">
+              <div className="flex items-center justify-center border border-tertiary rounded-md shadow-sm size-10">
                 <StackIcon className="size-5" />
               </div>
 
-              <div>
+              <div className="flex flex-col space-y-2">
                 <DialogTitle>Add new model</DialogTitle>
                 <DialogDescription>Create a new model and start adding new data</DialogDescription>
               </div>
             </DialogHeader>
 
-            <div className="p-4 space-y-4">
+            <div className="px-4 pb-4 space-y-4">
               <FormField
                 control={form.control}
                 name="logicalName"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Name" className="w-full" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage className="col-start-2" />
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Name" className="w-full" {...field} />
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -140,22 +140,20 @@ export default function AddModel({ children, sections }: { children: React.React
                 control={form.control}
                 name="physicalName"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Identifier</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Identifier"
-                          className="w-full"
-                          {...field}
-                          onChange={(event) => field.onChange(getValueSlug(event.target.value))}
-                        />
-                      </FormControl>
-                    </div>
-                    <FormDescription className="col-start-2 pt-1 text-xs text-gray-600">
+                  <FormItem>
+                    <FormLabel>Identifier</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Identifier"
+                        className="w-full"
+                        {...field}
+                        onChange={(event) => field.onChange(getValueSlug(event.target.value))}
+                      />
+                    </FormControl>
+                    <FormDescription className="pt-1 text-xs text-dark-gray">
                       Must be unique and cannot be changed
                     </FormDescription>
-                    <FormMessage className="col-start-2" />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -164,17 +162,23 @@ export default function AddModel({ children, sections }: { children: React.React
                 control={form.control}
                 name="section"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Section</FormLabel>
+                  <FormItem>
+                    <FormLabel>Section</FormLabel>
+                    <Select onValueChange={field.onChange}>
                       <FormControl>
-                        <SectionSelect
-                          sections={sections}
-                          setSelectionValue={(value) => form.setValue("section", value)}
-                        />
+                        <SelectTrigger>
+                          <SelectValue placeholder="No section" />
+                        </SelectTrigger>
                       </FormControl>
-                    </div>
-                    <FormMessage className="col-start-2" />
+                      <SelectContent>
+                        {sections.map((section) => (
+                          <SelectItem key={section.id} value={section.id.toString()}>
+                            {section.logicalName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -183,14 +187,12 @@ export default function AddModel({ children, sections }: { children: React.React
                 control={form.control}
                 name="description"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Description" className="w-full resize-none" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage className="col-start-2" />
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Description" className="w-full resize-none" {...field} />
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -198,14 +200,12 @@ export default function AddModel({ children, sections }: { children: React.React
               <FormMessage>{form.formState.errors.root?.message}</FormMessage>
             </div>
 
-            <DialogFooter className="p-4 border-t border-t-gray-200">
+            <DialogFooter className="p- border-t border-t-tertiary">
               <DialogClose asChild>
-                <Button size="sm" variant="ghost">
-                  Cancel
-                </Button>
+                <Button variant="ghost">Cancel</Button>
               </DialogClose>
 
-              <Button type="submit" size="sm" className="space-x-1" disabled={pending}>
+              <Button type="submit" className="space-x-1" disabled={pending}>
                 {pending ? <Spinner /> : <CheckIcon />}
                 <span>Add Model</span>
               </Button>

@@ -12,7 +12,6 @@ type Props = {
 };
 
 export default function StatusBar({ project, admin, projects = [] }: Props) {
-  console.log(project);
   return (
     <div className="flex flex-row items-center justify-between h-16 px-4 border-b border-b-tertiary">
       <div className="flex flex-row items-center space-x-4">
