@@ -65,19 +65,21 @@ export default async function Sidebar({ project }: { project: string }) {
       <div className="flex flex-col space-y-4">
         {formattedSections.length > 0 ? (
           formattedSections.map((section) => (
-            <div key={section.id} className="flex flex-col space-y-2 text-dark-gray group">
+            <div key={section.id} className="flex flex-col text-dark-gray group">
               <div className="flex flex-row items-center justify-between">
                 <SectionName section={section} />
                 {section.id !== 0 && <DeleteSectionAlert id={section.id} />}
               </div>
 
-              {section && section.models ? (
-                section.models.map((model) => <ModelItem key={model.physicalName} item={model} />)
-              ) : (
-                <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-gray-500 rounded">
-                  Empty Section
-                </p>
-              )}
+              <div className="-mx-4">
+                {section && section.models ? (
+                  section.models.map((model) => <ModelItem key={model.physicalName} item={model} />)
+                ) : (
+                  <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-dark-gray rounded">
+                    Empty Section
+                  </p>
+                )}
+              </div>
             </div>
           ))
         ) : (

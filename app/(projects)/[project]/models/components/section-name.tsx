@@ -32,7 +32,7 @@ export default function SectionName({ section }: { section: Section }) {
 
   if (section.id === 0) {
     return (
-      <div className="flex flex-row space-x-3 items-center p-0 m-0 -mx-4 px-1.5 text-sm font-medium select-none text-nowrap">
+      <div className="flex flex-row h-8 space-x-3 items-center p-0 m-0 -mx-4 px-1.5 text-sm font-medium select-none text-nowrap">
         <ChevronDown className="size-4" />
         <span>{value}</span>
       </div>
@@ -48,7 +48,7 @@ export default function SectionName({ section }: { section: Section }) {
           await handleSubmit();
         }}
       >
-        <div className="-mx-4 flex flex-row px-1.5 space-x-3">
+        <div className="-mx-4 flex flex-row h-8 px-1.5 space-x-3">
           <ChevronDown className="size-4" />
 
           {editing ? (

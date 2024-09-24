@@ -12,7 +12,7 @@ export default function ModelItem({ item }: { item: Model }) {
     <Link href={`/${params.project}/models/${item.physicalName}/content`}>
       <div
         className={twMerge(
-          "flex flex-row items-center space-x-3 text-sm px-[18px] py-2 rounded-lg transition-colors cursor-pointer w-full",
+          "flex flex-row items-center space-x-3 text-sm px-[32px] py-2 transition-colors cursor-pointer w-full",
           params.model === item.physicalName.toString()
             ? "bg-secondary text-white"
             : "hover:bg-secondary hover:text-white",
