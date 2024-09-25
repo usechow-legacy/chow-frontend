@@ -11,14 +11,15 @@ export const getColumns: (fields: Array<Field>) => Array<ColumnDef<unknown>> = (
   const columns: Array<ColumnDef<unknown>> = fields
     .filter((field) => field.type !== FieldType.HIDDEN_TEXT && field.type !== FieldType.RICH_TEXT)
     .map((field) => ({
+      size: 200,
       accessorKey: field.physicalName,
       header: field.logicalName,
       cell: ({ row }: { row: Row<unknown> }) => getCellValue(row, field),
     }));
 
   columns.unshift({
+    size: 40,
     accessorKey: "checkbox",
-
     header: ({ table }) => (
       <Checkbox
         checked={table.getIsAllPageRowsSelected() || (table.getIsSomePageRowsSelected() && "indeterminate")}
