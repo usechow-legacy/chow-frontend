@@ -35,7 +35,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     <tr
       ref={ref}
       className={cn(
-        "border-b border-b-tertiary transition-colors hover:bg-secondary data-[state=selected]:bg-secondary/90",
+        "border-b border-b-tertiary transition-colors hover:bg-secondary data-[state=selected]:bg-secondary/90 [&_th:last-child]:border-0 [&_td:last-child]:border-0",
         className,
       )}
       {...props}

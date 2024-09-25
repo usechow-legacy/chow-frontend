@@ -11,7 +11,7 @@ export const getColumns: (fields: Array<Field>) => Array<ColumnDef<unknown>> = (
   const columns: Array<ColumnDef<unknown>> = fields
     .filter((field) => field.type !== FieldType.HIDDEN_TEXT && field.type !== FieldType.RICH_TEXT)
     .map((field) => ({
-      size: 200,
+      size: 256,
       accessorKey: field.physicalName,
       header: field.logicalName,
       cell: ({ row }: { row: Row<unknown> }) => getCellValue(row, field),
@@ -60,7 +60,7 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
     }
 
     case FieldType.HIDDEN_TEXT:
-      return "Testo nascosto";
+      return "Hidden Text";
 
     case FieldType.NUMBER: {
       return <p>{value as number}</p>;
@@ -89,13 +89,9 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
     }
 
     case FieldType.BOOLEAN: {
-      return (value as boolean) ? (
-        <div className="flex flex-row items-center bg-primary-50 text-primary-600 w-min text-nowrap py-0.5 px-2 rounded">
-          <p className="text-xs font-medium">True</p>
-        </div>
-      ) : (
-        <div className="flex flex-row items-center bg-error-50 text-error-600 w-min text-nowrap py-0.5 px-2 rounded">
-          <p className="text-xs font-medium">False</p>
+      return (
+        <div className="flex flex-row items-center bg-secondary border border-tertiary w-min text-xs text-nowrap py-0.5 px-2 rounded">
+          <p className="text-xs font-medium">{value ? "True" : "False"}</p>
         </div>
       );
     }
