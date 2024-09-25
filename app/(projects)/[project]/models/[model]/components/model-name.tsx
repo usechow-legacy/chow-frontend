@@ -32,7 +32,7 @@ export default function ModelName({ name, identifier }: { name: string; identifi
     <TooltipProvider delayDuration={100}>
       <form
         onDoubleClick={() => setEditing(true)}
-        className="cursor-pointer"
+        className="cursor-pointer text-white"
         onSubmit={async (event) => {
           event.preventDefault();
           await handleSubmit();
