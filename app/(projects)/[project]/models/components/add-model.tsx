@@ -200,7 +200,7 @@ export default function AddModel({ children, sections }: { children: React.React
               <FormMessage>{form.formState.errors.root?.message}</FormMessage>
             </div>
 
-            <DialogFooter className="p- border-t border-t-tertiary">
+            <DialogFooter className="py-2 px-4 border-t border-t-tertiary">
               <DialogClose asChild>
                 <Button variant="ghost">Cancel</Button>
               </DialogClose>
