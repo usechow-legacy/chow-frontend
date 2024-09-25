@@ -30,6 +30,7 @@ export const getColumns: (fields: Array<Field>) => Array<ColumnDef<unknown>> = (
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
+        onClick={(event) => event.stopPropagation()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
         aria-label="Select row"
       />
