@@ -14,10 +14,14 @@ export default function StatusBar({ project, admin, projects = [] }: Props) {
   return (
     <div className="flex flex-row items-center justify-between h-16 px-4 border-b border-b-tertiary">
       <div className="flex flex-row items-center space-x-4">
-        <Image src={"/logo.png"} alt="Chow logo" width={24} height={24} />
+        <div className="size-8">
+          <div className="size-8 flex items-center justify-center">
+            <Image src={"/logo.png"} alt="Chow logo" width={24} height={24} />
+          </div>
+        </div>
 
         <Select defaultValue={project}>
-          <SelectTrigger className="bg-transparent border-none space-x-2">
+          <SelectTrigger className="bg-transparent border-none space-x-4">
             <SelectValue placeholder="Project" />
           </SelectTrigger>
           <SelectContent>
