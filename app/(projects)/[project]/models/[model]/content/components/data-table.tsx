@@ -44,7 +44,7 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
   return (
     <div>
       <Table>
-        <TableHeader className="bg-gray-50">
+        <TableHeader className="bg-primary">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
@@ -57,7 +57,7 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody className="text-sm text-gray-700">
+        <TableBody className="text-sm text-gray">
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
               <ContentSheet key={row.id} model={model} content={row.original}>

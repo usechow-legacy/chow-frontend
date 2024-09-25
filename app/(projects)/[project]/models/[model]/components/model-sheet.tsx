@@ -38,14 +38,14 @@ export default async function ModelSheet({ project, model }: { project: string; 
   return (
     <Sheet>
       <SheetTrigger asChild>
-        <Button size="sm" variant="outline" className="flex flex-row space-x-1.5">
+        <Button variant="outline" className="flex flex-row space-x-1.5">
           <Pencil1Icon className="size-3.5" /> <span>Update Model</span>
         </Button>
       </SheetTrigger>
 
       <EditorContextProvider value={{ dialogs: { selectFieldType: false, field: false }, models: models.data }}>
         <SheetContent className="flex flex-col h-full">
-          <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-gray-200">
+          <SheetHeader className="flex flex-row items-center justify-between w-full px-4 py-2 border-b border-b-tertiary">
             <DeleteModelAlert />
 
             <SheetClose className="m-0 mt-0">
