@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: { project: string } }) 
 
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between p-4 border-b border-b-gray-200">
+      <div className="flex flex-row items-center justify-between p-4 border-b border-b-tertiary">
         <div className="flex flex-row items-baseline space-x-1.5">
           <h2 className="font-medium cursor-pointer select-none">Project Settings</h2>
         </div>
@@ -33,25 +33,25 @@ export default async function Page({ params }: { params: { project: string } }) 
 
       {/* INFO */}
       <div className="w-full">
-        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200 items-center">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-tertiary items-center">
           <div className="">
             <h2 className="font-medium">Project Name</h2>
-            <p className="text-sm text-gray-700">Update the project display name.</p>
+            <p className="text-sm text-dark-gray">Update the project display name.</p>
           </div>
 
           <div className="flex flex-col w-min">
             <ProjectName name={project.data.logicalName} />
-            <p className="text-sm text-gray-700">#{project.data.physicalName}</p>
+            <p className="text-sm text-dark-gray">#{project.data.physicalName}</p>
           </div>
         </div>
       </div>
 
       {/* LOGO */}
       <div className="w-full">
-        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-tertiary">
           <div className="">
             <h2 className="font-medium">Project Logo</h2>
-            <p className="text-sm text-gray-700">Update or remove your projects logo.</p>
+            <p className="text-sm text-dark-gray">Update or remove your projects logo.</p>
           </div>
 
           <div className="flex flex-col space-y-2 w-min">
@@ -65,7 +65,7 @@ export default async function Page({ params }: { params: { project: string } }) 
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <p className="font-semibold text-gray-500 capitalize">{project.data.physicalName}</p>
+                  <p className="font-semibold text-dak-gray capitalize">{project.data.physicalName}</p>
                 </div>
               )}
             </div>
@@ -75,7 +75,7 @@ export default async function Page({ params }: { params: { project: string } }) 
                 Remove
               </Button>
 
-              <Button variant="ghost" size="sm" className="text-primary-600 hover:text-primary-600 hover:bg-primary-50">
+              <Button size="sm" className="text-primary-600 hover:text-primary-600 hover:bg-primary-50">
                 Update
               </Button>
             </div>
@@ -85,10 +85,10 @@ export default async function Page({ params }: { params: { project: string } }) 
 
       {/* API KEYS */}
       <div className="w-full">
-        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-gray-200">
+        <div className="grid grid-cols-[512px_1fr] px-4 py-8 border-b border-b-tertiary">
           <div>
             <h2 className="font-medium">API Keys</h2>
-            <p className="text-sm text-gray-700">Manage your project&apos;s API Keys.</p>
+            <p className="text-sm text-dark-gray">Manage your project&apos;s API Keys.</p>
           </div>
 
           <div className="flex flex-col items-end space-y-2">
@@ -97,12 +97,7 @@ export default async function Page({ params }: { params: { project: string } }) 
             </div>
 
             <AddApiKey>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="space-x-1 text-primary-600 hover:text-primary-600 hover:bg-primary-50"
-              >
-                <PlusIcon />
+              <Button variant="ghost" size="sm">
                 <span>Add new key</span>
               </Button>
             </AddApiKey>

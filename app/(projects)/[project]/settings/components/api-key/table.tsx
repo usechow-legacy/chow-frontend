@@ -20,7 +20,7 @@ export function DataTable<TData, TValue>({ data }: { data: Array<ApiKey> }) {
   });
 
   return (
-    <div className="border rounded-md">
+    <div className="border border-tertiary rounded-md">
       <Table>
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -40,7 +40,9 @@ export function DataTable<TData, TValue>({ data }: { data: Array<ApiKey> }) {
             table.getRowModel().rows.map((row) => (
               <TableRow key={row.id} data-state={row.getIsSelected() && "selected"}>
                 {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</TableCell>
+                  <TableCell key={cell.id} className={cell.column.id === "key" ? "w-full" : ""}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
                 ))}
               </TableRow>
             ))

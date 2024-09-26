@@ -14,7 +14,6 @@ import {
 import EditorContextProvider from "@/contexts/editor.context";
 import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
-import DeleteModelAlert from "./delete-model-alert";
 import FieldItem from "./field-item";
 import ModelDescription from "./model-description";
 import ModelName from "./model-name";
