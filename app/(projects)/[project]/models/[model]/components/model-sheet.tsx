@@ -105,13 +105,13 @@ export default async function ModelSheet({ project, model }: { project: string; 
                 current.data.fields.map((field) => <FieldItem key={field.id} field={field} />)
               ) : (
                 <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
-                  <div className="p-3 border border-gray-200 rounded-lg">
-                    <StackIcon className="text-gray-600 size-4" />
+                  <div className="p-3 border border-tertiary rounded-lg">
+                    <StackIcon className="text-dark-gray size-4" />
                   </div>
 
                   <div className="flex flex-col items-center justify-center">
                     <h2 className="font-medium">No fields found</h2>
-                    <p className="text-sm text-center text-gray-700">
+                    <p className="text-sm text-center text-dark-gray">
                       Create a new one clicking <br /> on the new field button.
                     </p>
                   </div>

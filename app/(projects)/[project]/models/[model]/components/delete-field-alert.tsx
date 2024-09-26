@@ -39,15 +39,8 @@ export default function DeleteFieldAlert({ field }: { field: string }) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="destructive"
-          type="button"
-          className="flex flex-row space-x-1 bg-transparent text-error-600 hover:bg-error-50"
-          disabled={isExecuting}
-        >
-          {isExecuting ? <Spinner /> : <TrashIcon />}
-          <span>Delete Field</span>
+        <Button variant="destructive" type="button" disabled={isExecuting}>
+          {isExecuting ? <Spinner /> : <span>Delete</span>}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -61,7 +54,6 @@ export default function DeleteFieldAlert({ field }: { field: string }) {
           <AlertDialogCancel>Back</AlertDialogCancel>
 
           <AlertDialogAction
-            className="flex flex-row space-x-1"
             type="button"
             disabled={isExecuting}
             onClick={(event) => {
@@ -69,8 +61,7 @@ export default function DeleteFieldAlert({ field }: { field: string }) {
               execute({ field });
             }}
           >
-            {isExecuting ? <Spinner /> : <CheckIcon />}
-            <span>Delete</span>
+            {isExecuting ? <Spinner /> : <span>Delete</span>}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
