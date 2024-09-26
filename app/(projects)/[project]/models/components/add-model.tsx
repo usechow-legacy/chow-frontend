@@ -109,7 +109,7 @@ export default function AddModel({ children, sections }: { children: React.React
 
       <DialogContent>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
+          <form onSubmit={form.handleSubmit(onSubmit)}>
             <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-tertiary">
               <div className="flex items-center justify-center border border-tertiary rounded-md shadow-sm size-10">
                 <StackIcon className="size-5" />
@@ -121,7 +121,7 @@ export default function AddModel({ children, sections }: { children: React.React
               </div>
             </DialogHeader>
 
-            <div className="px-4 pb-4 space-y-4">
+            <div className="p-4 space-y-4">
               <FormField
                 control={form.control}
                 name="logicalName"

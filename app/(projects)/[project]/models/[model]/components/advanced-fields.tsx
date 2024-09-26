@@ -17,6 +17,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import * as v from "valibot";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export default function AdvancedFields({
   isUpdate = false,
@@ -44,14 +45,12 @@ export default function AdvancedFields({
           control={form.control}
           name="placeholder"
           render={({ field }) => (
-            <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-              <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                <FormLabel className="text-sm font-medium text-gray-500">Placeholder</FormLabel>
-                <FormControl>
-                  <Input placeholder="Field placeholder" className="w-full" {...field} />
-                </FormControl>
-              </div>
-              <FormMessage className="col-start-2" />
+            <FormItem>
+              <FormLabel>Placeholder</FormLabel>
+              <FormControl>
+                <Input placeholder="Field placeholder" className="w-full" {...field} />
+              </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -66,14 +65,12 @@ export default function AdvancedFields({
             control={form.control}
             name="placeholder"
             render={({ field }) => (
-              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-sm font-medium text-gray-500">Placeholder</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Field placeholder" className="w-full" {...field} />
-                  </FormControl>
-                </div>
-                <FormMessage className="col-start-2" />
+              <FormItem>
+                <FormLabel>Placeholder</FormLabel>
+                <FormControl>
+                  <Input placeholder="Field placeholder" className="w-full" {...field} />
+                </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -82,16 +79,12 @@ export default function AdvancedFields({
             control={form.control}
             name="isDecimal"
             render={({ field }) => (
-              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                <div className="flex flex-row items-center justify-between w-full col-span-2 space-y-0">
-                  <FormLabel className="text-sm font-medium text-gray-500">
-                    This field can have decimal numbers
-                  </FormLabel>
-                  <FormControl>
-                    <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
-                  </FormControl>
-                </div>
-                <FormMessage className="col-start-2" />
+              <FormItem className="w-full flex flex-row items-center justify-between py-4">
+                <FormLabel className="text-sm">This field can have decimal numbers</FormLabel>
+                <FormControl>
+                  <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
+                </FormControl>
+                <FormMessage />
               </FormItem>
             )}
           />
@@ -105,14 +98,12 @@ export default function AdvancedFields({
           control={form.control}
           name="isMultiple"
           render={({ field }) => (
-            <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-              <div className="flex flex-row items-center justify-between w-full col-span-2 space-y-0">
-                <FormLabel className="text-sm font-medium text-gray-500">This field can have multiple files</FormLabel>
-                <FormControl>
-                  <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
-                </FormControl>
-              </div>
-              <FormMessage className="col-start-2" />
+            <FormItem className="w-full flex flex-row items-center justify-between py-4">
+              <FormLabel className="text-sm">This field can have multiple files</FormLabel>
+              <FormControl>
+                <Switch disabled={isUpdate} checked={field.value} onCheckedChange={field.onChange} />
+              </FormControl>
+              <FormMessage />
             </FormItem>
           )}
         />
@@ -121,14 +112,14 @@ export default function AdvancedFields({
 
     case FieldType.RELATION: {
       return (
-        <>
-          <FormField
-            control={form.control}
-            name="destinationModel"
-            render={({ field }) => (
-              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-sm font-medium text-gray-500">Model</FormLabel>
+        <div className="space-y-4">
+          <div className="flex flex-row w-full space-x-2">
+            <FormField
+              control={form.control}
+              name="destinationModel"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Model</FormLabel>
                   <Select
                     disabled={isUpdate}
                     onValueChange={async (value) => {
@@ -154,23 +145,20 @@ export default function AdvancedFields({
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
 
-                <FormMessage className="col-start-2" />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="displayField"
-            render={({ field }) => (
-              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-sm font-medium text-gray-500">Display Field</FormLabel>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="displayField"
+              render={({ field }) => (
+                <FormItem className="w-full">
+                  <FormLabel>Display Field</FormLabel>
                   <Select disabled={isUpdate || !model} onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
-                      <SelectTrigger>
+                      <SelectTrigger className="flex flex-row items-center">
                         <SelectValue placeholder={!!model ? "Select a display field" : "Select a model first"} />
                         {pendingModelFetch && <Spinner variant="secondary" />}
                       </SelectTrigger>
@@ -183,99 +171,37 @@ export default function AdvancedFields({
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
 
-                <FormMessage className="col-start-2" />
-              </FormItem>
-            )}
-          />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
           <FormField
             control={form.control}
             name="relationType"
             render={({ field }) => (
-              <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                  <FormLabel className="text-sm font-medium text-gray-500">Type</FormLabel>
-                  <FormControl>
-                    <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex flex-row">
-                      <FormItem className="relative flex items-center w-full space-y-0">
-                        <FormControl className="w-full">
-                          <RadioGroupItem
-                            disabled={isUpdate}
-                            value={RelationType.ONE_TO_ONE}
-                            className={cn(
-                              "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                              field.value === RelationType.ONE_TO_ONE &&
-                                "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                            )}
-                          />
-                        </FormControl>
-                        <FormLabel
-                          className={cn(
-                            "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                            field.value === RelationType.ONE_TO_ONE &&
-                              "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                          )}
-                        >
-                          One to One
-                        </FormLabel>
-                      </FormItem>
-
-                      <FormItem className="relative flex items-center w-full space-y-0">
-                        <FormControl className="w-full">
-                          <RadioGroupItem
-                            disabled={isUpdate}
-                            value={RelationType.ONE_TO_MANY}
-                            className={cn(
-                              "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                              field.value === RelationType.ONE_TO_MANY &&
-                                "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                            )}
-                          />
-                        </FormControl>
-                        <FormLabel
-                          className={cn(
-                            "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                            field.value === RelationType.ONE_TO_MANY &&
-                              "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                          )}
-                        >
-                          One to Many
-                        </FormLabel>
-                      </FormItem>
-
-                      <FormItem className="relative flex items-center w-full space-y-0">
-                        <FormControl className="w-full">
-                          <RadioGroupItem
-                            disabled={isUpdate}
-                            value={RelationType.MANY_TO_MANY}
-                            className={cn(
-                              "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                              field.value === RelationType.MANY_TO_MANY &&
-                                "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                            )}
-                          />
-                        </FormControl>
-                        <FormLabel
-                          className={cn(
-                            "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                            field.value === RelationType.MANY_TO_MANY &&
-                              "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                          )}
-                        >
-                          Many to Many
-                        </FormLabel>
-                      </FormItem>
-                    </RadioGroup>
-                  </FormControl>
-                </div>
-
+              <FormItem>
+                <FormLabel>Relation Type</FormLabel>
+                <FormControl>
+                  <ToggleGroup type="single" variant="outline" onValueChange={(value) => field.onChange(value)}>
+                    <ToggleGroupItem value={RelationType.ONE_TO_ONE} className="w-full">
+                      One to One
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value={RelationType.ONE_TO_MANY} className="w-full">
+                      Many to One
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value={RelationType.MANY_TO_MANY} className="w-full">
+                      Many to Many
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                </FormControl>
                 <FormMessage />
               </FormItem>
             )}
           />
-        </>
+        </div>
       );
     }
   }
