@@ -70,7 +70,7 @@ export default function UpdateMediaForm({
     <Form {...form}>
       <form onSubmit={handleSubmitWithAction}>
         <div className="px-4 py-4 space-y-4">
-          <div className="relative flex items-center justify-center w-full h-full border border-gray-200 rounded-lg aspect-video bg-gray-50">
+          <div className="relative flex items-center justify-center w-full h-full border border-tertiary rounded-lg aspect-video bg-secondary">
             <Image src={media.url} alt="Project Logo" className="object-contain w-full h-full p-4" fill />
           </div>
 
@@ -81,7 +81,7 @@ export default function UpdateMediaForm({
               render={({ field }) => (
                 <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                   <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                    <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input placeholder="File name" {...field} />
                     </FormControl>
@@ -97,7 +97,7 @@ export default function UpdateMediaForm({
               render={({ field }) => (
                 <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                   <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                    <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea placeholder="File description" className="resize-none" {...field} />
                     </FormControl>
@@ -110,22 +110,18 @@ export default function UpdateMediaForm({
           </div>
         </div>
 
-        <DialogFooter className="p-4 border-t border-t-gray-200">
+        <DialogFooter className="p-4 border-t border-t-tertiary">
           <Button
-            size="sm"
             variant="destructive"
             type="button"
-            className="flex flex-row space-x-1 bg-transparent text-error-600 hover:bg-error-50"
             disabled={deleteMediaAction.isExecuting}
             onClick={() => deleteMediaAction.execute()}
           >
-            {deleteMediaAction.isExecuting ? <Spinner /> : <TrashIcon />}
-            <span>Delete Media</span>
+            {deleteMediaAction.isExecuting ? <Spinner /> : <span>Delete Media</span>}
           </Button>
 
-          <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
-            {isExecuting ? <Spinner /> : <CheckIcon />}
-            <span>Upload Media</span>
+          <Button type="submit" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : <span>Update</span>}
           </Button>
         </DialogFooter>
       </form>
