@@ -99,11 +99,11 @@ export default function VerifyEmailForm({ email, code }: { email: string; code: 
             {verifyEmailAction.action.isExecuting ? <Spinner /> : "Verify Email"}
           </Button>
 
-          <span className="text-sm text-muted-foreground">
+          <span className="text-sm text-dark-gray">
             Need a new code?{" "}
             <p
               onClick={() => sendVerificationEmailAction.execute({ email: formEmail })}
-              className="inline underline transition-colors cursor-pointer hover:text-black"
+              className="inline underline transition-colors cursor-pointer hover:text-white"
             >
               Resend email
             </p>

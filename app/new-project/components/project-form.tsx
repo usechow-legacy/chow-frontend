@@ -97,14 +97,14 @@ export default function ProjectForm() {
               <section>
                 <div
                   {...getRootProps()}
-                  className="relative flex items-center justify-center transition-colors rounded-lg cursor-pointer bg-gray-50 size-20 hover:bg-gray-100"
+                  className="relative flex items-center justify-center transition-colors rounded-lg cursor-pointer bg-secondary size-20 hover:bg-tertiary"
                 >
                   <input {...getInputProps()} />
 
                   {logo.preview ? (
                     <Image src={logo.preview} alt="Project Logo" className="object-contain w-full h-full p-2" fill />
                   ) : (
-                    <span className="font-semibold text-gray-500 capitalize">{name.charAt(0) || "A"}</span>
+                    <span className="font-semibold text-dark-gray capitalize">{name.charAt(0) || "A"}</span>
                   )}
                 </div>
               </section>
@@ -112,13 +112,13 @@ export default function ProjectForm() {
           </Dropzone>
           {logo.preview ? (
             <p
-              className="text-xs text-gray-500 underline cursor-pointer hover:text-gray-900"
+              className="text-xs text-dark-gray underline cursor-pointer hover:text-white"
               onClick={() => setLogo({ file: undefined, preview: "" })}
             >
               Remove Logo
             </p>
           ) : (
-            <p className="text-xs text-gray-500">Upload your logo</p>
+            <p className="text-xs text-dark-gray">Upload your logo</p>
           )}
         </div>
 
@@ -156,14 +156,8 @@ export default function ProjectForm() {
           />
         </div>
 
-        <Button
-          type="submit"
-          className="flex flex-row items-center justify-center w-full space-x-1.5"
-          size="sm"
-          disabled={pending}
-        >
-          {pending ? <Spinner /> : <RocketIcon className="size-3" />}
-          <span>Create Project</span>
+        <Button type="submit" disabled={pending} className="w-full">
+          {pending ? <Spinner /> : <span>Create Project</span>}
         </Button>
       </form>
     </Form>

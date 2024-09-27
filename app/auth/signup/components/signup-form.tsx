@@ -134,9 +134,9 @@ export default function SignupForm({ email = undefined, code = undefined }: { em
             {isExecuting ? <Spinner /> : "Create Account"}
           </Button>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-dark-gray">
             Already have an account?{" "}
-            <Link href="/auth/login" className="underline transition-colors hover:text-black">
+            <Link href="/auth/login" className="underline transition-colors hover:text-white">
               Log In
             </Link>
           </p>

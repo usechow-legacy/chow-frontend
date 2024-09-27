@@ -79,7 +79,7 @@ export default function LoginForm() {
                   <FormLabel>Password</FormLabel>
                   <Link
                     href="/auth/forgot-password"
-                    className="text-xs underline transition-colors text-muted-foreground hover:text-black"
+                    className="text-xs underline transition-colors text-dark-gray hover:text-black"
                   >
                     Forgot Password?
                   </Link>
@@ -100,9 +100,9 @@ export default function LoginForm() {
             {isExecuting ? <Spinner /> : "Log In"}
           </Button>
 
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-dark-gray">
             Don&apos;t have an account?{" "}
-            <Link href="/auth/signup" className="underline transition-colors hover:text-black">
+            <Link href="/auth/signup" className="underline transition-colors hover:text-white">
               Sign Up
             </Link>
           </p>
