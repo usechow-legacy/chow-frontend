@@ -21,14 +21,8 @@ export default async function Page({ params }: { params: { project: string } }) 
 
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between p-4 border-b border-b-tertiary">
-        <div className="flex flex-row items-baseline space-x-1.5">
-          <h2 className="font-medium cursor-pointer select-none">Project Settings</h2>
-        </div>
-
-        <div className="flex flex-row space-x-2">
-          <Button size="sm">Upgrade</Button>
-        </div>
+      <div className="flex flex-row items-center p-4 border-b border-b-tertiary">
+        <h2 className="font-medium cursor-pointer select-none">Project Settings</h2>
       </div>
 
       {/* INFO */}
@@ -55,7 +49,7 @@ export default async function Page({ params }: { params: { project: string } }) 
           </div>
 
           <div className="flex flex-col space-y-2 w-min">
-            <div className="relative w-64 rounded-lg aspect-video bg-gray-50">
+            <div className="relative w-64 rounded-lg aspect-video bg-secondary">
               {project.data.logo ? (
                 <Image
                   src={project.data.logo.path}
