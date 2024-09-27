@@ -54,18 +54,23 @@ export default function SelectMedia({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="space-y-2 text-start">
-        <Label>
-          {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+      <DialogTrigger className="space-y-2 text-start flex flex-col space-y-1">
+        <Label className="text-xs text-dark-gray">
+          {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
         </Label>
-        <div className="flex flex-row items-center w-full px-4 text-sm text-gray-500 border border-gray-200 rounded-md h-[34px]">
-          <span>{selected.length === 0 ? "Select media" : `${selected.length} media selected`}</span>
-        </div>
+
+        <Button className="w-full" variant="outline">
+          <span className="w-full text-left text-dark-gray">
+            {selected.length === 0 ? "Select media" : `${selected.length} media selected`}
+          </span>
+        </Button>
       </DialogTrigger>
+
       <input type="hidden" value={selected.join(",")} />
+
       <DialogContent className="max-w-xl">
-        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
-          <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
+        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-tertiary">
+          <div className="flex items-center justify-center border border-tertiary rounded-md shadow-sm size-12">
             <ImageIcon className="size-5" />
           </div>
 
@@ -78,14 +83,12 @@ export default function SelectMedia({
         <ScrollArea className="px-4 py-4 overflow-hidden h-96">
           <div className="grid grid-cols-2 gap-4">
             {context.media.map((item) => (
-              <div key={item.id} onClick={() => handleSelection(item.id)}>
+              <div key={item.id} className="cursor-pointer" onClick={() => handleSelection(item.id)}>
                 <MediaCard
                   media={item}
                   className={
                     (cn("hover:border-gray-900"),
-                    !!selected.find((currentSelected) => currentSelected === item.id)
-                      ? "bg-primary-50 border-primary-500"
-                      : "")
+                    !!selected.find((currentSelected) => currentSelected === item.id) ? "bg-tertiary" : "bg-secondary")
                   }
                 />
               </div>
@@ -93,21 +96,16 @@ export default function SelectMedia({
           </div>
         </ScrollArea>
 
-        <DialogFooter className="p-4 border-t border-t-gray-200">
+        <DialogFooter className="p-4 border-t border-t-tertiary">
           <DialogClose asChild>
-            <Button size="sm" variant="ghost">
-              Cancel
-            </Button>
+            <Button variant="ghost">Cancel</Button>
           </DialogClose>
 
           <Button
-            size="sm"
-            className="space-x-1"
             onClick={() => {
               setOpen(false);
             }}
           >
-            <CheckIcon />
             <span>Save</span>
           </Button>
         </DialogFooter>

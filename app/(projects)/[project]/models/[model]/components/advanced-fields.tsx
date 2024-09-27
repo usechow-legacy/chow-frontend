@@ -3,21 +3,19 @@
 import { getModelByPhysicalName } from "@/actions/models.actions";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Spinner from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useEditorContext } from "@/contexts/editor.context";
 import { Model } from "@/lib/entities/model.entity";
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { RelationType } from "@/lib/enums/relation-type.enum";
-import { cn } from "@/lib/utils";
 import { createFieldSchema } from "@/schemas/field.schemas";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import * as v from "valibot";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export default function AdvancedFields({
   isUpdate = false,

@@ -29,25 +29,28 @@ export default function CreateContentForm() {
     {
       formProps: {
         mode: "onSubmit",
-        defaultValues: context.model!.fields?.reduce((acc, field) => {
-          if (
-            field.type === FieldType.TEXT ||
-            field.type === FieldType.EMAIL ||
-            field.type === FieldType.HIDDEN_TEXT ||
-            field.type === FieldType.DATE ||
-            field.type === FieldType.RICH_TEXT ||
-            field.type === FieldType.MEDIA ||
-            field.type === FieldType.RELATION
-          ) {
-            acc[field.physicalName as string] = "";
-          } else if (field.type === FieldType.NUMBER || field.type === FieldType.DECIMAL_NUMBER) {
-            acc[field.physicalName as string] = 0;
-          } else if (field.type === FieldType.BOOLEAN) {
-            acc[field.physicalName as string] = BooleanType.FALSE;
-          }
+        defaultValues: context.model!.fields?.reduce(
+          (acc, field) => {
+            if (
+              field.type === FieldType.TEXT ||
+              field.type === FieldType.EMAIL ||
+              field.type === FieldType.HIDDEN_TEXT ||
+              field.type === FieldType.DATE ||
+              field.type === FieldType.RICH_TEXT ||
+              field.type === FieldType.MEDIA ||
+              field.type === FieldType.RELATION
+            ) {
+              acc[field.physicalName as string] = "" as string;
+            } else if (field.type === FieldType.NUMBER || field.type === FieldType.DECIMAL_NUMBER) {
+              acc[field.physicalName as string] = 0;
+            } else if (field.type === FieldType.BOOLEAN) {
+              acc[field.physicalName as string] = BooleanType.FALSE;
+            }
 
-          return acc;
-        }, {} as Record<string, string | number>),
+            return acc;
+          },
+          {} as Record<string, string | number>,
+        ),
       },
       actionProps: {
         onSuccess: () => {
@@ -62,7 +65,7 @@ export default function CreateContentForm() {
           });
         },
       },
-    }
+    },
   );
 
   return (
@@ -78,27 +81,24 @@ export default function CreateContentForm() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
-                <div className="p-3 border border-gray-200 rounded-lg">
-                  <StackIcon className="text-gray-600 size-4" />
+                <div className="p-3 border border-tertiary rounded-lg">
+                  <StackIcon className="text-dark-gray size-4" />
                 </div>
 
                 <div className="flex flex-col items-center justify-center">
                   <h2 className="font-medium">No fields found</h2>
-                  <p className="text-sm text-center text-gray-700">Create a new one from the model editor.</p>
+                  <p className="text-sm text-center text-dark-gray">Create a new one from the model editor.</p>
                 </div>
               </div>
             )}
           </div>
         </ScrollArea>
 
-        <SheetFooter className="px-4 py-4 border-t border-t-gray-200 h-min">
-          <Button size="sm" variant="ghost">
-            Cancel
-          </Button>
+        <SheetFooter className="p-4 border-t border-t-tertiary h-min">
+          <Button variant="ghost">Cancel</Button>
 
-          <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
-            {isExecuting ? <Spinner /> : <CheckIcon />}
-            <span>Save</span>
+          <Button type="submit" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : <span>Save</span>}
           </Button>
         </SheetFooter>
       </form>

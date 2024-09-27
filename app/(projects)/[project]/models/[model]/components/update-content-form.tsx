@@ -13,6 +13,7 @@ import { CheckIcon, StackIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 import FieldInput from "./field-input";
 import Spinner from "@/components/ui/spinner";
+import DeleteItemAlert from "./delete-item-alert";
 
 export default function UpdateContentForm({ row }: { row: Record<string, unknown> }) {
   const context = useModelContext();
@@ -41,7 +42,7 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
           });
         },
       },
-    }
+    },
   );
 
   return (
@@ -57,27 +58,24 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
-                <div className="p-3 border border-gray-200 rounded-lg">
-                  <StackIcon className="text-gray-600 size-4" />
+                <div className="p-3 border border-tertiary rounded-lg">
+                  <StackIcon className="text-dark-gray size-4" />
                 </div>
 
                 <div className="flex flex-col items-center justify-center">
                   <h2 className="font-medium">No fields found</h2>
-                  <p className="text-sm text-center text-gray-700">Create a new one from the model editor.</p>
+                  <p className="text-sm text-center text-dark-gray">Create a new one from the model editor.</p>
                 </div>
               </div>
             )}
           </div>
         </ScrollArea>
 
-        <SheetFooter className="px-4 py-4 border-t border-t-gray-200 h-min">
-          <Button size="sm" variant="ghost">
-            Cancel
-          </Button>
+        <SheetFooter className="px-4 py-4 border-t border-t-tertiary h-min">
+          <DeleteItemAlert item={row} />
 
-          <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
-            {isExecuting ? <Spinner /> : <CheckIcon />}
-            <span>Update</span>
+          <Button type="submit" disabled={isExecuting}>
+            {isExecuting ? <Spinner /> : <span>Update</span>}
           </Button>
         </SheetFooter>
       </form>
