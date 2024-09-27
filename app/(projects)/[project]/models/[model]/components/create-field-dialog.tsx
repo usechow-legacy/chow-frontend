@@ -66,7 +66,7 @@ export default function CreateFieldDialog({ children, type }: { children: React.
           }
         },
       },
-    }
+    },
   );
 
   const logicalName = form.watch("logicalName");
@@ -89,17 +89,17 @@ export default function CreateFieldDialog({ children, type }: { children: React.
       <DialogTrigger className="text-start">{children}</DialogTrigger>
       <DialogContent>
         <Form {...form}>
-          <form onSubmit={handleSubmitWithAction} className="space-y-2">
-            <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
-              <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
+          <form onSubmit={handleSubmitWithAction}>
+            <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-tertiary">
+              <div className="flex items-center justify-center border border-tertiary rounded-md shadow-sm size-9">
                 {fieldData[type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : type].getIcon("size-5")}
               </div>
 
-              <div>
+              <div className="space-y-1">
                 <DialogTitle>{`Add ${fieldData[
                   type === FieldType.DECIMAL_NUMBER ? FieldType.NUMBER : type
                 ].label.toLowerCase()} field`}</DialogTitle>
-                <DialogDescription className="text-xs">Fill the form to add new field in this model</DialogDescription>
+                <DialogDescription>Fill the form to add new field in this model</DialogDescription>
               </div>
             </DialogHeader>
 
@@ -108,14 +108,12 @@ export default function CreateFieldDialog({ children, type }: { children: React.
                 control={form.control}
                 name="logicalName"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Name" className="w-full" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage className="col-start-2" />
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Name" className="w-full" {...field} />
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -124,22 +122,18 @@ export default function CreateFieldDialog({ children, type }: { children: React.
                 control={form.control}
                 name="physicalName"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Identifier</FormLabel>
-                      <FormControl>
-                        <Input
-                          placeholder="Identifier"
-                          className="w-full"
-                          {...field}
-                          onChange={(event) => field.onChange(getValueSlug(event.target.value))}
-                        />
-                      </FormControl>
-                    </div>
-                    <FormDescription className="col-start-2 pt-1 text-xs text-gray-600">
-                      Must be unique and cannot be changed
-                    </FormDescription>
-                    <FormMessage className="col-start-2" />
+                  <FormItem>
+                    <FormLabel>Identifier</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Identifier"
+                        className="w-full"
+                        {...field}
+                        onChange={(event) => field.onChange(getValueSlug(event.target.value))}
+                      />
+                    </FormControl>
+                    <FormDescription> Must be unique and cannot be changed</FormDescription>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
@@ -148,33 +142,27 @@ export default function CreateFieldDialog({ children, type }: { children: React.
                 control={form.control}
                 name="description"
                 render={({ field }) => (
-                  <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
-                    <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                      <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Description" className="w-full resize-none" {...field} />
-                      </FormControl>
-                    </div>
-                    <FormMessage className="col-start-2" />
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Description" className="w-full resize-none" {...field} />
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
 
               <FormMessage>{form.formState.errors.root?.message}</FormMessage>
-            </div>
 
-            <div className="p-4 py-6 space-y-4 border-t border-t-gray-200">
               <AdvancedFields form={form} field={type} />
             </div>
 
-            <DialogFooter className="p-4 border-t border-t-gray-200">
+            <DialogFooter className="p-4 border-t border-t-tertiary">
               <DialogClose asChild>
-                <Button size="sm" variant="ghost">
-                  Cancel
-                </Button>
+                <Button variant="ghost">Cancel</Button>
               </DialogClose>
 
-              <Button type="submit" size="sm" className="space-x-1" disabled={isExecuting}>
+              <Button type="submit" className="space-x-1" disabled={isExecuting}>
                 {isExecuting ? <Spinner /> : <CheckIcon />}
                 <span>Add Field</span>
               </Button>

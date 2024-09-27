@@ -68,7 +68,7 @@ export default function ForgotPassword() {
               </Button>
               <Link
                 href="/auth/login"
-                className="text-sm text-gray-500 transition-colors hover:text-black space-x-2 flex items-center"
+                className="text-sm text-dark-gray transition-colors hover:text-white space-x-2 flex items-center"
               >
                 <ArrowLeftIcon className="inline" />
                 <span>Back to login</span>

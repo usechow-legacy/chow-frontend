@@ -20,7 +20,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={twMerge(poppins.className, "h-screen text-gray-900 select-none")}>
+      <body
+        className={twMerge(
+          poppins.className,
+          "h-screen bg-primary text-white selection:bg-tertiary/80 selection:text-white",
+        )}
+      >
         <div className="hidden w-full h-screen lg:block">{children}</div>
         <div className="flex flex-col items-center justify-center w-full h-full space-y-4 lg:hidden">
           <Image src="/logo.jpg" alt="Project Cover" width={32} height={32} className="cursor-pointer" />

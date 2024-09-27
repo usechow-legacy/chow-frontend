@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import Spinner from "@/components/ui/spinner";
-import { CheckIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useAction } from "next-safe-action/hooks";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -45,14 +44,8 @@ export default function DeleteItemAlert({
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="destructive"
-          className="space-x-1 bg-white hover:bg-error-50 text-error-600"
-          disabled={disabled}
-        >
-          <TrashIcon />
-          <span>Delete Item</span>
+        <Button variant="destructive" disabled={disabled}>
+          <span>Delete</span>
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
@@ -66,7 +59,6 @@ export default function DeleteItemAlert({
           <AlertDialogCancel>Back</AlertDialogCancel>
 
           <AlertDialogAction
-            className="flex flex-row space-x-1"
             type="button"
             disabled={isExecuting}
             onClick={(event) => {
@@ -74,8 +66,7 @@ export default function DeleteItemAlert({
               execute({ id: item.id as number });
             }}
           >
-            {isExecuting ? <Spinner /> : <CheckIcon />}
-            <span>Delete</span>
+            {isExecuting ? <Spinner /> : <span>Delete</span>}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

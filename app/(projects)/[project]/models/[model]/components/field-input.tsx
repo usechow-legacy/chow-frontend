@@ -28,7 +28,7 @@ export default function FieldInput({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+                {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
               </FormLabel>
 
               <FormControl>
@@ -49,7 +49,7 @@ export default function FieldInput({
           render={({ field }) => (
             <FormItem className="col-span-2">
               <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+                {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
               </FormLabel>
               <FormControl>
                 <RichText
@@ -73,7 +73,7 @@ export default function FieldInput({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+                {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
               </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="email" />
@@ -93,7 +93,7 @@ export default function FieldInput({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+                {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
               </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="password" />
@@ -114,7 +114,7 @@ export default function FieldInput({
           render={({ field }) => (
             <FormItem>
               <FormLabel>
-                {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+                {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
               </FormLabel>
               <FormControl>
                 <Input placeholder={current.placeholder || current.logicalName} {...field} type="number" />

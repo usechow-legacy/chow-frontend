@@ -15,12 +15,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-white group-[.toaster]:text-gray-900 group-[.toaster]:border-gray-200 group-[.toaster]:shadow-lg dark:group-[.toaster]:bg-gray-900 dark:group-[.toaster]:text-gray-50 dark:group-[.toaster]:border-gray-700",
-          description: "group-[.toast]:text-gray-500 dark:group-[.toast]:text-gray-500",
+            "group toast group-[.toaster]:bg-primary group-[.toaster]:text-white group-[.toaster]:border-tertiary group-[.toaster]:shadow-lg",
+          description: "group-[.toast]:text-dark-gray",
           actionButton:
-            "group-[.toast]:bg-gray-900 group-[.toast]:text-white dark:group-[.toast]:bg-zinc-50 dark:group-[.toast]:text-zinc-900",
+            "group-[.toast]:bg-zinc-900 group-[.toast]:text-zinc-50 dark:group-[.toast]:bg-zinc-50 dark:group-[.toast]:text-zinc-900",
           cancelButton:
-            "group-[.toast]:bg-gray-100 group-[.toast]:text-gray-500 dark:group-[.toast]:bg-zinc-800 dark:group-[.toast]:text-zinc-400",
+            "group-[.toast]:bg-zinc-100 group-[.toast]:text-zinc-500 dark:group-[.toast]:bg-zinc-800 dark:group-[.toast]:text-zinc-400",
         },
       }}
       {...props}

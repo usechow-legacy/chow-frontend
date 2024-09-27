@@ -1,10 +1,9 @@
 "use client";
 
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Field } from "@/lib/entities/field.entity";
 import { BooleanType } from "@/lib/enums/field-type.enum";
-import { cn } from "@/lib/utils";
 import { useEffect } from "react";
 import { UseFormReturn } from "react-hook-form";
 
@@ -30,54 +29,22 @@ export default function BooleanField({
       render={({ field }) => (
         <FormItem>
           <FormLabel>
-            {current.logicalName} {current.required && <span className="text-error-600">*</span>}
+            {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
           </FormLabel>
           <FormControl>
-            <RadioGroup onValueChange={field.onChange} className="flex flex-row">
-              <FormItem className="relative flex items-center w-full space-y-0">
-                <FormControl className="w-full">
-                  <RadioGroupItem
-                    value={BooleanType.FALSE}
-                    className={cn(
-                      "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                      field.value === BooleanType.FALSE &&
-                        "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                    )}
-                  />
-                </FormControl>
-                <FormLabel
-                  className={cn(
-                    "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                    field.value === BooleanType.FALSE &&
-                      "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                  )}
-                >
-                  False
-                </FormLabel>
-              </FormItem>
-
-              <FormItem className="relative flex items-center w-full space-y-0">
-                <FormControl className="w-full">
-                  <RadioGroupItem
-                    value={BooleanType.TRUE}
-                    className={cn(
-                      "w-full text-opacity-0 rounded-md aspect-auto h-9",
-                      field.value === BooleanType.TRUE &&
-                        "bg-primary-50 border-primary-500 hover:bg-primary-50 hover:border-primary-500 focus:bg-primary-50 focus:border-primary-500"
-                    )}
-                  />
-                </FormControl>
-                <FormLabel
-                  className={cn(
-                    "absolute cursor-pointer transform -translate-x-1/2 -translate-y-1/2 top-1/2 left-1/2 text-nowrap",
-                    field.value === BooleanType.TRUE &&
-                      "text-primary-600 hover:text-primary-600 focus:hover:text-primary-600"
-                  )}
-                >
-                  True
-                </FormLabel>
-              </FormItem>
-            </RadioGroup>
+            <ToggleGroup
+              type="single"
+              defaultValue={defaultValue}
+              variant="outline"
+              onValueChange={(value) => field.onChange(value)}
+            >
+              <ToggleGroupItem value={BooleanType.FALSE} className="w-full">
+                False
+              </ToggleGroupItem>
+              <ToggleGroupItem value={BooleanType.TRUE} className="w-full">
+                True
+              </ToggleGroupItem>
+            </ToggleGroup>
           </FormControl>
           <FormMessage />
         </FormItem>

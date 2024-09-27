@@ -9,17 +9,13 @@ export default async function Page({ params }: { params: { project: string } }) 
   const media = await getMedia(params.project);
   return (
     <div className="flex flex-col w-full h-full">
-      <div className="flex flex-row items-center justify-between p-4 border-b border-b-gray-200">
+      <div className="flex flex-row items-center justify-between p-4 border-b border-b-tertiary">
         <div className="flex flex-row items-baseline space-x-1.5">
           <h2 className="font-medium cursor-pointer select-none">Your Files</h2>
         </div>
 
-        <div className="flex flex-row h-full">
-          <div className="flex flex-row space-x-2 text-gray-700">
-            <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
-              <CaretSortIcon className="size-3.5" /> <span>Sort</span>
-            </Button>
-
+        <div className="flex flex-row h-full items-center">
+          <div className="flex flex-row space-x-2 text-dark-gray">
             <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
               <MixerHorizontalIcon className="size-3.5" /> <span>Filters</span>
             </Button>
@@ -31,7 +27,7 @@ export default async function Page({ params }: { params: { project: string } }) 
 
           <div className="flex flex-row space-x-2">
             <MediaDialog>
-              <Button size="sm" className="flex flex-row space-x-1.5">
+              <Button className="flex flex-row space-x-1.5">
                 <PlusIcon className="size-3.5" />
                 <span>Upload media</span>
               </Button>
@@ -50,13 +46,13 @@ export default async function Page({ params }: { params: { project: string } }) 
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
-          <div className="p-3 border border-gray-200 rounded-lg">
-            <ImageIcon className="text-gray-600 size-8" />
+          <div className="p-3 border border-tertiary rounded-lg">
+            <ImageIcon className="text-dark-gray size-8" />
           </div>
 
           <div className="flex flex-col items-center justify-center space-y-1">
             <h2 className="font-medium">No media found</h2>
-            <p className="text-sm text-center text-gray-700">
+            <p className="text-sm text-center text-dark-gray">
               Upload one by clicking the <br />
               &quot;Upload media&quot; button above.
             </p>

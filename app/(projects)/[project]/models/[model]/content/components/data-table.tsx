@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import React, { useEffect } from "react";
 import ContentSheet from "../../components/content-sheet";
 import { getColumns } from "./columns";
+import { cn } from "@/lib/utils";
 
 export function DataTable<TData, TValue>({ model, data }: { model: Model; data: Array<Record<string, unknown>> }) {
   const params = useParams<{ project: string; model: string }>();
@@ -44,12 +45,19 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
   return (
     <div>
       <Table>
-        <TableHeader className="bg-gray-50">
+        <TableHeader className="bg-primary">
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
               {headerGroup.headers.map((header) => {
                 return (
-                  <TableHead key={header.id} className="text-xs">
+                  <TableHead
+                    key={header.id}
+                    style={{
+                      minWidth: header.column.columnDef.size,
+                      maxWidth: header.column.columnDef.size,
+                    }}
+                    className={cn("", header.column.id !== "checkbox" && "w-full")}
+                  >
                     {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                   </TableHead>
                 );
@@ -57,7 +65,7 @@ export function DataTable<TData, TValue>({ model, data }: { model: Model; data: 
             </TableRow>
           ))}
         </TableHeader>
-        <TableBody className="text-sm text-gray-700">
+        <TableBody className="text-sm text-gray">
           {table.getRowModel().rows?.length ? (
             table.getRowModel().rows.map((row) => (
               <ContentSheet key={row.id} model={model} content={row.original}>

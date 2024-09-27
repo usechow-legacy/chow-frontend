@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { createMediaSchema } from "@/schemas/media.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
-import { CheckIcon, CopyIcon } from "@radix-ui/react-icons";
+import { CopyIcon } from "@radix-ui/react-icons";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { Dispatch, SetStateAction, useState } from "react";
@@ -72,8 +72,8 @@ export default function AddMediaForm({
                       <div
                         {...getRootProps()}
                         className={cn(
-                          "relative flex items-center justify-center w-full h-full border border-gray-200 rounded-lg cursor-pointer focus-within:ring-0",
-                          field.value && "bg-gray-50"
+                          "relative flex items-center justify-center w-full h-full border border-tertiary rounded-md cursor-pointer focus-within:ring-0",
+                          field.value && "bg-secondary",
                         )}
                       >
                         <input {...getInputProps()} />
@@ -87,15 +87,13 @@ export default function AddMediaForm({
                           />
                         ) : (
                           <div className="flex flex-col items-center justify-center space-y-3 text-center">
-                            <div className="p-3 border border-gray-200 rounded-lg w-min">
-                              <CopyIcon className="text-gray-500 size-6" />
+                            <div className="p-3 border border-tertiary rounded-md w-min">
+                              <CopyIcon className="text-dark-gray size-6" />
                             </div>
 
                             <div className="flex flex-col space-y-1">
-                              <h2 className="text-xs font-medium text-gray-700">
-                                Choose a file or drag & drop it here
-                              </h2>
-                              <p className="text-xs text-gray-600">50 MB max file size</p>
+                              <h2 className="text-xs font-medium">Choose a file or drag & drop it here</h2>
+                              <p className="text-xs text-dark-gray">50 MB max file size</p>
                             </div>
                           </div>
                         )}
@@ -116,7 +114,7 @@ export default function AddMediaForm({
               render={({ field }) => (
                 <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                   <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                    <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input placeholder="File name" {...field} />
                     </FormControl>
@@ -132,7 +130,7 @@ export default function AddMediaForm({
               render={({ field }) => (
                 <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                   <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                    <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea placeholder="File description" className="resize-none" {...field} />
                     </FormControl>
@@ -145,16 +143,13 @@ export default function AddMediaForm({
           </div>
         </div>
 
-        <DialogFooter className="p-4 border-t border-t-gray-200">
+        <DialogFooter className="p-4 border-t border-t-tertiary">
           <DialogClose asChild>
-            <Button size="sm" variant="ghost">
-              Cancel
-            </Button>
+            <Button variant="ghost">Cancel</Button>
           </DialogClose>
 
-          <Button type="submit" size="sm" className="space-x-1" disabled={isPending}>
-            {isPending ? <Spinner /> : <CheckIcon />}
-            <span>Upload Media</span>
+          <Button type="submit" disabled={isPending}>
+            {isPending ? <Spinner /> : <span>Upload</span>}
           </Button>
         </DialogFooter>
       </form>

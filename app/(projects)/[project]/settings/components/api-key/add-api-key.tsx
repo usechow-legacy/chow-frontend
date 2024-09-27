@@ -59,11 +59,12 @@ export default function AddApiKey({ children }: { children: React.ReactNode }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
       <DialogContent>
-        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
-          <div className="flex items-center justify-center border border-gray-300 rounded-md shadow-sm size-9">
+        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-tertiary">
+          <div className="flex items-center justify-center border border-tertiary rounded-md shadow-sm size-12">
             <Component1Icon className="size-5" />
           </div>
-          <div>
+
+          <div className="space-y-1">
             <DialogTitle>Add new API Key</DialogTitle>
             <DialogDescription>Add a new API key to allow access to your project.</DialogDescription>
           </div>
@@ -77,7 +78,7 @@ export default function AddApiKey({ children }: { children: React.ReactNode }) {
               render={({ field }) => (
                 <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                   <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                    <FormLabel className="text-sm font-medium text-gray-500">Name</FormLabel>
+                    <FormLabel>Name</FormLabel>
                     <FormControl>
                       <Input placeholder="Name" className="w-full" {...field} />
                     </FormControl>
@@ -93,7 +94,7 @@ export default function AddApiKey({ children }: { children: React.ReactNode }) {
               render={({ field }) => (
                 <FormItem className="grid grid-cols-[128px_1fr] space-y-1">
                   <div className="grid grid-cols-[128px_1fr] space-y-0 w-full col-span-2 items-center">
-                    <FormLabel className="text-sm font-medium text-gray-500">Description</FormLabel>
+                    <FormLabel>Description</FormLabel>
                     <FormControl>
                       <Textarea placeholder="Description" className="w-full resize-none" {...field} />
                     </FormControl>
@@ -105,13 +106,10 @@ export default function AddApiKey({ children }: { children: React.ReactNode }) {
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button size="sm" variant="outline">
-                  Cancel
-                </Button>
+                <Button variant="destructive">Cancel</Button>
               </DialogClose>
-              <Button type="submit" size="sm" className="flex flex-row space-x-1" disabled={isExecuting}>
-                {isExecuting ? <Spinner /> : <PlusIcon />}
-                <span>Add API Key</span>
+              <Button type="submit" disabled={isExecuting}>
+                {isExecuting ? <Spinner /> : <span>Save</span>}
               </Button>
             </DialogFooter>
           </form>

@@ -18,15 +18,16 @@ export default function SearchModels({ models }: { models: Array<Model> }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" aria-expanded={open} className="justify-between w-64 h-8">
+        <Button variant="outline" role="combobox" aria-expanded={open} className="justify-between w-64">
           {value ? (
-            <p className="text-gray-500">{models.find((model) => model.physicalName === value)?.logicalName}</p>
+            <p className="text-dark-gray">{models.find((model) => model.physicalName === value)?.logicalName}</p>
           ) : (
-            <p className="text-gray-500">Select model</p>
+            <p className="text-dark-gray">Select model</p>
           )}
           <CaretSortIcon className="w-4 h-4 ml-2 opacity-50 shrink-0" />
         </Button>
       </PopoverTrigger>
+
       <PopoverContent className="w-64 p-0">
         <Command>
           <CommandInput placeholder="Search model" />

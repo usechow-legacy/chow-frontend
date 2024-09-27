@@ -23,12 +23,12 @@ export default function MediaDialog({ children, media = undefined }: { children:
         {children}
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-gray-200">
-          <div className="flex items-center justify-center text-gray-600 border border-gray-100 rounded-md shadow-sm size-10">
+        <DialogHeader className="flex flex-row items-center p-4 space-x-4 border-b border-b-tertiary">
+          <div className="flex items-center justify-center text-dark-gray border border-tertiary rounded-md shadow-sm size-12">
             <ImageIcon className="size-5" />
           </div>
 
-          <div>
+          <div className="space-y-1">
             <DialogTitle>{!!media ? "Upload new media" : "Update media"}</DialogTitle>
             <DialogDescription>Add your files here. Max file size is 50 MB.</DialogDescription>
           </div>

@@ -37,16 +37,16 @@ export default async function Layout({
 
   return (
     <ModelContextProvider value={{ project: params.project, model: model.data, models: [], media: media.data || [] }}>
-      <div className="flex flex-col w-full h-full py-4">
-        <div className="flex flex-row items-center justify-between h-8 px-4 mb-4">
+      <div className="flex flex-col w-full h-full">
+        <div className="flex flex-row items-center justify-between px-4">
           <div className="flex flex-row items-baseline space-x-1.5">
             <h2 className="font-medium">{model.data.logicalName}</h2>
-            <p className="text-xs text-gray-600">#{model.data.physicalName}</p>
+            <p className="text-xs text-dark-gray">#{model.data.physicalName}</p>
           </div>
 
           <TooltipProvider delayDuration={100}>
-            <div className="flex flex-row h-full">
-              <div className="flex flex-row space-x-2 text-gray-700">
+            <div className="flex flex-row h-full items-center">
+              <div className="flex flex-row space-x-2 text-dark-gray">
                 <ColumnsHiding />
 
                 <Tooltip>
@@ -61,30 +61,17 @@ export default async function Layout({
                     Filters - Coming Soon
                   </TooltipContent>
                 </Tooltip>
-
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <div>
-                      <Button size="sm" variant="ghost" className="flex flex-row space-x-1.5 font-normal" disabled>
-                        <CardStackIcon className="size-3.5" /> <span>Import/Export</span>
-                      </Button>
-                    </div>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" align="center">
-                    Import/Export - Coming Soon
-                  </TooltipContent>
-                </Tooltip>
               </div>
 
               <div className="py-1.5 pl-3 pr-6">
                 <Separator orientation="vertical" />
               </div>
 
-              <div className="flex flex-row space-x-2">
+              <div className="flex flex-row space-x-2 py-4">
                 <ModelSheet project={params.project} model={params.model} />
 
                 <ContentSheet model={model.data}>
-                  <Button size="sm" className="flex flex-row space-x-1.5">
+                  <Button className="flex flex-row space-x-1.5">
                     <PlusIcon className="size-3.5" /> <span>New Item</span>
                   </Button>
                 </ContentSheet>
@@ -93,7 +80,7 @@ export default async function Layout({
           </TooltipProvider>
         </div>
 
-        <div className="flex-1 overflow-x-scroll no-scrollbar border-y border-y-gray-200">{children}</div>
+        <div className="flex-1 overflow-x-scroll no-scrollbar border-y border-y-tertiary">{children}</div>
 
         <Pagination total={content.data.pagination.total} />
       </div>
