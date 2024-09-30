@@ -1,16 +1,18 @@
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-grpc";
 import { Resource } from "@opentelemetry/resources";
 import { NodeSDK } from "@opentelemetry/sdk-node";
-import { SimpleSpanProcessor } from "@opentelemetry/sdk-trace-node";
+import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
+
+console.log(process.env.TEMPO_BACKEND_URL);
 
 const sdk = new NodeSDK({
   resource: new Resource({
     [ATTR_SERVICE_NAME]: "frontend",
   }),
-  spanProcessor: new SimpleSpanProcessor(
+  spanProcessor: new BatchSpanProcessor(
     new OTLPTraceExporter({
-      url: "http://tempo.monitoring:4317",
+      url: process.env.TEMPO_BACKEND_URL,
     }),
   ),
 });
