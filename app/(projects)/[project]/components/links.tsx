@@ -5,8 +5,11 @@ import { FileTextIcon, GearIcon, ImageIcon, StackIcon } from "@radix-ui/react-ic
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { InvitesDialog } from "./invites-dialog";
+import { Project } from "@/lib/entities/project.entity";
+import { Admin } from "@/lib/entities/admin.entity";
 
-export default function Links({ current }: { current: string }) {
+export default function Links({ project }: { project: Project }) {
   const pathname = usePathname();
 
   return (
@@ -16,12 +19,14 @@ export default function Links({ current }: { current: string }) {
           <div className="flex flex-col space-y-6 text-dark-gray">
             <div>
               <Tooltip>
-                <Link href={`/${current}/models`} passHref legacyBehavior>
+                <Link href={`/${project.physicalName}/models`} passHref legacyBehavior>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`size-8 ${pathname.includes(`/${current}/models`) && "text-white bg-tertiary"}`}
+                      className={`size-8 ${
+                        pathname.includes(`/${project.physicalName}/models`) && "text-white bg-tertiary"
+                      }`}
                     >
                       <StackIcon className="size-4" />
                     </Button>
@@ -42,7 +47,7 @@ export default function Links({ current }: { current: string }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`size-8 ${pathname === `/${current}/pages` && "text-white bg-tertiary"}`}
+                      className={`size-8 ${pathname === `/${project.physicalName}/pages` && "text-white bg-tertiary"}`}
                       disabled
                     >
                       <FileTextIcon className="size-4" />
@@ -58,12 +63,12 @@ export default function Links({ current }: { current: string }) {
 
             <div>
               <Tooltip>
-                <Link href={`/${current}/media`} passHref legacyBehavior>
+                <Link href={`/${project.physicalName}/media`} passHref legacyBehavior>
                   <TooltipTrigger asChild>
                     <Button
                       variant="ghost"
                       size="icon"
-                      className={`size-8 ${pathname === `/${current}/media` && "text-white bg-tertiary"}`}
+                      className={`size-8 ${pathname === `/${project.physicalName}/media` && "text-white bg-tertiary"}`}
                     >
                       <ImageIcon className="size-4" />
                     </Button>
@@ -77,15 +82,20 @@ export default function Links({ current }: { current: string }) {
           </div>
         </div>
 
-        <div>
+        <div className="flex flex-col gap-y-4">
+          <div>
+            <InvitesDialog admins={project.admins as Array<Admin>} />
+          </div>
           <div>
             <Tooltip>
-              <Link href={`/${current}/settings`} passHref legacyBehavior>
+              <Link href={`/${project.physicalName}/settings`} passHref legacyBehavior>
                 <TooltipTrigger asChild>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className={`text-dark-gray hover:text-white size-8 ${pathname === `/${current}/settings` && "text-white bg-tertiary"}`}
+                    className={`text-dark-gray hover:text-white size-8 ${
+                      pathname === `/${project.physicalName}/settings` && "text-white bg-tertiary"
+                    }`}
                   >
                     <GearIcon className="size-4" />
                   </Button>
