@@ -38,10 +38,7 @@ export const setSession = (accessToken: string, refreshToken: string) => {
   }
 };
 
-export const getSession = async (): Promise<{
-  accessToken: string;
-  user: JWTPayload;
-}> => {
+export const getSession = async (): Promise<NextResponse> => {
   try {
     const session = cookies().get("session")?.value;
 
@@ -59,67 +56,44 @@ export const getSession = async (): Promise<{
     }
 
     if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
-      console.log("isExpired", parsedSession, isExpired(parsedSession.access_token));
       const res = NextResponse.next();
       try {
-        const response = await fetch(getApiUrl("/auth/refresh"), {
+        const response = await fetch("http://localhost:3000/api/auth/refresh", {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${parsedSession.refresh_token}`,
-          },
+          body: JSON.stringify({ refresh_token: parsedSession.refresh_token }),
+          cache: "no-cache",
         });
-        const data = await response.json();
+        const body = await response.json();
 
-        if (!response.ok) {
-          logger.error(
-            {
-              context: "session.ts, getSession",
-              data: { status: response.status, body: data },
-            },
-            "Failed to refresh session",
-          );
-          throw new Error("Failed to refresh session");
-        }
+        const res = NextResponse.json({ accessToken: body.access_token as string, user: payload });
+        res.cookies.set({
+          name: "session",
+          value: JSON.stringify({
+            access_token: body.access_token,
+            refresh_token: body.refresh_token,
+          }),
+          httpOnly: true,
+          expires: new Date(payload.exp * 1000),
+        });
 
-        const payload = decodeJWT(data.refresh_token);
-
-        cookies().set(
-          "session",
-          JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token }),
-          {
-            expires: new Date(payload.exp * 1000),
-            httpOnly: true,
-          },
-        );
-
-        // res.cookies.set({
-        //   name: "session",
-        //   value: JSON.stringify({
-        //     access_token: data.access_token,
-        //     refresh_token: data.refresh_token,
-        //   }),
-        //   httpOnly: true,
-        //   expires: new Date(payload.exp * 1000),
-        // });
-        //
-        return { accessToken: data.access_token, user: payload };
+        return res;
       } catch (error) {
         logger.warn(
           {
             context: "session.ts, getSession",
             data: { error },
           },
-          "Failed to refresh session",
+          "Failed to refresh session"
         );
         res.cookies.delete("session");
         throw new Error("Failed to refresh session");
       }
     }
 
-    return {
+    return NextResponse.json({
       accessToken: parsedSession.access_token,
       user: payload,
-    };
+    });
   } catch (error) {
     logger.error({ context: "session.ts, getSession", error: getErrorData(error) }, "Error getting session");
     throw new Error("Error getting session");
