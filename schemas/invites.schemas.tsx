@@ -7,6 +7,5 @@ const EmailSchema = v.pipe(
 );
 
 export const inviteAdminSchema = v.object({
-  project: v.pipe(v.string("Project must be a valid string."), v.trim(), v.nonEmpty("Project is required.")),
   email: EmailSchema,
 });
