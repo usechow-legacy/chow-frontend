@@ -58,64 +58,6 @@ export const getSession = async (): Promise<{
       throw new Error("Session expired");
     }
 
-    if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
-      console.log("isExpired", parsedSession, isExpired(parsedSession.access_token));
-      const res = NextResponse.next();
-      try {
-        const response = await fetch(getApiUrl("/auth/refresh"), {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${parsedSession.refresh_token}`,
-          },
-        });
-        const data = await response.json();
-
-        if (!response.ok) {
-          logger.error(
-            {
-              context: "session.ts, getSession",
-              data: { status: response.status, body: data },
-            },
-            "Failed to refresh session",
-          );
-          throw new Error("Failed to refresh session");
-        }
-
-        const payload = decodeJWT(data.refresh_token);
-
-        cookies().set(
-          "session",
-          JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token }),
-          {
-            expires: new Date(payload.exp * 1000),
-            httpOnly: true,
-          },
-        );
-
-        // res.cookies.set({
-        //   name: "session",
-        //   value: JSON.stringify({
-        //     access_token: data.access_token,
-        //     refresh_token: data.refresh_token,
-        //   }),
-        //   httpOnly: true,
-        //   expires: new Date(payload.exp * 1000),
-        // });
-        //
-        return { accessToken: data.access_token, user: payload };
-      } catch (error) {
-        logger.warn(
-          {
-            context: "session.ts, getSession",
-            data: { error },
-          },
-          "Failed to refresh session",
-        );
-        res.cookies.delete("session");
-        throw new Error("Failed to refresh session");
-      }
-    }
-
     return {
       accessToken: parsedSession.access_token,
       user: payload,
@@ -124,6 +66,29 @@ export const getSession = async (): Promise<{
     logger.error({ context: "session.ts, getSession", error: getErrorData(error) }, "Error getting session");
     throw new Error("Error getting session");
   }
+};
+
+export const refreshTokens = async (refreshToken: string) => {
+  const response = await fetch(getApiUrl("/auth/refresh"), {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${refreshToken}`,
+    },
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    logger.error(
+      {
+        context: "session.ts, updateSession",
+        data: { status: response.status, body },
+      },
+      "Failed to refresh session",
+    );
+    throw new Error("Failed to update session");
+  }
+
+  return body;
 };
 
 export const isExpired = (token: string): boolean => {
