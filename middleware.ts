@@ -8,7 +8,6 @@ export async function middleware(request: NextRequest) {
     let session = JSON.parse(tokens?.value || "");
 
     if (!session.access_token || isExpired(session.access_token)) {
-      console.log("refreshed");
       session = await refreshTokens(session.refresh_token);
     }
 

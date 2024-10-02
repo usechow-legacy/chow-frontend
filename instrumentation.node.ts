@@ -4,8 +4,6 @@ import { NodeSDK } from "@opentelemetry/sdk-node";
 import { BatchSpanProcessor } from "@opentelemetry/sdk-trace-node";
 import { ATTR_SERVICE_NAME } from "@opentelemetry/semantic-conventions";
 
-console.log(process.env.TEMPO_BACKEND_URL);
-
 const sdk = new NodeSDK({
   resource: new Resource({
     [ATTR_SERVICE_NAME]: "frontend",
