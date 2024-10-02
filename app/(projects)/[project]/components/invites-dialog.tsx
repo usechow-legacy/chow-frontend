@@ -1,9 +1,8 @@
 import { inviteAdmin } from "@/actions/invites.actions";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import Heading from "@/components/ui/heading";
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/ui/spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -11,14 +10,13 @@ import { Admin } from "@/lib/entities/admin.entity";
 import { inviteAdminSchema } from "@/schemas/invites.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
-import { CheckIcon, PlusIcon } from "@radix-ui/react-icons";
+import { PlusIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 
 export function InvitesDialog({ admins, projectPhysicalName }: { admins: Array<Admin>; projectPhysicalName: string }) {
   const {
     form,
     handleSubmitWithAction,
-    resetFormAndAction,
     action: { isExecuting },
   } = useHookFormAction(inviteAdmin.bind(null, projectPhysicalName), valibotResolver(inviteAdminSchema), {
     formProps: {
@@ -28,14 +26,10 @@ export function InvitesDialog({ admins, projectPhysicalName }: { admins: Array<A
       },
     },
     actionProps: {
-      onExecute: (data) => {
-        console.log("form submitted", data, projectPhysicalName);
-      },
       onSuccess: () => {
         toast("Invited!", { description: "User invited successfully." });
       },
       onError: (data) => {
-        console.log({ data });
         if (!data.error.validationErrors && data.error.serverError) {
           toast("Error occurred", { description: "An error occured while inviting the user. Please try again later." });
         }
