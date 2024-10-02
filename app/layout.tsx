@@ -23,7 +23,7 @@ export default function RootLayout({
       <body
         className={twMerge(
           poppins.className,
-          "h-screen bg-primary text-white selection:bg-tertiary/80 selection:text-white",
+          "no-scrollbar h-screen bg-primary text-white selection:bg-tertiary/80 selection:text-white",
         )}
       >
         <div className="hidden w-full h-screen lg:block">{children}</div>

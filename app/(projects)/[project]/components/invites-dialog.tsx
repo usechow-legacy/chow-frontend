@@ -28,10 +28,14 @@ export function InvitesDialog({ admins, projectPhysicalName }: { admins: Array<A
       },
     },
     actionProps: {
+      onExecute: (data) => {
+        console.log("form submitted", data, projectPhysicalName);
+      },
       onSuccess: () => {
         toast("Invited!", { description: "User invited successfully." });
       },
       onError: (data) => {
+        console.log({ data });
         if (!data.error.validationErrors && data.error.serverError) {
           toast("Error occurred", { description: "An error occured while inviting the user. Please try again later." });
         }

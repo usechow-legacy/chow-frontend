@@ -84,7 +84,7 @@ export default function Links({ project }: { project: Project }) {
 
         <div className="flex flex-col gap-y-4">
           <div>
-            <InvitesDialog admins={project.admins as Array<Admin>} />
+            <InvitesDialog admins={project.admins as Array<Admin>} projectPhysicalName={project.physicalName} />
           </div>
           <div>
             <Tooltip>

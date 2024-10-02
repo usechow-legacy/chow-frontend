@@ -10,26 +10,23 @@ export const inviteAdmin = authActionClient
   .metadata({ actionName: "inviteAdmin", message: "Invite admin" })
   .schema(inviteAdminSchema)
   .bindArgsSchemas<[project: v.StringSchema<string>]>([v.string("Must provide a project physical name.")])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project] }) => {
-    const session = await getSession();
-
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project], ctx }) => {
     const response = await fetch(getApiUrl(`/projects/${project}/invite`), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${ctx.token}`,
       },
       body: JSON.stringify({ receiver_email: parsedInput.email }),
     });
-    const body = await response.json();
 
     if (!response.ok) {
       throw new ActionError("Failed to invite admin", {
         success: false,
         request: { body: parsedInput },
-        response: { status: response.status, body },
+        response: { status: response.status },
       });
     }
 
-    return { success: true, response: { status: response.status, body } };
+    return { success: true, response: { status: response.status } };
   });
