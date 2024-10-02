@@ -59,6 +59,7 @@ export const getSession = async (): Promise<{
     }
 
     if (!parsedSession.access_token || isExpired(parsedSession.access_token)) {
+      console.log("isExpired", parsedSession, isExpired(parsedSession.access_token));
       const res = NextResponse.next();
       try {
         const response = await fetch(getApiUrl("/auth/refresh"), {
@@ -75,23 +76,32 @@ export const getSession = async (): Promise<{
               context: "session.ts, getSession",
               data: { status: response.status, body: data },
             },
-            "Failed to refresh session"
+            "Failed to refresh session",
           );
           throw new Error("Failed to refresh session");
         }
 
         const payload = decodeJWT(data.refresh_token);
 
-        res.cookies.set({
-          name: "session",
-          value: JSON.stringify({
-            access_token: data.access_token,
-            refresh_token: data.refresh_token,
-          }),
-          httpOnly: true,
-          expires: new Date(payload.exp * 1000),
-        });
+        cookies().set(
+          "session",
+          JSON.stringify({ access_token: data.access_token, refresh_token: data.refresh_token }),
+          {
+            expires: new Date(payload.exp * 1000),
+            httpOnly: true,
+          },
+        );
 
+        // res.cookies.set({
+        //   name: "session",
+        //   value: JSON.stringify({
+        //     access_token: data.access_token,
+        //     refresh_token: data.refresh_token,
+        //   }),
+        //   httpOnly: true,
+        //   expires: new Date(payload.exp * 1000),
+        // });
+        //
         return { accessToken: data.access_token, user: payload };
       } catch (error) {
         logger.warn(
@@ -99,7 +109,7 @@ export const getSession = async (): Promise<{
             context: "session.ts, getSession",
             data: { error },
           },
-          "Failed to refresh session"
+          "Failed to refresh session",
         );
         res.cookies.delete("session");
         throw new Error("Failed to refresh session");
