@@ -6,3 +6,9 @@ export const regex = {
 export const getColumnVisibilyStorageKey = (project: string, model: string) => {
   return `chow-${project}-${model}-columns-visibility`;
 };
+
+export const uri = {
+  project: {
+    index: (project: string) => `/${project}/models`,
+  },
+};

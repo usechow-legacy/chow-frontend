@@ -3,7 +3,7 @@
 import { ActionError, authActionClient } from "@/lib/safe-action";
 import { getSession } from "@/lib/session";
 import { getApiUrl } from "@/lib/utils";
-import { inviteAdminSchema } from "@/schemas/invites.schemas";
+import { accpetInviteSchema, inviteAdminSchema } from "@/schemas/invites.schemas";
 import * as v from "valibot";
 
 export const inviteAdmin = authActionClient
@@ -29,4 +29,29 @@ export const inviteAdmin = authActionClient
     }
 
     return { success: true, response: { status: response.status } };
+  });
+
+export const acceptInvite = authActionClient
+  .metadata({ actionName: "acceptInvite", message: "Accpet invite" })
+  .schema(accpetInviteSchema)
+  .action(async ({ parsedInput, ctx }) => {
+    const response = await fetch(getApiUrl("/projects/accept-invite"), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${ctx.token}`,
+      },
+      body: JSON.stringify({ token: parsedInput.token }),
+    });
+    const body = await response.json();
+
+    if (!response.ok) {
+      throw new ActionError("Failed to accept invite", {
+        success: false,
+        request: { body: parsedInput },
+        response: { status: response.status, body },
+      });
+    }
+
+    return { sucess: true, project: body.physical_name };
   });
