@@ -85,7 +85,6 @@ export default function Links({ project }: { project: Project }) {
 
         <div className="flex flex-col gap-y-4">
           <div className="flex flex-col -space-y-3">
-            {/* <InvitesDialog admins={project.admins as Array<Admin>} projectPhysicalName={project.physicalName} /> */}
             {project.admins.map((admin, index) => (
               <div key={admin.id}>
                 <Avatar className={`z-[${index}]`}>
