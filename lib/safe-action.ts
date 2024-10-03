@@ -45,7 +45,7 @@ export const actionClient = createSafeActionClient({
     if (!result.success && result.validationErrors) {
       logger.warn(
         { reqId: ctx.reqId, context: metadata.actionName, data: result.validationErrors },
-        `${metadata.message} validation errors`
+        `${metadata.message} validation errors`,
       );
 
       throw new ActionError(`Failed to execute action: ${metadata.actionName}. See logs for more details.`, {
@@ -56,7 +56,7 @@ export const actionClient = createSafeActionClient({
     if (!result.success && result.serverError) {
       logger.error(
         { reqId: ctx.reqId, context: metadata.actionName, data: result.serverError },
-        `${metadata.message} error`
+        `${metadata.message} error`,
       );
 
       const errorMessage =
