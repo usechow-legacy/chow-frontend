@@ -13,7 +13,15 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import { PlusIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 
-export function InvitesDialog({ admins, projectPhysicalName }: { admins: Array<Admin>; projectPhysicalName: string }) {
+export function InvitesDialog({
+  children,
+  admins,
+  projectPhysicalName,
+}: {
+  children: React.ReactNode;
+  admins: Array<Admin>;
+  projectPhysicalName: string;
+}) {
   const {
     form,
     handleSubmitWithAction,
@@ -40,23 +48,7 @@ export function InvitesDialog({ admins, projectPhysicalName }: { admins: Array<A
   return (
     <Dialog>
       <Tooltip>
-        <DialogTrigger asChild>
-          <TooltipTrigger asChild>
-            <div className="flex flex-col">
-              <Avatar>
-                <AvatarFallback>
-                  <PlusIcon />
-                </AvatarFallback>
-              </Avatar>
-              {admins.slice(0, 3).map((admin, key) => (
-                <Avatar key={key}>
-                  <AvatarImage src="" />
-                  <AvatarFallback>{`${admin.firstname.charAt(0)}${admin.lastname.charAt(0)}`}</AvatarFallback>
-                </Avatar>
-              ))}
-            </div>
-          </TooltipTrigger>
-        </DialogTrigger>
+        <DialogTrigger asChild>{children}</DialogTrigger>
         <TooltipContent side="right" align="center">
           Project invites
         </TooltipContent>

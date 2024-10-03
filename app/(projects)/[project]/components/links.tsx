@@ -1,13 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { FileTextIcon, GearIcon, ImageIcon, StackIcon } from "@radix-ui/react-icons";
+import { FileTextIcon, GearIcon, ImageIcon, PlusIcon, StackIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { InvitesDialog } from "./invites-dialog";
 import { Project } from "@/lib/entities/project.entity";
 import { Admin } from "@/lib/entities/admin.entity";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export default function Links({ project }: { project: Project }) {
   const pathname = usePathname();
@@ -83,9 +84,24 @@ export default function Links({ project }: { project: Project }) {
         </div>
 
         <div className="flex flex-col gap-y-4">
-          <div>
-            <InvitesDialog admins={project.admins as Array<Admin>} projectPhysicalName={project.physicalName} />
+          <div className="flex flex-col -space-y-3">
+            {/* <InvitesDialog admins={project.admins as Array<Admin>} projectPhysicalName={project.physicalName} /> */}
+            {project.admins.map((admin, index) => (
+              <div key={admin.id}>
+                <Avatar className={`z-[${index}]`}>
+                  <AvatarImage src="" />
+                  <AvatarFallback>{`${admin.firstname.charAt(0)}${admin.lastname.charAt(0)}`}</AvatarFallback>
+                </Avatar>
+              </div>
+            ))}
+
+            <InvitesDialog admins={project.admins as Array<Admin>} projectPhysicalName={project.physicalName}>
+              <Button size="icon" className="z-[999]">
+                <PlusIcon />
+              </Button>
+            </InvitesDialog>
           </div>
+
           <div>
             <Tooltip>
               <Link href={`/${project.physicalName}/settings`} passHref legacyBehavior>
