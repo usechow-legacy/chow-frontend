@@ -1,7 +1,6 @@
 "use server";
 
 import { ActionError, authActionClient } from "@/lib/safe-action";
-import { getSession } from "@/lib/session";
 import { getApiUrl } from "@/lib/utils";
 import { accpetInviteSchema, inviteAdminSchema } from "@/schemas/invites.schemas";
 import * as v from "valibot";

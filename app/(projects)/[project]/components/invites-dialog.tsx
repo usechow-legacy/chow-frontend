@@ -97,26 +97,28 @@ export function InvitesDialog({
         <div className="space-y-2 pt-2">
           <span className="text-sm">Members</span>
 
-          {admins.map((admin, key) => (
-            <div key={key} className="flex flex-row items-center justify-between">
-              <div className="flex flex-row items-center space-x-3">
-                <Avatar className="size-9">
-                  <AvatarImage src="" />
-                  <AvatarFallback>{`${admin.firstname.charAt(0)}${admin.lastname.charAt(0)}`}</AvatarFallback>
-                </Avatar>
+          <div className="flex flex-col space-y-4">
+            {admins.map((admin, key) => (
+              <div key={key} className="flex flex-row items-center justify-between">
+                <div className="flex flex-row items-center space-x-3">
+                  <Avatar className="size-9">
+                    <AvatarImage src="" />
+                    <AvatarFallback>{`${admin.firstname.charAt(0)}${admin.lastname.charAt(0)}`}</AvatarFallback>
+                  </Avatar>
 
-                <div className="flex flex-col">
-                  <span className="text-sm">{`${admin.firstname} ${admin.lastname}`}</span>
-                  <span className="text-xs text-dark-gray">{admin.email}</span>
+                  <div className="flex flex-col">
+                    <span className="text-sm">{`${admin.firstname} ${admin.lastname}`}</span>
+                    <span className="text-xs text-dark-gray">{admin.email}</span>
+                  </div>
+                </div>
+                <div className="flex flex-row items-center space-x-2">
+                  <Badge>Admin</Badge>
+
+                  <AdminActionsDropdown admin={admin} />
                 </div>
               </div>
-              <div className="flex flex-row items-center space-x-2">
-                <Badge>Admin</Badge>
-
-                <AdminActionsDropdown admin={admin} />
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
