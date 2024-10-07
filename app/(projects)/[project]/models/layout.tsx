@@ -2,9 +2,9 @@ import Sidebar from "@/app/(projects)/[project]/models/components/sidebar";
 
 export default function Layout({ children, params }: { children: React.ReactNode; params: { project: string } }) {
   return (
-    <div className="h-full w-full flex flex-row">
+    <div className="h-full w-full grid grid-cols-5">
       <Sidebar project={params.project} />
-      {children}
+      <div className="col-span-4">{children}</div>
     </div>
   );
 }
