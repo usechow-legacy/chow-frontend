@@ -18,7 +18,7 @@ export default function SearchModels({ models }: { models: Array<Model> }) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" role="combobox" aria-expanded={open} className="justify-between w-64">
+        <Button variant="outline" role="combobox" aria-expanded={open} className="justify-between w-full">
           {value ? (
             <p className="text-dark-gray">{models.find((model) => model.physicalName === value)?.logicalName}</p>
           ) : (
@@ -28,10 +28,10 @@ export default function SearchModels({ models }: { models: Array<Model> }) {
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-64 p-0">
+      <PopoverContent className="w-[--radix-popover-trigger-width] max-h-[--radix-popover-content-available-height] p-0">
         <Command>
           <CommandInput placeholder="Search model" />
-          <CommandList>
+          <CommandList className="no-scrollbar">
             <CommandEmpty>No models found.</CommandEmpty>
             <CommandGroup>
               {models.map((model) => (
