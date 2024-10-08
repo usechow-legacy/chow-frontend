@@ -23,10 +23,10 @@ export default async function Layout({ params, children }: { params: { project: 
   const project = projects.data.find((project) => project.physicalName === params.project);
 
   return (
-    <div className="flex flex-col w-full h-full overflow-hidden no-scrollbar">
+    <div className="flex flex-col w-full h-screen no-scrollbar">
       <StatusBar project={params.project} admin={admin.data!} projects={projects.data} />
 
-      <div className="flex flex-row w-full h-full">
+      <div className="flex flex-row overflow-hidden w-full h-full">
         <Links project={project!} />
         {children}
       </div>
