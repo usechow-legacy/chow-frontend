@@ -16,7 +16,7 @@ export const getSections: (project: string) => Promise<ServiceResponse<Array<Sec
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/sections/${project}`), {
+    const response = await fetch(getApiUrl(`/${project}/sections`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -29,7 +29,7 @@ export const getSections: (project: string) => Promise<ServiceResponse<Array<Sec
     if (!response.ok) {
       logger.error(
         { context: "content.actions, getSections", data: { status: response.status, body } },
-        "Failed to fetch sections"
+        "Failed to fetch sections",
       );
       throw new Error(body.message);
     }
@@ -62,7 +62,7 @@ export const createSection = authActionClient
       bindArgsParsedInputs: [project, sectionFor],
       ctx: { token },
     }) => {
-      const response = await fetch(getApiUrl(`/sections/${project}`), {
+      const response = await fetch(getApiUrl(`/${project}/sections`), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -83,18 +83,18 @@ export const createSection = authActionClient
 
       revalidateTag("sections");
       return SectionEntity.fromJson(body as SectionRaw);
-    }
+    },
   );
 
 export const updateSection: (project: string, id: number, name: string) => Promise<MutationResponse<"root">> = async (
   project,
   id,
-  name
+  name,
 ) => {
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/sections/${project}/${id}`), {
+    const response = await fetch(getApiUrl(`/${project}/sections/${id}`), {
       method: "PATCH",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -108,7 +108,7 @@ export const updateSection: (project: string, id: number, name: string) => Promi
     if (!response.ok) {
       logger.error(
         { context: "content.actions, updateSection", data: { status: response.status, body } },
-        "Failed section update"
+        "Failed section update",
       );
       throw new Error("Failed to update section");
     }
@@ -123,12 +123,12 @@ export const updateSection: (project: string, id: number, name: string) => Promi
 
 export const deleteSection: (project: string, id: number) => Promise<MutationResponse<"root">> = async (
   project,
-  id
+  id,
 ) => {
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/sections/${project}/${id}`), {
+    const response = await fetch(getApiUrl(`/${project}/sections/${id}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -140,7 +140,7 @@ export const deleteSection: (project: string, id: number) => Promise<MutationRes
     if (!response.ok) {
       logger.error(
         { context: "content.actions, deleteSection", data: { status: response.status, body } },
-        "Failed to delete section"
+        "Failed to delete section",
       );
       throw new Error("Failed to delete section");
     }

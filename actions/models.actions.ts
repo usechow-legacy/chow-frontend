@@ -15,10 +15,9 @@ export async function getModels(project: string): Promise<ServiceResponse<Array<
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/models`), {
+    const response = await fetch(getApiUrl(`/${project}/models`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
       cache: "no-store",
       next: { tags: ["models"] },
@@ -29,7 +28,7 @@ export async function getModels(project: string): Promise<ServiceResponse<Array<
     if (!response.ok) {
       logger.error(
         { context: "content.actions, getModels", data: { status: response.status, body } },
-        "Failed to fetch models"
+        "Failed to fetch models",
       );
       throw new Error("Failed to fetch models");
     }
@@ -47,10 +46,9 @@ export async function getModelByPhysicalName(project: string, model: string): Pr
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/models/${model}`), {
+    const response = await fetch(getApiUrl(`/${project}/models/${model}`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
       next: {
         tags: ["models"],
@@ -61,7 +59,7 @@ export async function getModelByPhysicalName(project: string, model: string): Pr
     if (!response.ok) {
       logger.error(
         { context: "content.actions, getModelByPhysicalName", data: { status: response.status, body } },
-        "Failed to fetch model by physical name"
+        "Failed to fetch model by physical name",
       );
       throw new Error("Failed to fetch model");
     }
@@ -90,14 +88,13 @@ export async function addModel({
 
     logger.info(
       { context: "content.actions, addModel", data: { project, physicalName, logicalName, description, section } },
-      "Adding model"
+      "Adding model",
     );
-    const response = await fetch(getApiUrl(`/models`), {
+    const response = await fetch(getApiUrl(`/${project}/models`), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
       body: JSON.stringify({
         physical_name: physicalName,
@@ -112,7 +109,7 @@ export async function addModel({
     if (response.status === 409) {
       logger.debug(
         { context: "content.actions, addModel", data: { status: response.status, body } },
-        "Model with this identifier already exists"
+        "Model with this identifier already exists",
       );
       return {
         success: false,
@@ -123,7 +120,7 @@ export async function addModel({
     if (!response.ok) {
       logger.error(
         { context: "content.actions, addModel", data: { status: response.status, body } },
-        "Failed to add model"
+        "Failed to add model",
       );
       throw new Error(body);
     }
@@ -140,24 +137,23 @@ export async function addModel({
 export async function updateModel(
   project: string,
   model: string,
-  { name, description, section }: { name?: string; description?: string; section?: number }
+  { name, description, section }: { name?: string; description?: string; section?: number },
 ): Promise<MutationResponse<"root">> {
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/models/${model}`), {
+    const response = await fetch(getApiUrl(`/${project}/models/${model}`), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
       body: JSON.stringify(
         filterObjectUndefinedValues({
           logical_name: name || null,
           description: description || null,
           section_id: section || null,
-        })
+        }),
       ),
     });
     const body = await response.json();
@@ -165,7 +161,7 @@ export async function updateModel(
     if (!response.ok) {
       logger.error(
         { context: "content.actions, updateModel", data: { status: response.status, body } },
-        "Failed to update model"
+        "Failed to update model",
       );
       throw new Error("Failed to update model");
     }
@@ -183,11 +179,10 @@ export async function deleteModel(project: string, model: string): Promise<Mutat
     const session = await getSession();
 
     logger.info({ context: "content.actions, deleteModel", data: { project, model } }, "Deleting model");
-    const response = await fetch(getApiUrl(`/models/${model}`), {
+    const response = await fetch(getApiUrl(`/${project}/models/${model}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        project,
       },
     });
     const body = await response.json();
@@ -195,7 +190,7 @@ export async function deleteModel(project: string, model: string): Promise<Mutat
     if (!response.ok) {
       logger.error(
         { context: "content.actions, deleteModel", data: { status: response.status, body } },
-        "Failed to delete model"
+        "Failed to delete model",
       );
       throw new Error("Failed to delete model");
     }
@@ -217,12 +212,11 @@ export const updateModelSection = authActionClient
     v.string("Must provide a model physical name."),
   ])
   .action(async ({ parsedInput: { section }, bindArgsParsedInputs: [project, model], ctx: { token } }) => {
-    const response = await fetch(getApiUrl(`/models/${model}`), {
+    const response = await fetch(getApiUrl(`/${project}/models/${model}`), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
-        project,
       },
       body: JSON.stringify({ section_id: section > 0 ? section : null }),
     });

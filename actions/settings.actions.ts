@@ -16,7 +16,7 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/settings/api-keys/${project}`), {
+    const response = await fetch(getApiUrl(`/${project}/settings/api-keys`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -31,7 +31,7 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
           context: "settings.actions, getApiKeys",
           data: { status: response.status, body },
         },
-        "Failed to fetch API keys"
+        "Failed to fetch API keys",
       );
       throw new Error("Failed to fetch API keys");
     }
@@ -43,7 +43,7 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
         context: "settings.actions, getApiKeys",
         error: getErrorData(error),
       },
-      "Error fetching API keys"
+      "Error fetching API keys",
     );
     return { success: false, message: Errors.SERVER_ERROR };
   }
@@ -56,7 +56,7 @@ export const createApiKey = authActionClient
   .action(async ({ parsedInput: { name, description }, bindArgsParsedInputs: [project] }) => {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/settings/api-keys/${project}`), {
+    const response = await fetch(getApiUrl(`/${project}/settings/api-keys`), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -131,17 +131,17 @@ export const updateApiKey: (
   projectPhysicalName: string,
   apiKeyId: number,
   apiKeyName: string,
-  apiKeyDescription: string
+  apiKeyDescription: string,
 ) => Promise<MutationResponse<"root" | "apikey", ApiKey>> = async (
   projectPhysicalName: string,
   apiKeyId: number,
   apiKeyName: string,
-  apiKeyDescription: string
+  apiKeyDescription: string,
 ) => {
   try {
     const session = await getSession();
 
-    const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}/${apiKeyId}`), {
+    const response = await fetch(getApiUrl(`/${projectPhysicalName}/settings/api-keys/${apiKeyId}`), {
       method: "PATCH",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
@@ -162,7 +162,7 @@ export const updateApiKey: (
         context: "settings.actions, updateApiKey",
         data: { status: response.status, data },
       },
-      "Failed to update API key"
+      "Failed to update API key",
     );
 
     throw new Error("Failed to update API key");
@@ -172,7 +172,7 @@ export const updateApiKey: (
         context: "settings.actions, updateApiKey",
         error: getErrorData(error),
       },
-      "Error updating API key"
+      "Error updating API key",
     );
     return { success: false, message: Errors.SERVER_ERROR };
   }
