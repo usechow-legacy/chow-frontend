@@ -22,7 +22,7 @@ export default function DatePicker({
       control={form.control}
       name={current.physicalName}
       render={({ field }) => (
-        <FormItem className="flex flex-col">
+        <FormItem className="flex flex-col space-y-1.5 h-full justify-end">
           <FormLabel>
             {current.logicalName} {current.required && <span className="text-error-600">*</span>}
           </FormLabel>
@@ -31,7 +31,7 @@ export default function DatePicker({
               <FormControl>
                 <Button
                   variant={"outline"}
-                  className={cn("pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
+                  className={cn("pl-3 text-left font-normal", !field.value && "text-dark-gray")}
                 >
                   {field.value ? format(field.value, "PPP") : <span>{current.placeholder || "Pick a date"}</span>}
                   <CalendarIcon className="w-4 h-4 ml-auto opacity-50" />

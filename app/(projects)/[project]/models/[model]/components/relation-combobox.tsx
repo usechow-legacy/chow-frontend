@@ -70,7 +70,7 @@ export default function RelationCombobox({
         if (response.success && !!response.data) {
           setRelationContent(response.data);
         }
-      }
+      },
     );
   }, [debouncedQuery]);
 
@@ -89,7 +89,7 @@ export default function RelationCombobox({
       control={form.control}
       name={current.physicalName}
       render={({ field }) => (
-        <FormItem className="flex flex-col">
+        <FormItem>
           <FormLabel>
             {current.logicalName} {current.required && <span className="text-error-600">*</span>}
           </FormLabel>
@@ -125,7 +125,7 @@ export default function RelationCombobox({
                                 "mr-2 h-4 w-4",
                                 selected.find((selectedItem) => (item.id as number) === selectedItem.id)
                                   ? "opacity-100"
-                                  : "opacity-0"
+                                  : "opacity-0",
                               )}
                             />
                             {item[current.relation?.displayField!] as string}
