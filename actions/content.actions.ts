@@ -9,13 +9,12 @@ import { getApiUrl, getErrorData } from "@/lib/utils";
 import { deleteContentSchema } from "@/schemas/content.schemas";
 import { revalidateTag } from "next/cache";
 import * as v from "valibot";
-import { getProject } from "./projects.actions";
 
 export async function getContent(
   project: string,
   model: string,
   page: number,
-  limit: number
+  limit: number,
 ): Promise<
   ServiceResponse<{
     items: Array<Record<string, unknown>>;
@@ -24,16 +23,10 @@ export async function getContent(
 > {
   try {
     const session = await getSession();
-    const { success, data } = await getProject(project);
-
-    if (!success || !data || !data.apiKey) {
-      throw new Error("Failed to fetch project");
-    }
-
     const response = await fetch(getApiUrl(`/content/${model}?page=${page}&limit=${limit}`), {
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": data.apiKey,
+        project,
       },
     });
     const body = await response.json();
@@ -41,7 +34,7 @@ export async function getContent(
     if (!response.ok) {
       logger.error(
         { context: "content.actions, getContent", data: { status: response.status, body } },
-        "Failed to fetch content"
+        "Failed to fetch content",
       );
       throw new Error("Failed to fetch content");
     }
@@ -57,26 +50,15 @@ export async function getRelationContent(
   project: string,
   field: string,
   displayField: string,
-  query: string
+  query: string,
 ): Promise<ServiceResponse<Array<Record<string, unknown>>>> {
   try {
     const session = await getSession();
-
-    const projResponse = await fetch(getApiUrl(`/projects/${project}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-    });
-
-    const apiKey = (await projResponse.json()).api_key;
-
     const response = await fetch(getApiUrl(`/content/relation/${field}?${displayField}[co]=${query}`), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": apiKey,
+        project,
       },
       cache: "no-store",
     });
@@ -86,7 +68,7 @@ export async function getRelationContent(
     if (!response.ok) {
       logger.error(
         { context: "content.actions, getRelationContent", data: { status: response.status, body } },
-        "Failed to fetch relation content"
+        "Failed to fetch relation content",
       );
       throw new Error("Failed to fetch relation content");
     }
@@ -98,7 +80,7 @@ export async function getRelationContent(
   } catch (error) {
     logger.error(
       { context: "content.actions, getRelationContent", error: getErrorData(error) },
-      "Error fetching relation content"
+      "Error fetching relation content",
     );
     return { success: false };
   }
@@ -113,18 +95,12 @@ export const createContent = authActionClient
   ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
     const session = await getSession();
-    const { success, data } = await getProject(project);
-
-    if (!success || !data || !data.apiKey) {
-      throw new ActionError("Failed to fetch project");
-    }
-
     const response = await fetch(getApiUrl(`/content/${model}`), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         "Content-Type": "application/json",
-        "x-api-key": data.apiKey,
+        project,
       },
       body: JSON.stringify(parsedInput),
       cache: "no-store",
@@ -153,18 +129,13 @@ export const updateContent = authActionClient
   ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, id] }) => {
     const session = await getSession();
-    const { success, data } = await getProject(project);
-
-    if (!success || !data || !data.apiKey) {
-      throw new ActionError("Failed to fetch project");
-    }
 
     const response = await fetch(getApiUrl(`/content/${model}/${id}`), {
       method: "PATCH",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         "Content-Type": "application/json",
-        "x-api-key": data.apiKey,
+        project,
       },
       body: JSON.stringify(parsedInput),
       cache: "no-store",
@@ -192,17 +163,11 @@ export const deleteContent = authActionClient
   ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
     const session = await getSession();
-    const { success, data } = await getProject(project);
-
-    if (!success || !data || !data.apiKey) {
-      throw new ActionError("Failed to fetch project");
-    }
-
     const response = await fetch(getApiUrl(`/content/${model}/${parsedInput.id}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": data.apiKey,
+        project,
       },
       cache: "no-store",
     });

@@ -11,29 +11,17 @@ import { getApiUrl, getErrorData } from "@/lib/utils";
 import { updateMediaSchema } from "@/schemas/media.schemas";
 import { revalidateTag } from "next/cache";
 import * as v from "valibot";
-import { getProject } from "./projects.actions";
 
 export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<Array<Media>>> = async (
-  projectPhysicalName: string
+  projectPhysicalName: string,
 ) => {
   try {
     const session = await getSession();
-    // TODO: Get API Key from cookies
-    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-    });
-
-    const apiKey = (await projResponse.json()).api_key;
-
     const response = await fetch(getApiUrl("/media"), {
       method: "GET",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": apiKey,
+        project: projectPhysicalName,
       },
       cache: "no-store",
       next: { tags: ["media"] },
@@ -44,7 +32,7 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
     if (!response.ok) {
       logger.error(
         { context: "content.actions, getMedia", data: { status: response.status, body } },
-        "Failed to fetch media"
+        "Failed to fetch media",
       );
       throw new Error("Failed to fetch media");
     }
@@ -56,7 +44,7 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
   } catch (error) {
     logger.error(
       { context: "content.actions, getMedia", data: { projectPhysicalName, error: getErrorData(error) } },
-      "Error fetching media"
+      "Error fetching media",
     );
     return { success: false, message: Errors.SERVER_ERROR };
   }
@@ -64,21 +52,11 @@ export const getMedia: (projectPhysicalName: string) => Promise<ServiceResponse<
 
 export const addMedia: (
   projectPhysicalName: string,
-  data: FormData
+  data: FormData,
 ) => Promise<MutationResponse<"root" | "file">> = async (projectPhysicalName: string, data: FormData) => {
   try {
     const session = await getSession();
 
-    // TODO: Get API Key from cookies
-    const projResponse = await fetch(getApiUrl(`/projects/${projectPhysicalName}`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-      },
-      cache: "no-store",
-    });
-
-    const apiKey = (await projResponse.json()).api_key;
     const file = data.get("file") as File;
     const name = data.get("name") as string;
     const description = data.get("description") as string;
@@ -88,7 +66,7 @@ export const addMedia: (
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": apiKey,
+        project: projectPhysicalName,
       },
       body: JSON.stringify({
         name: name,
@@ -103,7 +81,7 @@ export const addMedia: (
     if (!response.ok) {
       logger.error(
         { context: "content.actions, addMedia", data: { status: response.status, body } },
-        "Failed to add media"
+        "Failed to add media",
       );
       throw new Error("Failed to add media");
     }
@@ -116,7 +94,7 @@ export const addMedia: (
     if (!upload.ok) {
       logger.error(
         { context: "content.actions, addMedia", data: { status: upload.status, body } },
-        "Failed to upload file"
+        "Failed to upload file",
       );
       throw new Error("Failed to upload file");
     }
@@ -126,7 +104,7 @@ export const addMedia: (
   } catch (error) {
     logger.error(
       { context: "content.actions, addMedia", data: { projectPhysicalName, error: getErrorData(error) } },
-      "Error adding media"
+      "Error adding media",
     );
     return { success: false, message: Errors.SERVER_ERROR };
   }
@@ -141,18 +119,13 @@ export const updateMedia = authActionClient
   ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, media] }) => {
     const session = await getSession();
-    const { success, data } = await getProject(project);
-
-    if (!success || !data || !data.apiKey) {
-      throw new ActionError("Failed to fetch project");
-    }
 
     const response = await fetch(getApiUrl(`/media/${media}`), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": data.apiKey,
+        project,
       },
       body: JSON.stringify({
         name: parsedInput.name,
@@ -181,17 +154,12 @@ export const deleteMedia = authActionClient
   ])
   .action(async ({ bindArgsParsedInputs: [project, media] }) => {
     const session = await getSession();
-    const { success, data } = await getProject(project);
-
-    if (!success || !data || !data.apiKey) {
-      throw new ActionError("Failed to fetch project");
-    }
 
     const response = await fetch(getApiUrl(`/media/${media}`), {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
-        "x-api-key": data.apiKey,
+        project,
       },
     });
 
