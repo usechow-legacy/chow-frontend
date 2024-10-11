@@ -2,7 +2,6 @@
 
 import { FieldType } from "@/lib/enums/field-type.enum";
 import { ActionError, authActionClient } from "@/lib/safe-action";
-import { getSession } from "@/lib/session";
 import { getApiUrl } from "@/lib/utils";
 import { createFieldSchema, deleteFieldSchema, updateFieldSchema } from "@/schemas/field.schemas";
 import { returnValidationErrors } from "next-safe-action";
@@ -18,20 +17,17 @@ export const createField = authActionClient
     v.string("Must provide a model physical name."),
     v.number("Must provide a field type id."),
   ])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, fieldType] }) => {
-    const session = await getSession();
-
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, fieldType], ctx }) => {
     const currentModel = await getModelByPhysicalName(project, model);
     if (!currentModel.success || !currentModel.data) {
       throw new ActionError("Error while getting model by physical name", { project, model });
     }
 
-    const response = await fetch(getApiUrl("/models/fields"), {
+    const response = await fetch(getApiUrl(`/${project}/models/fields`), {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${ctx.token}`,
         "Content-Type": "application/json",
-        project,
       },
       body: JSON.stringify({
         model_id: currentModel.data.id,
@@ -77,14 +73,12 @@ export const updateField = authActionClient
     v.string("Must provide a model physical name."),
     v.string("Must provide a field physical name."),
   ])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, field] }) => {
-    const session = await getSession();
-
-    const response = await fetch(getApiUrl(`/models/${model}/fields/${field}`), {
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, field], ctx }) => {
+    const response = await fetch(getApiUrl(`/${project}/models/${model}/fields/${field}`), {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${ctx.token}`,
         project,
       },
       body: JSON.stringify({
@@ -113,13 +107,12 @@ export const deleteField = authActionClient
     v.string("Must provide a project physical name."),
     v.string("Must provide a model physical name."),
   ])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model] }) => {
-    const session = await getSession();
-    const response = await fetch(getApiUrl(`/models/${model}/fields/${parsedInput.field}`), {
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model], ctx }) => {
+    const response = await fetch(getApiUrl(`/${project}/models/${model}/fields/${parsedInput.field}`), {
       method: "DELETE",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${session.accessToken}`,
+        Authorization: `Bearer ${ctx.token}`,
         project,
       },
     });
