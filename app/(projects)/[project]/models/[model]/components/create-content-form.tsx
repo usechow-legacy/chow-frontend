@@ -14,6 +14,7 @@ import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hoo
 import { CheckIcon, StackIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 import FieldInput from "./field-input";
+import { logger } from "@/lib/logger";
 
 export default function CreateContentForm() {
   const context = useModelContext();

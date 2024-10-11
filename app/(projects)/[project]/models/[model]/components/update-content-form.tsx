@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import FieldInput from "./field-input";
 import Spinner from "@/components/ui/spinner";
 import DeleteItemAlert from "./delete-item-alert";
+import { useEffect } from "react";
 
 export default function UpdateContentForm({ row }: { row: Record<string, unknown> }) {
   const context = useModelContext();
@@ -21,7 +22,8 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
   const {
     form,
     handleSubmitWithAction,
-    action: { isExecuting },
+    action: { isExecuting, ...action },
+    ...formAction
   } = useHookFormAction(
     updateContent.bind(null, context.project!, context.model!.physicalName, row.id as number),
     valibotResolver(getContentValidator(context.model!.fields || [])),
@@ -31,12 +33,16 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
         defaultValues: row,
       },
       actionProps: {
+        onExecute: (data) => {
+          console.log({ message: "executed", data });
+        },
         onSuccess: () => {
           toast.success("Item updated!", {
             description: `An item has been update in ${context.model!.logicalName.toLowerCase()}`,
           });
         },
         onError: (data) => {
+          console.log({ message: "error", data });
           toast.error("Failed to update.", {
             description: "An error occurred, please try again later.",
           });
@@ -44,6 +50,10 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
       },
     },
   );
+
+  useEffect(() => {
+    console.log({ form: form.getValues() });
+  }, [form]);
 
   return (
     <Form {...form}>

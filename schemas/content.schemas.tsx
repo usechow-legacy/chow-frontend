@@ -11,7 +11,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(`${config.name} must be a valid string.`),
       v.trim(),
-      v.nonEmpty(`${config.name} cannot be empty.`)
+      v.nonEmpty(`${config.name} cannot be empty.`),
     );
     if (!config.required) {
       return v.union([v.literal(""), schema]);
@@ -24,7 +24,7 @@ export const fieldSchemas = {
       // v.string(`${config.name} must be a valid string.`),
       v.any(),
       v.trim(),
-      v.nonEmpty(`${config.name} cannot be empty.`)
+      v.nonEmpty(`${config.name} cannot be empty.`),
     );
     if (!config.required) {
       return v.union([v.literal(""), schema]);
@@ -36,7 +36,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(`${config.name} must be a valid email address.`),
       v.trim(),
-      v.email(`${config.name} must be a valid email address.`)
+      v.email(`${config.name} must be a valid email address.`),
     );
     if (!config.required) {
       return v.union([v.literal(""), schema]);
@@ -49,7 +49,7 @@ export const fieldSchemas = {
       v.string(`${config.name} must be a valid number.`),
       v.check((value) => !isNaN(parseInt(value)), `${config.name} must be a valid number.`),
       v.nonEmpty(`${config.name} cannot be empty.`),
-      v.transform((value) => parseInt(value))
+      v.transform((value) => parseInt(value)),
     );
     if (!config.required) {
       return v.union([v.literal(0), schema]);
@@ -62,7 +62,7 @@ export const fieldSchemas = {
       v.string(`${config.name} must be a valid number.`),
       v.check((value) => !isNaN(parseInt(value)), `${config.name} must be a valid number.`),
       v.nonEmpty(`${config.name} cannot be empty.`),
-      v.transform((value) => parseInt(value))
+      v.transform((value) => parseInt(value)),
     );
     if (!config.required) {
       return v.union([v.literal(0), schema]);
@@ -71,7 +71,7 @@ export const fieldSchemas = {
     return schema;
   },
   [FieldType.DATE]: (config: FieldSchemaInput) => {
-    const schema = v.string(`${config.name} must be a valid date.`);
+    const schema = v.date(`${config.name} must be a valid date.`);
     if (!config.required) {
       return v.optional(schema);
     }
@@ -82,7 +82,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(`${config.name} must be a valid string.`),
       v.trim(),
-      v.nonEmpty(`${config.name} cannot be empty.`)
+      v.nonEmpty(`${config.name} cannot be empty.`),
     );
     if (!config.required) {
       return v.union([v.literal(""), schema]);
@@ -94,7 +94,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(),
       v.trim(),
-      v.transform((value) => value.split(",").map((id) => parseInt(id)))
+      v.transform((value) => value.split(",").map((id) => parseInt(id))),
     );
     if (!config.required) {
       return v.optional(schema);
@@ -106,7 +106,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(),
       v.trim(),
-      v.transform((value) => value.split(",").map((id) => parseInt(id)))
+      v.transform((value) => value.split(",").map((id) => parseInt(id))),
     );
     if (!config.required) {
       return v.optional(schema);
@@ -118,7 +118,7 @@ export const fieldSchemas = {
     const schema = v.pipe(
       v.string(`${config.name} must be a valid boolean value.`),
       v.trim(),
-      v.transform((value) => value === BooleanType.TRUE)
+      v.transform((value) => value === BooleanType.TRUE),
     );
 
     return schema;
