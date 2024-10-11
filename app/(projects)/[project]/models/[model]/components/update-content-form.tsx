@@ -9,12 +9,11 @@ import { useModelContext } from "@/contexts/model.context";
 import { getContentValidator } from "@/lib/utils";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
-import { CheckIcon, StackIcon } from "@radix-ui/react-icons";
+import { StackIcon } from "@radix-ui/react-icons";
 import { toast } from "sonner";
 import FieldInput from "./field-input";
 import Spinner from "@/components/ui/spinner";
 import DeleteItemAlert from "./delete-item-alert";
-import { useEffect } from "react";
 
 export default function UpdateContentForm({ row }: { row: Record<string, unknown> }) {
   const context = useModelContext();
@@ -22,8 +21,7 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
   const {
     form,
     handleSubmitWithAction,
-    action: { isExecuting, ...action },
-    ...formAction
+    action: { isExecuting },
   } = useHookFormAction(
     updateContent.bind(null, context.project!, context.model!.physicalName, row.id as number),
     valibotResolver(getContentValidator(context.model!.fields || [])),
@@ -50,10 +48,6 @@ export default function UpdateContentForm({ row }: { row: Record<string, unknown
       },
     },
   );
-
-  useEffect(() => {
-    console.log({ form: form.getValues() });
-  }, [form]);
 
   return (
     <Form {...form}>
