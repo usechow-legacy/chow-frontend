@@ -13,6 +13,7 @@ import { ApiKey } from "@/lib/entities/api-key.entity";
 import { DotsHorizontalIcon } from "@radix-ui/react-icons";
 import { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import DeleteApiKey from "./delete-api-key";
 
 export const getColumns: (project: string) => ColumnDef<ApiKey>[] = (project) => [
   {
@@ -52,9 +53,7 @@ export const getColumns: (project: string) => ColumnDef<ApiKey>[] = (project) =>
               Copy key
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-error-600 focus:bg-error-50 focus:text-error-600" disabled>
-              Delete
-            </DropdownMenuItem>
+            <DeleteApiKey project={project} id={apiKey.id} />
           </DropdownMenuContent>
         </DropdownMenu>
       );

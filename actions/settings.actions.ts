@@ -9,7 +9,7 @@ import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
 import { createApiKeySchema } from "@/schemas/settings.schemas";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import * as v from "valibot";
 
 export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiKey>>> = async (project: string) => {
@@ -84,49 +84,28 @@ export const deleteApiKey = authActionClient
     v.string("Must provide a project physical name."),
     v.number("Must provide an API key ID."),
   ])
-  .action(async ({ bindArgsParsedInputs: [project, apiKey] }) => {
-    console.log({ project, apiKey });
+  .action(async ({ bindArgsParsedInputs: [project, apiKey], ctx }) => {
+    const response = await fetch(getApiUrl(`/${project}/settings/api-keys/${apiKey}`), {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${ctx.token}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      const body = await response.json();
+
+      throw new ActionError("Failed to delete API key", {
+        success: false,
+        request: { body: { project, id: apiKey } },
+        response: { status: response.status, body },
+      });
+    }
+
+    revalidateTag("settings");
+    return { success: true };
   });
-
-// export const deleteApiKey: (
-//   projectPhysicalName: string,
-//   apiKeyId: number
-// ) => Promise<MutationResponse<"root" | "apikey">> = async (projectPhysicalName: string, apiKeyId: number) => {
-//   try {
-//     const session = await getSession();
-
-//     const response = await fetch(getApiUrl(`/settings/api-keys/${projectPhysicalName}/${apiKeyId}`), {
-//       method: "DELETE",
-//       headers: {
-//         Authorization: `Bearer ${session.accessToken}`,
-//       },
-//     });
-
-//     if (response.status === 204) {
-//       revalidatePath(`/${projectPhysicalName}/settings`);
-//       return { success: true, data: undefined };
-//     }
-
-//     logger.error(
-//       {
-//         context: "settings.actions, deleteApiKey",
-//         data: { status: response.status },
-//       },
-//       "Failed to delete API key"
-//     );
-//     throw new Error("Failed to delete API key");
-//   } catch (error) {
-//     logger.error(
-//       {
-//         context: "settings.actions, deleteApiKey",
-//         error: getErrorData(error),
-//       },
-//       "Error deleting API key"
-//     );
-//     return { success: false, message: Errors.SERVER_ERROR };
-//   }
-// };
-
 export const updateApiKey: (
   projectPhysicalName: string,
   apiKeyId: number,
