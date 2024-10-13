@@ -16,3 +16,7 @@ export const createApiKeySchema = v.object({
     v.maxLength(100, "Description must be at most 100 characters long.")
   ),
 });
+
+export const updateLogoSchema = v.object({
+  logo: v.file("Logo is required."),
+});

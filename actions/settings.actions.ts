@@ -8,8 +8,8 @@ import { getSession } from "@/lib/session";
 import { MutationResponse } from "@/lib/types/mutation-response.type";
 import { ServiceResponse } from "@/lib/types/service-response.type";
 import { getApiUrl, getErrorData } from "@/lib/utils";
-import { createApiKeySchema } from "@/schemas/settings.schemas";
-import { revalidateTag } from "next/cache";
+import { createApiKeySchema, updateLogoSchema } from "@/schemas/settings.schemas";
+import { revalidatePath, revalidateTag } from "next/cache";
 import * as v from "valibot";
 
 export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiKey>>> = async (project: string) => {
@@ -31,7 +31,7 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
           context: "settings.actions, getApiKeys",
           data: { status: response.status, body },
         },
-        "Failed to fetch API keys",
+        "Failed to fetch API keys"
       );
       throw new Error("Failed to fetch API keys");
     }
@@ -43,7 +43,7 @@ export const getApiKeys: (project: string) => Promise<ServiceResponse<Array<ApiK
         context: "settings.actions, getApiKeys",
         error: getErrorData(error),
       },
-      "Error fetching API keys",
+      "Error fetching API keys"
     );
     return { success: false, message: Errors.SERVER_ERROR };
   }
@@ -110,12 +110,12 @@ export const updateApiKey: (
   projectPhysicalName: string,
   apiKeyId: number,
   apiKeyName: string,
-  apiKeyDescription: string,
+  apiKeyDescription: string
 ) => Promise<MutationResponse<"root" | "apikey", ApiKey>> = async (
   projectPhysicalName: string,
   apiKeyId: number,
   apiKeyName: string,
-  apiKeyDescription: string,
+  apiKeyDescription: string
 ) => {
   try {
     const session = await getSession();
@@ -141,7 +141,7 @@ export const updateApiKey: (
         context: "settings.actions, updateApiKey",
         data: { status: response.status, data },
       },
-      "Failed to update API key",
+      "Failed to update API key"
     );
 
     throw new Error("Failed to update API key");
@@ -151,8 +151,35 @@ export const updateApiKey: (
         context: "settings.actions, updateApiKey",
         error: getErrorData(error),
       },
-      "Error updating API key",
+      "Error updating API key"
     );
     return { success: false, message: Errors.SERVER_ERROR };
   }
 };
+
+export const updateLogo = authActionClient
+  .metadata({ actionName: "updateLogo", message: "Update logo" })
+  .schema(updateLogoSchema)
+  .bindArgsSchemas<[project: v.StringSchema<string>, filename: v.StringSchema<string>]>([
+    v.string("Must provide a project name."),
+    v.string("Must provide a filename."),
+  ])
+  .action(async ({ parsedInput: { logo }, bindArgsParsedInputs: [project, filename] }) => {
+    const session = await getSession();
+
+    // gets a presigned URL for the logo
+    const response = await fetch(getApiUrl(`/projects/${project}/logo`), {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+        "Content-Type": "application/json",
+      },
+    });
+
+    const presigned = (await response.json()) as { filename: string; url: string };
+
+    const upload = await fetch(presigned.url, {
+      method: "PUT",
+      body: logo,
+    });
+  });
