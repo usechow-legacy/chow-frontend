@@ -14,8 +14,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Field } from "@/lib/entities/field.entity";
-import { Media } from "@/lib/entities/media.entity";
-import { CheckIcon, ImageIcon } from "@radix-ui/react-icons";
+import { ImageIcon } from "@radix-ui/react-icons";
 import MediaCard from "../media/components/media-card";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -54,12 +53,12 @@ export default function SelectMedia({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger className="space-y-2 text-start flex flex-col space-y-1">
+      <DialogTrigger className="text-start flex flex-col space-y-1">
         <Label className="text-xs text-dark-gray">
           {current.logicalName} {current.required && <span className="text-dark-gray">*</span>}
         </Label>
 
-        <Button className="w-full" variant="outline">
+        <Button type="button" className="w-full" variant="outline">
           <span className="w-full text-left text-dark-gray">
             {selected.length === 0 ? "Select media" : `${selected.length} media selected`}
           </span>
