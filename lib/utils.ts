@@ -13,6 +13,18 @@ export function getApiUrl(path: string): string {
   return `${process.env.API_URL}/v1${path}`.replaceAll("'", "");
 }
 
+export function getUUIDSlug(value: string): string {
+  if (!value || value === "") {
+    return "";
+  }
+
+  return slugify(value, {
+    lower: true,
+    strict: true,
+    trim: true,
+  });
+}
+
 export function getValueSlug(value: string): string {
   if (!value || value === "") {
     return "";
