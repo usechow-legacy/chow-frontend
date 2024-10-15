@@ -5,6 +5,7 @@ import {
   FontRomanIcon,
   ImageIcon,
   LockClosedIcon,
+  SlashIcon,
   TextAlignLeftIcon,
   TextIcon,
   WidthIcon,
@@ -21,6 +22,7 @@ export enum FieldType {
   RELATION = 7,
   DECIMAL_NUMBER = 8,
   BOOLEAN = 9,
+  UUID = 10,
 }
 
 export enum BooleanType {
@@ -89,5 +91,11 @@ export const fieldData: Record<number, FieldTypeItem> = {
     label: "Boolean",
     description: "True/False values.",
     getIcon: (className) => <CheckboxIcon className={className} />,
+  },
+  [FieldType.UUID]: {
+    id: FieldType.UUID,
+    label: "UUID",
+    description: "IDs and slugs.",
+    getIcon: (className) => <SlashIcon className={className} />,
   },
 };

@@ -19,6 +19,7 @@ export type FieldRaw = {
     destination_model: string;
     relation_table: string;
   };
+  source_field: string;
   created_at: string;
   updated_at: string;
 };
@@ -41,6 +42,7 @@ export type Field = {
     destinationModel: string;
     relationTable: string;
   };
+  sourceField: string;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -63,6 +65,7 @@ export default class FieldEntity {
     destinationModel: string;
     relationTable: string;
   };
+  readonly sourceField: string;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -77,6 +80,7 @@ export default class FieldEntity {
     this.multipleValues = entity.multipleValues;
     this.placeholder = entity.placeholder;
     this.relation = entity.relation;
+    this.sourceField = entity.sourceField;
     this.createdAt = new Date(entity.createdAt);
     this.updatedAt = new Date(entity.updatedAt);
   }
@@ -102,6 +106,7 @@ export default class FieldEntity {
             relationTable: entity.relation.relation_table,
           }
         : undefined,
+      sourceField: entity.source_field,
       createdAt: new Date(entity.created_at),
       updatedAt: new Date(entity.updated_at),
     };
@@ -128,6 +133,7 @@ export default class FieldEntity {
             relation_table: entity.relation.relationTable,
           }
         : undefined,
+      source_field: entity.sourceField,
       created_at: entity.createdAt.toISOString(),
       updated_at: entity.updatedAt.toISOString(),
     };
