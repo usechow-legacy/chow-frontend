@@ -16,6 +16,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import * as v from "valibot";
+import SourceField from "./source-field";
 
 export default function AdvancedFields({
   isUpdate = false,
@@ -202,7 +203,19 @@ export default function AdvancedFields({
         </div>
       );
     }
-  }
 
-  return <div>unsupported field</div>;
+    case FieldType.UUID: {
+      return (
+        <SourceField
+          params={params}
+          form={form as unknown as UseFormReturn<Record<string, string | number>>}
+          isUpdate={isUpdate}
+        />
+      );
+    }
+
+    default: {
+      return <div>unsupported field</div>;
+    }
+  }
 }

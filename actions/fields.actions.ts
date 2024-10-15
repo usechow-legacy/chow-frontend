@@ -41,6 +41,7 @@ export const createField = authActionClient
         destination_model: parsedInput.destinationModel,
         display_field: parsedInput.displayField,
         relation_type: parsedInput.relationType,
+        source_field: parsedInput.sourceField,
       }),
     });
 

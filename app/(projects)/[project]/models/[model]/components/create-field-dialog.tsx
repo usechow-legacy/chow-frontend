@@ -52,6 +52,7 @@ export default function CreateFieldDialog({ children, type }: { children: React.
           destinationModel: "",
           displayField: "",
           relationType: undefined,
+          sourceField: "",
         },
       },
       actionProps: {

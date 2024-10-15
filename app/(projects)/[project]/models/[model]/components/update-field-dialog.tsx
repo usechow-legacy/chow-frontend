@@ -54,6 +54,7 @@ export default function UpdateFieldDialog({ children, field }: { children: React
           destinationModel: field?.relation?.destinationModel || "",
           displayField: field?.relation?.displayField || "",
           relationType: field?.relation?.relationType || undefined,
+          sourceField: field?.sourceField,
         },
       },
       actionProps: {
