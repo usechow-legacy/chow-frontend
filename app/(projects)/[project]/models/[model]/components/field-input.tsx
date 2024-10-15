@@ -9,6 +9,7 @@ import SelectMedia from "../../../components/select-media";
 import BooleanField from "./boolean-field";
 import DatePicker from "./date-picker";
 import RelationCombobox from "./relation-combobox";
+import UUIDField from "./field-input/uuid";
 
 export default function FieldInput({
   form,
@@ -156,6 +157,10 @@ export default function FieldInput({
 
     case FieldType.RELATION: {
       return <RelationCombobox form={form} current={current} defaultValue={getRelationValues(row, current)} />;
+    }
+
+    case FieldType.UUID: {
+      return <UUIDField form={form} currentField={current} />;
     }
 
     default: {

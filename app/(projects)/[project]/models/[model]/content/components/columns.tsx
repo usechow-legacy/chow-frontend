@@ -47,11 +47,13 @@ const getCellValue = (row: Row<unknown>, field: Field) => {
 
   switch (field?.type) {
     case FieldType.TEXT:
+    case FieldType.UUID: {
       return (
         <div>
           <p className="whitespace-nowrap overflow-ellipsis">{value as string}</p>
         </div>
       );
+    }
 
     case FieldType.RICH_TEXT:
       return <div className="col-span-2">Unsupported field</div>;

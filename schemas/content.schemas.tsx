@@ -19,6 +19,19 @@ export const fieldSchemas = {
 
     return schema;
   },
+  [FieldType.UUID]: (config: FieldSchemaInput) => {
+    const schema = v.pipe(
+      v.string(`${config.name} must be a valid string.`),
+      v.trim(),
+      v.nonEmpty(`${config.name} cannot be empty.`),
+      v.regex(/^(?!-)((?:[a-z0-9]+-?)+)(?<!-)$/),
+    );
+    if (!config.required) {
+      return v.union([v.literal(""), schema]);
+    }
+
+    return schema;
+  },
   [FieldType.RICH_TEXT]: (config: FieldSchemaInput) => {
     const schema = v.pipe(
       // v.string(`${config.name} must be a valid string.`),
