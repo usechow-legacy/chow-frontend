@@ -6,6 +6,7 @@ import { DataTable } from "./components/api-key/table";
 import ProjectName from "./components/project-name";
 import AddApiKey from "./components/api-key/add-api-key";
 import { PlusIcon } from "@radix-ui/react-icons";
+import { UpdateLogoDialog } from "./components/update-logo-dialog";
 
 export default async function Page({ params }: { params: { project: string } }) {
   const project = await getProject(params.project);
@@ -69,9 +70,7 @@ export default async function Page({ params }: { params: { project: string } }) 
                 Remove
               </Button>
 
-              <Button size="sm" className="text-primary-600 hover:text-primary-600 hover:bg-primary-50">
-                Update
-              </Button>
+              <UpdateLogoDialog />
             </div>
           </div>
         </div>

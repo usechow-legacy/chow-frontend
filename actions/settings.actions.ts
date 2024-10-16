@@ -157,29 +157,61 @@ export const updateApiKey: (
   }
 };
 
-export const updateLogo = authActionClient
-  .metadata({ actionName: "updateLogo", message: "Update logo" })
-  .schema(updateLogoSchema)
-  .bindArgsSchemas<[project: v.StringSchema<string>, filename: v.StringSchema<string>]>([
-    v.string("Must provide a project name."),
-    v.string("Must provide a filename."),
-  ])
-  .action(async ({ parsedInput: { logo }, bindArgsParsedInputs: [project, filename] }) => {
-    const session = await getSession();
+export const updateLogo: (
+  projectPhysicalName: string,
+  data: FormData
+) => Promise<MutationResponse<"root" | "file">> = async (projectPhysicalName: string, data: FormData) => {
+  const session = await getSession();
 
-    // gets a presigned URL for the logo
-    const response = await fetch(getApiUrl(`/projects/${project}/logo`), {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${session.accessToken}`,
-        "Content-Type": "application/json",
-      },
-    });
-
-    const presigned = (await response.json()) as { filename: string; url: string };
-
-    const upload = await fetch(presigned.url, {
-      method: "PUT",
-      body: logo,
-    });
+  // gets a presigned URL for the logo
+  const response = await fetch(getApiUrl(`/projects/${projectPhysicalName}/logo`), {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${session.accessToken}`,
+      "Content-Type": "application/json",
+    },
   });
+
+  const presigned = (await response.json()) as { filename: string; url: string };
+
+  if (!response.ok) {
+    logger.error(
+      { context: "settings.actions, uploadLogo", data: { status: response.status, body: await response.json() } },
+      "Failed to add media"
+    );
+    throw new Error("Failed to add media");
+  }
+
+  const logo = data.get("logo") as File;
+
+  const upload = await fetch(presigned.url, {
+    method: "PUT",
+    body: logo,
+  });
+
+  if (!upload.ok) {
+    logger.error(
+      { context: "settings.actions, uploadLogo", data: { status: upload.status, body: await upload.json() } },
+      "Failed to upload file"
+    );
+    throw new Error("Failed to upload file");
+  }
+
+  const updateFilename = await fetch(getApiUrl(`/projects/${projectPhysicalName}/logo`), {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${session.accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ filename: presigned.filename }),
+  });
+
+  if (!updateFilename.ok) {
+    logger.error(
+      { context: "settings.actions, uploadLogo", data: { status: upload.status, body: await upload.json() } },
+      "Failed to upload file"
+    );
+    throw new Error("Failed to upload file");
+  }
+  return { success: true };
+};
