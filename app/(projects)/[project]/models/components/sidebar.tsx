@@ -1,24 +1,16 @@
-import { getModels } from "@/actions/models.actions";
 import { getSections } from "@/actions/sections.actions";
-import ModelItem from "@/app/(projects)/[project]/models/components/model-item";
 import { Section } from "@/lib/entities/section.entity";
 import AddModel from "./add-model";
 import DeleteSectionAlert from "./delete-section-alert";
 import SearchModels from "./search-models";
 import SectionName from "./section-name";
 import { PlusIcon } from "@radix-ui/react-icons";
+import { getEntities } from "@/lib/services/entities.service";
+import EntityItem from "@/app/(projects)/[project]/models/components/entity-item";
 
 export default async function Sidebar({ project }: { project: string }) {
+  const entities = await getEntities({ type: "models", project });
   const sections = await getSections(project);
-  const models = await getModels(project);
-
-  if (!models.success || !models.data) {
-    return (
-      <div className="flex flex-row items-center justify-center w-full h-full">
-        Error occured loading models, try again later.
-      </div>
-    );
-  }
 
   if (!sections.success || !sections.data) {
     return (
@@ -28,7 +20,7 @@ export default async function Sidebar({ project }: { project: string }) {
     );
   }
 
-  const grouped = Object.groupBy(models.data, (item) => (!!item.sectionId ? item.sectionId : "no-section"));
+  const grouped = Object.groupBy(entities, (entity) => entity.section || "no-section");
   const formattedSections: Array<Section> = [];
 
   if (grouped["no-section"]) {
@@ -36,7 +28,7 @@ export default async function Sidebar({ project }: { project: string }) {
       id: 0,
       logicalName: "No section",
       physicalName: "no-section",
-      models: grouped["no-section"] || [],
+      entities: grouped["no-section"] || [],
       sectionFor: "models",
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -45,7 +37,7 @@ export default async function Sidebar({ project }: { project: string }) {
   delete grouped["no-section"];
 
   sections.data.forEach((section) => {
-    formattedSections.push({ ...section, models: grouped[section.id] || [] });
+    formattedSections.push({ ...section, entities: grouped[section.id] || [] });
   });
 
   return (
@@ -59,7 +51,7 @@ export default async function Sidebar({ project }: { project: string }) {
           </AddModel>
         </div>
 
-        <SearchModels models={models.data} />
+        <SearchModels entities={entities} />
       </div>
 
       <div className="flex flex-col">
@@ -72,8 +64,8 @@ export default async function Sidebar({ project }: { project: string }) {
               </div>
 
               <div className="-mx-4">
-                {section && section.models ? (
-                  section.models.map((model) => <ModelItem key={model.physicalName} item={model} />)
+                {section && section.entities ? (
+                  section.entities.map((model) => <EntityItem key={model.physicalName} entity={model} />)
                 ) : (
                   <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-dark-gray rounded">
                     Empty Section
@@ -83,7 +75,7 @@ export default async function Sidebar({ project }: { project: string }) {
             </div>
           ))
         ) : (
-          <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-gray-500 rounded">
+          <p className="flex flex-col items-center justify-center w-full py-1 text-xs font-medium text-dark-gray rounded">
             No models found
           </p>
         )}

@@ -1,11 +1,11 @@
-import ModelEntity, { Model, ModelRaw } from "./model.entity";
+import { Entity, EntityEntity, EntityRaw } from "./entity.entity";
 
 export type SectionRaw = {
   id: number;
   logical_name: string;
   physical_name: string;
   section_for: string;
-  models?: Array<ModelRaw>;
+  entities?: Array<EntityRaw>;
   created_at: string;
   updated_at: string;
 };
@@ -15,7 +15,7 @@ export type Section = {
   logicalName: string;
   physicalName: string;
   sectionFor: string;
-  models?: Array<Model>;
+  entities?: Array<Entity>;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -25,7 +25,7 @@ export default class SectionEntity {
   readonly logicalName: string;
   readonly physicalName: string;
   readonly sectionFor: string;
-  readonly models?: Array<Model>;
+  readonly entities?: Array<Entity>;
   readonly createdAt: Date;
   readonly updatedAt: Date;
 
@@ -34,7 +34,7 @@ export default class SectionEntity {
     this.logicalName = entity.logicalName;
     this.physicalName = entity.physicalName;
     this.sectionFor = entity.sectionFor;
-    this.models = entity.models;
+    this.entities = entity.entities;
     this.createdAt = new Date(entity.createdAt);
     this.updatedAt = new Date(entity.updatedAt);
   }
@@ -45,7 +45,7 @@ export default class SectionEntity {
       logicalName: entity.logical_name,
       physicalName: entity.physical_name,
       sectionFor: entity.section_for,
-      models: entity.models?.map((model) => ModelEntity.fromJson(model)),
+      entities: entity.entities?.map((entity) => EntityEntity.fromRaw(entity)),
       createdAt: new Date(entity.created_at),
       updatedAt: new Date(entity.updated_at),
     };
@@ -57,7 +57,7 @@ export default class SectionEntity {
       logical_name: entity.logicalName,
       physical_name: entity.physicalName,
       section_for: entity.sectionFor,
-      models: entity.models?.map((model) => ModelEntity.toJson(model)),
+      entities: entity.entities?.map((entity) => EntityEntity.toRaw(entity)),
       created_at: entity.createdAt.toISOString(),
       updated_at: entity.updatedAt.toISOString(),
     };
