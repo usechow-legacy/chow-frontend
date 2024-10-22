@@ -3,12 +3,12 @@
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Model } from "@/lib/entities/model.entity";
+import { Entity } from "@/lib/entities/entity.entity";
 import { CaretSortIcon } from "@radix-ui/react-icons";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function SearchModels({ models }: { models: Array<Model> }) {
+export default function SearchModels({ entities }: { entities: Array<Entity> }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
 
@@ -20,7 +20,7 @@ export default function SearchModels({ models }: { models: Array<Model> }) {
       <PopoverTrigger asChild>
         <Button variant="outline" role="combobox" aria-expanded={open} className="justify-between w-full">
           {value ? (
-            <p className="text-dark-gray">{models.find((model) => model.physicalName === value)?.logicalName}</p>
+            <p className="text-dark-gray">{entities.find((entity) => entity.physicalName === value)?.logicalName}</p>
           ) : (
             <p className="text-dark-gray">Select model</p>
           )}
@@ -34,7 +34,7 @@ export default function SearchModels({ models }: { models: Array<Model> }) {
           <CommandList className="no-scrollbar">
             <CommandEmpty>No models found.</CommandEmpty>
             <CommandGroup>
-              {models.map((model) => (
+              {entities.map((model) => (
                 <CommandItem
                   key={model.physicalName}
                   value={model.physicalName}
