@@ -55,3 +55,46 @@ export const getEntityByName = async ({
 
   return EntityEntity.fromRaw(body);
 };
+
+export const createEntity = async ({
+  token,
+  project,
+  type,
+  entity,
+}: {
+  token: string;
+  project: string;
+  type: EntityTypes;
+  entity: Pick<Entity, "logicalName" | "physicalName" | "description" | "section">;
+}): Promise<Entity> => {
+  const response = await fetch(getApiUrl(`/${project}/entities/${type}`), {
+    method: "POST",
+    body: JSON.stringify({
+      logical_name: entity.logicalName,
+      physical_name: entity.physicalName,
+      description: entity.description,
+      section: entity.section,
+    }),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-cache",
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    logger.error({
+      message: "Error during createEntity.",
+      input: {
+        project,
+        type,
+        entity,
+      },
+      body,
+    });
+    throw new Error("Error during createEntity.");
+  }
+
+  return EntityEntity.fromRaw(body);
+};

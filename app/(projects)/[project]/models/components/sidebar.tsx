@@ -7,6 +7,7 @@ import SectionName from "./section-name";
 import { PlusIcon } from "@radix-ui/react-icons";
 import { getEntities } from "@/lib/services/entities.service";
 import EntityItem from "@/app/(projects)/[project]/models/components/entity-item";
+import EntityDialog from "../../components/entity-dialog";
 
 export default async function Sidebar({ project }: { project: string }) {
   const entities = await getEntities({ type: "models", project });
@@ -46,9 +47,10 @@ export default async function Sidebar({ project }: { project: string }) {
         <div className="flex flex-row items-center justify-between h-8 space-x-2">
           <h2 className="font-medium">Models</h2>
 
-          <AddModel sections={sections.data}>
-            <PlusIcon className="text-dark-gray hover:text-white size-4" />
-          </AddModel>
+          {/*   <AddModel sections={sections.data}> */}
+          {/*     <PlusIcon className="text-dark-gray hover:text-white size-4" /> */}
+          {/*   </AddModel> */}
+          <EntityDialog project={project} type="models" />
         </div>
 
         <SearchModels entities={entities} />
