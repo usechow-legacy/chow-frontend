@@ -5,6 +5,7 @@ import { authActionClient } from "@/lib/safe-action";
 import { createEntitySchema } from "@/schemas/entity.schema";
 import { createEntity } from "@/lib/services/entities.service";
 import EntityTypes from "@/lib/types/entity-types";
+import { revalidateTag } from "next/cache";
 
 export const createEntityAction = authActionClient
   .metadata({ actionName: "createEntity", message: "Create entity" })
@@ -14,5 +15,6 @@ export const createEntityAction = authActionClient
     v.string("Must provide a valid entity type."),
   ])
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, type], ctx: { token } }) => {
-    return createEntity({ token, project, type: type as EntityTypes, entity: parsedInput });
+    const entity = await createEntity({ token, project, type: type as EntityTypes, entity: parsedInput });
+    revalidateTag("entities");
   });
