@@ -4,8 +4,8 @@ export type Entity = {
   id: number;
   logicalName: string;
   physicalName: string;
-  description: string | null;
-  section: number | null;
+  description?: string;
+  section?: number;
   entityType: EntityTypes;
   fields: [];
   createdAt: string;
@@ -16,8 +16,8 @@ export type EntityRaw = {
   id: number;
   logical_name: string;
   physical_name: string;
-  description: string | null;
-  section: number | null;
+  description?: string;
+  section?: number;
   entity_type: EntityTypes;
   fields: [];
   created_at: string;
