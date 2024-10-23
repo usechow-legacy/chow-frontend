@@ -18,6 +18,9 @@ export const getEntities = async ({
       Authorization: `Bearer ${token}`,
     },
     cache: "no-cache",
+    next: {
+      tags: ["entities"],
+    },
   });
   const body = await response.json();
 
