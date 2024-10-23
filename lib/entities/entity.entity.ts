@@ -7,6 +7,7 @@ export type Entity = {
   description: string | null;
   section: number | null;
   entityType: EntityTypes;
+  fields: [];
   createdAt: string;
   updatedAt: string;
 };
@@ -18,6 +19,7 @@ export type EntityRaw = {
   description: string | null;
   section: number | null;
   entity_type: EntityTypes;
+  fields: [];
   created_at: string;
   updated_at: string;
 };
@@ -31,6 +33,7 @@ export class EntityEntity {
       description: entity.description,
       section: entity.section,
       entityType: entity.entity_type,
+      fields: [],
       createdAt: entity.created_at,
       updatedAt: entity.updated_at,
     };
@@ -44,6 +47,7 @@ export class EntityEntity {
       description: entity.description,
       section: entity.section,
       entity_type: entity.entityType,
+      fields: [],
       created_at: entity.createdAt,
       updated_at: entity.updatedAt,
     };

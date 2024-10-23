@@ -10,6 +10,7 @@ import ContentSheet from "./components/content-sheet";
 import ModelSheet from "./components/model-sheet";
 import Pagination from "./components/pagination";
 import { getContent } from "@/actions/content.actions";
+import { getEntityByName } from "@/lib/services/entities.service";
 
 export default async function Layout({
   children,
@@ -18,30 +19,23 @@ export default async function Layout({
   children: React.ReactNode;
   params: { project: string; model: string };
 }>) {
-  const model = await getModelByPhysicalName(params.project, params.model);
+  const entity = await getEntityByName({ type: "models", project: params.project, entityName: params.model });
   const media = await getMedia(params.project);
-
-  if (!model || !model.success || !model.data) {
-    throw new Error("Failed to fetch model data, add error handlers here");
-  }
 
   if (!media || !media.success || !media.data) {
     throw new Error("Failed to fetch model data, add error handlers here");
   }
 
-  const content = await getContent(params.project, params.model, 0, 1);
-
-  if (!content || !content.success || !content.data) {
-    throw new Error("Failed to fetch content data, add error handlers here");
-  }
+  // const content = await getContent(params.project, params.model, 0, 1);
+  const content = { data: { pagination: { total: 20 } } };
 
   return (
-    <ModelContextProvider value={{ project: params.project, model: model.data, models: [], media: media.data || [] }}>
+    <ModelContextProvider value={{ project: params.project, model: entity, models: [], media: media.data || [] }}>
       <div className="grid grid-cols-1 grid-rows-[auto_1fr_auto] max-h-full h-full">
         <div className="flex flex-row items-center justify-between px-4">
           <div className="flex flex-row items-baseline space-x-1.5">
-            <h2 className="font-medium">{model.data.logicalName}</h2>
-            <p className="text-xs text-dark-gray">#{model.data.physicalName}</p>
+            <h2 className="font-medium">{entity.logicalName}</h2>
+            <p className="text-xs text-dark-gray">#{entity.physicalName}</p>
           </div>
 
           <TooltipProvider delayDuration={100}>
@@ -68,9 +62,9 @@ export default async function Layout({
               </div>
 
               <div className="flex flex-row space-x-2 py-4">
-                <ModelSheet project={params.project} model={params.model} />
+                <ModelSheet project={params.project} entity={entity} />
 
-                <ContentSheet model={model.data}>
+                <ContentSheet model={entity}>
                   <Button className="flex flex-row space-x-1.5">
                     <PlusIcon className="size-3.5" /> <span>New Item</span>
                   </Button>

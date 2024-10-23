@@ -8,12 +8,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Model } from "@/lib/entities/model.entity";
 import { Cross2Icon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import React from "react";
 import CreateContentForm from "./create-content-form";
 import UpdateContentForm from "./update-content-form";
+import { Entity } from "@/lib/entities/entity.entity";
 
 export default function ContentSheet({
   children,
@@ -21,7 +21,7 @@ export default function ContentSheet({
   content = undefined,
 }: {
   children: React.ReactNode;
-  model: Model;
+  model: Entity;
   content?: Record<string, unknown>;
 }) {
   const isUpdate = !!content;

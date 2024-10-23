@@ -20,18 +20,14 @@ import ModelName from "./model-name";
 import SectionSelect from "./section-select";
 import SelectFieldType from "./select-field-type";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Entity } from "@/lib/entities/entity.entity";
 
-export default async function ModelSheet({ project, model }: { project: string; model: string }) {
+export default async function ModelSheet({ project, entity }: { project: string; entity: Entity }) {
   const sections = await getSections(project);
   const models = await getModels(project);
-  const current = await getModelByPhysicalName(project, model);
 
   if (!models || !models.success || !models.data) {
     throw new Error("Failed to fetch models data, add error handlers here");
-  }
-
-  if (!current || !current.success || !current.data) {
-    throw new Error("Failed to fetch model data, add error handlers here");
   }
 
   return (
@@ -61,32 +57,32 @@ export default async function ModelSheet({ project, model }: { project: string; 
           <div className="flex flex-col p-4 space-y-4 text-dark-gray text-sm w-full font-medium">
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p>Name</p>
-              <ModelName identifier={current.data.physicalName} name={current.data.logicalName} />
+              <ModelName identifier={entity.physicalName} name={entity.logicalName} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p>Identifier</p>
-              <h2 className="font-medium text-dark-gray">#{current.data.physicalName}</h2>
+              <h2 className="font-medium text-dark-gray">#{entity.physicalName}</h2>
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p>Section</p>
-              <SectionSelect sections={sections.data || []} defaultValue={current.data.sectionId} update />
+              <SectionSelect sections={sections.data || []} defaultValue={entity.section || undefined} update />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full">
               <p>Description</p>
-              <ModelDescription identifier={current.data.physicalName} description={current.data.description} />
+              <ModelDescription identifier={entity.physicalName} description={entity.description || ""} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p>Updated At</p>
-              <h2>{dayjs(new Date(current.data.updatedAt)).format("HH:mm, ddd DD, MMMM")}</h2>
+              <h2>{dayjs(new Date(entity.updatedAt)).format("HH:mm, ddd DD, MMMM")}</h2>
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p>Created At</p>
-              <h2>{dayjs(new Date(current.data.createdAt)).format("HH:mm, ddd DD, MMMM")}</h2>
+              <h2>{dayjs(new Date(entity.createdAt)).format("HH:mm, ddd DD, MMMM")}</h2>
             </div>
           </div>
 
@@ -100,8 +96,8 @@ export default async function ModelSheet({ project, model }: { project: string; 
 
           <ScrollArea>
             <div className="flex flex-col h-full px-4 space-y-6">
-              {current.data.fields && current.data.fields.length > 0 ? (
-                current.data.fields.map((field) => <FieldItem key={field.id} field={field} />)
+              {entity.fields && entity.fields.length > 0 ? (
+                entity.fields.map((field: any) => <FieldItem key={field.id} field={field} />)
               ) : (
                 <div className="flex flex-col items-center justify-center w-full h-full space-y-4">
                   <div className="p-3 border border-tertiary rounded-lg">
