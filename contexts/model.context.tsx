@@ -1,5 +1,6 @@
 "use client";
 
+import { Entity } from "@/lib/entities/entity.entity";
 import { Media } from "@/lib/entities/media.entity";
 import { Model } from "@/lib/entities/model.entity";
 import { Table } from "@tanstack/react-table";
@@ -7,7 +8,7 @@ import React, { createContext, useContext } from "react";
 
 type ModelState = {
   project: string | null;
-  model: Model | null;
+  model: Entity | null;
   models: Array<Model> | [];
   media: Array<Media> | [];
   content?: {

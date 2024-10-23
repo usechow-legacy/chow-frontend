@@ -19,7 +19,7 @@ export default function SectionSelect({
   setSelectionValue,
 }: {
   sections: Array<Section>;
-  defaultValue?: number;
+  defaultValue?: number | null;
   update?: boolean;
   setSelectionValue?: (value: number) => void;
 }) {
