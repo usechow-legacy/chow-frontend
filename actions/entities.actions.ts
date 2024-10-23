@@ -17,4 +17,6 @@ export const createEntityAction = authActionClient
   .action(async ({ parsedInput, bindArgsParsedInputs: [project, type], ctx: { token } }) => {
     const entity = await createEntity({ token, project, type: type as EntityTypes, entity: parsedInput });
     revalidateTag("entities");
+
+    return entity;
   });
