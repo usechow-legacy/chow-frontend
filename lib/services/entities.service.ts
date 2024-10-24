@@ -88,8 +88,12 @@ export const createEntity = async ({
   });
   const body = await response.json();
 
+  if (response.status === 409) {
+    throw new ActionError("An entity with this identifier already exists, try changing it.");
+  }
+
   if (!response.ok) {
-    throw new ActionError("Error during createEntity.", {
+    throw new ActionError("An error occured while createing new model, please try again later.", {
       input: {
         project,
         type,
@@ -127,7 +131,7 @@ export const updateEntity = async ({
   const body = await response.json();
 
   if (!response.ok) {
-    throw new ActionError("Error during updateEntity", {
+    throw new ActionError("An error occured while updating entity, please try again later.", {
       input: {
         token,
         project,
