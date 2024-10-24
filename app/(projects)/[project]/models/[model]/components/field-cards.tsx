@@ -1,7 +1,7 @@
 import { fieldData } from "@/lib/enums/field-type.enum";
 import CreateFieldDialog from "./create-field-dialog";
 
-export default function FieldCard() {
+export default function FieldCards() {
   return (
     <div className="grid w-full grid-cols-2 gap-2 p-4">
       {Object.values(fieldData).map((value) => (

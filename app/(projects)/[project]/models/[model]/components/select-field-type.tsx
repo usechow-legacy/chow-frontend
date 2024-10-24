@@ -7,7 +7,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { MixIcon, PlusIcon } from "@radix-ui/react-icons";
-import FieldCard from "./field-card";
+import FieldCards from "./field-cards";
 
 export default async function SelectFieldType() {
   return (
@@ -29,7 +29,7 @@ export default async function SelectFieldType() {
           </div>
         </DialogHeader>
 
-        <FieldCard />
+        <FieldCards />
       </DialogContent>
     </Dialog>
   );
