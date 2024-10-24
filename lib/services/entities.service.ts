@@ -3,8 +3,8 @@ import { logger } from "../logger";
 import { getSession } from "../session";
 import { getApiUrl } from "../utils";
 import EntityTypes from "../types/entity-types";
-import { profile } from "console";
 import { ActionError } from "../safe-action";
+import { description } from "valibot";
 
 export const getEntities = async ({
   type,
@@ -117,11 +117,11 @@ export const updateEntity = async ({
   project: string;
   type: EntityTypes;
   entityPhysicalName: string;
-  data: { logicalName?: string };
+  data: { logicalName?: string; description?: string };
 }) => {
   const response = await fetch(getApiUrl(`/${project}/entities/${type}/${entityPhysicalName}`), {
     method: "PATCH",
-    body: JSON.stringify({ logical_name: data.logicalName }),
+    body: JSON.stringify({ logical_name: data.logicalName, description: data.description }),
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,

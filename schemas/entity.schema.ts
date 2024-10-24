@@ -8,6 +8,14 @@ const EntityLogicalNameSchema = v.pipe(
   v.maxLength(50, "Name must be at most 50 characters long."),
 );
 
+const EntityDescriptionSchema = v.pipe(
+  v.string("Description must be a valid string."),
+  v.trim(),
+  v.nonEmpty("Description cannot be empty."),
+  v.minLength(1, "Description must be at least 1 character long."),
+  v.maxLength(25, "Description must be at most 25 characters long."),
+);
+
 export const createEntitySchema = v.object({
   logicalName: EntityLogicalNameSchema,
   physicalName: v.pipe(
@@ -17,15 +25,7 @@ export const createEntitySchema = v.object({
     v.minLength(2, "Identifier must be at least 2 characters long."),
     v.maxLength(50, "Identifier must be at most 50 characters long."),
   ),
-  description: v.optional(
-    v.pipe(
-      v.string("Description must be a valid string."),
-      v.trim(),
-      v.nonEmpty("Description cannot be empty."),
-      v.minLength(1, "Description must be at least 1 character long."),
-      v.maxLength(25, "Description must be at most 25 characters long."),
-    ),
-  ),
+  description: v.optional(EntityDescriptionSchema),
   section: v.optional(
     v.pipe(
       v.number("Section must be a valid section id."),
@@ -35,3 +35,4 @@ export const createEntitySchema = v.object({
 });
 
 export const updateEntityLogicalNameSchema = v.object({ logicalName: EntityLogicalNameSchema });
+export const updateEntityDescriptionSchema = v.object({ description: EntityDescriptionSchema });

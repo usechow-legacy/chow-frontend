@@ -1,4 +1,4 @@
-import { getModelByPhysicalName, getModels } from "@/actions/models.actions";
+import { getModels } from "@/actions/models.actions";
 import { getSections } from "@/actions/sections.actions";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -15,12 +15,12 @@ import EditorContextProvider from "@/contexts/editor.context";
 import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import FieldItem from "./field-item";
-import ModelDescription from "./model-description";
-import ModelName from "./entity-name";
 import SectionSelect from "./section-select";
 import SelectFieldType from "./select-field-type";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Entity } from "@/lib/entities/entity.entity";
+import EntityName from "./entity-name";
+import EntityDescription from "./entity-description";
 
 export default async function ModelSheet({ project, entity }: { project: string; entity: Entity }) {
   const sections = await getSections(project);
@@ -57,7 +57,7 @@ export default async function ModelSheet({ project, entity }: { project: string;
           <div className="flex flex-col p-4 space-y-4 text-dark-gray text-sm w-full font-medium">
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
               <p>Name</p>
-              <ModelName identifier={entity.physicalName} name={entity.logicalName} />
+              <EntityName identifier={entity.physicalName} name={entity.logicalName} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">
@@ -72,7 +72,7 @@ export default async function ModelSheet({ project, entity }: { project: string;
 
             <div className="grid grid-cols-[128px_1fr] w-full">
               <p>Description</p>
-              <ModelDescription identifier={entity.physicalName} description={entity.description || ""} />
+              <EntityDescription identifier={entity.physicalName} description={entity.description || ""} />
             </div>
 
             <div className="grid grid-cols-[128px_1fr] w-full h-6">

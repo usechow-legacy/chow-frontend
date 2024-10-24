@@ -1,8 +1,9 @@
 "use client";
 
-import { updateEntityNameAction } from "@/actions/entities.actions";
+import { updateEntityLogicalNameAction } from "@/actions/entities.actions";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { EntityTypesEnum } from "@/lib/types/entity-types";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -23,10 +24,10 @@ export default function EntityName({ name, identifier }: { name: string; identif
   const handleSubmit = async () => {
     if (value !== name) {
       setEditing(false);
-      const response = await updateEntityNameAction.bind(
+      const response = await updateEntityLogicalNameAction.bind(
         null,
         params.project,
-        "models",
+        EntityTypesEnum.MODELS,
         identifier,
       )({ logicalName: value });
 
