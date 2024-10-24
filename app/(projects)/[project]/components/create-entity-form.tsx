@@ -1,5 +1,3 @@
-"use client";
-
 import { createEntityAction } from "@/actions/entities.actions";
 import { Form } from "@/components/ui/form";
 import EntityFormContextProvider from "@/contexts/entity-form.context";
@@ -37,7 +35,8 @@ export default function CreateEntityForm({ children, closeDialog, project, type 
         },
         onError: ({ error }) => {
           toast.error("Failed to create.", {
-            description: "An error occurred while creating model, please try again later.",
+            description:
+              error.serverError?.message || "An error occurred while creating model, please try again later.",
           });
         },
       },
