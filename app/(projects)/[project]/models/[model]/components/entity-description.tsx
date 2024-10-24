@@ -1,13 +1,14 @@
 "use client";
 
-import { updateModel } from "@/actions/models.actions";
+import { updateEntityDescriptionAction } from "@/actions/entities.actions";
 import { Textarea } from "@/components/ui/textarea";
 import useAutosizeTextArea from "@/lib/hooks/autosize-text-area";
+import { EntityTypesEnum } from "@/lib/types/entity-types";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-export default function ModelDescription({ description, identifier }: { description: string; identifier: string }) {
+export default function EntityDescription({ description, identifier }: { description: string; identifier: string }) {
   const params = useParams<{ project: string }>();
   const [value, setValue] = useState(description);
   const [editing, setEditing] = useState(false);
@@ -24,8 +25,20 @@ export default function ModelDescription({ description, identifier }: { descript
   const handleSubmit = async () => {
     if (value !== description) {
       setEditing(false);
-      await updateModel(params.project, identifier, { description: value });
-      toast("Updated!", { description: "Model description has been updated." });
+      const response = await updateEntityDescriptionAction.bind(
+        null,
+        params.project,
+        EntityTypesEnum.MODELS,
+        identifier,
+      )({ description: value });
+
+      if (response?.data) {
+        toast("Updated!", { description: "Model description has been updated." });
+      } else {
+        toast.error("Failed to update.", {
+          description: "An error occurred while updating model description, please try again later.",
+        });
+      }
     }
   };
 
