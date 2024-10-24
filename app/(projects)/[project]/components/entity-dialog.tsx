@@ -1,3 +1,5 @@
+"use client";
+
 import EntityTypes from "@/lib/types/entity-types";
 import CreateEntityForm from "./create-entity-form";
 import { PlusIcon, StackIcon } from "@radix-ui/react-icons";
@@ -10,12 +12,20 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import EntityInputs from "./entity-inputs";
+import { useState } from "react";
 
 type Props = { project: string; type: EntityTypes };
 
 export default function EntityDialog({ project, type }: Props) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog
+      open={open}
+      onOpenChange={(value) => {
+        setOpen(value);
+      }}
+    >
       <DialogTrigger>
         <PlusIcon className="text-dark-gray hover:text-white size-4" />
       </DialogTrigger>
@@ -32,7 +42,7 @@ export default function EntityDialog({ project, type }: Props) {
           </div>
         </DialogHeader>
 
-        <CreateEntityForm project={project} type={type}>
+        <CreateEntityForm closeDialog={() => setOpen(false)} project={project} type={type}>
           <EntityInputs />
         </CreateEntityForm>
       </DialogContent>

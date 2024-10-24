@@ -3,6 +3,8 @@ import { logger } from "../logger";
 import { getSession } from "../session";
 import { getApiUrl } from "../utils";
 import EntityTypes from "../types/entity-types";
+import { profile } from "console";
+import { ActionError } from "../safe-action";
 
 export const getEntities = async ({
   type,
@@ -87,8 +89,7 @@ export const createEntity = async ({
   const body = await response.json();
 
   if (!response.ok) {
-    logger.error({
-      message: "Error during createEntity.",
+    throw new ActionError("Error during createEntity.", {
       input: {
         project,
         type,
@@ -96,7 +97,46 @@ export const createEntity = async ({
       },
       body,
     });
-    throw new Error("Error during createEntity.");
+  }
+
+  return EntityEntity.fromRaw(body);
+};
+
+export const updateEntity = async ({
+  token,
+  project,
+  type,
+  entityPhysicalName,
+  data,
+}: {
+  token: string;
+  project: string;
+  type: EntityTypes;
+  entityPhysicalName: string;
+  data: { logicalName?: string };
+}) => {
+  const response = await fetch(getApiUrl(`/${project}/entities/${type}/${entityPhysicalName}`), {
+    method: "PATCH",
+    body: JSON.stringify({ logical_name: data.logicalName }),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-cache",
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new ActionError("Error during updateEntity", {
+      input: {
+        token,
+        project,
+        type,
+        entityPhysicalName,
+        data,
+      },
+      body,
+    });
   }
 
   return EntityEntity.fromRaw(body);

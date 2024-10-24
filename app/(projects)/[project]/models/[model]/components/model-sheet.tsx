@@ -16,7 +16,7 @@ import { Cross2Icon, Pencil1Icon, StackIcon } from "@radix-ui/react-icons";
 import dayjs from "dayjs";
 import FieldItem from "./field-item";
 import ModelDescription from "./model-description";
-import ModelName from "./model-name";
+import ModelName from "./entity-name";
 import SectionSelect from "./section-select";
 import SelectFieldType from "./select-field-type";
 import { ScrollArea } from "@/components/ui/scroll-area";
