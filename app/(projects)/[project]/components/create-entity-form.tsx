@@ -6,10 +6,14 @@ import EntityFormContextProvider from "@/contexts/entity-form.context";
 import { createEntitySchema } from "@/schemas/entity.schema";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
-type Props = { children: React.ReactNode; project: string; type: string };
+type Props = { children: React.ReactNode; closeDialog: () => void; project: string; type: string };
 
-export default function CreateEntityForm({ children, project, type }: Props) {
+export default function CreateEntityForm({ children, closeDialog, project, type }: Props) {
+  const router = useRouter();
+
   const { form, handleSubmitWithAction } = useHookFormAction(
     createEntityAction.bind(null, project, type),
     valibotResolver(createEntitySchema),
@@ -24,11 +28,17 @@ export default function CreateEntityForm({ children, project, type }: Props) {
         },
       },
       actionProps: {
-        onSuccess: (data) => {
-          console.log({ status: "success", data });
+        onSuccess: ({ data }) => {
+          form.reset();
+          if (data?.physicalName) {
+            closeDialog();
+            router.push(`/${project}/models/${data?.physicalName}/content`);
+          }
         },
-        onError: (data) => {
-          console.log({ status: "error", data });
+        onError: ({ error }) => {
+          toast.error("Failed to create.", {
+            description: "An error occurred while creating model, please try again later.",
+          });
         },
       },
     },

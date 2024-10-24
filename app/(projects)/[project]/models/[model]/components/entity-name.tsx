@@ -1,13 +1,13 @@
 "use client";
 
-import { updateModel } from "@/actions/models.actions";
+import { updateEntityNameAction } from "@/actions/entities.actions";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
-export default function ModelName({ name, identifier }: { name: string; identifier: string }) {
+export default function EntityName({ name, identifier }: { name: string; identifier: string }) {
   const params = useParams<{ project: string }>();
   const [value, setValue] = useState(name);
   const [editing, setEditing] = useState(false);
@@ -23,8 +23,20 @@ export default function ModelName({ name, identifier }: { name: string; identifi
   const handleSubmit = async () => {
     if (value !== name) {
       setEditing(false);
-      await updateModel(params.project, identifier, { name: value });
-      toast("Updated!", { description: "Model name has been updated." });
+      const response = await updateEntityNameAction.bind(
+        null,
+        params.project,
+        "models",
+        identifier,
+      )({ logicalName: value });
+
+      if (response?.data) {
+        toast.success("Updated!", { description: "Model name has been updated." });
+      } else {
+        toast.error("Failed to update.", {
+          description: "An error occured while updating model name, please try again later.",
+        });
+      }
     }
   };
 
@@ -40,7 +52,7 @@ export default function ModelName({ name, identifier }: { name: string; identifi
       >
         {editing ? (
           <Input
-            className="w-full px-0 py-0 m-0 text-sm font-medium text-gray-900 border-none shadow-none h-min text-nowrap"
+            className="w-full px-0 py-0 m-0 text-sm bg-transparent font-medium border-none shadow-none h-min text-nowrap"
             value={value}
             ref={ref}
             onBlur={handleSubmit}
@@ -50,7 +62,7 @@ export default function ModelName({ name, identifier }: { name: string; identifi
         ) : (
           <Tooltip>
             <TooltipTrigger className="flex flex-row items-center justify-start cursor-pointer w-min">
-              <h2 className="font-medium cursor-pointer select-none text-nowrap">{value}</h2>
+              <h2 className="font-medium cursor-pointer select-none text-nowrap selection:bg-transparent">{value}</h2>
             </TooltipTrigger>
             <TooltipContent side="right" align="center">
               <p>Double Click to edit</p>
