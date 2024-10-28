@@ -1,6 +1,6 @@
 "use client";
 
-import { deleteField } from "@/actions/fields.actions";
+import { deleteFieldAction } from "@/actions/fields.actions";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import Spinner from "@/components/ui/spinner";
-import { CheckIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useAction } from "next-safe-action/hooks";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -24,13 +23,13 @@ export default function DeleteFieldAlert({ field }: { field: string }) {
   const params = useParams<{ project: string; model: string }>();
   const [open, setOpen] = useState(false);
 
-  const { execute, isExecuting } = useAction(deleteField.bind(null, params.project, params.model), {
+  const { execute, isExecuting } = useAction(deleteFieldAction.bind(null, params.project, "models", params.model), {
     onSuccess: () => {
-      toast.success("Field deleted", { description: "The field has been successfully deleted." });
+      toast.success("Deleted!", { description: "The field has been successfully deleted." });
       setOpen(false);
     },
     onError: () => {
-      toast.error("Error occured", {
+      toast.error("Failed to delete", {
         description: "An error occurred while deleting the field. Please try again later.",
       });
     },

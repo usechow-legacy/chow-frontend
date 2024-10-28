@@ -6,7 +6,7 @@ import { createFieldSchema, deleteFieldSchema, updateFieldSchema } from "@/schem
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import * as v from "valibot";
-import { createField } from "@/lib/services/fields.service";
+import { createField, deleteField } from "@/lib/services/fields.service";
 
 export const createFieldAction = authActionClient
   .metadata({ actionName: "createField", message: "Create new field" })
@@ -73,32 +73,19 @@ export const updateFieldAction = authActionClient
     revalidateTag("models");
   });
 
-export const deleteField = authActionClient
+export const deleteFieldAction = authActionClient
   .metadata({ actionName: "deleteField", message: "Delete field" })
   .schema(deleteFieldSchema)
-  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>]>([
+  .bindArgsSchemas<
+    [project: v.StringSchema<string>, entityType: v.StringSchema<string>, entity: v.StringSchema<string>]
+  >([
     v.string("Must provide a project physical name."),
-    v.string("Must provide a model physical name."),
+    v.string("Must provide a valid entity type."),
+    v.string("Must provide a entity physical name."),
   ])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model], ctx }) => {
-    const response = await fetch(getApiUrl(`/${project}/models/${model}/fields/${parsedInput.field}`), {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${ctx.token}`,
-        project,
-      },
-    });
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, entityType, entity], ctx }) => {
+    const field = await deleteField({ token: ctx.token, project, entityType, entity, field: parsedInput.field });
+    revalidateTag("entities");
 
-    if (!response.ok) {
-      const body = await response.json();
-      throw new ActionError("Error while deleting field", {
-        success: false,
-        request: { body: parsedInput },
-        response: { status: response.status, body },
-      });
-    }
-
-    revalidateTag("models");
-    return { success: true, response: { status: response.status } };
+    return field;
   });
