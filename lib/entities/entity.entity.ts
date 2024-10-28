@@ -1,4 +1,5 @@
 import EntityTypes from "../types/entity-types";
+import { Field, FieldEntity, FieldRaw } from "./field.entity";
 
 export type Entity = {
   id: number;
@@ -7,7 +8,7 @@ export type Entity = {
   description?: string;
   section?: number;
   entityType: EntityTypes;
-  fields: [];
+  fields: Array<Field>;
   createdAt: string;
   updatedAt: string;
 };
@@ -19,7 +20,7 @@ export type EntityRaw = {
   description?: string;
   section?: number;
   entity_type: EntityTypes;
-  fields: [];
+  fields: Array<FieldRaw>;
   created_at: string;
   updated_at: string;
 };
@@ -33,7 +34,7 @@ export class EntityEntity {
       description: entity.description,
       section: entity.section,
       entityType: entity.entity_type,
-      fields: [],
+      fields: entity.fields?.map((field) => FieldEntity.fromRaw(field)),
       createdAt: entity.created_at,
       updatedAt: entity.updated_at,
     };
@@ -47,7 +48,7 @@ export class EntityEntity {
       description: entity.description,
       section: entity.section,
       entity_type: entity.entityType,
-      fields: [],
+      fields: entity.fields?.map((field) => FieldEntity.toRaw(field)),
       created_at: entity.createdAt,
       updated_at: entity.updatedAt,
     };
