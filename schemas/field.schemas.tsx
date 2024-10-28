@@ -36,6 +36,7 @@ export const createFieldSchema = v.object({
   multipleValues: v.boolean("Is multiple must be a boolean."),
   sourceField: v.optional(v.number()),
 });
+export type CreateFieldInput = v.InferInput<typeof createFieldSchema>;
 
 export const updateFieldSchema = createFieldSchema;
 

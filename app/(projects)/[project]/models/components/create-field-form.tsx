@@ -1,39 +1,52 @@
 "use client";
 
-import { createField } from "@/actions/fields.actions";
+import { createFieldAction } from "@/actions/fields.actions";
 import { Form } from "@/components/ui/form";
 import FieldFormContextProvider from "@/contexts/field-form.context";
+import { FieldType } from "@/lib/enums/field-type.enum";
+import EntityTypes from "@/lib/types/entity-types";
 import { createFieldSchema } from "@/schemas/field.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
+import { useParams } from "next/navigation";
 
 type Props = {
   children: React.ReactNode;
+  entityType: EntityTypes;
+  fieldType: FieldType;
 };
 
-export default function CreateFieldForm({ children }: Props) {
+export default function CreateFieldForm({ children, entityType, fieldType }: Props) {
+  const params = useParams<{ project: string; model: string }>();
+
   const {
     form,
     handleSubmitWithAction,
     action: { isExecuting },
-  } = useHookFormAction(createField.bind(null, "", "", 0), valibotResolver(createFieldSchema), {
-    formProps: {
-      mode: "onSubmit",
-      defaultValues: {
-        logicalName: "",
-        physicalName: "",
-        description: "",
+  } = useHookFormAction(
+    createFieldAction.bind(null, params.project, entityType, params.model, fieldType),
+    valibotResolver(createFieldSchema),
+    {
+      formProps: {
+        mode: "onSubmit",
+        defaultValues: {
+          logicalName: "",
+          physicalName: "",
+          description: "",
+          required: true,
+          multipleValues: false,
+        },
+      },
+      actionProps: {
+        onSuccess: (data) => {
+          console.log({ status: "success", data });
+        },
+        onError: (data) => {
+          console.log({ status: "error", data });
+        },
       },
     },
-    actionProps: {
-      onSuccess: (data) => {
-        console.log({ status: "success", data });
-      },
-      onError: (data) => {
-        console.log({ status: "error", data });
-      },
-    },
-  });
+  );
 
   return (
     <FieldFormContextProvider

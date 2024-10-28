@@ -14,6 +14,14 @@ export class ActionError extends Error {
   }
 }
 
+export class HttpError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message), (this.status = status);
+  }
+}
+
 export const actionClient = createSafeActionClient({
   validationAdapter: valibotAdapter(),
   handleReturnedServerError(e) {
