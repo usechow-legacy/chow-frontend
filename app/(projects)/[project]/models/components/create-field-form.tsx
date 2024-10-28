@@ -38,7 +38,7 @@ export default function CreateFieldForm({ children, entityType, fieldType, close
         },
       },
       actionProps: {
-        onSuccess: (data) => {
+        onSuccess: () => {
           closeDialog();
           toast.success("Field created!", { description: "A new field has been successfully created." });
         },

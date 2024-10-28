@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Dialog,
   DialogContent,
@@ -11,15 +13,19 @@ import CreateFieldForm from "../../components/create-field-form";
 import FieldFormInputs from "./field-form-inputs";
 import FieldFormSubmit from "./field-form-submit";
 import { useState } from "react";
+import { Field } from "@/lib/entities/field.entity";
+import UpdateFieldForm from "../../components/update-field-form";
 
 type Props = {
   children: React.ReactNode;
   fieldType: FieldType;
-  closeDialog: () => void;
+  closeDialog?: () => void;
+  field?: Field;
 };
 
-export default function FieldDialog({ children, fieldType, closeDialog }: Props) {
+export default function FieldDialog({ children, fieldType, field = undefined, closeDialog }: Props) {
   const [open, setOpen] = useState(false);
+  const isUpdate = field !== undefined;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -38,19 +44,34 @@ export default function FieldDialog({ children, fieldType, closeDialog }: Props)
             <DialogDescription>Fill the form to add new field in this model</DialogDescription>
           </div>
         </DialogHeader>
-        <CreateFieldForm
-          entityType="models"
-          fieldType={fieldType}
-          closeDialog={() => {
-            closeDialog();
-            setOpen(false);
-          }}
-        >
-          <FieldFormInputs fieldType={fieldType} />
-
-          <FieldFormSubmit />
-        </CreateFieldForm>
+        {isUpdate ? (
+          <UpdateFieldForm entityType="models" field={field}>
+            <FormContent fieldType={fieldType} />
+          </UpdateFieldForm>
+        ) : (
+          <CreateFieldForm
+            entityType="models"
+            fieldType={fieldType}
+            closeDialog={() => {
+              if (closeDialog) {
+                closeDialog();
+              }
+              setOpen(false);
+            }}
+          >
+            <FormContent fieldType={fieldType} />
+          </CreateFieldForm>
+        )}
       </DialogContent>
     </Dialog>
+  );
+}
+
+function FormContent({ fieldType }: { fieldType: FieldType }) {
+  return (
+    <>
+      <FieldFormInputs fieldType={fieldType} />
+      <FieldFormSubmit />
+    </>
   );
 }
