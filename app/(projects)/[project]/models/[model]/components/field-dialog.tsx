@@ -10,15 +10,19 @@ import { fieldData, FieldType } from "@/lib/enums/field-type.enum";
 import CreateFieldForm from "../../components/create-field-form";
 import FieldFormInputs from "./field-form-inputs";
 import FieldFormSubmit from "./field-form-submit";
+import { useState } from "react";
 
 type Props = {
   children: React.ReactNode;
   fieldType: FieldType;
+  closeDialog: () => void;
 };
 
-export default function FieldDialog({ children, fieldType }: Props) {
+export default function FieldDialog({ children, fieldType, closeDialog }: Props) {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger>{children}</DialogTrigger>
 
       <DialogContent>
@@ -34,7 +38,14 @@ export default function FieldDialog({ children, fieldType }: Props) {
             <DialogDescription>Fill the form to add new field in this model</DialogDescription>
           </div>
         </DialogHeader>
-        <CreateFieldForm entityType="models" fieldType={fieldType}>
+        <CreateFieldForm
+          entityType="models"
+          fieldType={fieldType}
+          closeDialog={() => {
+            closeDialog();
+            setOpen(false);
+          }}
+        >
           <FieldFormInputs fieldType={fieldType} />
 
           <FieldFormSubmit />

@@ -1,5 +1,3 @@
-"use client";
-
 import { createFieldAction } from "@/actions/fields.actions";
 import { Form } from "@/components/ui/form";
 import FieldFormContextProvider from "@/contexts/field-form.context";
@@ -9,14 +7,16 @@ import { createFieldSchema } from "@/schemas/field.schemas";
 import { valibotResolver } from "@hookform/resolvers/valibot";
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { useParams } from "next/navigation";
+import { toast } from "sonner";
 
 type Props = {
   children: React.ReactNode;
   entityType: EntityTypes;
   fieldType: FieldType;
+  closeDialog: () => void;
 };
 
-export default function CreateFieldForm({ children, entityType, fieldType }: Props) {
+export default function CreateFieldForm({ children, entityType, fieldType, closeDialog }: Props) {
   const params = useParams<{ project: string; model: string }>();
 
   const {
@@ -39,10 +39,11 @@ export default function CreateFieldForm({ children, entityType, fieldType }: Pro
       },
       actionProps: {
         onSuccess: (data) => {
-          console.log({ status: "success", data });
+          closeDialog();
+          toast.success("Field created!", { description: "A new field has been successfully created." });
         },
         onError: (data) => {
-          console.log({ status: "error", data });
+          toast.error("Failed to create field", { description: data.error.serverError?.message });
         },
       },
     },
