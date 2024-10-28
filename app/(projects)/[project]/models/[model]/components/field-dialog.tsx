@@ -34,7 +34,7 @@ export default function FieldDialog({ children, fieldType }: Props) {
             <DialogDescription>Fill the form to add new field in this model</DialogDescription>
           </div>
         </DialogHeader>
-        <CreateFieldForm>
+        <CreateFieldForm entityType="models" fieldType={fieldType}>
           <FieldFormInputs fieldType={fieldType} />
 
           <FieldFormSubmit />

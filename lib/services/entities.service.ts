@@ -1,10 +1,9 @@
 import { Entity, EntityEntity, EntityRaw } from "../entities/entity.entity";
 import { logger } from "../logger";
-import { getSession } from "../session";
-import { getApiUrl } from "../utils";
-import EntityTypes from "../types/entity-types";
 import { ActionError } from "../safe-action";
-import { description } from "valibot";
+import { getSession } from "../session";
+import EntityTypes from "../types/entity-types";
+import { getApiUrl } from "../utils";
 
 export const getEntities = async ({
   type,
