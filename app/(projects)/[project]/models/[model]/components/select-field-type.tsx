@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Dialog,
   DialogContent,
@@ -8,10 +10,13 @@ import {
 } from "@/components/ui/dialog";
 import { MixIcon, PlusIcon } from "@radix-ui/react-icons";
 import FieldCards from "./field-cards";
+import { useState } from "react";
 
-export default async function SelectFieldType() {
+export default function SelectFieldType() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger className="flex flex-row space-x-1 justify-center items-center text-dark-gray hover:text-white hover:bg-secondary rounded py-1 px-1.5 cursor-pointer transition-colors">
         <PlusIcon className="size-3.5" />
         <p className="text-xs">New Field</p>
@@ -29,7 +34,7 @@ export default async function SelectFieldType() {
           </div>
         </DialogHeader>
 
-        <FieldCards />
+        <FieldCards closeDialog={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

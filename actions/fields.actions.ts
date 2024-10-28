@@ -34,7 +34,6 @@ export const createFieldAction = authActionClient
       field: parsedInput,
     });
     revalidateTag("entities");
-    console.log(field);
 
     return field;
 

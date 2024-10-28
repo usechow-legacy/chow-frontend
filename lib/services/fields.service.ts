@@ -39,11 +39,18 @@ export const createField = async ({
   const body = await response.json();
 
   if (response.status === 409) {
-    throw new HttpError("A field with this identifier already exists.", response.status);
+    throw new ActionError("A field with this identifier already exists.");
   }
 
   if (!response.ok) {
-    throw new ActionError("An error occured while creating field, please try again later.");
+    throw new ActionError("An error occured while creating field, please try again later.", {
+      project,
+      entityType,
+      entity,
+      fieldType,
+      field,
+      response: body,
+    });
   }
 
   return FieldEntity.fromRaw(body);
