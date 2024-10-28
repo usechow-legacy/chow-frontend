@@ -36,47 +36,9 @@ export const createFieldAction = authActionClient
     revalidateTag("entities");
 
     return field;
-
-    const response = await fetch(getApiUrl(`/${project}/models/fields`), {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${ctx.token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        type: fieldType,
-        logical_name: parsedInput.logicalName,
-        physical_name: parsedInput.physicalName,
-        description: parsedInput.description,
-        required: true,
-        placeholder: parsedInput.placeholder,
-        multiple_values: parsedInput.multipleValues,
-        source_field: parsedInput.sourceField,
-      }),
-    });
-
-    const body = await response.json();
-
-    if (response.status === 409) {
-      returnValidationErrors(createFieldSchema, {
-        physicalName: {
-          _errors: ["Field with this physical name already exists."],
-        },
-      });
-    }
-
-    if (!response.ok) {
-      throw new ActionError("Error while creating field", {
-        input: parsedInput,
-        response: { status: response.status, body },
-      });
-    }
-
-    revalidateTag("entities");
-    return { success: true };
   });
 
-export const updateField = authActionClient
+export const updateFieldAction = authActionClient
   .metadata({ actionName: "updateField", message: "Update field" })
   .schema(updateFieldSchema)
   .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>, field: v.StringSchema<string>]>([
