@@ -24,7 +24,7 @@ export default function SectionSelect({
   setSelectionValue?: (value: number) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [value, setValue] = useState<number>(defaultValue);
+  const [value, setValue] = useState<number>(defaultValue || 0);
   const [query, setQuery] = useState("");
 
   const { project, model } = useParams<{ project: string; model: string }>();
