@@ -12,11 +12,13 @@ type FieldFormType = Pick<
 type FieldFormState = {
   form: UseFormReturn<FieldFormType> | null;
   isExecuting: boolean;
+  isUpdate?: boolean;
 };
 
 const defaultState: FieldFormState = {
   form: null,
   isExecuting: false,
+  isUpdate: false,
 };
 
 export const FieldFormContext = createContext<FieldFormState>(defaultState);

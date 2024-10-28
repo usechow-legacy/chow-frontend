@@ -46,7 +46,7 @@ export default function FieldDialog({ children, fieldType, field = undefined, cl
         </DialogHeader>
         {isUpdate ? (
           <UpdateFieldForm entityType="models" field={field}>
-            <FormContent fieldType={fieldType} />
+            <FormContent fieldType={fieldType} fieldName={field.physicalName} />
           </UpdateFieldForm>
         ) : (
           <CreateFieldForm
@@ -67,11 +67,11 @@ export default function FieldDialog({ children, fieldType, field = undefined, cl
   );
 }
 
-function FormContent({ fieldType }: { fieldType: FieldType }) {
+function FormContent({ fieldType, fieldName = undefined }: { fieldType: FieldType; fieldName?: string }) {
   return (
     <>
       <FieldFormInputs fieldType={fieldType} />
-      <FieldFormSubmit />
+      <FieldFormSubmit fieldName={fieldName} />
     </>
   );
 }

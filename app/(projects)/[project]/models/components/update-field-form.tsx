@@ -40,7 +40,7 @@ export default function UpdateFieldForm({ children, entityType, field }: Props) 
   });
 
   return (
-    <FieldFormContextProvider value={{ form, isExecuting }}>
+    <FieldFormContextProvider value={{ form, isExecuting, isUpdate: true }}>
       <Form {...form}>
         <form onSubmit={handleSubmitWithAction}>{children}</form>
       </Form>
