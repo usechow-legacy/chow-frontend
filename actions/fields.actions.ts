@@ -6,7 +6,8 @@ import { createFieldSchema, deleteFieldSchema, updateFieldSchema } from "@/schem
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import * as v from "valibot";
-import { createField, deleteField } from "@/lib/services/fields.service";
+import { createField, deleteField, updateField } from "@/lib/services/fields.service";
+import EntityTypes from "@/lib/types/entity-types";
 
 export const createFieldAction = authActionClient
   .metadata({ actionName: "createField", message: "Create new field" })
@@ -41,36 +42,31 @@ export const createFieldAction = authActionClient
 export const updateFieldAction = authActionClient
   .metadata({ actionName: "updateField", message: "Update field" })
   .schema(updateFieldSchema)
-  .bindArgsSchemas<[project: v.StringSchema<string>, model: v.StringSchema<string>, field: v.StringSchema<string>]>([
+  .bindArgsSchemas<
+    [
+      project: v.StringSchema<string>,
+      v.StringSchema<string>,
+      entity: v.StringSchema<string>,
+      field: v.StringSchema<string>,
+    ]
+  >([
     v.string("Must provide a project physical name."),
-    v.string("Must provide a model physical name."),
+    v.string("Must provide a valid entity type."),
+    v.string("Must provide a entity physical name."),
     v.string("Must provide a field physical name."),
   ])
-  .action(async ({ parsedInput, bindArgsParsedInputs: [project, model, field], ctx }) => {
-    const response = await fetch(getApiUrl(`/${project}/models/${model}/fields/${field}`), {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${ctx.token}`,
-        project,
-      },
-      body: JSON.stringify({
-        logical_name: parsedInput.logicalName,
-        description: parsedInput.description,
-        placeholder: parsedInput.placeholder,
-      }),
+  .action(async ({ parsedInput, bindArgsParsedInputs: [project, entityType, entity, fieldName], ctx }) => {
+    const field = await updateField({
+      token: ctx.token,
+      project,
+      entityType: entityType as EntityTypes,
+      entity,
+      field: fieldName,
+      input: parsedInput,
     });
+    revalidateTag("entities");
 
-    const body = await response.json();
-
-    if (!response.ok) {
-      throw new ActionError("Error while updating field", {
-        input: parsedInput,
-        response: { status: response.status, body },
-      });
-    }
-
-    revalidateTag("models");
+    return field;
   });
 
 export const deleteFieldAction = authActionClient

@@ -45,7 +45,13 @@ export default function FieldDialog({ children, fieldType, field = undefined, cl
           </div>
         </DialogHeader>
         {isUpdate ? (
-          <UpdateFieldForm entityType="models" field={field}>
+          <UpdateFieldForm
+            entityType="models"
+            field={field}
+            closeDialog={() => {
+              setOpen(false);
+            }}
+          >
             <FormContent fieldType={fieldType} fieldName={field.physicalName} />
           </UpdateFieldForm>
         ) : (

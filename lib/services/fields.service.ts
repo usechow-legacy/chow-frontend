@@ -1,8 +1,9 @@
-import { CreateFieldInput } from "@/schemas/field.schemas";
+import { CreateFieldInput, UpdateFieldInput } from "@/schemas/field.schemas";
 import { FieldType } from "../enums/field-type.enum";
 import { getApiUrl } from "../utils";
-import { ActionError, HttpError } from "../safe-action";
+import { ActionError } from "../safe-action";
 import { Field, FieldEntity } from "../entities/field.entity";
+import EntityTypes from "../types/entity-types";
 
 export const createField = async ({
   token,
@@ -45,6 +46,45 @@ export const createField = async ({
   if (!response.ok) {
     throw new ActionError("An error occured while creating field, please try again later.", {
       input: { project, entityType, entity, fieldType, field },
+      output: body,
+    });
+  }
+
+  return FieldEntity.fromRaw(body);
+};
+
+export const updateField = async ({
+  token,
+  project,
+  entityType,
+  entity,
+  field,
+  input,
+}: {
+  token: string;
+  project: string;
+  entityType: EntityTypes;
+  entity: string;
+  field: string;
+  input: UpdateFieldInput;
+}): Promise<Field> => {
+  const response = await fetch(getApiUrl(`/${project}/entities/${entityType}/${entity}/fields/${field}`), {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({
+      logical_name: input.logicalName,
+      description: input.description,
+      placeholder: input.placeholder,
+    }),
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    throw new ActionError("An error occured while updating field, please try again later.", {
+      input: { project, entityType, entity, field, data: input },
       output: body,
     });
   }
